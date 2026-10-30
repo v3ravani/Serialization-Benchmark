@@ -4,6 +4,8 @@ Benchmark experiment definition, runner, and high-precision timer modules.
 Stage 6: PrecisionTimer, TimingRecord, time_call
 Stage 7: ExperimentConfig, ExperimentMatrix, MatrixCell, BenchmarkRunner,
          ResultWriter, RunSummary
+Calculation History: save_history_entry, list_history_entries, get_history_entry,
+                     delete_history_entry, clear_history
 """
 
 from src.benchmark.timer import PrecisionTimer, TimingRecord, time_call
@@ -18,6 +20,13 @@ from src.benchmark.experiment import (
 )
 from src.benchmark.runner import BenchmarkRunner, RunSummary
 from src.benchmark.result_writer import ResultWriter
+from src.benchmark.history import (
+    save_history_entry,
+    list_history_entries,
+    get_history_entry,
+    delete_history_entry,
+    clear_history,
+)
 
 __all__ = [
     # Stage 6
@@ -37,4 +46,10 @@ __all__ = [
     "RunSummary",
     # Stage 7 — Writer
     "ResultWriter",
+    # Calculation History
+    "save_history_entry",
+    "list_history_entries",
+    "get_history_entry",
+    "delete_history_entry",
+    "clear_history",
 ]

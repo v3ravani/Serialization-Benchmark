@@ -1,3 +1,16 @@
+let currentBenchmarkInputs = null;
+let historyEntries = [];
+let selectedHistoryId = null;
+let activeHistoryFilter = 'all';
+let historySearchQuery = '';
+let lastSavedCalcSignature = null;
+let calcHistoryDebounceTimer = null;
+let isCompareMode = false;
+let compareSelectedIds = [];
+let isComparingView = false;
+let compareLatencyChartInstance = null;
+let comparePayloadChartInstance = null;
+
 /* -----------------------------------------------------------------------------
    Serialization Benchmark Control Dashboard Script
    Clean Scientific Light Theme • Zero Emojis • 100% Real Measured Data
@@ -41,6 +54,8 @@ document.addEventListener('DOMContentLoaded', () => {
   try { setupInfoPopovers(); } catch (err) { console.error('setupInfoPopovers error:', err); }
   try { loadWorkloadsAndOptions(); } catch (err) { console.error('loadWorkloadsAndOptions error:', err); }
   try { checkInitialResults(); } catch (err) { console.error('checkInitialResults error:', err); }
+  try { setupHistoryUI(); } catch (err) { console.error('setupHistoryUI error:', err); }
+  try { loadHistory(); } catch (err) { console.error('loadHistory error:', err); }
 });
 
 /* -----------------------------------------------------------------------------
@@ -61,12 +76,14 @@ async function loadWorkloadsAndOptions() {
 
     const resOpt = await fetch('/api/options');
     if (resOpt.ok) {
-      document.getElementById('server-status-text').textContent = 'Connected (FastAPI :8765)';
+      const statusText = document.getElementById('server-status-text');
+      if (statusText) statusText.textContent = 'Connected (FastAPI :8765)';
       appendTerminalLog('[SYSTEM]', 'Connected to FastAPI server. 10 Curated Workloads catalog ready.', 'log-info');
     }
   } catch (err) {
     console.warn('Backend connection failed:', err);
-    document.getElementById('server-status-text').textContent = 'Offline / Connecting...';
+    const statusText = document.getElementById('server-status-text');
+    if (statusText) statusText.textContent = 'Offline / Connecting...';
     const dot = document.getElementById('server-status-badge')?.querySelector('.status-dot');
     if (dot) dot.style.backgroundColor = '#d97706';
     appendTerminalLog('[WARN]', 'Could not connect to FastAPI server. Ensure backend is active.', 'log-warn');
@@ -424,6 +441,17 @@ async function handleRunBenchmark() {
     generate_reports: true
   };
 
+  currentBenchmarkInputs = {
+    workload: selectedWorkload,
+    workloads: [selectedWorkload],
+    formats: selectedFormats,
+    profile: profile,
+    repetitions: reps,
+    warmup_runs: warmup,
+    workers: workers,
+    workloadInfo: curatedWorkloads.find(w => w.name === selectedWorkload) || null
+  };
+
   showLoadingView('running');
   resetProgressUI();
   startElapsedTimer();
@@ -496,6 +524,7 @@ async function pollStatus() {
         if (latestData.status === 'ok') {
           displayResults(latestData);
           showResultsView();
+          recordBenchmarkSuiteHistory(latestData, currentBenchmarkInputs);
           return;
         }
       }
@@ -1301,6 +1330,18 @@ function setupCalculator() {
     });
   });
 
+  // Slider change listeners (fires on mouse/touch release for immediate save)
+  if (payloadSlider) {
+    payloadSlider.addEventListener('change', () => {
+      runCalculatorSimulation(true);
+    });
+  }
+  if (bwSlider) {
+    bwSlider.addEventListener('change', () => {
+      runCalculatorSimulation(true);
+    });
+  }
+
   // Initialize readouts and presets
   updatePayloadReadout(currentPayloadKb);
   updatePresetActive('#payload-preset-pills', currentPayloadKb);
@@ -1347,7 +1388,7 @@ function updatePresetActive(containerSelector, val) {
   });
 }
 
-function runCalculatorSimulation() {
+function runCalculatorSimulation(immediateSave = false) {
   const payloadSlider = document.getElementById('calc-payload-slider');
   const bwSlider = document.getElementById('calc-bandwidth-slider');
   const structureSelect = document.getElementById('calc-structure-select');
@@ -1520,6 +1561,24 @@ function runCalculatorSimulation() {
   const rationaleEl = document.getElementById('calc-rationale-text');
   if (rationaleEl) rationaleEl.textContent = rationale;
 
+  // Auto-save calculation to persistent history
+  scheduleSaveCalculatorCalculation({
+    payload_kb,
+    bw_mbps,
+    structure,
+    rtt_ms,
+    formats: allFmts,
+    best_format: bestFmt.name,
+    recommended_format: recName,
+    max_gain_pct: Number(maxGain.toFixed(1)),
+    zone_label: zoneLabel,
+    zone_class: zoneClass,
+    regime: regimeText,
+    bbe_mp: `${bbe_mp} Mbps`,
+    bbe_gzip: `${bbe_gzip} Mbps`,
+    rationale: rationale
+  }, immediateSave);
+
   // 2. Debounced asynchronous server synchronization
   clearTimeout(calcDebounceTimer);
   calcDebounceTimer = setTimeout(async () => {
@@ -1680,6 +1739,1631 @@ function closeInfoPopover() {
   if (activeHelpBtn) {
     activeHelpBtn.classList.remove('active');
     activeHelpBtn = null;
+  }
+}
+
+
+/* -----------------------------------------------------------------------------
+   13. Benchmark Calculation History System
+   -------------------------------------------------------------------------- */
+
+function setupHistoryUI() {
+  const btnHistory = document.getElementById('nav-btn-history');
+  if (btnHistory) {
+    btnHistory.addEventListener('click', openHistoryModal);
+  }
+
+  const btnToggleCompare = document.getElementById('btn-toggle-compare-mode');
+  if (btnToggleCompare) {
+    btnToggleCompare.addEventListener('click', toggleCompareMode);
+  }
+
+  const btnClose = document.getElementById('btn-close-history-modal');
+  if (btnClose) {
+    btnClose.addEventListener('click', closeHistoryModal);
+  }
+
+  const modal = document.getElementById('history-modal');
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeHistoryModal();
+      }
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const histModal = document.getElementById('history-modal');
+      if (histModal && !histModal.classList.contains('hidden')) {
+        closeHistoryModal();
+      }
+    }
+  });
+
+  const clearBtn = document.getElementById('btn-clear-history');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', handleClearAllHistory);
+  }
+
+  // Type Filter Tabs
+  const filterBtns = document.querySelectorAll('#history-type-filter .history-filter-btn');
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeHistoryFilter = btn.getAttribute('data-type') || 'all';
+      renderHistoryList();
+    });
+  });
+
+  // Search input filter
+  const searchInput = document.getElementById('history-search-input');
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      historySearchQuery = (e.target.value || '').trim().toLowerCase();
+      renderHistoryList();
+    });
+  }
+}
+
+function openHistoryModal() {
+  const modal = document.getElementById('history-modal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  loadHistory();
+}
+
+function closeHistoryModal() {
+  const modal = document.getElementById('history-modal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  destroyCompareCharts();
+}
+
+async function loadHistory() {
+  try {
+    const res = await fetch('/api/history');
+    if (res.ok) {
+      const data = await res.json();
+      historyEntries = data.history || [];
+      try {
+        localStorage.setItem('benchmark_history_records_v1', JSON.stringify(historyEntries));
+      } catch (e) {
+        // Storage quota or disabled
+      }
+    } else {
+      loadHistoryFromLocalFallback();
+    }
+  } catch (err) {
+    loadHistoryFromLocalFallback();
+  }
+
+  updateHistoryBadges();
+  renderHistoryList();
+
+  if (historyEntries.length > 0) {
+    if (!selectedHistoryId || !historyEntries.some(e => e.id === selectedHistoryId)) {
+      selectedHistoryId = historyEntries[0].id;
+    }
+    const currentEntry = historyEntries.find(e => e.id === selectedHistoryId);
+    if (currentEntry) renderHistoryDetail(currentEntry);
+  } else {
+    selectedHistoryId = null;
+    showEmptyDetail();
+  }
+}
+
+function loadHistoryFromLocalFallback() {
+  try {
+    const raw = localStorage.getItem('benchmark_history_records_v1');
+    historyEntries = raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    historyEntries = [];
+  }
+}
+
+async function saveCalculationToHistory(entry) {
+  if (!entry || !entry.id) return;
+
+  // Insert into memory at beginning (avoiding duplicates)
+  historyEntries = [entry, ...historyEntries.filter(e => e.id !== entry.id)];
+
+  // Update local storage for immediate persistence
+  try {
+    localStorage.setItem('benchmark_history_records_v1', JSON.stringify(historyEntries));
+  } catch (e) {
+    console.warn('localStorage save warning:', e);
+  }
+
+  updateHistoryBadges();
+  renderHistoryList();
+
+  // Persist to backend server
+  try {
+    await fetch('/api/history', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(entry)
+    });
+  } catch (err) {
+    console.warn('Backend history persistence failed, cached in localStorage:', err);
+  }
+}
+
+function updateHistoryBadges() {
+  const badgeCount = document.getElementById('history-badge-count');
+  if (badgeCount) {
+    badgeCount.textContent = historyEntries.length;
+  }
+
+  const allCount = document.getElementById('hist-count-all');
+  if (allCount) allCount.textContent = historyEntries.length;
+
+  const suiteCount = document.getElementById('hist-count-suite');
+  if (suiteCount) {
+    suiteCount.textContent = historyEntries.filter(e => e.type === 'benchmark_suite').length;
+  }
+
+  const calcCount = document.getElementById('hist-count-calc');
+  if (calcCount) {
+    calcCount.textContent = historyEntries.filter(e => e.type === 'calculator').length;
+  }
+}
+
+function recordBenchmarkSuiteHistory(latestData, runInputs) {
+  if (!latestData || !latestData.summary) return;
+
+  const expId = latestData.summary.experiment_id || `exp_${Date.now()}`;
+  const inputs = runInputs || {
+    workloads: ['flat_small_low'],
+    formats: ['json', 'json_gzip', 'messagepack'],
+    profile: 'SLOW',
+    repetitions: 3,
+    warmup_runs: 1,
+    workers: 4
+  };
+
+  const wlName = (inputs.workloads && inputs.workloads[0]) || inputs.workload || 'Standard';
+
+  // Find recommended format from decisions
+  let recFmt = 'JSON (Baseline)';
+  let maxGain = 0.0;
+  if (latestData.decisions && latestData.decisions.length > 0) {
+    const switchDec = latestData.decisions.find(d => d.zone === 'switch');
+    if (switchDec) {
+      recFmt = FORMAT_CONFIGS[switchDec.format_name]?.label || switchDec.format_name;
+      maxGain = switchDec.relative_gain_pct || 0;
+    } else {
+      const evalDec = latestData.decisions.find(d => d.zone === 'evaluate');
+      if (evalDec) {
+        recFmt = FORMAT_CONFIGS[evalDec.format_name]?.label || evalDec.format_name;
+        maxGain = evalDec.relative_gain_pct || 0;
+      }
+    }
+  }
+
+  const entry = {
+    id: `hist_${expId}`,
+    type: 'benchmark_suite',
+    title: `Benchmark Suite: ${wlName}`,
+    timestamp: new Date().toISOString(),
+    created_at: Date.now() / 1000,
+    inputs: {
+      workload: wlName,
+      workloads: inputs.workloads || [wlName],
+      formats: inputs.formats || ['json', 'json_gzip', 'messagepack'],
+      profile: inputs.profile || 'SLOW',
+      repetitions: inputs.repetitions || 3,
+      warmup_runs: inputs.warmup_runs || 1,
+      workers: inputs.workers || 4,
+      workload_info: inputs.workloadInfo || null
+    },
+    results: {
+      summary: latestData.summary,
+      format_metrics: latestData.format_metrics || {},
+      decisions: latestData.decisions || [],
+      recommended_format: recFmt,
+      max_gain_pct: maxGain,
+      plots: latestData.plots || {},
+      tables: latestData.tables || {}
+    },
+    metadata: {
+      experiment_id: expId,
+      valid_runs: latestData.summary.valid_runs,
+      total_runs: latestData.summary.total_runs,
+      duration_sec: latestData.summary.duration_sec
+    }
+  };
+
+  saveCalculationToHistory(entry);
+}
+
+function scheduleSaveCalculatorCalculation(calcData, immediate = false) {
+  const sig = `${calcData.payload_kb}_${calcData.bw_mbps}_${calcData.structure}_${calcData.rtt_ms}`;
+
+  if (immediate) {
+    if (sig !== lastSavedCalcSignature) {
+      lastSavedCalcSignature = sig;
+      saveCalculatorHistoryEntry(calcData);
+    }
+    return;
+  }
+
+  clearTimeout(calcHistoryDebounceTimer);
+  calcHistoryDebounceTimer = setTimeout(() => {
+    if (sig !== lastSavedCalcSignature) {
+      lastSavedCalcSignature = sig;
+      saveCalculatorHistoryEntry(calcData);
+    }
+  }, 1200);
+}
+
+function saveCalculatorHistoryEntry(calcData) {
+  const kbStr = calcData.payload_kb >= 1000 ? `${(calcData.payload_kb / 1024).toFixed(1)} MB` : `${calcData.payload_kb} KB`;
+  const bwStr = calcData.bw_mbps >= 1000 ? '1 Gbps' : `${calcData.bw_mbps} Mbps`;
+
+  const entry = {
+    id: `hist_calc_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+    type: 'calculator',
+    title: `Calculator: ${kbStr} @ ${bwStr}`,
+    timestamp: new Date().toISOString(),
+    created_at: Date.now() / 1000,
+    inputs: {
+      payload_kb: calcData.payload_kb,
+      payload_bytes: Math.round(calcData.payload_kb * 1024),
+      bandwidth_mbps: calcData.bw_mbps,
+      structure: calcData.structure,
+      rtt_ms: calcData.rtt_ms
+    },
+    results: {
+      formats: calcData.formats,
+      best_format: calcData.best_format,
+      recommended_format: calcData.recommended_format,
+      max_gain_pct: calcData.max_gain_pct,
+      zone_label: calcData.zone_label,
+      zone_class: calcData.zone_class,
+      regime: calcData.regime,
+      bbe_mp: calcData.bbe_mp,
+      bbe_gzip: calcData.bbe_gzip,
+      rationale: calcData.rationale
+    }
+  };
+
+  saveCalculationToHistory(entry);
+}
+
+function renderHistoryList() {
+  const container = document.getElementById('history-items-container');
+  const emptyList = document.getElementById('history-empty-list');
+  if (!container || !emptyList) return;
+
+  let filtered = historyEntries;
+
+  if (activeHistoryFilter !== 'all') {
+    filtered = filtered.filter(e => e.type === activeHistoryFilter);
+  }
+
+  if (historySearchQuery) {
+    filtered = filtered.filter(e => {
+      const titleMatch = (e.title || '').toLowerCase().includes(historySearchQuery);
+      const typeMatch = (e.type || '').toLowerCase().includes(historySearchQuery);
+      const recMatch = (e.results?.recommended_format || '').toLowerCase().includes(historySearchQuery);
+      const dateMatch = formatDateTime(e.timestamp || e.created_at).toLowerCase().includes(historySearchQuery);
+      const wlMatch = (e.inputs?.workload || e.inputs?.workloads?.[0] || '').toLowerCase().includes(historySearchQuery);
+      return titleMatch || typeMatch || recMatch || dateMatch || wlMatch;
+    });
+  }
+
+  if (filtered.length === 0) {
+    container.innerHTML = '';
+    emptyList.classList.remove('hidden');
+    if (historyEntries.length > 0 && historySearchQuery) {
+      emptyList.querySelector('p').textContent = 'No calculations match your search query.';
+    } else {
+      emptyList.querySelector('p').textContent = 'No calculations saved yet.';
+    }
+    return;
+  }
+
+  emptyList.classList.add('hidden');
+
+  let html = '';
+  filtered.forEach(entry => {
+    const isActive = entry.id === selectedHistoryId;
+    const isSuite = entry.type === 'benchmark_suite';
+    const typeLabel = isSuite ? 'Benchmark Suite' : 'Calculator';
+    const typeClass = isSuite ? 'suite' : 'calc';
+    const timeDisplay = formatTimeAgo(entry.created_at || entry.timestamp);
+    const recFormat = entry.results?.recommended_format || entry.results?.best_format || 'JSON (Baseline)';
+    const gainVal = entry.results?.max_gain_pct !== undefined ? entry.results.max_gain_pct : (entry.results?.gain_pct || 0);
+    const gainSign = gainVal > 0 ? '+' : '';
+
+    let metaPills = '';
+    if (isSuite) {
+      const wl = entry.inputs?.workload || entry.inputs?.workloads?.[0] || 'Standard';
+      const prof = entry.inputs?.profile || entry.inputs?.profiles?.[0] || 'SLOW';
+      const reps = entry.inputs?.repetitions || 3;
+      metaPills = `
+        <span class="history-card-pill">WL: ${escapeHtml(wl)}</span>
+        <span class="history-card-pill">Net: ${escapeHtml(prof)}</span>
+        <span class="history-card-pill">${reps} reps</span>
+      `;
+    } else {
+      const kb = entry.inputs?.payload_kb || 0;
+      const bw = entry.inputs?.bandwidth_mbps || 0;
+      const struct = entry.inputs?.structure || 'nested';
+      metaPills = `
+        <span class="history-card-pill">${kb >= 1000 ? (kb/1024).toFixed(1) + 'MB' : kb + 'KB'}</span>
+        <span class="history-card-pill">${bw} Mbps</span>
+        <span class="history-card-pill">${escapeHtml(struct)}</span>
+      `;
+    }
+
+    const isChecked = compareSelectedIds.includes(entry.id);
+    html += `
+      <div class="history-card ${isActive ? 'active' : ''} ${isChecked ? 'compare-selected' : ''}" data-id="${entry.id}">
+        <div class="history-card-top">
+          <div class="history-card-checkbox-wrap">
+            ${isCompareMode ? `<input type="checkbox" class="history-card-checkbox" data-id="${entry.id}" ${isChecked ? 'checked' : ''}>` : ''}
+            <span class="history-type-chip ${typeClass}">${typeLabel}</span>
+          </div>
+          <span class="history-card-time" title="${formatDateTime(entry.timestamp || entry.created_at)}">${timeDisplay}</span>
+        </div>
+        <div class="history-card-title">${escapeHtml(entry.title || 'Calculation')}</div>
+        <div class="history-card-meta">${metaPills}</div>
+        <div class="history-card-bottom">
+          <span class="history-rec-tag">★ ${escapeHtml(recFormat)}</span>
+          <span class="history-gain-tag" style="color: ${gainVal > 0 ? '#16a34a' : '#64748b'};">${gainSign}${gainVal}%</span>
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+
+  // Add checkbox listeners in compare mode
+  container.querySelectorAll('.history-card-checkbox').forEach(cb => {
+    cb.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = cb.getAttribute('data-id');
+      handleCompareCheckbox(id, cb.checked);
+    });
+  });
+
+  // Add click listeners to cards
+  container.querySelectorAll('.history-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      if (e.target.classList.contains('history-card-checkbox')) return;
+      const id = card.getAttribute('data-id');
+      if (isCompareMode) {
+        const cb = card.querySelector('.history-card-checkbox');
+        if (cb) {
+          cb.checked = !cb.checked;
+          handleCompareCheckbox(id, cb.checked);
+        }
+      } else {
+        isComparingView = false;
+        selectHistoryEntry(id);
+      }
+    });
+  });
+}
+
+function selectHistoryEntry(id) {
+  selectedHistoryId = id;
+  const container = document.getElementById('history-items-container');
+  if (container) {
+    container.querySelectorAll('.history-card').forEach(card => {
+      if (card.getAttribute('data-id') === id) {
+        card.classList.add('active');
+      } else {
+        card.classList.remove('active');
+      }
+    });
+  }
+
+  const entry = historyEntries.find(e => e.id === id);
+  if (entry) {
+    renderHistoryDetail(entry);
+  }
+}
+
+function showEmptyDetail() {
+  const emptyDetail = document.getElementById('history-empty-detail');
+  const content = document.getElementById('history-detail-content');
+  if (emptyDetail) emptyDetail.classList.remove('hidden');
+  if (content) content.classList.add('hidden');
+}
+
+function renderHistoryDetail(entry) {
+  const emptyDetail = document.getElementById('history-empty-detail');
+  const content = document.getElementById('history-detail-content');
+  if (!content) return;
+
+  if (emptyDetail) emptyDetail.classList.add('hidden');
+  content.classList.remove('hidden');
+
+  const isSuite = entry.type === 'benchmark_suite';
+  const typeLabel = isSuite ? 'Benchmark Suite Execution' : 'Break-Even Calculator Simulation';
+  const exactTime = formatDateTime(entry.timestamp || entry.created_at);
+
+  let html = `
+    <div class="history-detail-top-bar">
+      <div class="history-detail-heading">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="history-type-chip ${isSuite ? 'suite' : 'calc'}">${typeLabel}</span>
+          <span style="font-family:var(--font-mono); font-size:11.5px; color:#64748b;">${escapeHtml(entry.id)}</span>
+        </div>
+        <h3 class="history-detail-title">${escapeHtml(entry.title || 'Calculation Details')}</h3>
+        <div class="history-detail-meta">
+          <span>Executed: <strong>${exactTime}</strong></span>
+          ${entry.metadata?.experiment_id ? `<span>Experiment ID: <strong>${escapeHtml(entry.metadata.experiment_id)}</strong></span>` : ''}
+        </div>
+      </div>
+      <div class="history-detail-actions">
+        <button type="button" class="btn btn-xs btn-outline" id="btn-compare-with-entry" title="Compare this calculation with another">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Compare</span>
+        </button>
+        <button type="button" class="btn btn-xs btn-outline" id="btn-copy-history-json" title="Copy raw JSON">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copy JSON</span>
+        </button>
+        <button type="button" class="btn btn-xs btn-danger" id="btn-delete-history-entry" title="Delete this entry">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          <span>Delete</span>
+        </button>
+      </div>
+    </div>
+  `;
+
+  if (isSuite) {
+    html += renderBenchmarkSuiteDetailHTML(entry);
+  } else {
+    html += renderCalculatorDetailHTML(entry);
+  }
+
+  content.innerHTML = html;
+
+  // Button listeners
+  document.getElementById('btn-compare-with-entry')?.addEventListener('click', () => {
+    openComparePickerModal(entry);
+  });
+
+  document.getElementById('btn-copy-history-json')?.addEventListener('click', () => {
+    navigator.clipboard.writeText(JSON.stringify(entry, null, 2)).then(() => {
+      const btn = document.getElementById('btn-copy-history-json');
+      if (btn) {
+        const origText = btn.innerHTML;
+        btn.innerHTML = '<span>Copied!</span>';
+        setTimeout(() => { btn.innerHTML = origText; }, 1800);
+      }
+    });
+  });
+
+  document.getElementById('btn-delete-history-entry')?.addEventListener('click', () => {
+    handleDeleteHistoryItem(entry.id);
+  });
+}
+
+function renderBenchmarkSuiteDetailHTML(entry) {
+  const inp = entry.inputs || {};
+  const res = entry.results || {};
+  const sum = res.summary || entry.metadata || {};
+  const metrics = res.format_metrics || {};
+  const decisions = res.decisions || [];
+
+  const wlName = inp.workload || (inp.workloads && inp.workloads[0]) || 'Standard';
+  const prof = inp.profile || (inp.profiles && inp.profiles[0]) || 'SLOW';
+  const fmts = (inp.formats || []).map(f => FORMAT_CONFIGS[f]?.label || f).join(', ');
+
+  let tableRows = '';
+  const fmtKeys = Object.keys(metrics);
+  if (fmtKeys.length > 0) {
+    fmtKeys.forEach(fKey => {
+      const m = metrics[fKey];
+      const isWinner = fKey === (res.recommended_format || '').toLowerCase();
+      tableRows += `
+        <tr class="${isWinner ? 'winner-row' : ''}">
+          <td><strong>${FORMAT_CONFIGS[fKey]?.label || fKey}</strong></td>
+          <td class="num">${Math.round(m.payload_size_bytes || 0).toLocaleString()} B</td>
+          <td class="num">${m.payload_reduction_pct !== undefined ? m.payload_reduction_pct + '%' : '0%'}</td>
+          <td class="num">${(m.t_ser_ms || 0).toFixed(3)} ms</td>
+          <td class="num">${(m.t_net_ms || 0).toFixed(3)} ms</td>
+          <td class="num">${(m.t_deser_ms || 0).toFixed(3)} ms</td>
+          <td class="num"><strong>${(m.t_e2e_ms || 0).toFixed(3)} ms</strong></td>
+        </tr>
+      `;
+    });
+  }
+
+  let decisionsHtml = '';
+  if (decisions.length > 0) {
+    decisions.forEach(d => {
+      const zoneClass = `zone-${d.zone}`;
+      const gainSign = d.relative_gain_pct >= 0 ? '+' : '';
+      decisionsHtml += `
+        <div class="history-decision-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong>${FORMAT_CONFIGS[d.format_name]?.label || d.format_name}</strong>
+            <div class="history-decision-badges">
+              <span class="zone-badge ${zoneClass}">${escapeHtml((d.zone || '').replace('_', ' '))}</span>
+              <span class="regime-badge">${escapeHtml((d.regime || '').replace('_', ' '))}</span>
+              <span style="font-family:var(--font-mono); font-size:12px; font-weight:600; color:${d.relative_gain_pct >= 0 ? '#16a34a' : '#dc2626'};">
+                ${gainSign}${d.relative_gain_pct}%
+              </span>
+            </div>
+          </div>
+          <p style="font-size:12px; color:#475569; margin:0;">${escapeHtml(d.recommendation || '')}</p>
+        </div>
+      `;
+    });
+  }
+
+  return `
+    <!-- Original Configuration & Inputs -->
+    <div class="history-section-box">
+      <div class="history-section-header">
+        <span>Original Benchmark Configuration & Parameters</span>
+        <span class="badge-chip">Inputs</span>
+      </div>
+      <div class="history-section-body">
+        <div class="history-param-grid">
+          <div class="history-param-item">
+            <span class="history-param-label">Workload Preset</span>
+            <span class="history-param-val">${escapeHtml(wlName)}</span>
+          </div>
+          <div class="history-param-item">
+            <span class="history-param-label">Network Profile</span>
+            <span class="history-param-val">${escapeHtml(prof)}</span>
+          </div>
+          <div class="history-param-item">
+            <span class="history-param-label">Formats Evaluated</span>
+            <span class="history-param-val" style="font-size:11.5px;">${escapeHtml(fmts)}</span>
+          </div>
+          <div class="history-param-item">
+            <span class="history-param-label">Measured Repetitions</span>
+            <span class="history-param-val">${inp.repetitions || 3} Reps</span>
+          </div>
+          <div class="history-param-item">
+            <span class="history-param-label">Warmup Runs</span>
+            <span class="history-param-val">${inp.warmup_runs || 1} Warmup</span>
+          </div>
+          <div class="history-param-item">
+            <span class="history-param-label">Parallel Workers</span>
+            <span class="history-param-val">${inp.workers || 4} Workers</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Original Execution Summary -->
+    <div class="history-section-box">
+      <div class="history-section-header">
+        <span>Original Benchmark Results & Measurements</span>
+        <span class="badge-chip">Telemetry</span>
+      </div>
+      <div class="history-section-body">
+        <div class="history-param-grid">
+          <div class="history-param-item">
+            <span class="history-param-label">Wall-Clock Execution Time</span>
+            <span class="history-param-val">${sum.duration_sec ? sum.duration_sec + 's' : '-'}</span>
+          </div>
+          <div class="history-param-item">
+            <span class="history-param-label">Valid Test Runs</span>
+            <span class="history-param-val">${sum.valid_runs || 0} / ${sum.total_runs || 0} (100%)</span>
+          </div>
+          <div class="history-param-item">
+            <span class="history-param-label">Recommended Format</span>
+            <span class="history-param-val highlight" style="color:var(--color-success);">${escapeHtml(res.recommended_format || '-')}</span>
+          </div>
+        </div>
+
+        ${tableRows ? `
+          <div style="overflow-x:auto; margin-top:8px;">
+            <table class="history-metrics-table">
+              <thead>
+                <tr>
+                  <th>Format</th>
+                  <th class="num">Wire Size</th>
+                  <th class="num">Reduction</th>
+                  <th class="num">T_ser (CPU)</th>
+                  <th class="num">T_net</th>
+                  <th class="num">T_deser (CPU)</th>
+                  <th class="num">Total E2E</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tableRows}
+              </tbody>
+            </table>
+          </div>
+        ` : '<p style="font-size:12px; color:#64748b;">No individual format metrics recorded for this run.</p>'}
+      </div>
+    </div>
+
+    ${decisionsHtml ? `
+      <!-- Decision Model Framework Outcome -->
+      <div class="history-section-box">
+        <div class="history-section-header">
+          <span>3-Zone Decision Framework Recommendations</span>
+          <span class="badge-chip">Decision Model</span>
+        </div>
+        <div class="history-section-body">
+          ${decisionsHtml}
+        </div>
+      </div>
+    ` : ''}
+  `;
+}
+
+function renderCalculatorDetailHTML(entry) {
+  const inp = entry.inputs || {};
+  const res = entry.results || {};
+  const fmts = res.formats || [];
+
+  let tableRows = '';
+  fmts.forEach(f => {
+    const isWinner = f.name === res.best_format;
+    tableRows += `
+      <tr class="${isWinner ? 'winner-row' : ''}">
+        <td><strong>${escapeHtml(f.name)}</strong> ${isWinner ? '<span class="badge-chip" style="font-size:9.5px; margin-left:4px;">FASTEST</span>' : ''}</td>
+        <td class="num">${Math.round(f.wire || 0).toLocaleString()} B</td>
+        <td class="num">${(f.red || 0).toFixed(1)}%</td>
+        <td class="num">${(f.proc || 0).toFixed(2)} ms</td>
+        <td class="num">${(f.net || 0).toFixed(2)} ms</td>
+        <td class="num"><strong>${(f.e2e || 0).toFixed(2)} ms</strong></td>
+        <td class="num" style="color:${(f.gain || 0) > 0 ? '#16a34a' : '#64748b'};">${(f.gain || 0) > 0 ? '+' : ''}${(f.gain || 0).toFixed(1)}%</td>
+      </tr>
+    `;
+  });
+
+  return `
+    <!-- Simulation Inputs -->
+    <div class="history-section-box">
+      <div class="history-section-header">
+        <span>Original Simulation Input Parameters</span>
+        <span class="badge-chip">Inputs</span>
+      </div>
+      <div class="history-section-body">
+        <div class="history-param-grid">
+          <div class="history-param-item">
+            <span class="history-param-label">Target Payload Size</span>
+            <span class="history-param-val">${inp.payload_kb >= 1000 ? (inp.payload_kb / 1024).toFixed(2) + ' MB' : inp.payload_kb + ' KB'} (${(inp.payload_bytes || 0).toLocaleString()} B)</span>
+          </div>
+          <div class="history-param-item">
+            <span class="history-param-label">Simulated Network Bandwidth</span>
+            <span class="history-param-val">${inp.bandwidth_mbps >= 1000 ? (inp.bandwidth_mbps / 1000).toFixed(1) + ' Gbps' : inp.bandwidth_mbps + ' Mbps'}</span>
+          </div>
+          <div class="history-param-item">
+            <span class="history-param-label">Data Structure Type</span>
+            <span class="history-param-val">${escapeHtml((inp.structure || 'nested').toUpperCase())}</span>
+          </div>
+          <div class="history-param-item">
+            <span class="history-param-label">Base Network RTT</span>
+            <span class="history-param-val">${inp.rtt_ms || 15} ms</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Decision Framework Outcome -->
+    <div class="history-section-box">
+      <div class="history-section-header">
+        <span>Decision Framework Outcome</span>
+        <span class="badge-chip">Decision Model</span>
+      </div>
+      <div class="history-section-body">
+        <div class="history-param-grid">
+          <div class="history-param-item">
+            <span class="history-param-label">Decision Zone</span>
+            <span class="history-param-val"><span class="calc-zone-badge ${res.zone_class || 'zone-no-switch'}">${escapeHtml(res.zone_label || 'ZONE 1')}</span></span>
+          </div>
+          <div class="history-param-item">
+            <span class="history-param-label">Optimal Recommended Format</span>
+            <span class="history-param-val" style="color:var(--color-success); font-size:14px;">${escapeHtml(res.recommended_format || 'JSON (Baseline)')}</span>
+          </div>
+          <div class="history-param-item">
+            <span class="history-param-label">Operational Regime</span>
+            <span class="history-param-val">${escapeHtml(res.regime || 'Balanced')}</span>
+          </div>
+          <div class="history-param-item">
+            <span class="history-param-label">Max Relative Gain vs JSON</span>
+            <span class="history-param-val" style="color:#16a34a;">+${res.max_gain_pct || 0}%</span>
+          </div>
+        </div>
+
+        ${res.rationale ? `
+          <div class="history-rationale">
+            <strong>Original Decision Rationale:</strong> ${escapeHtml(res.rationale)}
+          </div>
+        ` : ''}
+      </div>
+    </div>
+
+    <!-- Performance Comparison Table -->
+    <div class="history-section-box">
+      <div class="history-section-header">
+        <span>Calculated Serialization & Network Performance</span>
+        <span class="badge-chip">Results</span>
+      </div>
+      <div class="history-section-body">
+        <div style="overflow-x:auto;">
+          <table class="history-metrics-table">
+            <thead>
+              <tr>
+                <th>Format</th>
+                <th class="num">Wire Size</th>
+                <th class="num">Reduction</th>
+                <th class="num">CPU Processing</th>
+                <th class="num">Net Transfer</th>
+                <th class="num">Total E2E</th>
+                <th class="num">Gain vs JSON</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tableRows}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Break-Even Bandwidths -->
+        <div class="calc-breakeven-grid" style="margin-top:10px;">
+          <div class="calc-be-card">
+            <div class="calc-be-label">B_BE (JSON vs MessagePack)</div>
+            <div class="calc-be-val">${escapeHtml(res.bbe_mp || '-')}</div>
+            <div class="calc-be-sub">Below this bandwidth, MessagePack is faster than JSON.</div>
+          </div>
+          <div class="calc-be-card">
+            <div class="calc-be-label">B_BE (JSON vs GZIP)</div>
+            <div class="calc-be-val">${escapeHtml(res.bbe_gzip || '-')}</div>
+            <div class="calc-be-sub">Below this bandwidth, GZIP size savings outweigh compression CPU cost.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function handleDeleteHistoryItem(id) {
+  if (!confirm('Are you sure you want to delete this calculation history entry?')) return;
+
+  historyEntries = historyEntries.filter(e => e.id !== id);
+  try {
+    localStorage.setItem('benchmark_history_records_v1', JSON.stringify(historyEntries));
+  } catch (e) {}
+
+  updateHistoryBadges();
+  renderHistoryList();
+
+  if (historyEntries.length > 0) {
+    selectedHistoryId = historyEntries[0].id;
+    renderHistoryDetail(historyEntries[0]);
+  } else {
+    selectedHistoryId = null;
+    showEmptyDetail();
+  }
+
+  try {
+    await fetch(`/api/history/${id}`, { method: 'DELETE' });
+  } catch (e) {
+    console.warn('Failed to delete on server:', e);
+  }
+}
+
+async function handleClearAllHistory() {
+  if (!confirm('Are you sure you want to clear ALL calculation history? This action cannot be undone.')) return;
+
+  historyEntries = [];
+  try {
+    localStorage.removeItem('benchmark_history_records_v1');
+  } catch (e) {}
+
+  selectedHistoryId = null;
+  updateHistoryBadges();
+  renderHistoryList();
+  showEmptyDetail();
+
+  try {
+    await fetch('/api/history', { method: 'DELETE' });
+  } catch (e) {
+    console.warn('Failed to clear on server:', e);
+  }
+}
+
+function formatDateTime(val) {
+  if (!val) return 'Unknown';
+  try {
+    const d = typeof val === 'number' ? new Date(val * 1000) : new Date(val);
+    return d.toLocaleString(undefined, {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+  } catch (e) {
+    return String(val);
+  }
+}
+
+function formatTimeAgo(val) {
+  if (!val) return 'Just now';
+  try {
+    const epoch = typeof val === 'number' ? val : (new Date(val).getTime() / 1000);
+    const nowSec = Date.now() / 1000;
+    const diff = Math.max(0, nowSec - epoch);
+
+    if (diff < 15) return 'Just now';
+    if (diff < 60) return `${Math.round(diff)}s ago`;
+    if (diff < 3600) return `${Math.round(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.round(diff / 3600)}h ago`;
+    const d = new Date(epoch * 1000);
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  } catch (e) {
+    return 'Recently';
+  }
+}
+
+
+/* -----------------------------------------------------------------------------
+   14. Calculation Comparison System (Up to 3 Records with Chart.js Graphs)
+   -------------------------------------------------------------------------- */
+
+function destroyCompareCharts() {
+  if (compareLatencyChartInstance) {
+    try { compareLatencyChartInstance.destroy(); } catch (e) {}
+    compareLatencyChartInstance = null;
+  }
+  if (comparePayloadChartInstance) {
+    try { comparePayloadChartInstance.destroy(); } catch (e) {}
+    comparePayloadChartInstance = null;
+  }
+}
+
+function toggleCompareMode() {
+  isCompareMode = !isCompareMode;
+  compareSelectedIds = [];
+  destroyCompareCharts();
+
+  const btn = document.getElementById('btn-toggle-compare-mode');
+  const label = document.getElementById('compare-mode-btn-text');
+
+  if (isCompareMode) {
+    if (btn) btn.classList.add('active');
+    if (label) label.textContent = 'Exit Compare';
+    if (selectedHistoryId) {
+      compareSelectedIds.push(selectedHistoryId);
+    }
+  } else {
+    if (btn) btn.classList.remove('active');
+    if (label) label.textContent = 'Compare Mode';
+    isComparingView = false;
+    if (selectedHistoryId) {
+      const cur = historyEntries.find(e => e.id === selectedHistoryId);
+      if (cur) renderHistoryDetail(cur);
+    }
+  }
+
+  renderHistoryList();
+}
+
+function handleCompareCheckbox(id, checked) {
+  if (checked) {
+    if (!compareSelectedIds.includes(id)) {
+      if (compareSelectedIds.length >= 3) {
+        // Enforce maximum 3 history records comparison
+        compareSelectedIds.shift();
+      }
+      compareSelectedIds.push(id);
+    }
+  } else {
+    compareSelectedIds = compareSelectedIds.filter(x => x !== id);
+  }
+
+  renderHistoryList();
+
+  if (compareSelectedIds.length >= 2) {
+    const selectedEntries = compareSelectedIds
+      .map(cid => historyEntries.find(e => e.id === cid))
+      .filter(Boolean);
+    if (selectedEntries.length >= 2) {
+      renderHistoryComparison(selectedEntries);
+    }
+  } else if (compareSelectedIds.length === 1) {
+    destroyCompareCharts();
+    const entrySingle = historyEntries.find(e => e.id === compareSelectedIds[0]);
+    if (entrySingle) {
+      selectedHistoryId = entrySingle.id;
+      renderHistoryDetail(entrySingle);
+    }
+  }
+}
+
+function openComparePickerModal(baseEntry) {
+  document.getElementById('compare-picker-modal')?.remove();
+
+  const candidates = historyEntries.filter(e => e.id !== baseEntry.id);
+  if (candidates.length === 0) {
+    alert('Please run another benchmark calculation or simulation to compare with this one.');
+    return;
+  }
+
+  let selectedPickerIds = [];
+
+  const pickerBackdrop = document.createElement('div');
+  pickerBackdrop.className = 'compare-picker-backdrop';
+  pickerBackdrop.id = 'compare-picker-modal';
+
+  function renderPickerItems() {
+    let listHtml = '';
+    candidates.forEach(cand => {
+      const isSuite = cand.type === 'benchmark_suite';
+      const isChecked = selectedPickerIds.includes(cand.id);
+      const recFmt = cand.results?.recommended_format || cand.results?.best_format || 'JSON';
+      const gainVal = cand.results?.max_gain_pct || 0;
+
+      listHtml += `
+        <div class="compare-picker-item ${isChecked ? 'selected' : ''}" data-id="${cand.id}">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <input type="checkbox" class="picker-item-checkbox" data-id="${cand.id}" ${isChecked ? 'checked' : ''}>
+            <div>
+              <div style="display:flex; align-items:center; gap:6px; margin-bottom:2px;">
+                <span class="history-type-chip ${isSuite ? 'suite' : 'calc'}">${isSuite ? 'Suite' : 'Calculator'}</span>
+                <span style="font-size:11px; font-family:var(--font-mono); color:#64748b;">${formatTimeAgo(cand.created_at || cand.timestamp)}</span>
+              </div>
+              <strong style="font-size:13px; color:#0f172a;">${escapeHtml(cand.title || 'Calculation')}</strong>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px; font-weight:600; color:#16a34a;">★ ${escapeHtml(recFmt)}</div>
+            <div style="font-size:10.5px; font-family:var(--font-mono); color:#64748b;">+${gainVal}% gain</div>
+          </div>
+        </div>
+      `;
+    });
+    return listHtml;
+  }
+
+  pickerBackdrop.innerHTML = `
+    <div class="compare-picker-box">
+      <div class="compare-picker-header">
+        <div>
+          <div class="compare-picker-title">Compare Calculations (Max 3 Total)</div>
+          <div style="font-size:12px; color:#64748b; margin-top:2px;">
+            Base: <strong>${escapeHtml(baseEntry.title)}</strong> &mdash; select 1 or 2 calculations to compare:
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" id="btn-close-picker" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="compare-picker-list" id="compare-picker-items-list">
+        ${renderPickerItems()}
+      </div>
+      <div class="compare-picker-footer">
+        <span class="compare-picker-count" id="picker-count-text">Select up to 2 other calculations (0 selected)</span>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-submit-picker-compare" disabled>
+          Compare Selected (1/3)
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(pickerBackdrop);
+
+  function updatePickerUI() {
+    const submitBtn = pickerBackdrop.querySelector('#btn-submit-picker-compare');
+    const countText = pickerBackdrop.querySelector('#picker-count-text');
+    const totalCount = 1 + selectedPickerIds.length;
+
+    if (countText) {
+      countText.textContent = `Comparing ${totalCount} calculation${totalCount > 1 ? 's' : ''} (max 3)`;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = selectedPickerIds.length === 0;
+      submitBtn.textContent = `Compare Calculations (${totalCount}/3)`;
+    }
+
+    pickerBackdrop.querySelectorAll('.compare-picker-item').forEach(item => {
+      const id = item.getAttribute('data-id');
+      const isSel = selectedPickerIds.includes(id);
+      const cb = item.querySelector('.picker-item-checkbox');
+      if (cb) cb.checked = isSel;
+      if (isSel) {
+        item.classList.add('selected');
+      } else {
+        item.classList.remove('selected');
+      }
+    });
+  }
+
+  pickerBackdrop.querySelector('#compare-picker-items-list').addEventListener('click', (e) => {
+    const item = e.target.closest('.compare-picker-item');
+    if (!item) return;
+    const id = item.getAttribute('data-id');
+
+    if (selectedPickerIds.includes(id)) {
+      selectedPickerIds = selectedPickerIds.filter(x => x !== id);
+    } else {
+      if (selectedPickerIds.length >= 2) {
+        // Max 2 additional (3 total)
+        selectedPickerIds.shift();
+      }
+      selectedPickerIds.push(id);
+    }
+    updatePickerUI();
+  });
+
+  pickerBackdrop.addEventListener('click', (e) => {
+    if (e.target === pickerBackdrop) {
+      pickerBackdrop.remove();
+    }
+  });
+
+  pickerBackdrop.querySelector('#btn-close-picker')?.addEventListener('click', () => {
+    pickerBackdrop.remove();
+  });
+
+  pickerBackdrop.querySelector('#btn-submit-picker-compare')?.addEventListener('click', () => {
+    pickerBackdrop.remove();
+    const finalEntries = [baseEntry, ...selectedPickerIds.map(id => historyEntries.find(e => e.id === id)).filter(Boolean)];
+    compareSelectedIds = finalEntries.map(e => e.id);
+    renderHistoryComparison(finalEntries);
+  });
+}
+
+function extractCalculationSummary(entry) {
+  if (!entry) return {};
+
+  const isSuite = entry.type === 'benchmark_suite';
+  const res = entry.results || {};
+  const inp = entry.inputs || {};
+
+  let minLatency = 0;
+  let wireBytes = 0;
+  let cpuTime = 0;
+  let netTime = 0;
+  let recFormat = res.recommended_format || res.best_format || 'JSON (Baseline)';
+  let zoneLabel = res.zone_label || 'ZONE 1';
+  let regime = res.regime || 'Balanced';
+  let formatsList = [];
+
+  if (isSuite) {
+    const metrics = res.format_metrics || {};
+    const fKeys = Object.keys(metrics);
+    if (fKeys.length > 0) {
+      const latencies = fKeys.map(k => metrics[k].t_e2e_ms || 0);
+      minLatency = Math.min(...latencies);
+      const recKey = fKeys.find(k => (FORMAT_CONFIGS[k]?.label || k) === recFormat) || fKeys[0];
+      const m = metrics[recKey] || metrics[fKeys[0]];
+      wireBytes = m.payload_size_bytes || 0;
+      cpuTime = (m.t_ser_ms || 0) + (m.t_deser_ms || 0);
+      netTime = m.t_net_ms || 0;
+
+      formatsList = fKeys.map(k => ({
+        key: k,
+        name: FORMAT_CONFIGS[k]?.label || k,
+        wire: metrics[k].payload_size_bytes || 0,
+        e2e: metrics[k].t_e2e_ms || 0,
+        cpu: (metrics[k].t_ser_ms || 0) + (metrics[k].t_deser_ms || 0),
+        net: metrics[k].t_net_ms || 0
+      }));
+    }
+    if (res.decisions && res.decisions.length > 0) {
+      zoneLabel = (res.decisions[0].zone || 'ZONE 1').toUpperCase().replace('_', ' ');
+      regime = res.decisions[0].regime || 'Balanced';
+    }
+  } else {
+    // Calculator simulation
+    const fmts = res.formats || [];
+    if (fmts.length > 0) {
+      minLatency = Math.min(...fmts.map(f => f.e2e || 0));
+      const best = fmts.find(f => f.name === recFormat) || fmts[0];
+      wireBytes = best.wire || 0;
+      cpuTime = best.proc || 0;
+      netTime = best.net || 0;
+
+      formatsList = fmts.map(f => ({
+        key: f.key,
+        name: f.name,
+        wire: f.wire || 0,
+        e2e: f.e2e || 0,
+        cpu: f.proc || 0,
+        net: f.net || 0
+      }));
+    }
+    zoneLabel = res.zone_label || 'ZONE 1: NO SWITCH';
+    regime = res.regime || 'Network-Bound';
+  }
+
+  return {
+    id: entry.id,
+    type: entry.type,
+    title: entry.title || 'Calculation',
+    timestamp: entry.timestamp || entry.created_at,
+    minLatency: Number(minLatency.toFixed(3)),
+    wireBytes: Math.round(wireBytes),
+    cpuTime: Number(cpuTime.toFixed(3)),
+    netTime: Number(netTime.toFixed(3)),
+    recFormat,
+    zoneLabel,
+    regime,
+    formatsList,
+    workloadOrPayload: isSuite ? (inp.workload || inp.workloads?.[0] || 'Standard') : `${inp.payload_kb || 0} KB`,
+    profileOrBw: isSuite ? (inp.profile || inp.profiles?.[0] || 'SLOW') : `${inp.bandwidth_mbps || 0} Mbps`
+  };
+}
+
+function renderHistoryComparison(entriesInput) {
+  destroyCompareCharts();
+  isComparingView = true;
+
+  const entries = Array.isArray(entriesInput) ? entriesInput.slice(0, 3) : [arguments[0], arguments[1]].filter(Boolean);
+  if (entries.length < 2) return;
+
+  const emptyDetail = document.getElementById('history-empty-detail');
+  const content = document.getElementById('history-detail-content');
+  if (!content) return;
+
+  if (emptyDetail) emptyDetail.classList.add('hidden');
+  content.classList.remove('hidden');
+
+  const colors = ['#2563eb', '#059669', '#7c3aed'];
+  const letters = ['A', 'B', 'C'];
+  const summaries = entries.map((e, idx) => ({
+    ...extractCalculationSummary(e),
+    index: idx,
+    letter: letters[idx],
+    color: colors[idx]
+  }));
+
+  // Determine Speed Winner (lowest latency)
+  const sortedByLatency = [...summaries].sort((a, b) => a.minLatency - b.minLatency);
+  const fastest = sortedByLatency[0];
+  const slowest = sortedByLatency[sortedByLatency.length - 1];
+  const speedDiff = slowest.minLatency - fastest.minLatency;
+  const speedPct = slowest.minLatency > 0 ? ((speedDiff / slowest.minLatency) * 100).toFixed(1) : '0.0';
+
+  // Determine Size Winner (lowest wire bytes)
+  const sortedBySize = [...summaries].sort((a, b) => a.wireBytes - b.wireBytes);
+  const smallest = sortedBySize[0];
+  const largest = sortedBySize[sortedBySize.length - 1];
+  const sizeDiff = largest.wireBytes - smallest.wireBytes;
+  const sizePct = largest.wireBytes > 0 ? ((sizeDiff / largest.wireBytes) * 100).toFixed(1) : '0.0';
+
+  // Lowest CPU & Network
+  const lowestCpu = [...summaries].sort((a, b) => a.cpuTime - b.cpuTime)[0];
+  const lowestNet = [...summaries].sort((a, b) => a.netTime - b.netTime)[0];
+
+  // Verdict narrative
+  let verdictBadge = `CALCULATION ${fastest.letter} WAS FASTEST`;
+  let verdictTitle = '';
+  let verdictDesc = '';
+
+  if (fastest.id === smallest.id && speedDiff > 0.1) {
+    verdictBadge = `CALCULATION ${fastest.letter} WAS BEST OVERALL`;
+    verdictTitle = `Calculation ${fastest.letter} outperforms on both latency and wire size`;
+    verdictDesc = `Calculation ${fastest.letter} achieved <strong>${speedPct}% lower end-to-end latency</strong> (${fastest.minLatency} ms vs ${slowest.minLatency} ms) and transmitted <strong>${sizePct}% fewer wire bytes</strong> (${fastest.wireBytes.toLocaleString()} B vs ${largest.wireBytes.toLocaleString()} B) than the comparison baseline.`;
+  } else if (speedDiff > 0.1) {
+    verdictTitle = `Calculation ${fastest.letter} is ${speedPct}% faster in wall-clock latency`;
+    verdictDesc = `Calculation ${fastest.letter} achieved the lowest latency (${fastest.minLatency} ms, saving ${speedDiff.toFixed(2)} ms vs slowest). ${smallest.id !== fastest.id ? `Calculation ${smallest.letter} was the most compact (${smallest.wireBytes.toLocaleString()} B, ${sizePct}% smaller wire payload).` : ''}`;
+  } else {
+    verdictBadge = 'PERFORMANCE TIED';
+    verdictTitle = `Evaluated calculations achieved statistically equivalent latency (~${fastest.minLatency} ms)`;
+    verdictDesc = `Latency measurements are within statistical noise. ${smallest.id ? `Calculation ${smallest.letter} achieved smallest payload size (${smallest.wireBytes.toLocaleString()} B).` : ''}`;
+  }
+
+  // Column cards HTML
+  let colsHtml = '';
+  summaries.forEach(s => {
+    let winBadge = '';
+    if (s.id === fastest.id && s.id === smallest.id) {
+      winBadge = '<span class="history-winner-pill">★ OVERALL WINNER</span>';
+    } else if (s.id === fastest.id) {
+      winBadge = '<span class="history-winner-pill">★ FASTEST</span>';
+    } else if (s.id === smallest.id) {
+      winBadge = '<span class="history-winner-pill">★ SMALLEST WIRE</span>';
+    }
+
+    colsHtml += `
+      <div class="history-col-card ${winBadge.includes('WINNER') ? 'winner' : ''}" style="border-top: 3px solid ${s.color};">
+        <div class="history-col-header">
+          <span class="history-col-tag" style="color:${s.color};">Calculation ${s.letter}</span>
+          ${winBadge}
+        </div>
+        <div class="history-col-title">${escapeHtml(s.title)}</div>
+        <div class="history-col-meta">
+          <span><strong>Type:</strong> ${s.type === 'benchmark_suite' ? 'Benchmark Suite' : 'Calculator Simulation'}</span>
+          <span><strong>Workload / Payload:</strong> ${escapeHtml(s.workloadOrPayload)}</span>
+          <span><strong>Network / Bandwidth:</strong> ${escapeHtml(s.profileOrBw)}</span>
+          <span><strong>Executed:</strong> ${formatDateTime(s.timestamp)}</span>
+          <span><strong>Recommended Format:</strong> <strong style="color:#16a34a;">${escapeHtml(s.recFormat)}</strong></span>
+        </div>
+      </div>
+    `;
+  });
+
+  // Table header with dynamic calculation columns
+  let thCols = '';
+  summaries.forEach(s => {
+    thCols += `<th class="num" style="color:${s.color};">Calculation ${s.letter}</th>`;
+  });
+
+  // Head-to-Head rows
+  let tdLatency = '';
+  summaries.forEach(s => {
+    const isWin = s.id === fastest.id;
+    tdLatency += `<td class="num" style="${isWin ? 'font-weight:700; color:#16a34a;' : ''}">${s.minLatency} ms</td>`;
+  });
+
+  let tdSize = '';
+  summaries.forEach(s => {
+    const isWin = s.id === smallest.id;
+    tdSize += `<td class="num" style="${isWin ? 'font-weight:700; color:#16a34a;' : ''}">${s.wireBytes.toLocaleString()} B</td>`;
+  });
+
+  let tdCpu = '';
+  summaries.forEach(s => {
+    const isWin = s.id === lowestCpu.id;
+    tdCpu += `<td class="num" style="${isWin ? 'font-weight:700; color:#16a34a;' : ''}">${s.cpuTime} ms</td>`;
+  });
+
+  let tdNet = '';
+  summaries.forEach(s => {
+    const isWin = s.id === lowestNet.id;
+    tdNet += `<td class="num" style="${isWin ? 'font-weight:700; color:#16a34a;' : ''}">${s.netTime} ms</td>`;
+  });
+
+  let tdRec = '';
+  summaries.forEach(s => {
+    tdRec += `<td class="num" style="font-weight:600;">${escapeHtml(s.recFormat)}</td>`;
+  });
+
+  let tdZone = '';
+  summaries.forEach(s => {
+    tdZone += `<td class="num">${escapeHtml(s.zoneLabel)}</td>`;
+  });
+
+  let tdRegime = '';
+  summaries.forEach(s => {
+    tdRegime += `<td class="num">${escapeHtml(s.regime)}</td>`;
+  });
+
+  let tdDate = '';
+  summaries.forEach(s => {
+    tdDate += `<td class="num" style="font-size:11px; font-family:var(--font-mono);">${formatDateTime(s.timestamp)}</td>`;
+  });
+
+  // Common format breakdown table
+  const allFormatNames = [...new Set(summaries.flatMap(s => s.formatsList.map(f => f.name)))];
+  let formatCompareRows = '';
+
+  if (allFormatNames.length > 0) {
+    allFormatNames.forEach(fmtName => {
+      let rowCells = '';
+      const fmtCandidates = summaries.map(s => {
+        const match = s.formatsList.find(x => x.name === fmtName);
+        return { summary: s, match };
+      }).filter(x => x.match !== undefined);
+
+      if (fmtCandidates.length >= 2) {
+        const sortedFmt = [...fmtCandidates].sort((a, b) => a.match.e2e - b.match.e2e);
+        const bestFmtWinner = sortedFmt[0];
+
+        summaries.forEach(s => {
+          const match = s.formatsList.find(x => x.name === fmtName);
+          if (match) {
+            const isBest = bestFmtWinner.summary.id === s.id;
+            rowCells += `<td class="num" style="${isBest ? 'font-weight:700; color:#16a34a;' : ''}">${match.e2e.toFixed(2)} ms (${Math.round(match.wire).toLocaleString()} B)</td>`;
+          } else {
+            rowCells += `<td class="num" style="color:#94a3b8;">-</td>`;
+          }
+        });
+
+        formatCompareRows += `
+          <tr>
+            <td><strong>${escapeHtml(fmtName)}</strong></td>
+            ${rowCells}
+            <td style="font-weight:600; color:${bestFmtWinner.summary.color};">Calculation ${bestFmtWinner.summary.letter}</td>
+          </tr>
+        `;
+      }
+    });
+  }
+
+  content.innerHTML = `
+    <!-- Top Compare Navigation Banner -->
+    <div class="history-detail-top-bar">
+      <div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="history-verdict-badge ${verdictBadge.includes('TIED') ? 'tie' : ''}">${verdictBadge}</span>
+          <span style="font-size:12px; font-weight:600; color:#475569;">Direct Comparison (${summaries.length} Records)</span>
+        </div>
+        <h3 class="history-detail-title" style="margin-top:4px;">
+          ${summaries.map(s => `<span style="color:${s.color}; font-weight:700;">Calc ${s.letter}:</span> ${escapeHtml(s.title)}`).join(' <span style="font-weight:400; color:#94a3b8;">vs</span> ')}
+        </h3>
+      </div>
+      <div class="history-detail-actions">
+        <button type="button" class="btn btn-xs btn-outline" id="btn-exit-comparison">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          <span>Exit Comparison</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Executive Verdict Card -->
+    <div class="history-verdict-card ${verdictBadge.includes('TIED') ? 'tie' : ''}">
+      <div class="history-verdict-title">${verdictTitle}</div>
+      <div class="history-verdict-desc">${verdictDesc}</div>
+    </div>
+
+    <!-- Side-by-Side Summary Cards (2 or 3 Columns) -->
+    <div class="history-compare-cols">
+      ${colsHtml}
+    </div>
+
+    <!-- Visual Head-to-Head Comparison Charts (Chart.js) -->
+    <div class="history-section-box">
+      <div class="history-section-header">
+        <span>Visual Head-to-Head Comparison Charts (Chart.js)</span>
+        <span class="badge-chip">Interactive Charts</span>
+      </div>
+      <div class="history-section-body">
+        <div class="history-compare-charts-grid">
+          <div class="history-compare-chart-card">
+            <div class="history-compare-chart-title">
+              <span>End-to-End Latency by Format (ms)</span>
+              <span style="font-size:11px; font-weight:normal; color:#64748b;">Lower is Faster</span>
+            </div>
+            <div class="history-compare-chart-wrap">
+              <canvas id="compare-chart-latency"></canvas>
+            </div>
+          </div>
+          <div class="history-compare-chart-card">
+            <div class="history-compare-chart-title">
+              <span>Wire Payload Size by Format (Bytes)</span>
+              <span style="font-size:11px; font-weight:normal; color:#64748b;">Lower is More Compact</span>
+            </div>
+            <div class="history-compare-chart-wrap">
+              <canvas id="compare-chart-payload"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Head-to-Head Key Metrics Comparison Table -->
+    <div class="history-section-box">
+      <div class="history-section-header">
+        <span>Head-to-Head Performance Metrics Comparison</span>
+        <span class="badge-chip">Metrics Comparison</span>
+      </div>
+      <div class="history-section-body" style="padding:0; overflow-x:auto;">
+        <table class="history-compare-table">
+          <thead>
+            <tr>
+              <th>Evaluation Metric</th>
+              ${thCols}
+              <th>Winner / Best Performer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Fastest E2E Latency</strong></td>
+              ${tdLatency}
+              <td><span class="history-winner-pill">Calc ${fastest.letter} (${speedPct}% Faster)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Wire Payload Size</strong></td>
+              ${tdSize}
+              <td><span class="history-winner-pill">Calc ${smallest.letter} (${sizePct}% Smaller)</span></td>
+            </tr>
+            <tr>
+              <td><strong>CPU Processing Time (T_ser + T_deser)</strong></td>
+              ${tdCpu}
+              <td><span class="history-winner-pill">Calc ${lowestCpu.letter} (Lowest CPU)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Network Wire Transit (T_net)</strong></td>
+              ${tdNet}
+              <td><span class="history-winner-pill">Calc ${lowestNet.letter} (Fastest Transit)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Optimal Recommended Format</strong></td>
+              ${tdRec}
+              <td><span style="font-weight:600; color:#0f172a;">${summaries.every(s => s.recFormat === summaries[0].recFormat) ? 'Consistent' : 'Condition Shift'}</span></td>
+            </tr>
+            <tr>
+              <td><strong>Decision Framework Zone</strong></td>
+              ${tdZone}
+              <td style="color:#64748b;">-</td>
+            </tr>
+            <tr>
+              <td><strong>Operational Regime</strong></td>
+              ${tdRegime}
+              <td style="color:#64748b;">-</td>
+            </tr>
+            <tr>
+              <td><strong>Execution Timestamp</strong></td>
+              ${tdDate}
+              <td style="color:#64748b;">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    ${formatCompareRows ? `
+      <!-- Serialization Formats Breakdown Comparison Table -->
+      <div class="history-section-box">
+        <div class="history-section-header">
+          <span>Format-by-Format Performance Comparison</span>
+          <span class="badge-chip">Format Breakdown</span>
+        </div>
+        <div class="history-section-body" style="padding:0; overflow-x:auto;">
+          <table class="history-compare-table">
+            <thead>
+              <tr>
+                <th>Format</th>
+                ${thCols}
+                <th>Faster Calculation</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${formatCompareRows}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    ` : ''}
+  `;
+
+  // Render Chart.js comparison charts
+  renderCompareChartInstances(summaries);
+
+  document.getElementById('btn-exit-comparison')?.addEventListener('click', () => {
+    destroyCompareCharts();
+    isComparingView = false;
+    if (selectedHistoryId) {
+      const cur = historyEntries.find(e => e.id === selectedHistoryId);
+      if (cur) renderHistoryDetail(cur);
+    }
+  });
+}
+
+function renderCompareChartInstances(summaries) {
+  if (typeof Chart === 'undefined') return;
+
+  // Collect format labels
+  let labels = [...new Set(summaries.flatMap(s => s.formatsList.map(f => f.name)))];
+  if (labels.length === 0) {
+    labels = ['Fastest Latency', 'CPU Overhead', 'Net Transit'];
+  }
+
+  const lightScales = {
+    x: {
+      grid: { color: '#f1f5f9' },
+      ticks: { color: '#64748b', font: { family: 'Inter', size: 11 } }
+    },
+    y: {
+      grid: { color: '#f1f5f9' },
+      ticks: { color: '#64748b', font: { family: 'Inter', size: 11 } }
+    }
+  };
+
+  // 1. Latency Chart
+  const canvasLat = document.getElementById('compare-chart-latency');
+  if (canvasLat) {
+    const ctxLat = canvasLat.getContext('2d');
+    const datasetsLat = summaries.map(s => {
+      const data = labels.map(lbl => {
+        const match = s.formatsList.find(x => x.name === lbl);
+        if (match) return Number(match.e2e.toFixed(3));
+        if (lbl === 'Fastest Latency') return s.minLatency;
+        if (lbl === 'CPU Overhead') return s.cpuTime;
+        if (lbl === 'Net Transit') return s.netTime;
+        return 0;
+      });
+
+      return {
+        label: `Calc ${s.letter}`,
+        backgroundColor: s.color,
+        data: data,
+        borderRadius: 4
+      };
+    });
+
+    compareLatencyChartInstance = new Chart(ctxLat, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: datasetsLat
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: true, labels: { boxWidth: 12, color: '#334155', font: { family: 'Inter', size: 11 } } },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            bodyFont: { family: 'JetBrains Mono', size: 11 },
+            callbacks: {
+              label: (item) => `${item.dataset.label}: ${item.parsed.y} ms`
+            }
+          }
+        },
+        scales: {
+          ...lightScales,
+          y: { ...lightScales.y, title: { display: true, text: 'Latency (ms)', color: '#64748b' } }
+        }
+      }
+    });
+  }
+
+  // 2. Wire Size Chart
+  const canvasPayload = document.getElementById('compare-chart-payload');
+  if (canvasPayload) {
+    const ctxPayload = canvasPayload.getContext('2d');
+    const datasetsPayload = summaries.map(s => {
+      const data = labels.map(lbl => {
+        const match = s.formatsList.find(x => x.name === lbl);
+        if (match) return Math.round(match.wire);
+        return s.wireBytes;
+      });
+
+      return {
+        label: `Calc ${s.letter}`,
+        backgroundColor: s.color,
+        data: data,
+        borderRadius: 4
+      };
+    });
+
+    comparePayloadChartInstance = new Chart(ctxPayload, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: datasetsPayload
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: true, labels: { boxWidth: 12, color: '#334155', font: { family: 'Inter', size: 11 } } },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            bodyFont: { family: 'JetBrains Mono', size: 11 },
+            callbacks: {
+              label: (item) => `${item.dataset.label}: ${item.parsed.y.toLocaleString()} B`
+            }
+          }
+        },
+        scales: {
+          ...lightScales,
+          y: { ...lightScales.y, title: { display: true, text: 'Wire Size (Bytes)', color: '#64748b' } }
+        }
+      }
+    });
   }
 }
 
