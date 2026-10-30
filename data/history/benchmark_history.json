@@ -1,0 +1,262 @@
+[
+  {
+    "id": "hist_df85d614",
+    "type": "benchmark_suite",
+    "title": "Benchmark Suite: nested_medium_low",
+    "inputs": {
+      "workload": "nested_medium_low",
+      "workloads": [
+        "nested_medium_low"
+      ],
+      "formats": [
+        "json",
+        "json_gzip",
+        "messagepack"
+      ],
+      "profile": "SLOW",
+      "repetitions": 2,
+      "warmup_runs": 1,
+      "workers": 2,
+      "workload_info": {
+        "name": "nested_medium_low",
+        "structure": "nested",
+        "target_size_kb": 500,
+        "size_label": "500 KB",
+        "redundancy": "low",
+        "seed": 13,
+        "description": "Medium nested tree, low redundancy",
+        "sample_preview": "{\n  \"schema_version\": \"1.0\",\n  \"experiment_id\": \"5ldmacxkvie_\",\n  \"entries\": [\n    {\n      \"id\": \"ejfomi4p\",\n      \"value\": \"ycmc\",\n      \"count\": 3909,\n      \"active\": true,\n      \"score\": 86.092,\n      \"metadata\": {\n        \"created_at\": \"2024-04-19\",\n        \"tags\": [\n          \"cwwiufcq\",\n          \"nqoedmu\",\n          \"ongujo\",\n          \"pjmbnnar\"\n        ],\n        \"priority\": 2\n      },\n      \"children\": [\n        {\n          \"id\": \"nbfkfis8\",\n          \"value\": \"zsqriu\",\n          \"count\": 4926,\n          \"active\": false,\n          \"score\": 86.531,\n          \"metadata\": {\n            \"created_at\": \"2024-08-03\",\n            \"tags\": [\n              \"tdkkvigsh\",\n              \"vjyhjhucev\",\n              \"gqnaai\",\n              \"ydjshvcb\",\n              \"pcraqdhmiy\"\n            ],\n            \"priority\": 4\n          },\n          \"children\": [\n            {\n              \"id\": \"735x0bf4\",\n              \"value\": \"oxaf\",\n              \"count\": 7005,\n              \"active\": false,\n              \"score\": 64.441,\n              \"metadata\": {\n                \"created_at\": \"2024-12-13\",\n                \"tags\": [\n                  \"byxvr\",\n                  \"tylft\",\n                  \"syitixtw\",\n                  \"rqjckobmzd\",\n                  \"pwjl\"\n                ],\n                \"priority\": 5\n              },\n              \"children\": [\n                {\n                  \"id\": \"ojami85n\",\n                  \"value\": \"rmgl\",\n                  \"count\": 4921,\n                  \"active\": false,\n                  \"score\": 80.653\n                },\n                {\n                  \"id\": \"fb8uv5nk\",\n                  \"value\": \"skozpbb\",\n                  \"count\": 1345,\n                  \"active\": false,\n                  \"score\": 99.155\n                }\n              ]\n            },\n            {\n              \"id\": \"owmkntth\",\n              \"value\": \"yllrnetb\",\n              \"count\": 7062,\n              \"active\": false,\n              \"score\": 77.368,\n              \"metadata\": {\n                \"created_at\": \"2024-12-22\",\n                \"tags\": [\n                  \"hrddu\",\n                  \"ukcmncjbv\",\n                  \"fpaf\",\n                  \"bjlu\"\n                ],\n                \"priority\": 2\n              },\n              \"children\": [\n                {\n                  \"id\": \"wf9cxhw1\",\n                  \"value\": \"ompa\",\n                  \"count\": 8351,\n                  \"active\": true,\n                  \"score\": 47.846\n                },\n    \n... [truncated preview for display]"
+      }
+    },
+    "results": {
+      "summary": {
+        "experiment_id": "df85d614",
+        "total_runs": 6,
+        "valid_runs": 6,
+        "failed_runs": 0,
+        "duration_sec": 1.79,
+        "output_csv": "data\\results\\raw\\df85d614_20261030T153816Z.csv",
+        "output_json": "data\\results\\raw\\df85d614_20261030T153816Z.jsonl"
+      },
+      "format_metrics": {
+        "json": {
+          "count": 2,
+          "t_ser_ms": 25.57,
+          "t_net_ms": 61.806,
+          "t_deser_ms": 30.222,
+          "t_decomp_ms": 0,
+          "t_comp_ms": 0,
+          "t_e2e_ms": 117.598,
+          "payload_size_bytes": 513380.5,
+          "original_size_bytes": 513380.5,
+          "payload_reduction_pct": 0
+        },
+        "json_gzip": {
+          "count": 2,
+          "t_ser_ms": 90.433,
+          "t_net_ms": 62.347,
+          "t_deser_ms": 57.292,
+          "t_decomp_ms": 0,
+          "t_comp_ms": 0,
+          "t_e2e_ms": 210.072,
+          "payload_size_bytes": 118829,
+          "original_size_bytes": 513380.5,
+          "payload_reduction_pct": 76.85
+        },
+        "messagepack": {
+          "count": 2,
+          "t_ser_ms": 7.235,
+          "t_net_ms": 50.437,
+          "t_deser_ms": 15.556,
+          "t_decomp_ms": 0,
+          "t_comp_ms": 0,
+          "t_e2e_ms": 73.229,
+          "payload_size_bytes": 394492,
+          "original_size_bytes": 513380.5,
+          "payload_reduction_pct": 23.16
+        }
+      },
+      "decisions": [
+        {
+          "format_name": "json_gzip",
+          "zone": "no_switch",
+          "regime": "cpu_bound",
+          "relative_gain_pct": -78.63,
+          "network_time_saved_ms": -0.541,
+          "compute_overhead_ms": 91.933,
+          "recommendation": "Stay with JSON. 'json_gzip' offers <5% gain (-78.63%)."
+        },
+        {
+          "format_name": "messagepack",
+          "zone": "switch",
+          "regime": "cpu_bound",
+          "relative_gain_pct": 37.73,
+          "network_time_saved_ms": 11.369,
+          "compute_overhead_ms": -33.001,
+          "recommendation": "Switch to 'messagepack'. +37.73% e2e gain with 23.16% smaller payloads."
+        }
+      ],
+      "recommended_format": "MessagePack",
+      "max_gain_pct": 37.73,
+      "plots": {
+        "chart1_payload_vs_original": "/plots/payload/chart1_payload_vs_original.png",
+        "chart2_ser_deser_time_vs_payload": "/plots/performance/chart2_ser_deser_time_vs_payload.png",
+        "chart3_e2e_latency_vs_payload": "/plots/performance/chart3_e2e_latency_vs_payload.png",
+        "chart4_e2e_latency_vs_bandwidth": "/plots/performance/chart4_e2e_latency_vs_bandwidth.png",
+        "chart5_e2e_latency_vs_net_latency": "/plots/performance/chart5_e2e_latency_vs_net_latency.png",
+        "chart6_cpu_memory_vs_payload": "/plots/resources/chart6_cpu_memory_vs_payload.png",
+        "chart7_net_saved_vs_cpu_cost": "/plots/breakeven/chart7_net_saved_vs_cpu_cost.png",
+        "chart8_relative_gain_vs_payload": "/plots/performance/chart8_relative_gain_vs_payload.png",
+        "chart9_breakeven_crossover": "/plots/breakeven/chart9_breakeven_crossover.png",
+        "chart10_2d_decision_boundary": "/plots/breakeven/chart10_2d_decision_boundary.png"
+      },
+      "tables": {
+        "table1": "/results/tables/table1_config_dataset_summary.csv",
+        "table2": "/results/tables/table2_encoding_decoding_compression.csv",
+        "table3": "/results/tables/table3_payload_network_transmission.csv",
+        "table4": "/results/tables/table4_e2e_relative_gain.csv",
+        "table5": "/results/tables/table5_workload_network_comparative.csv",
+        "table6": "/results/tables/table6_breakeven_computational_tradeoffs.csv",
+        "table7": "/results/tables/table7_decision_framework_recommendations.csv"
+      }
+    },
+    "metadata": {
+      "experiment_id": "df85d614",
+      "valid_runs": 6,
+      "total_runs": 6,
+      "duration_sec": 1.79
+    },
+    "timestamp": "2026-10-30T15:38:25.663Z",
+    "created_at": 1793374705.663
+  },
+  {
+    "id": "hist_ee56e130",
+    "type": "benchmark_suite",
+    "title": "Benchmark Suite: flat_large_medium",
+    "inputs": {
+      "workload": "flat_large_medium",
+      "workloads": [
+        "flat_large_medium"
+      ],
+      "formats": [
+        "json",
+        "json_gzip",
+        "messagepack"
+      ],
+      "profile": "MODERATE",
+      "repetitions": 2,
+      "warmup_runs": 1,
+      "workers": 4,
+      "workload_info": {
+        "name": "flat_large_medium",
+        "structure": "flat",
+        "target_size_kb": 5000,
+        "size_label": "5.0 MB",
+        "redundancy": "medium",
+        "seed": 8,
+        "description": "Large flat dict, medium redundancy",
+        "sample_preview": "{\n  \"field_00000\": \"jcsqs_ssmkjffl\",\n  \"field_00001\": 778220,\n  \"field_00002\": 5805.5493,\n  \"field_00003\": true,\n  \"field_00004\": \"wxnhqkeckd_fbijjn_728\",\n  \"field_00005\": \"pnijqmqijh_bxnsfgaig\",\n  \"field_00006\": 672328,\n  \"field_00007\": 1116.8076,\n  \"field_00008\": false,\n  \"field_00009\": \"lhrlhkmrcx_iptjplm_748\",\n  \"field_00010\": \"etbxp_hvlrtjos\",\n  \"field_00011\": 143667,\n  \"field_00012\": 7863.4419,\n  \"field_00013\": true,\n  \"field_00014\": \"ebmynbxig_vjnovg_650\",\n  \"field_00015\": \"tdhsrjzh_dlzstwqov\",\n  \"field_00016\": 167884,\n  \"field_00017\": 7542.5051,\n  \"field_00018\": true,\n  \"field_00019\": \"snmx_cgzbqjrir_905\",\n  \"field_00020\": \"wzqqmfu_yoylrxid\",\n  \"field_00021\": 490845,\n  \"field_00022\": 9892.3907,\n  \"field_00023\": false,\n  \"field_00024\": \"qjvvs_uftzbxxp_680\",\n  \"field_00025\": \"pnijqmqijh_bxnsfgaig\",\n  \"field_00026\": 377246,\n  \"field_00027\": 5906.7793,\n  \"field_00028\": false,\n  \"field_00029\": \"jjvjqbds_iagjjohqu_307\",\n  \"field_00030\": \"sltaj_nmbc\",\n  \"field_00031\": 430159,\n  \"field_00032\": 1334.1006,\n  \"field_00033\": false,\n  \"field_00034\": \"ghskrdy_zfthatielg_76\",\n  \"field_00035\": \"qjvvs_uftzbxxp\",\n  \"field_00036\": 345762,\n  \"field_00037\": 1923.3928,\n  \"field_00038\": false,\n  \"field_00039\": \"pnijqmqijh_bxnsfgaig_457\",\n  \"field_00040\": \"jvnirmdvmz_unuokdmm\",\n  \"field_00041\": 246144,\n  \"field_00042\": 3083.9599,\n  \"field_00043\": false,\n  \"field_00044\": \"etbxp_hvlrtjos_418\",\n  \"field_00045\": \"pnijqmqijh_bxnsfgaig\",\n  \"field_00046\": 1963,\n  \"field_00047\": 84.2779,\n  \"field_00048\": true,\n  \"field_00049\": \"ebmynbxig_vjnovg_197\",\n  \"field_00050\": \"qjvvs_uftzbxxp\",\n  \"field_00051\": 573425,\n  \"field_00052\": 1052.2714,\n  \"field_00053\": true,\n  \"field_00054\": \"pmowzft_pnjmppczh_630\",\n  \"field_00055\": \"wedh_klhblmis\",\n  \"field_00056\": 624441,\n  \"field_00057\": 1340.8655,\n  \"field_00058\": false,\n  \"field_00059\": \"agxbisyp_thyxbvp_883\",\n  \"field_00060\": \"gorwinha_szzqsnw\",\n  \"field_00061\": 710990,\n  \"field_00062\": 748.4241,\n  \"field_00063\": true,\n  \"field_00064\": \"sltaj_nmbc_265\",\n  \"field_00065\": \"jvnirmdvmz_unuokdmm\",\n  \"field_00066\": 52669,\n  \"field_00067\": 5523.7243,\n  \"field_00068\": false,\n  \"field_00069\": \"okcbsar_njvnszbadk_277\",\n  \"field_00070\": \"fnpunao_tfqgwfdas\",\n  \"field_00071\": 529262,\n  \"field_00072\": 8568.3515,\n  \"field_00073\": false,\n  \"field_00074\": \"srlseoqqhe_oesi_239\",\n  \"field_00075\": \"egklucf_yifybu\",\n  \"field_00076\": 65503,\n  \"field_00077\": 711.0768,\n  \"field_00078\": false,\n  \"field_00079\": \"kajyjs_zvavlytv_49\",\n  \"field_00080\": \"jcsqs_ssmkjffl\n... [truncated preview for display]"
+      }
+    },
+    "results": {
+      "summary": {
+        "experiment_id": "ee56e130",
+        "total_runs": 6,
+        "valid_runs": 6,
+        "failed_runs": 0,
+        "duration_sec": 20.49,
+        "output_csv": "data\\results\\raw\\ee56e130_20261030T153740Z.csv",
+        "output_json": "data\\results\\raw\\ee56e130_20261030T153740Z.jsonl"
+      },
+      "format_metrics": {
+        "json": {
+          "count": 2,
+          "t_ser_ms": 180.708,
+          "t_net_ms": 30.274,
+          "t_deser_ms": 238.397,
+          "t_decomp_ms": 0,
+          "t_comp_ms": 0,
+          "t_e2e_ms": 449.378,
+          "payload_size_bytes": 5120014.5,
+          "original_size_bytes": 5120014.5,
+          "payload_reduction_pct": 0
+        },
+        "json_gzip": {
+          "count": 2,
+          "t_ser_ms": 689.776,
+          "t_net_ms": 29.646,
+          "t_deser_ms": 298.905,
+          "t_decomp_ms": 0,
+          "t_comp_ms": 0,
+          "t_e2e_ms": 1018.327,
+          "payload_size_bytes": 1150102,
+          "original_size_bytes": 5120014.5,
+          "payload_reduction_pct": 77.54
+        },
+        "messagepack": {
+          "count": 2,
+          "t_ser_ms": 71.298,
+          "t_net_ms": 124.6,
+          "t_deser_ms": 222.579,
+          "t_decomp_ms": 0,
+          "t_comp_ms": 0,
+          "t_e2e_ms": 418.478,
+          "payload_size_bytes": 4314578.5,
+          "original_size_bytes": 5120014.5,
+          "payload_reduction_pct": 15.73
+        }
+      },
+      "decisions": [
+        {
+          "format_name": "json_gzip",
+          "zone": "no_switch",
+          "regime": "cpu_bound",
+          "relative_gain_pct": -126.61,
+          "network_time_saved_ms": 0.628,
+          "compute_overhead_ms": 569.577,
+          "recommendation": "Stay with JSON. 'json_gzip' offers <5% gain (-126.61%)."
+        },
+        {
+          "format_name": "messagepack",
+          "zone": "evaluate",
+          "regime": "balanced",
+          "relative_gain_pct": 6.88,
+          "network_time_saved_ms": -94.326,
+          "compute_overhead_ms": -125.227,
+          "recommendation": "Evaluate 'messagepack' for your environment: +6.88% gain, balanced network/CPU trade-off."
+        }
+      ],
+      "recommended_format": "MessagePack",
+      "max_gain_pct": 6.88,
+      "plots": {
+        "chart1_payload_vs_original": "/plots/payload/chart1_payload_vs_original.png",
+        "chart2_ser_deser_time_vs_payload": "/plots/performance/chart2_ser_deser_time_vs_payload.png",
+        "chart3_e2e_latency_vs_payload": "/plots/performance/chart3_e2e_latency_vs_payload.png",
+        "chart4_e2e_latency_vs_bandwidth": "/plots/performance/chart4_e2e_latency_vs_bandwidth.png",
+        "chart5_e2e_latency_vs_net_latency": "/plots/performance/chart5_e2e_latency_vs_net_latency.png",
+        "chart6_cpu_memory_vs_payload": "/plots/resources/chart6_cpu_memory_vs_payload.png",
+        "chart7_net_saved_vs_cpu_cost": "/plots/breakeven/chart7_net_saved_vs_cpu_cost.png",
+        "chart8_relative_gain_vs_payload": "/plots/performance/chart8_relative_gain_vs_payload.png",
+        "chart9_breakeven_crossover": "/plots/breakeven/chart9_breakeven_crossover.png",
+        "chart10_2d_decision_boundary": "/plots/breakeven/chart10_2d_decision_boundary.png"
+      },
+      "tables": {
+        "table1": "/results/tables/table1_config_dataset_summary.csv",
+        "table2": "/results/tables/table2_encoding_decoding_compression.csv",
+        "table3": "/results/tables/table3_payload_network_transmission.csv",
+        "table4": "/results/tables/table4_e2e_relative_gain.csv",
+        "table5": "/results/tables/table5_workload_network_comparative.csv",
+        "table6": "/results/tables/table6_breakeven_computational_tradeoffs.csv",
+        "table7": "/results/tables/table7_decision_framework_recommendations.csv"
+      }
+    },
+    "metadata": {
+      "experiment_id": "ee56e130",
+      "valid_runs": 6,
+      "total_runs": 6,
+      "duration_sec": 20.49
+    },
+    "timestamp": "2026-10-30T15:37:49.314Z",
+    "created_at": 1793374669.314
+  }
+]

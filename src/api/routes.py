@@ -595,6 +595,40 @@ def _run_benchmark_worker(req: BenchmarkRunRequest) -> None:
 
         _append_log("Benchmark finished successfully. Accurate results are ready on dashboard.")
 
+        # Automatically persist to benchmark calculation history
+        try:
+            from src.benchmark.history import save_history_entry
+            history_item = {
+                "id": f"hist_{summary.experiment_id}",
+                "type": "benchmark_suite",
+                "title": f"Benchmark Suite: {', '.join(w_names)}",
+                "inputs": {
+                    "workloads": w_names,
+                    "formats": f_names,
+                    "profiles": p_names,
+                    "repetitions": req.repetitions,
+                    "warmup_runs": req.warmup_runs,
+                    "workers": req.workers,
+                },
+                "results": {
+                    "summary": _benchmark_state["summary"],
+                    "format_metrics": format_metrics,
+                    "decisions": decisions_data,
+                    "plots": plots_data,
+                    "tables": tables_data,
+                },
+                "metadata": {
+                    "experiment_id": summary.experiment_id,
+                    "valid_runs": summary.valid_runs,
+                    "total_runs": summary.total_runs,
+                    "duration_sec": round(summary.duration_sec, 2),
+                }
+            }
+            save_history_entry(history_item)
+            _append_log(f"Benchmark calculation history entry recorded: hist_{summary.experiment_id}")
+        except Exception as he:
+            logger.warning("Could not persist history entry: %s", he)
+
     except Exception as exc:
         logger.exception("Benchmark execution failed: %s", exc)
         _append_log(f"[FATAL] Benchmark execution failed: {exc}")
@@ -1230,4 +1264,86 @@ async def generate_reports_endpoint() -> dict:
         "tables": tables_data,
     }
 
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Benchmark Calculation History Endpoints
+# ─────────────────────────────────────────────────────────────────────────────
+
+from src.benchmark.history import (
+    save_history_entry as _save_hist,
+    list_history_entries as _list_hist,
+    get_history_entry as _get_hist,
+    delete_history_entry as _del_hist,
+    clear_history as _clear_hist,
+)
+
+
+class HistoryEntryPayload(BaseModel):
+    id: Optional[str] = Field(default=None, description="Optional unique ID")
+    type: str = Field(default="benchmark_suite", description="'benchmark_suite' or 'calculator'")
+    title: Optional[str] = Field(default=None, description="Descriptive entry title")
+    inputs: Dict[str, Any] = Field(default_factory=dict, description="Configuration parameters and inputs")
+    results: Dict[str, Any] = Field(default_factory=dict, description="Calculated metrics and evaluation results")
+    metadata: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Optional extra metadata")
+    timestamp: Optional[str] = Field(default=None, description="ISO timestamp")
+    created_at: Optional[float] = Field(default=None, description="Epoch timestamp")
+
+
+@router.get("/api/history", summary="List benchmark calculation history", tags=["Calculation History"])
+async def get_history(
+    type: Optional[str] = Query(default=None, description="Filter by type ('benchmark_suite' or 'calculator')"),
+    limit: Optional[int] = Query(default=None, ge=1, le=500, description="Max entries to return"),
+) -> dict:
+    """Retrieve saved benchmark calculation history in chronological order (latest first)."""
+    entries = _list_hist(entry_type=type, limit=limit)
+    return {
+        "status": "ok",
+        "history": entries,
+        "count": len(entries),
+    }
+
+
+@router.post("/api/history", summary="Save a calculation to history", tags=["Calculation History"])
+async def save_history(entry: HistoryEntryPayload) -> dict:
+    """Save a benchmark or calculator calculation entry to persistent storage."""
+    saved = _save_hist(entry.model_dump())
+    return {
+        "status": "ok",
+        "message": "Calculation history entry saved successfully.",
+        "entry": saved,
+    }
+
+
+@router.get("/api/history/{entry_id}", summary="Get a specific calculation history entry", tags=["Calculation History"])
+async def get_single_history(entry_id: str = Path(..., description="History entry ID")) -> dict:
+    """Retrieve a single saved calculation entry by ID."""
+    entry = _get_hist(entry_id)
+    if not entry:
+        raise HTTPException(status_code=404, detail=f"History entry '{entry_id}' not found.")
+    return {
+        "status": "ok",
+        "entry": entry,
+    }
+
+
+@router.delete("/api/history/{entry_id}", summary="Delete a calculation history entry", tags=["Calculation History"])
+async def delete_single_history(entry_id: str = Path(..., description="History entry ID")) -> dict:
+    """Delete a single calculation history entry by ID."""
+    success = _del_hist(entry_id)
+    if not success:
+        raise HTTPException(status_code=404, detail=f"History entry '{entry_id}' not found.")
+    return {
+        "status": "ok",
+        "message": f"History entry '{entry_id}' deleted successfully.",
+    }
+
+
+@router.delete("/api/history", summary="Clear all calculation history", tags=["Calculation History"])
+async def clear_all_history() -> dict:
+    """Clear all calculation history entries."""
+    _clear_hist()
+    return {
+        "status": "ok",
+        "message": "All calculation history has been cleared.",
+    }
 
