@@ -356,6 +356,22 @@ def generate_pdf_report(
         story.append(_build_table_flowable(t7_rows, col_widths=w7, styles=styles))
         story.append(Spacer(1, 12))
 
+    # Memory Footprint Table (tracemalloc & psutil)
+    t8_path = tables_dir / "table8_memory_footprint.csv"
+    if not t8_path.exists():
+        try:
+            from src.metrics.memory_profile import export_memory_table_csv
+            export_memory_table_csv(output_path=t8_path)
+        except Exception:
+            pass
+
+    t8_rows = _load_csv_rows(t8_path)
+    if t8_rows:
+        story.append(Paragraph("<b>Table 8: Memory Footprint &amp; Peak Heap Allocation Benchmark (tracemalloc &amp; psutil)</b>", styles["SubSecHeading"]))
+        w8 = [80, 65, 65, 65, 65, 60, 60, 80]
+        story.append(_build_table_flowable(t8_rows, col_widths=w8, styles=styles))
+        story.append(Spacer(1, 12))
+
     # 6. Embedded Charts & Figures
     story.append(PageBreak())
     story.append(Paragraph("5. Publication Visualizations &amp; Empirical Charts", styles["SecHeading"]))

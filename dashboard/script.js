@@ -56,6 +56,12 @@ document.addEventListener('DOMContentLoaded', () => {
   try { checkInitialResults(); } catch (err) { console.error('checkInitialResults error:', err); }
   try { setupHistoryUI(); } catch (err) { console.error('setupHistoryUI error:', err); }
   try { loadHistory(); } catch (err) { console.error('loadHistory error:', err); }
+  try { setupCustomWorkloadUpload(); } catch (err) { console.error('setupCustomWorkloadUpload error:', err); }
+  try { setupMemoryProfilingUI(); } catch (err) { console.error('setupMemoryProfilingUI error:', err); }
+  try { setupEnergyModelUI(); } catch (err) { console.error('setupEnergyModelUI error:', err); }
+  try { setupRadarAnd3DSurfaceUI(); } catch (err) { console.error('setupRadarAnd3DSurfaceUI error:', err); }
+  try { setupLatexPublicationUI(); } catch (err) { console.error('setupLatexPublicationUI error:', err); }
+  try { setupGitConsoleUI(); } catch (err) { console.error('setupGitConsoleUI error:', err); }
 });
 
 /* -----------------------------------------------------------------------------
@@ -78,7 +84,10 @@ async function loadWorkloadsAndOptions() {
     if (resOpt.ok) {
       const statusText = document.getElementById('server-status-text');
       if (statusText) statusText.textContent = 'Connected (FastAPI :8765)';
-      appendTerminalLog('[SYSTEM]', 'Connected to FastAPI server. 10 Curated Workloads catalog ready.', 'log-info');
+      const isTermCleared = localStorage.getItem('benchmark_terminal_cleared') === 'true';
+      if (!isTermCleared) {
+        appendTerminalLog('[SYSTEM]', 'Connected to FastAPI server. 10 Curated Workloads catalog ready.', 'log-info');
+      }
     }
   } catch (err) {
     console.warn('Backend connection failed:', err);
@@ -263,6 +272,21 @@ function setupEventListeners() {
     const term = document.getElementById('live-terminal-body');
     if (term) term.innerHTML = '';
     lastRenderedLogCount = 0;
+    try {
+      localStorage.setItem('benchmark_terminal_cleared', 'true');
+    } catch (e) {}
+
+    const titleEl = document.getElementById('git-run-title');
+    if (titleEl) titleEl.textContent = 'Refresh sessions in the auth middleware';
+    const hashEl = document.getElementById('git-run-hash');
+    if (hashEl) hashEl.textContent = '#128';
+    const pill = document.getElementById('git-status-pill');
+    if (pill) {
+      pill.className = 'git-status-pill pill-ready';
+      const textEl = document.getElementById('git-status-text');
+      if (textEl) textEl.textContent = 'Open';
+    }
+    renderGitPipelineTree(getInitialPipelineSteps());
   });
 
   const tabBtns = document.querySelectorAll('.table-tabs-nav .tab-btn');
@@ -410,6 +434,7 @@ function showResultsView() {
 
   loadAndRenderTable(currentActiveTable || 'table1');
   loadPlotGallery('all');
+  try { profileMemoryForActiveWorkload(); } catch (e) {}
 }
 
 /* -----------------------------------------------------------------------------
@@ -452,9 +477,13 @@ async function handleRunBenchmark() {
     workloadInfo: curatedWorkloads.find(w => w.name === selectedWorkload) || null
   };
 
+  try {
+    localStorage.removeItem('benchmark_terminal_cleared');
+  } catch (e) {}
   showLoadingView('running');
   resetProgressUI();
   startElapsedTimer();
+  startGitPipelineRun(payload);
 
   try {
     const res = await fetch('/api/benchmark/run', {
@@ -472,6 +501,7 @@ async function handleRunBenchmark() {
   } catch (err) {
     stopElapsedTimer();
     showLoadingView('failed');
+    failGitPipelineRun(err.message);
     document.getElementById('error-message').textContent = err.message;
     appendTerminalLog('[ERROR]', `Execution initiation aborted: ${err.message}`, 'log-error');
   }
@@ -517,6 +547,7 @@ async function pollStatus() {
       clearInterval(pollInterval);
       pollInterval = null;
       stopElapsedTimer();
+      completeGitPipelineRun();
 
       const resLatest = await fetch('/api/results/latest');
       if (resLatest.ok) {
@@ -533,6 +564,7 @@ async function pollStatus() {
       clearInterval(pollInterval);
       pollInterval = null;
       stopElapsedTimer();
+      stopGitPipelineRun();
 
       showLoadingView('stopped');
       document.getElementById('stopped-desc').textContent = status.description || 'Execution was stopped by user.';
@@ -540,6 +572,7 @@ async function pollStatus() {
       clearInterval(pollInterval);
       pollInterval = null;
       stopElapsedTimer();
+      failGitPipelineRun(status.error || status.description);
 
       showLoadingView('failed');
       document.getElementById('error-message').textContent = status.error || status.description || 'Execution failed';
@@ -550,6 +583,7 @@ async function pollStatus() {
 }
 
 function updateProgressUI(status) {
+  updateGitConsoleFromStatus(status);
   const pct = status.progress_pct || 0;
   document.getElementById('progress-bar').style.width = `${pct}%`;
   document.getElementById('progress-pct-display').textContent = `${pct}%`;
@@ -603,58 +637,416 @@ function stopElapsedTimer() {
   }
 }
 
-function syncLogs(logsList) {
-  if (!logsList || logsList.length === 0) return;
+// ── Real Benchmark Log-Driven Git-DAG Execution Console Engine ─────────────
 
-  const terminalBody = document.getElementById('live-terminal-body');
-  const autoscroll = document.getElementById('chk-autoscroll')?.checked ?? true;
+let currentConsoleLogs = [];
+let isBenchmarkConsoleRunning = false;
+let currentConsoleRunId = 'session';
 
-  if (logsList.length > lastRenderedLogCount) {
-    const newLogs = logsList.slice(lastRenderedLogCount);
-    newLogs.forEach(line => appendTerminalLine(terminalBody, line));
-    lastRenderedLogCount = logsList.length;
-
-    if (autoscroll) {
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-    }
-  }
-}
-
-function appendTerminalLog(prefix, message, extraClass = '') {
-  const terminalBody = document.getElementById('live-terminal-body');
-  if (!terminalBody) return;
-  const now = new Date().toTimeString().split(' ')[0];
-  const fullLine = `[${now}] ${prefix} ${message}`;
-  appendTerminalLine(terminalBody, fullLine, extraClass);
-}
-
-function appendTerminalLine(container, lineText, overrideClass = '') {
-  const lineEl = document.createElement('div');
-  lineEl.className = 'terminal-log-line';
-
-  let tagClass = 'log-system';
-  if (overrideClass) {
-    tagClass = overrideClass;
-  } else if (lineText.includes('[FATAL]') || lineText.includes('[ERROR]')) {
-    tagClass = 'log-error';
-  } else if (lineText.includes('[WARN]')) {
-    tagClass = 'log-warn';
-  } else if (lineText.includes('Complete') || lineText.includes('finished') || lineText.includes('Valid')) {
-    tagClass = 'log-success';
-  } else if (lineText.includes('[INFO]') || lineText.includes('[SYSTEM]')) {
-    tagClass = 'log-info';
-  } else if (lineText.includes('Cell')) {
-    tagClass = 'log-cell';
-  }
-
-  lineEl.innerHTML = `<span class="${tagClass}">${escapeHtml(lineText)}</span>`;
-  container.appendChild(lineEl);
-}
+const INITIAL_BENCHMARK_LOGS = [
+  '[SYSTEM] Engine initialized. Ready for benchmark execution.',
+  `[${new Date().toTimeString().split(' ')[0]}] [SYSTEM] Connected to FastAPI server. 10 Curated Workloads catalog ready.`
+];
 
 function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text;
   return div.innerHTML;
+}
+
+function getDeterministicHash(str, index) {
+  let hash = 0;
+  const s = String(str || '') + '_' + index;
+  for (let i = 0; i < s.length; i++) {
+    hash = ((hash << 5) - hash) + s.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash).toString(16).padStart(6, '0').slice(0, 6);
+}
+
+function parseBenchmarkLogToDagStep(rawLine, index, totalCount, isRunning, isLastCell, cellIdx, totalCells) {
+  let text = String(rawLine || '').trim();
+  let timeStr = 'now';
+
+  // 1. Extract timestamp if present [HH:MM:SS]
+  const timeMatch = text.match(/^\[(\d{1,2}:\d{2}(?::\d{2})?)\]\s*/);
+  if (timeMatch) {
+    timeStr = timeMatch[1];
+    text = text.replace(timeMatch[0], '').trim();
+  }
+
+  let tag = null;
+  let tagClass = 'tag-gray';
+  let actor = 'System · ' + timeStr;
+  let lane = 0;
+  let type = 'trunk';
+  let highlight = false;
+
+  // 2. Identify message type, tags, actors, and branch lane
+  if (text.includes('[SYSTEM]')) {
+    text = text.replace(/\[SYSTEM\]\s*/g, '').trim();
+    tag = 'system';
+    tagClass = 'tag-blue';
+    actor = 'System · ' + timeStr;
+  } else if (text.includes('[ERROR]') || text.includes('[FATAL]')) {
+    text = text.replace(/\[ERROR\]|\[FATAL\]/g, '').trim();
+    tag = 'error';
+    tagClass = 'tag-orange';
+    actor = 'Runner · ' + timeStr;
+    highlight = true;
+  } else if (text.includes('[WARN]')) {
+    text = text.replace(/\[WARN\]/g, '').trim();
+    tag = 'warn';
+    tagClass = 'tag-orange';
+    actor = 'Runner · ' + timeStr;
+  } else if (text.startsWith('Selected workloads:') || text.startsWith('Selected formats:') || text.startsWith('Selected profiles:')) {
+    tag = 'config';
+    tagClass = 'tag-gray';
+    actor = 'Config · ' + timeStr;
+  } else if (text.startsWith('Reps per cell:') || text.startsWith('Cartesian matrix')) {
+    tag = 'matrix';
+    tagClass = 'tag-gray';
+    actor = 'Planner · ' + timeStr;
+  } else if (text.startsWith('Starting real benchmark') || text.startsWith('Starting benchmark')) {
+    tag = 'session';
+    tagClass = 'tag-purple';
+    actor = 'Engine · ' + timeStr;
+  } else if (text.includes('Cell ') && text.includes('|')) {
+    // Cell execution line: fork to Lane 1
+    lane = 1;
+    actor = 'Worker · ' + timeStr;
+
+    if (text.toLowerCase().includes('messagepack')) {
+      tag = 'fmt/msgpack';
+      tagClass = 'tag-orange';
+      actor = 'Worker #1 · ' + timeStr;
+    } else if (text.toLowerCase().includes('json_gzip')) {
+      tag = 'fmt/gzip';
+      tagClass = 'tag-teal';
+      actor = 'Worker #3 · ' + timeStr;
+    } else if (text.toLowerCase().includes('json')) {
+      tag = 'fmt/json';
+      tagClass = 'tag-blue';
+      actor = 'Worker #2 · ' + timeStr;
+    } else {
+      tag = 'cell';
+      tagClass = 'tag-teal';
+    }
+
+    if (cellIdx === 0) {
+      type = 'fork'; // Lane 0 curves to Lane 1
+    } else if (isLastCell) {
+      type = 'merge'; // Lane 1 merges back to Lane 0
+    } else {
+      type = 'branch'; // Lane 1 parallel execution
+    }
+  } else if (text.includes('Benchmark run complete:')) {
+    tag = 'complete';
+    tagClass = 'tag-teal';
+    actor = 'Validator · ' + timeStr;
+  } else if (text.includes('Evaluating 3-Zone Decision Framework')) {
+    tag = 'decision';
+    tagClass = 'tag-purple';
+    actor = 'Analyzer · ' + timeStr;
+  } else if (text.includes('Generating publication charts')) {
+    tag = 'artifacts';
+    tagClass = 'tag-teal';
+    actor = 'Publisher · ' + timeStr;
+  }
+
+  // First row has top spinner if running
+  if (index === 0 && isRunning) {
+    type = 'top';
+  } else if (index === totalCount - 1 && !isRunning && totalCount > 2) {
+    type = 'bottom';
+  }
+
+  const hash = getDeterministicHash(rawLine, index);
+
+  // If currently running, the active last line is highlighted in soft peach
+  const isCurrentActive = isRunning && (index === totalCount - 1);
+  if (isCurrentActive) {
+    highlight = true;
+  }
+
+  return {
+    id: 'log_' + index,
+    type,
+    title: text,
+    tag,
+    tagClass,
+    hash,
+    actor,
+    lane,
+    highlight,
+    status: isCurrentActive ? 'running' : 'done'
+  };
+}
+
+function renderGitGraphSVG(step, index, total) {
+  const type = step.type || 'trunk';
+
+  if (type === 'top') {
+    return `
+      <svg class="git-graph-svg" viewBox="0 0 46 38">
+        <circle cx="16" cy="19" r="6" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3" class="git-spinner"></circle>
+        <circle cx="16" cy="19" r="2.2" fill="#64748b"></circle>
+        <line x1="16" y1="26" x2="16" y2="38" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="2 2"></line>
+      </svg>
+    `;
+  }
+
+  if (type === 'bottom') {
+    return `
+      <svg class="git-graph-svg" viewBox="0 0 46 38">
+        <line x1="16" y1="0" x2="16" y2="13" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="2 2"></line>
+        <circle cx="16" cy="19" r="4.5" fill="none" stroke="#94a3b8" stroke-width="1.5"></circle>
+      </svg>
+    `;
+  }
+
+  if (type === 'fork') {
+    return `
+      <svg class="git-graph-svg" viewBox="0 0 46 38">
+        <line x1="16" y1="0" x2="16" y2="38" stroke="#cbd5e1" stroke-width="1.5"></line>
+        <path d="M 16 19 C 16 28, 34 28, 34 38" fill="none" stroke="#0d9488" stroke-width="1.5"></path>
+        <circle cx="16" cy="19" r="4" fill="#2563eb"></circle>
+      </svg>
+    `;
+  }
+
+  if (type === 'parallel') {
+    return `
+      <svg class="git-graph-svg" viewBox="0 0 46 38">
+        <line x1="16" y1="0" x2="16" y2="38" stroke="#cbd5e1" stroke-width="1.5"></line>
+        <line x1="34" y1="0" x2="34" y2="38" stroke="#0d9488" stroke-width="1.5"></line>
+        <circle cx="16" cy="19" r="4" fill="#2563eb"></circle>
+      </svg>
+    `;
+  }
+
+  if (type === 'branch') {
+    return `
+      <svg class="git-graph-svg" viewBox="0 0 46 38">
+        <line x1="16" y1="0" x2="16" y2="38" stroke="#cbd5e1" stroke-width="1.5"></line>
+        <line x1="34" y1="0" x2="34" y2="38" stroke="#0d9488" stroke-width="1.5"></line>
+        <circle cx="34" cy="19" r="4" fill="#0d9488"></circle>
+      </svg>
+    `;
+  }
+
+  if (type === 'merge') {
+    return `
+      <svg class="git-graph-svg" viewBox="0 0 46 38">
+        <line x1="16" y1="0" x2="16" y2="38" stroke="#cbd5e1" stroke-width="1.5"></line>
+        <path d="M 34 0 C 34 10, 16 10, 16 19" fill="none" stroke="#0d9488" stroke-width="1.5"></path>
+        <circle cx="16" cy="19" r="4" fill="#94a3b8"></circle>
+      </svg>
+    `;
+  }
+
+  // Standard trunk row
+  const dotFill = step.status === 'pending' ? '#cbd5e1' : (step.highlight ? '#94a3b8' : '#2563eb');
+  return `
+    <svg class="git-graph-svg" viewBox="0 0 46 38">
+      <line x1="16" y1="0" x2="16" y2="38" stroke="#cbd5e1" stroke-width="1.5"></line>
+      <circle cx="16" cy="19" r="4" fill="${dotFill}"></circle>
+    </svg>
+  `;
+}
+
+function renderConsoleDagLogs(logsArray, isRunning = false, targetContainerId = 'git-dag-container') {
+  const container = document.getElementById(targetContainerId);
+  if (!container) return;
+
+  const logs = (logsArray && logsArray.length > 0) ? logsArray : INITIAL_BENCHMARK_LOGS;
+  const total = logs.length;
+
+  // Pre-scan cell rows to determine fork / parallel / merge indices
+  const cellIndices = [];
+  logs.forEach((l, idx) => {
+    if (l && l.includes('Cell ') && l.includes('|')) {
+      cellIndices.push(idx);
+    }
+  });
+
+  let html = '';
+  logs.forEach((rawLine, idx) => {
+    const isCell = cellIndices.includes(idx);
+    const cellPos = cellIndices.indexOf(idx);
+    const isLastCell = isCell && (cellPos === cellIndices.length - 1);
+
+    const step = parseBenchmarkLogToDagStep(rawLine, idx, total, isRunning, isLastCell, cellPos, cellIndices.length);
+
+    let rowClasses = 'git-dag-row';
+    if (step.status === 'running') rowClasses += ' git-row-active';
+    if (step.highlight) rowClasses += ' git-row-highlight';
+
+    const svgHtml = renderGitGraphSVG(step, idx, total);
+    const tagHtml = step.tag ? `<span class="git-branch-tag ${step.tagClass || 'tag-gray'}">${escapeHtml(step.tag)}</span>` : '';
+    const hashHtml = step.hash ? `<span class="git-commit-hash">${escapeHtml(step.hash)}</span>` : '';
+
+    let rightStatusHtml = '';
+    if (step.status === 'running') {
+      rightStatusHtml = `<span class="git-status-text text-running">running...</span>`;
+    } else if (step.status === 'checking') {
+      rightStatusHtml = `<span class="git-status-text text-checking">checking</span>`;
+    }
+
+    html += `
+      <div class="${rowClasses}" id="${targetContainerId}-row-${idx}">
+        <div class="git-graph-col">
+          ${svgHtml}
+        </div>
+        <div class="git-content-col">
+          <span class="git-step-title" title="${escapeHtml(step.title)}">${escapeHtml(step.title)}</span>
+          ${tagHtml}
+        </div>
+        <div class="git-meta-col">
+          ${hashHtml}
+          ${step.actor ? `<span class="git-actor-time">${escapeHtml(step.actor)}</span>` : ''}
+          ${rightStatusHtml}
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+
+  if (targetContainerId === 'completed-dag-container') {
+    const countBadge = document.getElementById('completed-logs-count');
+    if (countBadge) countBadge.textContent = `${total} logs`;
+  }
+}
+
+function syncLogs(logsList) {
+  if (!logsList || logsList.length === 0) return;
+
+  currentConsoleLogs = logsList.slice();
+  renderConsoleDagLogs(currentConsoleLogs, isBenchmarkConsoleRunning, 'git-dag-container');
+
+  const autoscroll = document.getElementById('chk-autoscroll')?.checked ?? true;
+  if (autoscroll) {
+    const container = document.getElementById('git-dag-container');
+    if (container) container.scrollTop = container.scrollHeight;
+  }
+}
+
+function appendTerminalLog(prefix, message, extraClass = '') {
+  const now = new Date().toTimeString().split(' ')[0];
+  const fullLine = `[${now}] ${prefix} ${message}`;
+  currentConsoleLogs.push(fullLine);
+
+  renderConsoleDagLogs(currentConsoleLogs, isBenchmarkConsoleRunning, 'git-dag-container');
+
+  const autoscroll = document.getElementById('chk-autoscroll')?.checked ?? true;
+  if (autoscroll) {
+    const container = document.getElementById('git-dag-container');
+    if (container) container.scrollTop = container.scrollHeight;
+  }
+}
+
+function setupGitConsoleUI() {
+  const titleEl = document.getElementById('git-run-title');
+  if (titleEl) titleEl.textContent = 'Benchmark Execution Console';
+  const hashEl = document.getElementById('git-run-hash');
+  if (hashEl) hashEl.textContent = '#session';
+  const pill = document.getElementById('git-status-pill');
+  if (pill) {
+    pill.className = 'git-status-pill pill-ready';
+    const textEl = document.getElementById('git-status-text');
+    if (textEl) textEl.textContent = 'Ready';
+  }
+
+  // Setup Clear button
+  const btnClear = document.getElementById('btn-clear-logs');
+  if (btnClear) {
+    btnClear.addEventListener('click', () => {
+      currentConsoleLogs = [];
+      const dagContainer = document.getElementById('git-dag-container');
+      if (dagContainer) dagContainer.innerHTML = '';
+      try { localStorage.setItem('benchmark_terminal_cleared', 'true'); } catch (e) {}
+    });
+  }
+
+  // Load initial logs
+  const isCleared = localStorage.getItem('benchmark_terminal_cleared') === 'true';
+  if (!isCleared) {
+    currentConsoleLogs = [...INITIAL_BENCHMARK_LOGS];
+    renderConsoleDagLogs(currentConsoleLogs, false, 'git-dag-container');
+  }
+}
+
+function startGitPipelineRun(payload) {
+  isBenchmarkConsoleRunning = true;
+  const wName = (payload && payload.workloads && payload.workloads[0]) || 'flat_small_low';
+  currentConsoleRunId = Math.random().toString(16).substring(2, 7);
+
+  const titleEl = document.getElementById('git-run-title');
+  if (titleEl) titleEl.textContent = `Benchmark Execution Session (${wName})`;
+
+  const hashEl = document.getElementById('git-run-hash');
+  if (hashEl) hashEl.textContent = `#${currentConsoleRunId}`;
+
+  const pill = document.getElementById('git-status-pill');
+  if (pill) {
+    pill.className = 'git-status-pill pill-running';
+    const textEl = document.getElementById('git-status-text');
+    if (textEl) textEl.textContent = 'In Progress';
+  }
+
+  currentConsoleLogs = [
+    `[${new Date().toTimeString().split(' ')[0]}] [SYSTEM] Starting benchmark execution session for ${wName}...`
+  ];
+  renderConsoleDagLogs(currentConsoleLogs, true, 'git-dag-container');
+}
+
+function updateGitConsoleFromStatus(status) {
+  if (!status) return;
+  if (status.status === 'running') {
+    isBenchmarkConsoleRunning = true;
+    const pill = document.getElementById('git-status-pill');
+    if (pill && !pill.classList.contains('pill-running')) {
+      pill.className = 'git-status-pill pill-running';
+      const textEl = document.getElementById('git-status-text');
+      if (textEl) textEl.textContent = 'In Progress';
+    }
+  }
+}
+
+function completeGitPipelineRun() {
+  isBenchmarkConsoleRunning = false;
+  const pill = document.getElementById('git-status-pill');
+  if (pill) {
+    pill.className = 'git-status-pill pill-completed';
+    const textEl = document.getElementById('git-status-text');
+    if (textEl) textEl.textContent = 'Completed';
+  }
+
+  renderConsoleDagLogs(currentConsoleLogs, false, 'git-dag-container');
+  renderConsoleDagLogs(currentConsoleLogs, false, 'completed-dag-container');
+}
+
+function stopGitPipelineRun() {
+  isBenchmarkConsoleRunning = false;
+  const pill = document.getElementById('git-status-pill');
+  if (pill) {
+    pill.className = 'git-status-pill pill-stopped';
+    const textEl = document.getElementById('git-status-text');
+    if (textEl) textEl.textContent = 'Stopped';
+  }
+  renderConsoleDagLogs(currentConsoleLogs, false, 'git-dag-container');
+}
+
+function failGitPipelineRun(errMsg) {
+  isBenchmarkConsoleRunning = false;
+  const pill = document.getElementById('git-status-pill');
+  if (pill) {
+    pill.className = 'git-status-pill pill-stopped';
+    const textEl = document.getElementById('git-status-text');
+    if (textEl) textEl.textContent = 'Failed';
+  }
+  renderConsoleDagLogs(currentConsoleLogs, false, 'git-dag-container');
 }
 
 /* -----------------------------------------------------------------------------
@@ -713,15 +1105,9 @@ function displayResults(data) {
   renderPlotsGallery(data.plots || {});
 
   if (data.logs && data.logs.length > 0) {
-    const completedTerminal = document.getElementById('completed-terminal-body');
-    if (completedTerminal) {
-      completedTerminal.innerHTML = '';
-      data.logs.forEach(l => appendTerminalLine(completedTerminal, l));
-    }
-    const logsBadge = document.getElementById('completed-logs-count');
-    if (logsBadge) {
-      logsBadge.textContent = `${data.logs.length} logs`;
-    }
+    currentConsoleLogs = data.logs.slice();
+    renderConsoleDagLogs(currentConsoleLogs, false, 'completed-dag-container');
+    renderConsoleDagLogs(currentConsoleLogs, false, 'git-dag-container');
   }
 }
 
@@ -1224,7 +1610,7 @@ function setupPrimaryViewSwitcher() {
       }
 
       if (targetViewId === 'section-calculator') {
-        runCalculatorSimulation();
+        runCalculatorSimulation(false, false);
       }
     });
   });
@@ -1279,7 +1665,7 @@ function setupCalculator() {
       currentPayloadKb = kb;
       updatePayloadReadout(kb);
       updatePresetActive('#payload-preset-pills', kb);
-      runCalculatorSimulation();
+      runCalculatorSimulation(false, true);
     });
   }
 
@@ -1290,16 +1676,16 @@ function setupCalculator() {
       currentBwMbps = mbps;
       updateBandwidthReadout(mbps);
       updatePresetActive('#bw-preset-pills', mbps);
-      runCalculatorSimulation();
+      runCalculatorSimulation(false, true);
     });
   }
 
   if (structureSelect) {
-    structureSelect.addEventListener('change', runCalculatorSimulation);
+    structureSelect.addEventListener('change', () => runCalculatorSimulation(false, true));
   }
 
   if (rttSelect) {
-    rttSelect.addEventListener('change', runCalculatorSimulation);
+    rttSelect.addEventListener('change', () => runCalculatorSimulation(false, true));
   }
 
   // Preset pill clicks for payload
@@ -1311,7 +1697,7 @@ function setupCalculator() {
         payloadSlider.value = payloadKbToSliderPos(val);
         updatePayloadReadout(val);
         updatePresetActive('#payload-preset-pills', val);
-        runCalculatorSimulation();
+        runCalculatorSimulation(false, true);
       }
     });
   });
@@ -1325,7 +1711,7 @@ function setupCalculator() {
         bwSlider.value = bwMbpsToSliderPos(val);
         updateBandwidthReadout(val);
         updatePresetActive('#bw-preset-pills', val);
-        runCalculatorSimulation();
+        runCalculatorSimulation(false, true);
       }
     });
   });
@@ -1333,12 +1719,12 @@ function setupCalculator() {
   // Slider change listeners (fires on mouse/touch release for immediate save)
   if (payloadSlider) {
     payloadSlider.addEventListener('change', () => {
-      runCalculatorSimulation(true);
+      runCalculatorSimulation(true, true);
     });
   }
   if (bwSlider) {
     bwSlider.addEventListener('change', () => {
-      runCalculatorSimulation(true);
+      runCalculatorSimulation(true, true);
     });
   }
 
@@ -1348,8 +1734,11 @@ function setupCalculator() {
   updateBandwidthReadout(currentBwMbps);
   updatePresetActive('#bw-preset-pills', currentBwMbps);
 
-  // Initial calculation
-  runCalculatorSimulation();
+  // Initialize baseline signature so starting values are known
+  lastSavedCalcSignature = `${currentPayloadKb}_${currentBwMbps}_nested_15`;
+
+  // Initial calculation preview ONLY - do NOT save to history on page load/refresh
+  runCalculatorSimulation(false, false);
 }
 
 function updatePayloadReadout(kbVal) {
@@ -1388,7 +1777,7 @@ function updatePresetActive(containerSelector, val) {
   });
 }
 
-function runCalculatorSimulation(immediateSave = false) {
+function runCalculatorSimulation(immediateSave = false, saveToHistory = false) {
   const payloadSlider = document.getElementById('calc-payload-slider');
   const bwSlider = document.getElementById('calc-bandwidth-slider');
   const structureSelect = document.getElementById('calc-structure-select');
@@ -1517,15 +1906,15 @@ function runCalculatorSimulation(immediateSave = false) {
   updateBar('mp', t_proc_mp, t_net_mp, t_e2e_mp, maxLat);
 
   // Table population
+  const allFmts = [
+    { key: 'json', name: 'JSON (Baseline)', wire: s_json, red: 0, proc: t_proc_json, net: t_net_j, e2e: t_e2e_json, gain: 0 },
+    { key: 'json_gzip', name: 'JSON + GZIP', wire: s_gzip, red: (1.0 - s_gzip / s_json) * 100.0, proc: t_proc_gzip, net: t_net_g, e2e: t_e2e_gzip, gain: gain_gzip },
+    { key: 'messagepack', name: 'MessagePack (Binary)', wire: s_mp, red: (1.0 - s_mp / s_json) * 100.0, proc: t_proc_mp, net: t_net_mp, e2e: t_e2e_mp, gain: gain_mp },
+  ];
+
   const tbody = document.getElementById('calc-metrics-tbody');
   if (tbody) {
     let tHtml = '';
-    const allFmts = [
-      { key: 'json', name: 'JSON (Baseline)', wire: s_json, red: 0, proc: t_proc_json, net: t_net_j, e2e: t_e2e_json, gain: 0 },
-      { key: 'json_gzip', name: 'JSON + GZIP', wire: s_gzip, red: (1.0 - s_gzip / s_json) * 100.0, proc: t_proc_gzip, net: t_net_g, e2e: t_e2e_gzip, gain: gain_gzip },
-      { key: 'messagepack', name: 'MessagePack (Binary)', wire: s_mp, red: (1.0 - s_mp / s_json) * 100.0, proc: t_proc_mp, net: t_net_mp, e2e: t_e2e_mp, gain: gain_mp },
-    ];
-
     allFmts.forEach(f => {
       const isWinner = f.key === bestFmt.key;
       tHtml += `
@@ -1561,23 +1950,28 @@ function runCalculatorSimulation(immediateSave = false) {
   const rationaleEl = document.getElementById('calc-rationale-text');
   if (rationaleEl) rationaleEl.textContent = rationale;
 
-  // Auto-save calculation to persistent history
-  scheduleSaveCalculatorCalculation({
-    payload_kb,
-    bw_mbps,
-    structure,
-    rtt_ms,
-    formats: allFmts,
-    best_format: bestFmt.name,
-    recommended_format: recName,
-    max_gain_pct: Number(maxGain.toFixed(1)),
-    zone_label: zoneLabel,
-    zone_class: zoneClass,
-    regime: regimeText,
-    bbe_mp: `${bbe_mp} Mbps`,
-    bbe_gzip: `${bbe_gzip} Mbps`,
-    rationale: rationale
-  }, immediateSave);
+  try { triggerEnergyModelUpdate(payload_kb, bw_mbps, structure); } catch (e) {}
+  try { triggerRadarAndSurfaceUpdate(payload_kb, bw_mbps, rtt_ms); } catch (e) {}
+
+  // Auto-save calculation to persistent history ONLY when explicitly triggered by user interaction
+  if (saveToHistory) {
+    scheduleSaveCalculatorCalculation({
+      payload_kb,
+      bw_mbps,
+      structure,
+      rtt_ms,
+      formats: allFmts,
+      best_format: bestFmt.name,
+      recommended_format: recName,
+      max_gain_pct: Number(maxGain.toFixed(1)),
+      zone_label: zoneLabel,
+      zone_class: zoneClass,
+      regime: regimeText,
+      bbe_mp: `${bbe_mp} Mbps`,
+      bbe_gzip: `${bbe_gzip} Mbps`,
+      rationale: rationale
+    }, immediateSave);
+  }
 
   // 2. Debounced asynchronous server synchronization
   clearTimeout(calcDebounceTimer);
@@ -1821,12 +2215,50 @@ function closeHistoryModal() {
   destroyCompareCharts();
 }
 
+function getDeletedHistoryIds() {
+  try {
+    const raw = localStorage.getItem('benchmark_deleted_ids');
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveDeletedHistoryIds(ids) {
+  try {
+    localStorage.setItem('benchmark_deleted_ids', JSON.stringify(ids || []));
+  } catch (e) {}
+}
+
+function getHistoryClearedTimestamp() {
+  try {
+    const raw = localStorage.getItem('benchmark_history_cleared_at');
+    return raw ? parseFloat(raw) : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function filterHistoryEntries(entries) {
+  if (!Array.isArray(entries)) return [];
+  const deletedIds = getDeletedHistoryIds();
+  const clearedAt = getHistoryClearedTimestamp();
+
+  return entries.filter(e => {
+    if (!e || !e.id) return false;
+    if (deletedIds.includes(e.id)) return false;
+    const entryMs = e.created_at ? (e.created_at * 1000) : (e.timestamp ? new Date(e.timestamp).getTime() : 0);
+    if (clearedAt > 0 && entryMs <= clearedAt) return false;
+    return true;
+  });
+}
+
 async function loadHistory() {
   try {
     const res = await fetch('/api/history');
     if (res.ok) {
       const data = await res.json();
-      historyEntries = data.history || [];
+      historyEntries = filterHistoryEntries(data.history || []);
       try {
         localStorage.setItem('benchmark_history_records_v1', JSON.stringify(historyEntries));
       } catch (e) {
@@ -1857,7 +2289,11 @@ async function loadHistory() {
 function loadHistoryFromLocalFallback() {
   try {
     const raw = localStorage.getItem('benchmark_history_records_v1');
-    historyEntries = raw ? JSON.parse(raw) : [];
+    const parsed = raw ? JSON.parse(raw) : [];
+    historyEntries = filterHistoryEntries(parsed);
+    try {
+      localStorage.setItem('benchmark_history_records_v1', JSON.stringify(historyEntries));
+    } catch (e) {}
   } catch (e) {
     historyEntries = [];
   }
@@ -1865,6 +2301,10 @@ function loadHistoryFromLocalFallback() {
 
 async function saveCalculationToHistory(entry) {
   if (!entry || !entry.id) return;
+
+  // Un-tombstone if re-saved
+  const deletedIds = getDeletedHistoryIds().filter(id => id !== entry.id);
+  saveDeletedHistoryIds(deletedIds);
 
   // Insert into memory at beginning (avoiding duplicates)
   historyEntries = [entry, ...historyEntries.filter(e => e.id !== entry.id)];
@@ -2202,14 +2642,6 @@ function renderHistoryDetail(entry) {
         </div>
       </div>
       <div class="history-detail-actions">
-        <button type="button" class="btn btn-xs btn-outline" id="btn-compare-with-entry" title="Compare this calculation with another">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="20" x2="18" y2="10"></line>
-            <line x1="12" y1="20" x2="12" y2="4"></line>
-            <line x1="6" y1="20" x2="6" y2="14"></line>
-          </svg>
-          <span>Compare</span>
-        </button>
         <button type="button" class="btn btn-xs btn-outline" id="btn-copy-history-json" title="Copy raw JSON">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -2237,10 +2669,6 @@ function renderHistoryDetail(entry) {
   content.innerHTML = html;
 
   // Button listeners
-  document.getElementById('btn-compare-with-entry')?.addEventListener('click', () => {
-    openComparePickerModal(entry);
-  });
-
   document.getElementById('btn-copy-history-json')?.addEventListener('click', () => {
     navigator.clipboard.writeText(JSON.stringify(entry, null, 2)).then(() => {
       const btn = document.getElementById('btn-copy-history-json');
@@ -2537,9 +2965,23 @@ function renderCalculatorDetailHTML(entry) {
 }
 
 async function handleDeleteHistoryItem(id) {
-  if (!confirm('Are you sure you want to delete this calculation history entry?')) return;
+  if (!id) return;
+
+  const btn = document.getElementById('btn-delete-history-entry');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<span>Deleting...</span>`;
+  }
+
+  // Tombstone locally so it is permanently deleted and never shown again on refresh
+  const deletedIds = getDeletedHistoryIds();
+  if (!deletedIds.includes(id)) {
+    deletedIds.push(id);
+    saveDeletedHistoryIds(deletedIds);
+  }
 
   historyEntries = historyEntries.filter(e => e.id !== id);
+  compareSelectedIds = compareSelectedIds.filter(cid => cid !== id);
   try {
     localStorage.setItem('benchmark_history_records_v1', JSON.stringify(historyEntries));
   } catch (e) {}
@@ -2563,13 +3005,22 @@ async function handleDeleteHistoryItem(id) {
 }
 
 async function handleClearAllHistory() {
-  if (!confirm('Are you sure you want to clear ALL calculation history? This action cannot be undone.')) return;
+  const clearBtn = document.getElementById('btn-clear-history');
+  if (clearBtn) {
+    clearBtn.disabled = true;
+    clearBtn.innerHTML = `<span>Clearing...</span>`;
+  }
 
-  historyEntries = [];
+  // Set local tombstone timestamp and reset local records so cleared history never reappears on refresh
+  const nowMs = Date.now();
   try {
-    localStorage.removeItem('benchmark_history_records_v1');
+    localStorage.setItem('benchmark_history_cleared_at', String(nowMs));
+    localStorage.setItem('benchmark_history_records_v1', '[]');
+    localStorage.setItem('benchmark_deleted_ids', '[]');
   } catch (e) {}
 
+  historyEntries = [];
+  compareSelectedIds = [];
   selectedHistoryId = null;
   updateHistoryBadges();
   renderHistoryList();
@@ -2579,6 +3030,20 @@ async function handleClearAllHistory() {
     await fetch('/api/history', { method: 'DELETE' });
   } catch (e) {
     console.warn('Failed to clear on server:', e);
+  }
+
+  if (clearBtn) {
+    clearBtn.innerHTML = `<span>Cleared!</span>`;
+    setTimeout(() => {
+      clearBtn.disabled = false;
+      clearBtn.innerHTML = `
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+        <span>Clear History</span>
+      `;
+    }, 1200);
   }
 }
 
@@ -3366,4 +3831,701 @@ function renderCompareChartInstances(summaries) {
     });
   }
 }
+
+/* -----------------------------------------------------------------------------
+   New Features 2, 4, 5, 9, 10 Implementation
+   -------------------------------------------------------------------------- */
+
+let memoryChartInstance = null;
+let radarChartInstance = null;
+let surface3DState = {
+  azimuth: -35,
+  elevation: 25,
+  isDragging: false,
+  lastX: 0,
+  lastY: 0,
+  data: null
+};
+
+// ── Feature 5: Custom Workload Upload ────────────────────────────────────────
+
+function setupCustomWorkloadUpload() {
+  const toggleBtn = document.getElementById('btn-toggle-custom-workload');
+  const dropzone = document.getElementById('custom-workload-dropzone');
+  const fileInput = document.getElementById('custom-workload-file-input');
+
+  if (toggleBtn && dropzone) {
+    toggleBtn.addEventListener('click', () => {
+      dropzone.classList.toggle('hidden');
+    });
+  }
+
+  if (dropzone && fileInput) {
+    dropzone.addEventListener('click', () => fileInput.click());
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('dragover');
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleUploadFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files && fileInput.files.length > 0) {
+        handleUploadFile(fileInput.files[0]);
+      }
+    });
+  }
+}
+
+async function handleUploadFile(file) {
+  if (!file.name.endsWith('.json')) {
+    alert('Please upload a valid JSON (.json) file.');
+    return;
+  }
+
+  const badgeWrap = document.getElementById('custom-workload-badge-wrap');
+  if (badgeWrap) badgeWrap.innerHTML = '<span class="custom-workload-badge">Parsing & Uploading...</span>';
+
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+
+    const res = await fetch('/api/workloads/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: data, filename: file.name })
+    });
+
+    if (!res.ok) throw new Error(`Upload failed HTTP ${res.status}`);
+    const resData = await res.json();
+    const w = resData.workload;
+
+    // Add to select and activate
+    const select = document.getElementById('workload-select');
+    if (select) {
+      const opt = document.createElement('option');
+      opt.value = w.name;
+      opt.textContent = `${w.name} (${w.size_label}) [Custom]`;
+      select.prepend(opt);
+      select.value = w.name;
+    }
+
+    // Add to curated workloads list in memory
+    curatedWorkloads.unshift(w);
+    renderWorkloadInfo(w);
+
+    if (badgeWrap) {
+      badgeWrap.innerHTML = `
+        <div class="custom-workload-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Active: ${w.filename} (${w.size_label}, ${w.item_count} items)</span>
+        </div>
+      `;
+    }
+
+    appendTerminalLog('[WORKLOAD]', `Custom workload '${w.name}' loaded (${w.size_label}). Ready to benchmark.`, 'log-system');
+  } catch (err) {
+    if (badgeWrap) badgeWrap.innerHTML = `<span class="custom-workload-badge" style="color:#b91c1c; background:#fee2e2; border-color:#fca5a5;">Upload Error: ${err.message}</span>`;
+  }
+}
+
+// ── Feature 2: Memory Footprint & Peak RAM Profiling ─────────────────────────
+
+function setupMemoryProfilingUI() {
+  const btn = document.getElementById('btn-profile-memory');
+  if (btn) {
+    btn.addEventListener('click', () => profileMemoryForActiveWorkload());
+  }
+
+  const workloadSelect = document.getElementById('workload-select');
+  if (workloadSelect) {
+    workloadSelect.addEventListener('change', () => {
+      const wName = workloadSelect.value || 'flat_medium_medium';
+      const dlCsv = document.getElementById('btn-download-mem-csv');
+      if (dlCsv) {
+        dlCsv.href = `/api/benchmark/memory-profile/export/csv?workload_name=${encodeURIComponent(wName)}`;
+      }
+    });
+  }
+
+  profileMemoryForActiveWorkload();
+}
+
+async function profileMemoryForActiveWorkload() {
+  const select = document.getElementById('workload-select');
+  const workloadName = select ? select.value : 'flat_medium_medium';
+
+  const dlCsv = document.getElementById('btn-download-mem-csv');
+  if (dlCsv) {
+    dlCsv.href = `/api/benchmark/memory-profile/export/csv?workload_name=${encodeURIComponent(workloadName)}`;
+  }
+
+  const btn = document.getElementById('btn-profile-memory');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Profiling...';
+  }
+
+  try {
+    const res = await fetch(`/api/benchmark/memory-profile?workload_name=${encodeURIComponent(workloadName)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    renderMemoryProfile(data.results);
+  } catch (err) {
+    console.warn('Memory profiling error:', err);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Re-Profile Memory';
+    }
+  }
+}
+
+function renderMemoryProfile(data) {
+  if (!data || !data.formats) return;
+
+  const jsonFmt = data.formats.json || {};
+  const gzipFmt = data.formats.json_gzip || {};
+  const mpFmt = data.formats.messagepack || {};
+
+  const jsonEl = document.getElementById('mem-stat-json');
+  if (jsonEl) jsonEl.textContent = `${jsonFmt.total_peak_heap_kb || 0} KB`;
+  const subJson = document.getElementById('mem-sub-json');
+  if (subJson && jsonFmt.ser_peak_heap_kb !== undefined) {
+    subJson.textContent = `Ser: ${jsonFmt.ser_peak_heap_kb} KB | Deser: ${jsonFmt.deser_peak_heap_kb} KB`;
+  }
+
+  const gzipEl = document.getElementById('mem-stat-gzip');
+  if (gzipEl) gzipEl.textContent = `${gzipFmt.total_peak_heap_kb || 0} KB`;
+  const subGzip = document.getElementById('mem-sub-gzip');
+  if (subGzip && gzipFmt.ser_peak_heap_kb !== undefined) {
+    subGzip.textContent = `Ser: ${gzipFmt.ser_peak_heap_kb} KB | Deser: ${gzipFmt.deser_peak_heap_kb} KB`;
+  }
+
+  const mpEl = document.getElementById('mem-stat-mp');
+  if (mpEl) mpEl.textContent = `${mpFmt.total_peak_heap_kb || 0} KB`;
+  const subMp = document.getElementById('mem-sub-mp');
+  if (subMp && mpFmt.ser_peak_heap_kb !== undefined) {
+    subMp.textContent = `Ser: ${mpFmt.ser_peak_heap_kb} KB | Deser: ${mpFmt.deser_peak_heap_kb} KB`;
+  }
+
+  const rssEl = document.getElementById('mem-stat-rss');
+  if (rssEl) rssEl.textContent = `${jsonFmt.process_rss_mb || 0} MB`;
+
+  const ratEl = document.getElementById('memory-rationale-box');
+  if (ratEl && data.analysis) {
+    ratEl.innerHTML = `<strong>Memory Analysis:</strong> ${data.analysis.recommendation} Peak RSS remains stable around ${jsonFmt.process_rss_mb} MB across iterations.`;
+  }
+
+  // Render Bar Chart
+  const canvas = document.getElementById('chart-memory');
+  if (!canvas) return;
+
+  if (memoryChartInstance) {
+    memoryChartInstance.destroy();
+  }
+
+  memoryChartInstance = new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels: ['JSON (Baseline)', 'JSON + GZIP', 'MessagePack (Binary)'],
+      datasets: [
+        {
+          label: 'Serialization Peak Heap (KB)',
+          data: [jsonFmt.ser_peak_heap_kb || 0, gzipFmt.ser_peak_heap_kb || 0, mpFmt.ser_peak_heap_kb || 0],
+          backgroundColor: '#94a3b8',
+          borderColor: '#64748b',
+          borderWidth: 1,
+          borderRadius: 4
+        },
+        {
+          label: 'Deserialization Peak Heap (KB)',
+          data: [jsonFmt.deser_peak_heap_kb || 0, gzipFmt.deser_peak_heap_kb || 0, mpFmt.deser_peak_heap_kb || 0],
+          backgroundColor: '#2563eb',
+          borderColor: '#1d4ed8',
+          borderWidth: 1,
+          borderRadius: 4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { font: { family: 'Inter', size: 11 }, boxWidth: 12 } },
+        tooltip: {
+          backgroundColor: '#0f172a',
+          bodyFont: { family: 'JetBrains Mono', size: 11 },
+          callbacks: {
+            label: (item) => `${item.dataset.label}: ${item.parsed.y.toLocaleString()} KB`
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } },
+        y: {
+          grid: { color: '#f1f5f9' },
+          ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+          title: { display: true, text: 'Peak Heap Allocation (KB)', font: { family: 'Inter', size: 11 } }
+        }
+      }
+    }
+  });
+}
+
+// ── Feature 9: Energy & Battery Consumption Model ────────────────────────────
+
+function setupEnergyModelUI() {
+  const devSelect = document.getElementById('energy-device-select');
+  const radSelect = document.getElementById('energy-radio-select');
+  const batchSelect = document.getElementById('energy-batch-select');
+
+  if (devSelect) devSelect.addEventListener('change', () => triggerEnergyModelUpdate());
+  if (radSelect) radSelect.addEventListener('change', () => triggerEnergyModelUpdate());
+  if (batchSelect) batchSelect.addEventListener('change', () => triggerEnergyModelUpdate());
+
+  triggerEnergyModelUpdate();
+}
+
+let energyDebounceTimer = null;
+function triggerEnergyModelUpdate(payload_kb = null, bw_mbps = null, structure = 'nested') {
+  clearTimeout(energyDebounceTimer);
+  energyDebounceTimer = setTimeout(async () => {
+    const pk = payload_kb !== null ? payload_kb : (currentPayloadKb || 250.0);
+    const bw = bw_mbps !== null ? bw_mbps : (currentBwMbps || 50.0);
+    const devSelect = document.getElementById('energy-device-select');
+    const radSelect = document.getElementById('energy-radio-select');
+    const batchSelect = document.getElementById('energy-batch-select');
+
+    const dev = devSelect ? devSelect.value : 'mobile_arm';
+    const rad = radSelect ? radSelect.value : '5g';
+    const reqs = batchSelect ? batchSelect.value : 100000;
+
+    try {
+      const res = await fetch(`/api/energy/calculate?payload_kb=${pk}&bandwidth_mbps=${bw}&device_profile=${dev}&radio_profile=${rad}&requests_count=${reqs}&structure=${structure}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      renderEnergyModelResults(data.results);
+    } catch (err) {
+      console.warn('Energy calculation error:', err);
+    }
+  }, 120);
+}
+
+function renderEnergyModelResults(res) {
+  if (!res || !res.formats) return;
+
+  const container = document.getElementById('energy-cards-grid');
+  if (!container) return;
+
+  const fmtConfigs = [
+    { key: 'json', label: 'JSON (Baseline)', color: '#2563eb' },
+    { key: 'json_gzip', label: 'JSON + GZIP', color: '#059669' },
+    { key: 'messagepack', label: 'MessagePack', color: '#d97706' },
+  ];
+
+  const bestKey = res.comparison ? res.comparison.best_format : 'messagepack';
+  let html = '';
+
+  fmtConfigs.forEach(cfg => {
+    const item = res.formats[cfg.key];
+    if (!item) return;
+    const isWinner = cfg.key === bestKey;
+
+    html += `
+      <div class="energy-format-card ${isWinner ? 'winner' : ''}">
+        <div class="energy-card-header">
+          <span class="energy-card-title">${cfg.label}</span>
+          ${isWinner ? '<span class="badge-chip" style="background:#dcfce7; color:#15803d; border-color:#86efac; font-size:10px;">LOWEST DRAIN</span>' : ''}
+        </div>
+        <div class="energy-total-drain" style="color: ${cfg.color};">
+          ${item.battery_drain_mah_batch.toFixed(1)} mAh
+          <span style="font-size: 11.5px; font-weight: 500; color: var(--text-muted);">(${item.battery_drain_pct.toFixed(2)}% battery)</span>
+        </div>
+        <div class="energy-split-bar">
+          <div class="energy-split-cpu" style="width: ${item.cpu_energy_pct}%;" title="CPU Energy: ${item.cpu_energy_pct}%"></div>
+          <div class="energy-split-radio" style="width: ${item.radio_energy_pct}%; background: ${cfg.color};" title="Radio TX Energy: ${item.radio_energy_pct}%"></div>
+        </div>
+        <div class="energy-meta-row">
+          <span>CPU: ${item.e_cpu_uj_per_req.toFixed(1)} µJ/req</span>
+          <span>Radio: ${item.e_radio_uj_per_req.toFixed(1)} µJ/req</span>
+        </div>
+        <div class="energy-meta-row" style="color: var(--text-muted); margin-top: 2px;">
+          <span>Batch: ${item.total_energy_joules_batch.toFixed(1)} Joules</span>
+          <span>Max: ${(item.max_lifetime_requests / 1000).toFixed(0)}k tx</span>
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+
+  const ratEl = document.getElementById('energy-rationale-box');
+  if (ratEl && res.comparison) {
+    ratEl.innerHTML = `<strong>Battery Optimization Recommendation:</strong> ${res.comparison.recommendation}`;
+  }
+}
+
+// ── Feature 10: Multi-Dimensional Radar & 3D Decision Surface ─────────────────
+
+function setupRadarAnd3DSurfaceUI() {
+  const resetBtn = document.getElementById('btn-reset-3d-view');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      surface3DState.azimuth = -35;
+      surface3DState.elevation = 25;
+      draw3DDecisionSurface();
+    });
+  }
+
+  const canvasWrap = document.getElementById('surface-canvas-wrap');
+  if (canvasWrap) {
+    canvasWrap.addEventListener('mousedown', (e) => {
+      surface3DState.isDragging = true;
+      surface3DState.lastX = e.clientX;
+      surface3DState.lastY = e.clientY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!surface3DState.isDragging) return;
+      const dx = e.clientX - surface3DState.lastX;
+      const dy = e.clientY - surface3DState.lastY;
+      surface3DState.azimuth += dx * 0.6;
+      surface3DState.elevation = Math.max(10, Math.min(80, surface3DState.elevation - dy * 0.6));
+      surface3DState.lastX = e.clientX;
+      surface3DState.lastY = e.clientY;
+      draw3DDecisionSurface();
+    });
+
+    window.addEventListener('mouseup', () => {
+      surface3DState.isDragging = false;
+    });
+
+    // Touch support for mobile devices
+    canvasWrap.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        surface3DState.isDragging = true;
+        surface3DState.lastX = e.touches[0].clientX;
+        surface3DState.lastY = e.touches[0].clientY;
+      }
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if (!surface3DState.isDragging || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - surface3DState.lastX;
+      const dy = e.touches[0].clientY - surface3DState.lastY;
+      surface3DState.azimuth += dx * 0.6;
+      surface3DState.elevation = Math.max(10, Math.min(80, surface3DState.elevation - dy * 0.6));
+      surface3DState.lastX = e.touches[0].clientX;
+      surface3DState.lastY = e.touches[0].clientY;
+      draw3DDecisionSurface();
+    });
+
+    window.addEventListener('touchend', () => {
+      surface3DState.isDragging = false;
+    });
+  }
+
+  load3DSurfaceData();
+  triggerRadarAndSurfaceUpdate();
+}
+
+async function load3DSurfaceData() {
+  try {
+    const res = await fetch('/api/decision/surface');
+    if (!res.ok) return;
+    const data = await res.json();
+    surface3DState.data = data.surface;
+    draw3DDecisionSurface();
+  } catch (err) {
+    console.warn('Surface data fetch error:', err);
+  }
+}
+
+let radarDebounceTimer = null;
+function triggerRadarAndSurfaceUpdate(payload_kb = null, bw_mbps = null, rtt_ms = 15.0) {
+  clearTimeout(radarDebounceTimer);
+  radarDebounceTimer = setTimeout(async () => {
+    const pk = payload_kb !== null ? payload_kb : (currentPayloadKb || 250.0);
+    const bw = bw_mbps !== null ? bw_mbps : (currentBwMbps || 50.0);
+
+    try {
+      const res = await fetch(`/api/decision/radar?payload_kb=${pk}&bandwidth_mbps=${bw}&rtt_ms=${rtt_ms}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      renderRadarChart(data.radar);
+    } catch (err) {
+      console.warn('Radar update error:', err);
+    }
+
+    draw3DDecisionSurface();
+  }, 150);
+}
+
+function renderRadarChart(radarData) {
+  if (!radarData || !radarData.categories) return;
+
+  const canvas = document.getElementById('chart-radar');
+  if (!canvas) return;
+
+  if (radarChartInstance) {
+    radarChartInstance.destroy();
+  }
+
+  radarChartInstance = new Chart(canvas, {
+    type: 'radar',
+    data: {
+      labels: radarData.categories,
+      datasets: [
+        {
+          label: 'JSON (Baseline)',
+          data: radarData.datasets.json,
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.12)',
+          borderWidth: 2,
+          pointRadius: 3
+        },
+        {
+          label: 'JSON + GZIP',
+          data: radarData.datasets.json_gzip,
+          borderColor: '#059669',
+          backgroundColor: 'rgba(5, 150, 105, 0.12)',
+          borderWidth: 2,
+          pointRadius: 3
+        },
+        {
+          label: 'MessagePack',
+          data: radarData.datasets.messagepack,
+          borderColor: '#d97706',
+          backgroundColor: 'rgba(217, 119, 6, 0.12)',
+          borderWidth: 2,
+          pointRadius: 3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        r: {
+          min: 0,
+          max: 100,
+          ticks: { display: false, stepSize: 25 },
+          grid: { color: '#e2e8f0' },
+          angleLines: { color: '#e2e8f0' },
+          pointLabels: { font: { size: 10, family: 'Inter', weight: 500 }, color: '#334155' }
+        }
+      },
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11, family: 'Inter' } } }
+      }
+    }
+  });
+}
+
+function draw3DDecisionSurface() {
+  const canvas = document.getElementById('surface-canvas');
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+
+  const W = rect.width;
+  const H = rect.height;
+
+  // Background
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, W, H);
+
+  const surface = surface3DState.data;
+  if (!surface) {
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '12px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText('Loading 3D decision manifold...', W / 2, H / 2);
+    return;
+  }
+
+  const sizes = surface.payload_sizes_kb;
+  const bws = surface.bandwidths_mbps;
+  const mat = surface.matrix_winner;
+  const matZ = surface.matrix_mp;
+
+  const N = sizes.length;
+  const M = bws.length;
+
+  const azRad = (surface3DState.azimuth * Math.PI) / 180;
+  const elRad = (surface3DState.elevation * Math.PI) / 180;
+  const cosA = Math.cos(azRad);
+  const sinA = Math.sin(azRad);
+  const cosE = Math.cos(elRad);
+  const sinE = Math.sin(elRad);
+
+  function project(i, j) {
+    // Normalize coordinates to [-1, 1]
+    const x = ((j / (M - 1)) - 0.5) * 2.0;
+    const y = ((i / (N - 1)) - 0.5) * 2.0;
+    // Log-scaled z for aesthetic view
+    const rawZ = matZ[i][j];
+    const z = Math.min(1.0, Math.log10(Math.max(rawZ, 1.0)) / 4.0);
+
+    // 3D rotation
+    const x1 = x * cosA - y * sinA;
+    const y1 = x * sinA + y * cosA;
+    const z1 = z;
+
+    const x2 = x1;
+    const y2 = y1 * cosE - z1 * sinE;
+    const z2 = y1 * sinE + z1 * cosE;
+
+    const scale = Math.min(W, H) * 0.38;
+    const u = W / 2 + x2 * scale;
+    const v = H / 2 + y2 * scale * 0.7 - z2 * scale * 0.6;
+    return { u, v, depth: y2 };
+  }
+
+  // Draw grid quads sorted by depth
+  const quads = [];
+  for (let i = 0; i < N - 1; i++) {
+    for (let j = 0; j < M - 1; j++) {
+      const p0 = project(i, j);
+      const p1 = project(i + 1, j);
+      const p2 = project(i + 1, j + 1);
+      const p3 = project(i, j + 1);
+      const avgDepth = (p0.depth + p1.depth + p2.depth + p3.depth) / 4.0;
+      const winner = mat[i][j];
+      quads.push({ p0, p1, p2, p3, avgDepth, winner });
+    }
+  }
+
+  quads.sort((a, b) => b.avgDepth - a.avgDepth);
+
+  const colorsMap = {
+    json: { fill: 'rgba(37, 99, 235, 0.45)', stroke: '#2563eb' },
+    json_gzip: { fill: 'rgba(5, 150, 105, 0.45)', stroke: '#059669' },
+    messagepack: { fill: 'rgba(217, 119, 6, 0.45)', stroke: '#d97706' }
+  };
+
+  quads.forEach(q => {
+    const col = colorsMap[q.winner] || colorsMap.messagepack;
+    ctx.beginPath();
+    ctx.moveTo(q.p0.u, q.p0.v);
+    ctx.lineTo(q.p1.u, q.p1.v);
+    ctx.lineTo(q.p2.u, q.p2.v);
+    ctx.lineTo(q.p3.u, q.p3.v);
+    ctx.closePath();
+    ctx.fillStyle = col.fill;
+    ctx.fill();
+    ctx.strokeStyle = col.stroke;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+  });
+
+  // Calculate user current point on 3D surface
+  const userPayload = currentPayloadKb || 250.0;
+  const userBw = currentBwMbps || 50.0;
+
+  // Approximate nearest grid index
+  let bestI = 0, bestJ = 0;
+  let minDiffS = Infinity, minDiffB = Infinity;
+  sizes.forEach((s, i) => {
+    if (Math.abs(s - userPayload) < minDiffS) {
+      minDiffS = Math.abs(s - userPayload);
+      bestI = i;
+    }
+  });
+  bws.forEach((b, j) => {
+    if (Math.abs(b - userBw) < minDiffB) {
+      minDiffB = Math.abs(b - userBw);
+      bestJ = j;
+    }
+  });
+
+  const markerPt = project(bestI, bestJ);
+
+  // Draw glowing beacon for current position
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(markerPt.u, markerPt.v, 7, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.shadowColor = '#38bdf8';
+  ctx.shadowBlur = 12;
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#0284c7';
+  ctx.stroke();
+  ctx.restore();
+
+  // Draw label
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '600 10.5px JetBrains Mono';
+  ctx.textAlign = 'center';
+  ctx.fillText(`Current: ${userPayload}KB @ ${userBw}Mbps`, markerPt.u, markerPt.v - 12);
+}
+
+// ── Feature 4: LaTeX Publication UI & Modal ──────────────────────────────────
+
+function setupLatexPublicationUI() {
+  const viewBtn = document.getElementById('btn-view-latex-src');
+  const modal = document.getElementById('latex-modal');
+  const closeBtn = document.getElementById('btn-close-latex-modal');
+  const copyBtn = document.getElementById('btn-copy-latex-source');
+  const codeEl = document.getElementById('latex-modal-code');
+
+  if (viewBtn && modal && codeEl) {
+    viewBtn.addEventListener('click', async () => {
+      modal.classList.remove('hidden');
+      codeEl.textContent = 'Generating complete IEEEtran LaTeX paper manuscript...';
+
+      try {
+        const res = await fetch('/api/reports/latex');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        codeEl.textContent = data.latex_source;
+      } catch (err) {
+        codeEl.textContent = `Error fetching LaTeX manuscript: ${err.message}`;
+      }
+    });
+  }
+
+  if (closeBtn && modal) {
+    closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+  }
+
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.add('hidden');
+    });
+  }
+
+  if (copyBtn && codeEl) {
+    copyBtn.addEventListener('click', () => {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(codeEl.textContent).then(() => {
+          const original = copyBtn.textContent;
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => { copyBtn.textContent = original; }, 2000);
+        });
+      }
+    });
+  }
+}
+
 

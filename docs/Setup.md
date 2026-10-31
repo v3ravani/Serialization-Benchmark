@@ -1,0 +1,281 @@
+# SerialBench: Installation & Setup Guide
+
+## 1. Overview
+
+This document provides a comprehensive, step-by-step installation and environment setup guide for **SerialBench**. It covers system prerequisites, dependency management, service startup, connectivity verification, running benchmarks, generating reports, troubleshooting common setup pitfalls, and cleaning test artifacts.
+
+SerialBench does **not** require any external relational database (e.g., PostgreSQL, MySQL) or caching daemon (e.g., Redis). All runtime persistence is managed via atomic, thread-safe local file storage.
+
+---
+
+## 2. Prerequisites & System Requirements
+
+### 2.1 Supported Platforms
+- **Microsoft Windows**: Windows 10, Windows 11, Windows Server 2019+ (fully verified on Windows 11).
+- **Linux**: Ubuntu 20.04+, Debian 11+, Fedora 38+, Arch Linux, RHEL/Rocky 9+.
+- **macOS**: macOS 12 (Monterey), macOS 13 (Ventura), macOS 14 (Sonoma) on Apple Silicon (M1/M2/M3) and Intel x86_64.
+
+### 2.2 Python Runtime
+- **Required**: Python **3.11.0** or higher.
+- **Verified Environment**: Python **3.14.6** on Windows 64-bit.
+- **Package Manager**: `pip` (version 23.0+ recommended) and `virtualenv` or `venv`.
+
+### 2.3 Hardware Recommendations
+- **CPU**: Dual-core processor minimum (Quad-core or higher recommended for parallel multi-worker benchmarking).
+- **RAM**: Minimum 2 GB free physical memory (4 GB recommended when benchmarking large 5000 KB payloads).
+- **Disk**: 500 MB free storage for raw result datasets, publication plots, and PDF/LaTeX artifacts.
+
+---
+
+## 3. Installation Steps
+
+### Step 1: Clone or Extract the Repository
+Open a terminal (PowerShell, Command Prompt, or bash) and navigate to the project root:
+
+```bash
+cd /path/to/SerialBench
+```
+
+### Step 2: Create and Activate an Isolated Virtual Environment
+
+#### On Windows (PowerShell):
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+*(If PowerShell script execution is restricted, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first)*
+
+#### On Windows (CMD):
+```cmd
+python -m venv .venv
+.\.venv\Scripts\activate.bat
+```
+
+#### On Linux / macOS (bash / zsh):
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### Step 3: Upgrade Core Packaging Tools
+```bash
+python -m pip install --upgrade pip setuptools wheel
+```
+
+### Step 4: Install Dependencies
+Install all required dependencies listed in `requirements.txt`:
+
+```bash
+pip install -r requirements.txt
+```
+
+Alternatively, install the package in editable mode using `pyproject.toml`:
+```bash
+pip install -e .
+```
+
+#### Core Dependencies Installed:
+| Package | Minimum Version | Purpose |
+| :--- | :--- | :--- |
+| `fastapi` | `0.100.0` | High-performance asynchronous API framework |
+| `uvicorn` | `0.22.0` | Production-grade ASGI web server |
+| `httpx` | `0.24.0` | Async HTTP client for benchmark dispatch |
+| `msgpack` | `1.0.5` | Fast C-accelerated MessagePack binary serialization |
+| `psutil` | `5.9.0` | Process CPU, memory RSS, and resource monitoring |
+| `numpy` | `1.24.0` | High-performance array operations and statistics |
+| `pandas` | `2.0.0` | Result tabulation, CSV processing, and dataframes |
+| `scipy` | `1.10.0` | Statistical significance (mean, 95% CI, effect sizes) |
+| `matplotlib` | `3.7.0` | Automated scientific plotting engine (headless `Agg`) |
+| `reportlab` | `5.0.0` | PDF research report compilation |
+| `pyyaml` | `6.0` | YAML configuration file parsing |
+| `pytest` | `7.3.0` | Unit and integration test runner |
+| `rich` | `13.0.0` | Terminal styling and progress display |
+| `tabulate` | `0.9.0` | Clean terminal table formatting |
+
+---
+
+## 4. Starting the Application
+
+SerialBench can be operated in two modes:
+1. **Interactive Web Dashboard Mode** (FastAPI server + Browser UI).
+2. **Headless CLI Mode** (Terminal experiment runner and report generator).
+
+### 4.1 Starting the Interactive Web Dashboard & API
+
+Execute the following command from the repository root:
+
+```bash
+python -m uvicorn src.api.server:app --host 127.0.0.1 --port 8765 --reload
+```
+
+#### Startup Behavior:
+1. Uvicorn binds to `http://127.0.0.1:8765`.
+2. The lifespan handler automatically launches your default operating system browser directly to the Web Dashboard at:
+   ```
+   http://127.0.0.1:8765/dashboard/
+   ```
+3. Custom Swagger API documentation is immediately accessible at:
+   ```
+   http://127.0.0.1:8765/docs
+   ```
+
+### 4.2 Verifying Service Connectivity
+Open a separate terminal and test the health endpoint using `curl` or PowerShell:
+
+```bash
+curl http://127.0.0.1:8765/health
+```
+
+Expected JSON Response:
+```json
+{
+  "status": "healthy",
+  "version": "1.0.0",
+  "active_profiles": ["FAST", "MODERATE", "SLOW", "VERY_SLOW"]
+}
+```
+
+Verify available options:
+```bash
+curl http://127.0.0.1:8765/api/options
+```
+
+---
+
+## 5. Running Experiments from the CLI
+
+If you prefer headless execution without a web browser, use the standalone scripts in `experiments/`.
+
+### 5.1 Run the Full Benchmark Matrix
+Executes the full experiment defined in `config/experiment.yaml`:
+
+```bash
+python experiments/run_experiment.py
+```
+
+Optional CLI flags:
+```bash
+# Run with custom repetitions and worker threads
+python experiments/run_experiment.py --repetitions 5 --warmup 1 --workers 4
+
+# Run with specific formats only
+python experiments/run_experiment.py --formats json messagepack
+
+# Specify custom configuration file
+python experiments/run_experiment.py --config config/experiment.yaml --output-dir data/results
+```
+
+### 5.2 Generate Reports and Plots
+Compile all 7 publication tables and 10 research charts from existing benchmark runs:
+
+```bash
+python experiments/generate_reports.py
+```
+
+Outputs generated:
+- `results/tables/table1_config_summary.csv` & `.md`
+- `results/tables/table2_encoding_decoding.csv` & `.md`
+- `results/tables/table3_payload_transmission.csv` & `.md`
+- `results/tables/table4_e2e_relative_gain.csv` & `.md`
+- `results/tables/table5_workload_network_comparative.csv` & `.md`
+- `results/tables/table6_breakeven_tradeoffs.csv` & `.md`
+- `results/tables/table7_decision_framework_recommendations.csv` & `.md`
+- `plots/payload/*.png`
+- `plots/performance/*.png`
+- `plots/resources/*.png`
+- `plots/breakeven/*.png`
+- `results/reports/SerialBench_Report.pdf`
+- `results/reports/serialbench_manuscript.tex`
+
+### 5.3 Reproduce Canonical Research Benchmark
+To reproduce standard research paper baseline numbers:
+
+```bash
+python experiments/reproduce.py --quick
+```
+
+*(Omit `--quick` for the exhaustive 30-workload canonical evaluation)*
+
+---
+
+## 6. Running the Test Suite
+
+SerialBench includes a comprehensive test suite covering all modules:
+
+```bash
+# Run all tests with standard output
+python -m pytest
+
+# Run with verbose reporting
+python -m pytest -v
+
+# Run a specific test suite
+python -m pytest tests/test_serialization.py
+python -m pytest tests/test_network.py
+python -m pytest tests/test_decision_model.py
+python -m pytest tests/test_dashboard_api.py
+```
+
+---
+
+## 7. Troubleshooting Common Setup Failures
+
+| Issue | Root Cause | Diagnostic Step | Practical Solution |
+| :--- | :--- | :--- | :--- |
+| **Port 8765 Already in Use** | Another Uvicorn instance or background service is occupying port 8765. | Windows: `netstat -ano \| findstr :8765`<br/>Linux: `lsof -i :8765` | Kill the PID holding the port (`taskkill /PID <PID> /F` on Windows or `kill -9 <PID>` on Linux), or specify `--port 8766`. |
+| **`msgpack` or `psutil` Compilation Errors** | Missing Microsoft C++ Build Tools on Windows when building from sdist. | Pip output shows `error: Microsoft Visual C++ 14.0 or greater is required`. | Upgrade pip (`pip install --upgrade pip`) to ensure pre-compiled binary wheels are pulled, or install *Visual Studio Build Tools* with "Desktop development with C++". |
+| **`Matplotlib` GUI Warning / Hang** | Headless server attempting to launch an interactive GUI window. | Logs show `UserWarning: Matplotlib is currently using agg, which is a non-GUI backend`. | Normal behavior. SerialBench explicitly forces `matplotlib.use("Agg")` across all modules to guarantee headless server stability. |
+| **PowerShell Script Execution Error** | Execution policy prevents running `.venv\Scripts\Activate.ps1`. | Error message: `File cannot be loaded because running scripts is disabled`. | Execute: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in the current PowerShell terminal. |
+| **ModuleNotFoundError: No module named 'src'** | Terminal current working directory is not the project root. | Check `pwd` / `cd`. | Always execute commands from the project root where `src/` is a direct child folder. |
+| **ReportLab Font Missing Warning** | Missing Helvetica standard font metrics on minimal Docker images. | Warning during PDF compilation: `Font Helvetica not found`. | Install system font packages (e.g., `apt-get install fontconfig` on Ubuntu) or use the LaTeX export alternative. |
+
+---
+
+## 8. Resetting the Environment & Cleaning Artifacts
+
+To reset SerialBench to a clean pristine state without deleting source code:
+
+### 8.1 Automated Directory Cleanup
+Delete generated benchmark runs, temporary tables, plots, and history logs:
+
+#### On Windows (PowerShell):
+```powershell
+# Remove generated benchmark runs
+Remove-Item -Path "data\results\raw\*" -Recurse -Force -ErrorAction SilentlyContinue
+
+# Remove history database
+Remove-Item -Path "data\history\benchmark_history.json" -Force -ErrorAction SilentlyContinue
+
+# Remove generated tables
+Remove-Item -Path "results\tables\*" -Recurse -Force -ErrorAction SilentlyContinue
+
+# Remove generated plots
+Remove-Item -Path "plots\*\*" -Recurse -Force -ErrorAction SilentlyContinue
+
+# Remove compiled Python bytecode
+Get-ChildItem -Path . -Include __pycache__, *.pyc -Recurse | Remove-Item -Recurse -Force
+```
+
+#### On Linux / macOS (bash):
+```bash
+# Clean all generated benchmark artifacts and cache
+rm -rf data/results/raw/*
+rm -f data/history/benchmark_history.json
+rm -rf results/tables/*
+rm -rf plots/*/*.png
+rm -rf results/reports/*
+find . -type d -name "__pycache__" -exec rm -rf {} +
+find . -type f -name "*.pyc" -delete
+```
+
+---
+
+## 9. Cross-References
+
+- [System Architecture](System_Architecture.md)
+- [End-to-End Data Flow](Data_flow.md)
+- [Configuration Reference](Configuration_Reference.md)
+- [User Guide](Guide.md)
+- [API Reference](API_Reference.md)
+- [Troubleshooting & FAQ](Help.md)

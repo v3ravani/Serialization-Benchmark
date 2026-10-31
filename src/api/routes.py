@@ -786,7 +786,7 @@ async def download_table_csv(
         filename=target_file.name,
         media_type="text/csv",
         headers={
-            "Content-Disposition": f'attachment; filename="{target_file.name}"',
+            "Content-Disposition": f'attachment; filename="{target_file.name}"; filename*=UTF-8\'\'{target_file.name}',
             "Cache-Control": "no-cache",
         }
     )
@@ -872,10 +872,14 @@ async def export_results_zip():
 
     zip_buffer.seek(0)
     exp_id = curr_state.get("summary", {}).get("experiment_id", "run") if curr_state.get("summary") else "bundle"
+    filename = f"benchmark_results_{exp_id}.zip"
     return StreamingResponse(
         zip_buffer,
         media_type="application/zip",
-        headers={"Content-Disposition": f'attachment; filename="benchmark_results_{exp_id}.zip"'}
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"; filename*=UTF-8\'\'{filename}',
+            "Cache-Control": "no-cache",
+        }
     )
 
 
@@ -896,10 +900,14 @@ async def export_results_pdf():
     )
 
     exp_id = curr_state.get("summary", {}).get("experiment_id", "report") if curr_state.get("summary") else "study"
+    filename = f"benchmark_report_{exp_id}.pdf"
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="benchmark_report_{exp_id}.pdf"'}
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"; filename*=UTF-8\'\'{filename}',
+            "Cache-Control": "no-cache",
+        }
     )
 
 
@@ -1346,4 +1354,353 @@ async def clear_all_history() -> dict:
         "status": "ok",
         "message": "All calculation history has been cleared.",
     }
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Feature 2: Memory Footprint & Peak RAM Profiling
+# ─────────────────────────────────────────────────────────────────────────────
+
+@router.get("/api/benchmark/memory-profile", summary="Profile Python heap allocations and OS RSS memory", tags=["Resource & Memory Profiling"])
+async def get_memory_profile(
+    workload_name: Optional[str] = Query(default="flat_medium_medium", description="Workload catalog name to profile"),
+    payload_kb: Optional[float] = Query(default=None, description="Optional custom payload size in KB"),
+) -> dict:
+    """
+    Profile memory allocations using tracemalloc and psutil across JSON, JSON+GZIP, and MessagePack.
+    """
+    from src.data.workloads import get_workload, get_custom_workload_data
+    from src.data.generator import generate
+    from src.metrics.memory_profile import compare_formats_memory
+
+    custom_data = get_custom_workload_data(workload_name)
+    if custom_data is not None:
+        data = custom_data
+    else:
+        try:
+            w = get_workload(workload_name)
+            target_kb = payload_kb if payload_kb is not None else min(w.target_size_kb, 500.0)
+            data = generate(w.structure, target_kb, w.redundancy, w.seed)
+        except Exception:
+            data = generate("nested", payload_kb or 100.0, "medium", 42)
+
+    profile_results = compare_formats_memory(data)
+    return {
+        "status": "ok",
+        "workload_name": workload_name,
+        "results": profile_results,
+    }
+
+
+@router.get("/api/benchmark/memory-profile/export/csv", summary="Export Memory Footprint Profile as CSV", tags=["Resource & Memory Profiling"])
+async def export_memory_profile_csv(
+    workload_name: Optional[str] = Query(default="flat_medium_medium", description="Workload catalog name to profile"),
+    payload_kb: Optional[float] = Query(default=None, description="Optional custom payload size in KB"),
+):
+    """
+    Directly download memory profiling benchmarks as a CSV file.
+    """
+    from fastapi.responses import Response
+    from src.data.workloads import get_workload, get_custom_workload_data
+    from src.data.generator import generate
+    from src.metrics.memory_profile import compare_formats_memory, generate_memory_csv_text, export_memory_table_csv
+
+    custom_data = get_custom_workload_data(workload_name)
+    if custom_data is not None:
+        data = custom_data
+    else:
+        try:
+            w = get_workload(workload_name)
+            target_kb = payload_kb if payload_kb is not None else min(w.target_size_kb, 500.0)
+            data = generate(w.structure, target_kb, w.redundancy, w.seed)
+        except Exception:
+            data = generate("nested", payload_kb or 100.0, "medium", 42)
+
+    profile_results = compare_formats_memory(data)
+    csv_text = generate_memory_csv_text(profile_results)
+
+    try:
+        export_memory_table_csv(profile_results)
+    except Exception:
+        pass
+
+    filename = "memory_profile.csv"
+    return Response(
+        content=csv_text,
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"; filename*=UTF-8\'\'{filename}',
+            "Cache-Control": "no-cache",
+        },
+    )
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Feature 4: LaTeX & PDF Research Publication Generator
+# ─────────────────────────────────────────────────────────────────────────────
+
+@router.get("/api/reports/latex", summary="Generate IEEE LaTeX Research Paper Draft", tags=["Research Publication Generator"])
+async def get_latex_paper(download: bool = Query(default=False, description="Whether to trigger file attachment download")) -> Any:
+    """
+    Generate a complete, ready-to-compile IEEEtran LaTeX research paper manuscript.
+    """
+    from pathlib import Path as FilePath
+    from src.analysis.latex_report import generate_latex_source
+
+    with _benchmark_lock:
+        curr_state = dict(_benchmark_state)
+
+    tex_code = generate_latex_source(
+        summary_data=curr_state.get("summary"),
+        tables_dir=FilePath("results/tables"),
+        plots_dir=FilePath("plots"),
+    )
+
+    if download:
+        filename = "serialization_benchmark_paper.tex"
+        return Response(
+            content=tex_code,
+            media_type="application/x-tex; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"; filename*=UTF-8\'\'{filename}',
+                "Cache-Control": "no-cache",
+            },
+        )
+    return {
+        "status": "ok",
+        "latex_source": tex_code,
+        "length_chars": len(tex_code),
+    }
+
+
+@router.get("/api/reports/latex/zip", summary="Download LaTeX Paper Archive with Tables and Figures (.zip)", tags=["Research Publication Generator"])
+async def get_latex_archive_zip():
+    """
+    Build and stream a complete publication ZIP package containing main.tex, references.bib, tables, and figures.
+    """
+    from pathlib import Path as FilePath
+    from src.analysis.latex_report import build_latex_archive_zip
+
+    with _benchmark_lock:
+        curr_state = dict(_benchmark_state)
+
+    zip_bytes = build_latex_archive_zip(
+        summary_data=curr_state.get("summary"),
+        tables_dir=FilePath("results/tables"),
+        plots_dir=FilePath("plots"),
+    )
+
+    filename = "serialization_paper_latex_package.zip"
+    return Response(
+        content=zip_bytes,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"; filename*=UTF-8\'\'{filename}',
+            "Cache-Control": "no-cache",
+        },
+    )
+
+
+@router.get("/api/reports/pdf", summary="Download complete benchmark report as PDF", tags=["Research Publication Generator"])
+async def get_pdf_report():
+    """
+    Stream publication-quality benchmark PDF report (alias to /api/results/export/pdf).
+    """
+    from pathlib import Path as FilePath
+    from src.analysis.pdf_report import get_pdf_report_bytes
+
+    with _benchmark_lock:
+        curr_state = dict(_benchmark_state)
+
+    pdf_bytes = get_pdf_report_bytes(
+        tables_dir=FilePath("results/tables"),
+        plots_dir=FilePath("plots"),
+        summary_data=curr_state.get("summary"),
+    )
+
+    exp_id = curr_state.get("summary", {}).get("experiment_id", "report") if curr_state.get("summary") else "study"
+    filename = f"benchmark_report_{exp_id}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"; filename*=UTF-8\'\'{filename}',
+            "Cache-Control": "no-cache",
+        },
+    )
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Feature 5: Custom Workload & Schema Drag-and-Drop Uploader
+# ─────────────────────────────────────────────────────────────────────────────
+
+@router.post("/api/workloads/upload", summary="Upload custom JSON dataset or schema", tags=["Workloads & Datasets"])
+async def upload_custom_workload(request: Request) -> dict:
+    """
+    Upload and register a custom user JSON workload.
+    Accepts raw JSON body or multipart file upload.
+    """
+    import json
+    from src.data.workloads import Workload, register_custom_workload, SizeTarget, RedundancyLevel
+
+    content_type = request.headers.get("content-type", "")
+    filename = "custom_payload.json"
+
+    try:
+        if "multipart/form-data" in content_type:
+            form = await request.form()
+            file_item = form.get("file")
+            if not file_item:
+                raise HTTPException(status_code=400, detail="No file field provided in multipart form.")
+            content = await file_item.read()
+            filename = getattr(file_item, "filename", filename) or filename
+            raw_text = content.decode("utf-8")
+            data = json.loads(raw_text)
+        else:
+            data = await request.json()
+            if isinstance(data, dict) and "data" in data and "filename" in data:
+                filename = data.get("filename", filename)
+                data = data["data"]
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid JSON payload: {exc}")
+
+    # Inspect dataset structure
+    json_bytes = len(json.dumps(data).encode("utf-8"))
+    payload_kb = round(json_bytes / 1024.0, 2)
+
+    # Determine structure type and item count
+    if isinstance(data, list):
+        structure = "flat" if (len(data) > 0 and isinstance(data[0], (int, float, str))) else "nested"
+        item_count = len(data)
+    elif isinstance(data, dict):
+        structure = "nested" if any(isinstance(v, (dict, list)) for v in data.values()) else "flat"
+        item_count = len(data)
+    else:
+        structure = "flat"
+        item_count = 1
+
+    clean_name = "custom_" + "".join(c if c.isalnum() else "_" for c in filename.replace(".json", "")).strip("_")
+    if not clean_name or clean_name == "custom_":
+        clean_name = f"custom_workload_{int(time.time())}"
+
+    workload = Workload(
+        name=clean_name,
+        structure=structure,
+        target_size_kb=payload_kb,
+        redundancy=RedundancyLevel.MEDIUM,
+        seed=101,
+        description=f"User-uploaded custom workload: {filename} ({payload_kb} KB, {item_count} items)",
+    )
+
+    register_custom_workload(workload, data=data)
+
+    # Generate preview
+    sample_json = json.dumps(data, indent=2, default=str)
+    if len(sample_json) > 3000:
+        preview = sample_json[:3000] + "\n... [truncated preview]"
+    else:
+        preview = sample_json
+
+    return {
+        "status": "ok",
+        "message": f"Custom workload '{clean_name}' successfully registered.",
+        "workload": {
+            "name": workload.name,
+            "filename": filename,
+            "structure": workload.structure,
+            "target_size_kb": workload.target_size_kb,
+            "size_label": f"{workload.target_size_kb:.1f} KB",
+            "item_count": item_count,
+            "description": workload.description,
+            "sample_preview": preview,
+        },
+    }
+
+
+@router.get("/api/workloads/custom", summary="List all uploaded custom workloads", tags=["Workloads & Datasets"])
+async def get_custom_workloads() -> dict:
+    """Return list of all registered custom user workloads."""
+    from src.data.workloads import list_custom_workloads
+    custom = list_custom_workloads()
+    return {
+        "status": "ok",
+        "count": len(custom),
+        "workloads": [
+            {
+                "name": w.name,
+                "structure": w.structure,
+                "target_size_kb": w.target_size_kb,
+                "description": w.description,
+            }
+            for w in custom
+        ],
+    }
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Feature 9: Energy & Battery Consumption Model for Edge / Mobile
+# ─────────────────────────────────────────────────────────────────────────────
+
+@router.get("/api/energy/calculate", summary="Calculate physical battery drain and RF power consumption", tags=["Energy & Battery Model"])
+async def get_energy_calculation(
+    payload_kb: float = Query(default=250.0, ge=1.0, le=10000.0, description="Payload size in KB"),
+    bandwidth_mbps: float = Query(default=50.0, ge=0.1, le=1000.0, description="Network bandwidth in Mbps"),
+    device_profile: str = Query(default="mobile_arm", description="Device hardware profile: mobile_arm, iot_sensor, edge_x86"),
+    radio_profile: str = Query(default="5g", description="Network radio profile: 5g, 4g_lte, wifi"),
+    requests_count: int = Query(default=100000, ge=100, le=5000000, description="Number of request transactions in batch"),
+    structure: str = Query(default="nested", description="Data structure type: flat, nested, text_heavy, numeric"),
+) -> dict:
+    """
+    Calculate physical Joules, micro-Watt-hours, and percentage battery drain across JSON, GZIP, and MessagePack.
+    """
+    from src.analysis.energy_model import compare_battery_and_energy
+
+    energy_results = compare_battery_and_energy(
+        payload_kb=payload_kb,
+        bandwidth_mbps=bandwidth_mbps,
+        device_profile_key=device_profile,
+        radio_profile_key=radio_profile,
+        requests_count=requests_count,
+        structure=structure,
+    )
+    return {
+        "status": "ok",
+        "results": energy_results,
+    }
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Feature 10: 3D Decision Surface & Multi-Dimensional Radar
+# ─────────────────────────────────────────────────────────────────────────────
+
+@router.get("/api/decision/surface", summary="Generate 3D Break-Even Decision Surface Grid", tags=["Decision Model & Calculator"])
+async def get_decision_surface(
+    rtt_ms: float = Query(default=15.0, ge=0.0, le=500.0, description="Base network RTT latency in milliseconds")
+) -> dict:
+    """
+    Generate 3D surface matrix across Payload Size and Bandwidth mapping decision zones.
+    """
+    from src.analysis.surface_radar import generate_decision_surface
+    surface = generate_decision_surface(rtt_ms=rtt_ms)
+    return {
+        "status": "ok",
+        "surface": surface,
+    }
+
+
+@router.get("/api/decision/radar", summary="Generate 5-Axis Multi-Dimensional Format Radar Comparison", tags=["Decision Model & Calculator"])
+async def get_decision_radar(
+    payload_kb: float = Query(default=250.0, ge=1.0, le=10000.0, description="Target payload size in KB"),
+    bandwidth_mbps: float = Query(default=50.0, ge=0.1, le=1000.0, description="Network bandwidth in Mbps"),
+    rtt_ms: float = Query(default=15.0, ge=0.0, le=500.0, description="Network RTT in ms"),
+) -> dict:
+    """
+    Generate 5-axis normalized scores (0-100) across speed, wire compression, memory footprint, and battery efficiency.
+    """
+    from src.analysis.surface_radar import generate_radar_metrics
+    radar = generate_radar_metrics(payload_kb=payload_kb, bandwidth_mbps=bandwidth_mbps, rtt_ms=rtt_ms)
+    return {
+        "status": "ok",
+        "radar": radar,
+    }
+
 

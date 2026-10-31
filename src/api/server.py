@@ -12,15 +12,29 @@ Or via the benchmark runner programmatically using run_server().
 """
 
 import asyncio
+from contextlib import asynccontextmanager
+import logging
+import os
+from pathlib import Path
+import sys
+import tempfile
 import threading
 import time
 from typing import Optional
+import urllib.request
+import webbrowser
 
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.api.routes import router
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_HOST = "127.0.0.1"
+DEFAULT_PORT = 8765
+_PROGRAMMATIC_SERVER = False
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Custom Swagger UI Documentation Template (Clean White Mode Theme)
@@ -36,6 +50,8 @@ SWAGGER_DOCS_HTML = """<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/dashboard/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/dashboard/assets/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
   <style>
     :root {
@@ -333,10 +349,8 @@ SWAGGER_DOCS_HTML = """<!DOCTYPE html>
   <div class="docs-container">
     <header class="header">
       <div class="brand">
-        <div class="brand-logo">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-          </svg>
+        <div class="brand-logo" style="background: transparent;">
+          <img src="/dashboard/assets/logo.png" alt="Serialization Benchmark Logo" width="36" height="36" style="width: 36px; height: 36px; object-fit: contain; border-radius: 8px; display: block;">
         </div>
         <div class="brand-text">
           <h1 class="brand-title">Serialization Benchmark</h1>
@@ -392,12 +406,110 @@ SWAGGER_DOCS_HTML = """<!DOCTYPE html>
 </html>
 """
 
+def _is_test_environment() -> bool:
+    """Detect if running under pytest, test client, or non-interactive test harness."""
+    if "pytest" in sys.modules:
+        return True
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return True
+    if any("pytest" in str(arg).lower() for arg in sys.argv):
+        return True
+    if os.environ.get("TESTING") == "1":
+        return True
+    return False
+
+
+def _detect_server_url() -> str:
+    """Detect the host and port passed to uvicorn on the CLI, defaulting to 127.0.0.1:8765."""
+    host = DEFAULT_HOST
+    port = DEFAULT_PORT
+    args = sys.argv
+    for i, arg in enumerate(args):
+        if arg == "--host" and i + 1 < len(args):
+            host = args[i + 1]
+        elif arg.startswith("--host="):
+            host = arg.split("=", 1)[1]
+        elif arg == "--port" and i + 1 < len(args):
+            try:
+                port = int(args[i + 1])
+            except ValueError:
+                pass
+        elif arg.startswith("--port="):
+            try:
+                port = int(arg.split("=", 1)[1])
+            except ValueError:
+                pass
+
+    if host in ("0.0.0.0", "::", ""):
+        host = "127.0.0.1"
+
+    return f"http://{host}:{port}/dashboard/"
+
+
+def _should_auto_open_browser() -> bool:
+    """Determine whether to auto-open the browser on server startup."""
+    global _PROGRAMMATIC_SERVER
+    if _PROGRAMMATIC_SERVER:
+        return False
+    if _is_test_environment():
+        return False
+    if os.environ.get("AUTO_OPEN_BROWSER", "1").lower() in ("0", "false", "no"):
+        return False
+    if os.environ.get("NO_BROWSER"):
+        return False
+
+    # Check reload session flag to avoid opening duplicate tabs during uvicorn --reload file saves
+    is_reloading = any("reload" in str(arg).lower() for arg in sys.argv)
+    session_id = os.getppid() if is_reloading else os.getpid()
+
+    flag_path = Path(tempfile.gettempdir()) / f"benchmark_browser_opened_{session_id}.flag"
+    if flag_path.exists():
+        return False
+
+    try:
+        flag_path.write_text(str(time.time()), encoding="utf-8")
+    except Exception:
+        pass
+    return True
+
+
+def _launch_browser_in_background(url: str) -> None:
+    """Poll server until ready, then open web dashboard in default browser."""
+    # Wait until server accepts connections (up to 4 seconds)
+    for _ in range(40):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "BenchmarkHealth/1.0"})
+            with urllib.request.urlopen(req, timeout=0.25) as resp:
+                if resp.status in (200, 301, 302, 307, 308):
+                    break
+        except Exception:
+            time.sleep(0.1)
+
+    try:
+        logger.info("Automatically opening web dashboard: %s", url)
+        webbrowser.open(url)
+    except Exception as exc:
+        logger.warning("Could not automatically open web dashboard: %s", exc)
+
+
 def create_app() -> FastAPI:
     """
     Create and configure the FastAPI benchmark application.
 
     Returns a configured FastAPI instance with all routes registered.
     """
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        if _should_auto_open_browser():
+            target_url = _detect_server_url()
+            threading.Thread(
+                target=_launch_browser_in_background,
+                args=(target_url,),
+                daemon=True,
+                name="browser-launcher",
+            ).start()
+        yield
+
     app = FastAPI(
         title="Serialization Benchmark API",
         description=(
@@ -407,6 +519,7 @@ def create_app() -> FastAPI:
         version="1.0.0",
         docs_url=None,
         redoc_url=None,
+        lifespan=lifespan,
     )
 
     # Allow all origins in benchmark context (loopback only)
@@ -429,6 +542,10 @@ def create_app() -> FastAPI:
     dashboard_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/dashboard", StaticFiles(directory=str(dashboard_dir), html=True), name="dashboard")
 
+    assets_dir = Path("dashboard/assets")
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
     plots_dir = Path("plots")
     plots_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/plots", StaticFiles(directory=str(plots_dir)), name="plots")
@@ -436,6 +553,14 @@ def create_app() -> FastAPI:
     results_dir = Path("results")
     results_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/results", StaticFiles(directory=str(results_dir)), name="results")
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    async def favicon():
+        from fastapi.responses import FileResponse
+        fav = Path("dashboard/assets/favicon.png")
+        if fav.exists():
+            return FileResponse(str(fav), media_type="image/png")
+        return FileResponse("dashboard/assets/logo.png", media_type="image/png")
 
     @app.get("/", include_in_schema=False)
     async def redirect_to_dashboard():
@@ -464,9 +589,6 @@ app = create_app()
 # ─────────────────────────────────────────────────────────────────────────────
 # Programmatic server lifecycle
 # ─────────────────────────────────────────────────────────────────────────────
-
-DEFAULT_HOST = "127.0.0.1"
-DEFAULT_PORT = 8765
 
 
 class BenchmarkServer:
@@ -509,6 +631,9 @@ class BenchmarkServer:
 
         :param wait_for_ready_sec: Seconds to wait for server to become ready.
         """
+        global _PROGRAMMATIC_SERVER
+        _PROGRAMMATIC_SERVER = True
+
         config = uvicorn.Config(
             app=app,
             host=self.host,

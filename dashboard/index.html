@@ -12,7 +12,9 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261001_1248">
+  <link rel="icon" type="image/png" href="/dashboard/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/dashboard/assets/favicon.png">
+  <link rel="stylesheet" href="style.css?v=20261031_gitdag3">
   <!-- Chart.js for visualization -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -23,10 +25,7 @@
     <header class="header">
       <div class="brand">
         <div class="brand-logo">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-          </svg>
+          <img src="/dashboard/assets/logo.png" alt="Serialization Benchmark Logo" width="36" height="36" class="brand-logo-img">
         </div>
         <div class="brand-text">
           <h1 class="brand-title">Serialization Benchmark</h1>
@@ -134,6 +133,30 @@
               <select id="workload-select" class="form-select">
                 <!-- Populated dynamically with the 10 canonical presets -->
               </select>
+
+              <!-- Custom Workload Dropzone / Uploader -->
+              <div class="custom-workload-wrap">
+                <button type="button" class="custom-workload-toggle-btn" id="btn-toggle-custom-workload">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span>+ Upload Custom JSON Workload</span>
+                </button>
+                <div class="custom-workload-dropzone hidden" id="custom-workload-dropzone">
+                  <input type="file" id="custom-workload-file-input" accept=".json" style="display: none;">
+                  <svg class="dropzone-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="12" y1="18" x2="12" y2="12"></line>
+                    <line x1="9" y1="15" x2="15" y2="15"></line>
+                  </svg>
+                  <div class="dropzone-title">Drop your JSON file here, or click to browse</div>
+                  <div class="dropzone-sub">Supported: Standard .json datasets</div>
+                  <div id="custom-workload-badge-wrap"></div>
+                </div>
+              </div>
             </div>
 
             <!-- Workload Info & Dataset Inspection Card -->
@@ -321,21 +344,31 @@
               <button type="button" class="btn btn-xs btn-outline" id="btn-retry">Dismiss</button>
             </div>
 
-            <!-- Live Streaming Console -->
-            <div class="terminal-card" id="terminal-card">
-              <div class="terminal-header">
-                <div class="terminal-title">Execution Console</div>
+            <!-- Execution Console in Git-DAG Design -->
+            <div class="terminal-card git-console-card" id="terminal-card">
+              <div class="terminal-header git-console-header">
+                <div class="git-console-title-wrap">
+                  <div class="git-console-heading">
+                    <span class="git-console-title-text" id="git-run-title">Benchmark Execution Console</span>
+                    <span class="git-run-hash" id="git-run-hash">#session</span>
+                  </div>
+                  <div class="git-status-pill pill-ready" id="git-status-pill">
+                    <span class="git-status-dot"></span>
+                    <span id="git-status-text">Ready</span>
+                  </div>
+                </div>
                 <div class="terminal-controls">
-                  <label class="terminal-autoscroll-label">
+                  <label class="terminal-autoscroll-label" id="label-autoscroll">
                     <input type="checkbox" id="chk-autoscroll" checked>
                     <span>Auto-scroll</span>
                   </label>
-                  <button type="button" class="btn-terminal-clear" id="btn-clear-logs">Clear</button>
+                  <button type="button" class="btn-terminal-clear" id="btn-clear-logs" title="Reset and clear logs">Clear</button>
                 </div>
               </div>
-              <div class="terminal-body" id="live-terminal-body">
-                <div class="terminal-log-line"><span class="log-time">[SYSTEM]</span><span class="log-system">Engine
-                    initialized. Ready for benchmark execution.</span></div>
+
+              <!-- Git-Style Branch DAG Log Timeline (Single Unified Design) -->
+              <div class="git-dag-container" id="git-dag-container">
+                <!-- Dynamically populated from real benchmark logs -->
               </div>
             </div>
           </div>
@@ -369,7 +402,7 @@
                   </button>
                   <div class="export-dropdown-menu hidden" id="export-dropdown-menu" role="menu">
                     <a href="/api/results/export" class="export-dropdown-item" id="export-opt-zip" role="menuitem"
-                      download>
+                      download="benchmark_results.zip">
                       <div class="export-item-icon zip-icon">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -387,7 +420,7 @@
                     </a>
                     <div class="export-dropdown-divider"></div>
                     <a href="/api/results/export/pdf" class="export-dropdown-item" id="export-opt-pdf" role="menuitem"
-                      download>
+                      download="benchmark_report.pdf">
                       <div class="export-item-icon pdf-icon">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -530,6 +563,79 @@
               </div>
             </div>
 
+            <!-- Feature 2: Memory Footprint & Peak RAM Profiling Card -->
+            <div class="card chart-card" id="memory-profiling-card" style="margin-bottom: 20px;">
+              <div class="card-header">
+                <div>
+                  <h3 class="chart-title">
+                    <span>Memory Footprint &amp; Heap Allocations</span>
+                    <button type="button" class="info-help-btn" data-info-title="Memory Footprint"
+                      data-info-text="Profiles peak Python heap memory allocations using tracemalloc and operating system process resident set size (RSS) using psutil across all three serialization pipelines."
+                      aria-label="Learn about Memory Footprint">?</button>
+                  </h3>
+                  <p class="chart-subtitle">Direct byte-level memory tracking via tracemalloc &amp; psutil</p>
+                </div>
+                <div class="memory-header-actions" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <a href="/api/benchmark/memory-profile/export/csv" class="btn btn-xs btn-outline" download="memory_profile.csv" id="btn-download-mem-csv" title="Download Memory Metrics as CSV">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <span>CSV</span>
+                  </a>
+                  <a href="/api/reports/pdf" class="btn btn-xs btn-outline" download="benchmark_report.pdf" id="btn-download-mem-pdf" title="Download Full Benchmark PDF Report">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                    <span>PDF</span>
+                  </a>
+                  <a href="/api/reports/latex?download=true" class="btn btn-xs btn-outline" download="serialization_paper.tex" id="btn-download-mem-latex" title="Download LaTeX Paper Manuscript (.tex)">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                    <span>LaTeX</span>
+                  </a>
+                  <button type="button" class="btn btn-xs btn-primary" id="btn-profile-memory">Re-Profile Memory</button>
+                </div>
+              </div>
+
+              <!-- Quick Memory Stat Boxes -->
+              <div class="memory-metrics-grid">
+                <div class="memory-stat-box">
+                  <div class="memory-stat-header">
+                    <span class="memory-stat-label">JSON Peak Heap</span>
+                    <span class="badge-chip" style="font-size: 9px; padding: 1px 5px;">Baseline</span>
+                  </div>
+                  <div class="memory-stat-val format-json" id="mem-stat-json">-- KB</div>
+                  <div class="memory-stat-sub" id="mem-sub-json">Ser + Deser Total</div>
+                </div>
+                <div class="memory-stat-box">
+                  <div class="memory-stat-header">
+                    <span class="memory-stat-label">GZIP Peak Heap</span>
+                    <span class="badge-chip" style="font-size: 9px; padding: 1px 5px; background: #fef3c7; color: #92400e; border-color: #fde68a;">Buffer Overhead</span>
+                  </div>
+                  <div class="memory-stat-val format-gzip" id="mem-stat-gzip">-- KB</div>
+                  <div class="memory-stat-sub" id="mem-sub-gzip">Compression State</div>
+                </div>
+                <div class="memory-stat-box">
+                  <div class="memory-stat-header">
+                    <span class="memory-stat-label">MessagePack Peak Heap</span>
+                    <span class="badge-chip" style="font-size: 9px; padding: 1px 5px; background: #dcfce7; color: #15803d; border-color: #86efac;">Lowest Heap</span>
+                  </div>
+                  <div class="memory-stat-val format-mp" id="mem-stat-mp">-- KB</div>
+                  <div class="memory-stat-sub" id="mem-sub-mp">Zero String Tokens</div>
+                </div>
+                <div class="memory-stat-box">
+                  <div class="memory-stat-header">
+                    <span class="memory-stat-label">Process RSS (Total)</span>
+                    <span class="badge-chip" style="font-size: 9px; padding: 1px 5px;">Resident Set</span>
+                  </div>
+                  <div class="memory-stat-val" id="mem-stat-rss">-- MB</div>
+                  <div class="memory-stat-sub">OS Subsystem Memory</div>
+                </div>
+              </div>
+
+              <div class="chart-container" style="height: 250px;">
+                <canvas id="chart-memory"></canvas>
+              </div>
+              <div class="calc-rationale-box" id="memory-rationale-box" style="margin-top: 12px;">
+                Profiling memory allocations across formats...
+              </div>
+            </div>
+
             <!-- Structured Tables Viewer (CSV Data) -->
             <div class="card tables-viewer-card" id="tables-viewer-card">
               <div class="card-header">
@@ -627,15 +733,22 @@
               </div>
             </div>
 
-            <!-- Collapsible Execution Logs Drawer -->
+            <!-- Collapsible Execution Logs & Git DAG Drawer -->
             <details class="card collapsible-logs-card" id="completed-logs-drawer">
               <summary class="collapsible-logs-summary">
-                <span>View Full Benchmark Execution Logs</span>
-                <span class="badge-chip" id="completed-logs-count">0 logs</span>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span>Benchmark Execution Logs &amp; Pipeline Timeline</span>
+                  <span class="git-status-pill pill-completed" style="font-size: 10.5px; padding: 1px 7px;">
+                    <span class="git-status-dot"></span>
+                    <span>Completed</span>
+                  </span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span class="badge-chip" id="completed-logs-count">0 logs</span>
+                </div>
               </summary>
-              <div class="terminal-body" id="completed-terminal-body"
-                style="border-top: 1px solid var(--border-color); max-height: 300px;">
-                <!-- Populated with full run logs -->
+              <div class="git-dag-container" id="completed-dag-container" style="border-top: 1px solid var(--border-color); max-height: 400px;">
+                <!-- Dynamically populated Git DAG tree for completed run -->
               </div>
             </details>
 
@@ -869,6 +982,111 @@
           </div>
         </section>
       </div>
+
+      <!-- Feature 9: Mobile & Edge Battery/Energy Consumption Model -->
+      <section class="card" id="energy-model-card" style="margin-top: 24px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <span>Mobile &amp; Edge Battery / Energy Model</span>
+              <button type="button" class="info-help-btn" data-info-title="Physical Energy Model"
+                data-info-text="Calculates Joules and battery drain (%) across hardware profiles (ARM Cortex vs IoT vs x86) and radio interfaces (5G NR, 4G LTE, Wi-Fi 6) including radio tail-state power overhead."
+                aria-label="Learn about Energy Model">?</button>
+            </h2>
+            <p class="card-subtitle">Real physical power expenditure: CPU encoding power + RF radio transmission energy.</p>
+          </div>
+          <span class="badge-chip">Energy Model</span>
+        </div>
+
+        <div class="card-body">
+          <!-- Parameter Controls for Energy Model -->
+          <div class="energy-controls-grid">
+            <div class="form-group">
+              <label for="energy-device-select" class="form-label">Hardware Device Profile</label>
+              <select id="energy-device-select" class="form-select">
+                <option value="mobile_arm" selected>Mobile Smartphone (ARM Cortex 1.4W, 4000mAh)</option>
+                <option value="iot_sensor">IoT Edge Sensor (Ultra-Low Power 0.25W, 1200mAh)</option>
+                <option value="edge_x86">Edge Server Gateway (Intel/AMD x86_64 15W)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="energy-radio-select" class="form-label">Network Radio Interface</label>
+              <select id="energy-radio-select" class="form-select">
+                <option value="5g" selected>5G NR Cellular (1.8W TX, 80ms Tail)</option>
+                <option value="4g_lte">4G / LTE Cellular (1.2W TX, 200ms Tail)</option>
+                <option value="wifi">Wi-Fi 6 (0.55W TX, 20ms Tail)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="energy-batch-select" class="form-label">Transaction Volume Batch</label>
+              <select id="energy-batch-select" class="form-select">
+                <option value="10000">10,000 Transactions</option>
+                <option value="100000" selected>100,000 Transactions</option>
+                <option value="500000">500,000 Transactions</option>
+                <option value="1000000">1,000,000 Transactions</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 3 Format Energy Cards -->
+          <div class="energy-cards-grid" id="energy-cards-grid">
+            <!-- Dynamically populated -->
+          </div>
+
+          <div class="calc-rationale-box" id="energy-rationale-box">
+            Computing battery impact across serialization paradigms...
+          </div>
+        </div>
+      </section>
+
+      <!-- Feature 10: Multi-Dimensional Format Radar & Interactive 3D Decision Surface -->
+      <section class="card" id="decision-surface-card" style="margin-top: 24px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <span>Multi-Dimensional Format Radar &amp; 3D Decision Manifold</span>
+              <button type="button" class="info-help-btn" data-info-title="3D Decision Surface"
+                data-info-text="Visualizes the complete 3D Break-Even manifold across Payload Size (S), Bandwidth (B), and Latency (Z). Drag with mouse to rotate and inspect decision boundaries."
+                aria-label="Learn about 3D Surface">?</button>
+            </h2>
+            <p class="card-subtitle">5-Axis format comparison radar + interactive 3D break-even surface manifold.</p>
+          </div>
+          <span class="badge-chip">3D Visualizer</span>
+        </div>
+
+        <div class="card-body">
+          <div class="surface-radar-grid">
+            <!-- Radar Chart -->
+            <div class="card" style="box-shadow: none; border: 1px solid var(--border-color); padding: 14px; margin-bottom: 0;">
+              <h4 style="font-size: 13px; font-weight: 600; margin-bottom: 6px;">5-Axis Capability Radar</h4>
+              <div class="chart-container" style="height: 280px;">
+                <canvas id="chart-radar"></canvas>
+              </div>
+            </div>
+
+            <!-- 3D Decision Surface -->
+            <div class="card" style="box-shadow: none; border: 1px solid var(--border-color); padding: 14px; margin-bottom: 0;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <h4 style="font-size: 13px; font-weight: 600;">Interactive 3D Decision Manifold Z = T_e2e(S, B)</h4>
+                <button type="button" class="btn btn-xs btn-outline" id="btn-reset-3d-view">Reset View</button>
+              </div>
+              <div class="surface-canvas-wrap" id="surface-canvas-wrap">
+                <canvas id="surface-canvas"></canvas>
+                <div class="surface-controls-overlay">
+                  <div class="surface-legend">
+                    <span class="surface-legend-item"><span class="legend-swatch" style="background: var(--chart-json);"></span>JSON</span>
+                    <span class="surface-legend-item"><span class="legend-swatch" style="background: var(--chart-gzip);"></span>JSON+GZIP</span>
+                    <span class="surface-legend-item"><span class="legend-swatch" style="background: var(--chart-msgpack);"></span>MessagePack</span>
+                  </div>
+                  <span class="surface-hint">Click &amp; Drag to Rotate 3D Surface</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
     <!-- END SECTION 2: CALCULATOR -->
 
@@ -884,6 +1102,48 @@
         </div>
 
         <div class="card-body paper-card-body">
+          <!-- Feature 4: Publication Draft Hub -->
+          <div class="publication-hub-card">
+            <div>
+              <div class="publication-hub-title">Download Research Paper &amp; Publication Artifacts</div>
+              <div class="publication-hub-desc">Get the complete IEEEtran LaTeX paper manuscript, BibTeX citations, CSV tables, and publication PDF report.</div>
+            </div>
+            <div class="publication-hub-actions">
+              <a href="/api/reports/latex/zip" class="btn btn-primary" download="serialization_paper_latex_package.zip">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 10 12 15 7 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download LaTeX Package (.zip)</span>
+              </a>
+              <a href="/api/reports/latex?download=true" class="btn btn-outline" download="serialization_paper.tex">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+                <span>Download LaTeX (.tex)</span>
+              </a>
+              <a href="/api/reports/pdf" class="btn btn-outline" download="benchmark_report.pdf">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <span>Download PDF Report</span>
+              </a>
+              <button type="button" class="btn btn-outline" id="btn-view-latex-src">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+                <span>View LaTeX Source</span>
+              </button>
+            </div>
+          </div>
+
           <div class="paper-meta-banner">
             <div class="paper-icon-wrap">
               <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -1338,7 +1598,26 @@
     </div>
   </div>
 
-  <script src="script.js?v=20261001_1240"></script>
+  <!-- LaTeX Source Modal -->
+  <div id="latex-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="latex-modal-title">
+    <div class="modal-box modal-box-large">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h3 id="latex-modal-title" class="modal-title">IEEEtran LaTeX Manuscript Source (main.tex)</h3>
+          <p class="modal-subtitle">Ready-to-compile academic publication draft</p>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button type="button" class="btn btn-sm btn-primary" id="btn-copy-latex-source">Copy LaTeX</button>
+          <button type="button" class="modal-close-btn" id="btn-close-latex-modal" aria-label="Close modal">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <pre class="latex-modal-pre" id="latex-modal-code">Loading LaTeX source...</pre>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js?v=20261031_gitdag3"></script>
 </body>
 
 </html>

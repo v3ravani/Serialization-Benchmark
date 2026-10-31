@@ -8,7 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/dashboard/style.css?v=20261001">
+  <link rel="icon" type="image/png" href="/dashboard/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/dashboard/assets/favicon.png">
+  <link rel="shortcut icon" href="/dashboard/assets/favicon.ico">
+  <link rel="stylesheet" href="/dashboard/style.css?v=20261031_1005">
   <style>
     .docs-wrapper {
       max-width: 1200px;
@@ -377,16 +380,156 @@
       white-space: pre-wrap;
       word-break: break-all;
     }
+
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: var(--radius-md);
+      display: block;
+    }
+
+    .quick-commands-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .quick-cmd-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    .quick-cmd-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .quick-cmd-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .quick-cmd-code-box {
+      display: flex;
+      align-items: center;
+      background: #0f172a;
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      overflow: hidden;
+    }
+
+    .quick-cmd-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #38bdf8;
+      white-space: nowrap;
+      overflow-x: auto;
+      margin: 0;
+      flex: 1;
+    }
+
+    .btn-copy-cmd {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #f1f5f9;
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .btn-copy-cmd:hover {
+      background: #e2e8f0;
+      color: var(--text-primary);
+    }
+
+    .btn-copy-cmd.copied {
+      background: #dcfce7 !important;
+      color: #15803d !important;
+      border-color: #86efac !important;
+    }
+
+    .endpoint-curl-section {
+      margin-bottom: 16px;
+      background: #0f172a;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    .endpoint-curl-header {
+      padding: 7px 12px;
+      background: #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .endpoint-curl-header .endpoint-section-title {
+      color: #94a3b8;
+      font-size: 11px;
+      margin-bottom: 0;
+    }
+
+    .endpoint-curl-header .btn-copy-cmd {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+    }
+
+    .endpoint-curl-header .btn-copy-cmd:hover {
+      background: #475569;
+      color: #ffffff;
+    }
+
+    .endpoint-curl-header .btn-copy-cmd.copied {
+      background: #059669 !important;
+      color: #ffffff !important;
+      border-color: #10b981 !important;
+    }
+
+    .endpoint-curl-code {
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #38bdf8;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-all;
+      background: transparent;
+      max-height: 160px;
+      overflow-y: auto;
+    }
   </style>
 </head>
 <body>
   <div class="docs-wrapper">
     <header class="header">
       <div class="brand">
-        <div class="brand-logo">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-          </svg>
+        <div class="brand-logo" style="background: transparent;">
+          <img src="/dashboard/assets/logo.png" alt="Serialization Benchmark Logo" width="36" height="36" class="brand-logo-img">
         </div>
         <div class="brand-text">
           <h1 class="brand-title">Serialization Benchmark</h1>
@@ -420,6 +563,61 @@
         <span class="docs-meta-pill">Spec: <strong>OpenAPI 3.1 REST API</strong></span>
         <span class="docs-meta-pill">Live Execution: <strong>Interactive In-Browser</strong></span>
       </div>
+
+      <!-- Quick Commands Reference with Copy Buttons -->
+      <div class="quick-commands-grid">
+        <div class="quick-cmd-card">
+          <div class="quick-cmd-header">
+            <span class="quick-cmd-title">Start Server & Auto-Open Dashboard</span>
+            <button type="button" class="btn-copy-cmd" onclick="copySnippet('python -m uvicorn src.api.server:app --host 127.0.0.1 --port 8765 --reload', this)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <div class="quick-cmd-code-box">
+            <code class="quick-cmd-code">python -m uvicorn src.api.server:app --host 127.0.0.1 --port 8765 --reload</code>
+          </div>
+        </div>
+
+        <div class="quick-cmd-card">
+          <div class="quick-cmd-header">
+            <span class="quick-cmd-title">Run Benchmark CLI Suite</span>
+            <button type="button" class="btn-copy-cmd" onclick="copySnippet('python -m src.benchmark.runner', this)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <div class="quick-cmd-code-box">
+            <code class="quick-cmd-code">python -m src.benchmark.runner</code>
+          </div>
+        </div>
+
+        <div class="quick-cmd-card">
+          <div class="quick-cmd-header">
+            <span class="quick-cmd-title">Run Pytest Harness</span>
+            <button type="button" class="btn-copy-cmd" onclick="copySnippet('pytest', this)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <div class="quick-cmd-code-box">
+            <code class="quick-cmd-code">pytest</code>
+          </div>
+        </div>
+
+        <div class="quick-cmd-card">
+          <div class="quick-cmd-header">
+            <span class="quick-cmd-title">API Liveness Health Check</span>
+            <button type="button" class="btn-copy-cmd" onclick="copySnippet('curl -X GET &quot;http://127.0.0.1:8765/health&quot;', this)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span>Copy</span>
+            </button>
+          </div>
+          <div class="quick-cmd-code-box">
+            <code class="quick-cmd-code">curl -X GET "http://127.0.0.1:8765/health"</code>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Filter & Category Toolbar -->
@@ -433,7 +631,7 @@
       </div>
 
       <div class="docs-categories-row" id="docs-cat-filters">
-        <button type="button" class="docs-cat-btn active" data-cat="all">All (17)</button>
+        <button type="button" class="docs-cat-btn active" data-cat="all">All (25)</button>
         <button type="button" class="docs-cat-btn" data-cat="Execution">Execution</button>
         <button type="button" class="docs-cat-btn" data-cat="Workloads">Workloads</button>
         <button type="button" class="docs-cat-btn" data-cat="Tables">Tables</button>
@@ -640,6 +838,102 @@
         summary: 'List all 10 publication charts and metadata',
         description: 'Returns paths, titles, categories, and existence status for all 10 Matplotlib publication plots.',
         params: []
+      },
+      {
+        id: 'ep-memory-profile',
+        method: 'GET',
+        path: '/api/benchmark/memory-profile',
+        cat: 'System',
+        summary: 'Profile Python heap allocations and OS RSS memory',
+        description: 'Profiles real serialization and deserialization memory using tracemalloc and psutil across JSON, JSON+GZIP, and MessagePack.',
+        params: [
+          { name: 'workload_name', in: 'query', default: 'flat_medium_medium', desc: 'Workload catalog name or uploaded custom workload name' },
+          { name: 'payload_kb', in: 'query', default: '', desc: 'Optional custom payload size override in KB' }
+        ]
+      },
+      {
+        id: 'ep-latex-source',
+        method: 'GET',
+        path: '/api/reports/latex',
+        cat: 'Results',
+        summary: 'Generate IEEE LaTeX Research Paper Draft',
+        description: 'Generates a complete, ready-to-compile IEEEtran LaTeX manuscript incorporating experimental telemetry, formal equations, and benchmark tables.',
+        params: [
+          { name: 'download', in: 'query', default: 'false', desc: 'Set to true to stream as file attachment (.tex)' }
+        ]
+      },
+      {
+        id: 'ep-latex-zip',
+        method: 'GET',
+        path: '/api/reports/latex/zip',
+        cat: 'Results',
+        summary: 'Download LaTeX Paper Archive (.zip)',
+        description: 'Bundles paper.tex, references.bib, generated publication tables (.csv), and empirical plots (.png) into a single reproducible archive.',
+        params: []
+      },
+      {
+        id: 'ep-workload-upload',
+        method: 'POST',
+        path: '/api/workloads/upload',
+        cat: 'Workloads',
+        summary: 'Upload custom JSON dataset or schema',
+        description: 'Upload and register user-provided JSON structures (records array or nested schema) for direct inclusion in benchmarks and memory profiling.',
+        body: JSON.stringify({
+          filename: "custom_sensors.json",
+          data: [
+            { id: 1, sensor: "temp_a", val: 24.5, active: true },
+            { id: 2, sensor: "temp_b", val: 25.1, active: true }
+          ]
+        }, null, 2)
+      },
+      {
+        id: 'ep-workload-custom',
+        method: 'GET',
+        path: '/api/workloads/custom',
+        cat: 'Workloads',
+        summary: 'List all uploaded custom workloads',
+        description: 'Returns the catalog of all currently registered user-uploaded custom workloads with structure and payload sizes.',
+        params: []
+      },
+      {
+        id: 'ep-energy-calc',
+        method: 'GET',
+        path: '/api/energy/calculate',
+        cat: 'Decision',
+        summary: 'Calculate physical battery drain and RF power consumption',
+        description: 'Calculates physical Joules, micro-Watt-hours, and milliampere-hour battery drain across mobile, IoT sensor, and edge device profiles with 5G, 4G, or Wi-Fi radio models.',
+        params: [
+          { name: 'payload_kb', in: 'query', default: '250', desc: 'Payload size in KB' },
+          { name: 'bandwidth_mbps', in: 'query', default: '50', desc: 'Network bandwidth in Mbps' },
+          { name: 'device_profile', in: 'query', default: 'mobile_arm', desc: 'Hardware profile: mobile_arm, iot_sensor, edge_x86' },
+          { name: 'radio_profile', in: 'query', default: '5g', desc: 'Radio interface: 5g, 4g_lte, wifi' },
+          { name: 'requests_count', in: 'query', default: '100000', desc: 'Number of request transactions in batch' },
+          { name: 'structure', in: 'query', default: 'nested', desc: 'Structure type: nested, flat, text, numeric' }
+        ]
+      },
+      {
+        id: 'ep-decision-surface',
+        method: 'GET',
+        path: '/api/decision/surface',
+        cat: 'Decision',
+        summary: 'Generate 3D Break-Even Decision Surface Grid',
+        description: 'Generates a 12x12 discrete grid across Payload Size and Bandwidth mapping end-to-end latency and protocol winner zones.',
+        params: [
+          { name: 'rtt_ms', in: 'query', default: '15.0', desc: 'Base network RTT latency in milliseconds' }
+        ]
+      },
+      {
+        id: 'ep-decision-radar',
+        method: 'GET',
+        path: '/api/decision/radar',
+        cat: 'Decision',
+        summary: 'Generate 5-Axis Multi-Dimensional Format Radar Comparison',
+        description: 'Generates normalized 0-100 scores across Serialization Speed, Deserialization Speed, Wire Compression, Memory Footprint, and Battery Efficiency.',
+        params: [
+          { name: 'payload_kb', in: 'query', default: '250', desc: 'Payload size in KB' },
+          { name: 'bandwidth_mbps', in: 'query', default: '50', desc: 'Bandwidth in Mbps' },
+          { name: 'rtt_ms', in: 'query', default: '15', desc: 'Base RTT latency in ms' }
+        ]
       }
     ];
 
@@ -747,6 +1041,16 @@
             ${paramsHtml}
             ${headersHtml}
             ${bodyHtml}
+            <div class="endpoint-curl-section">
+              <div class="endpoint-curl-header">
+                <span class="endpoint-section-title">cURL Command</span>
+                <button type="button" class="btn btn-xs btn-copy-cmd" onclick="copyEndpointCurl('${ep.id}', this)">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  <span>Copy cURL</span>
+                </button>
+              </div>
+              <pre class="endpoint-curl-code" id="curl-${ep.id}"><code></code></pre>
+            </div>
             <div class="endpoint-actions">
               <button type="button" class="btn btn-primary" onclick="executeEndpoint('${ep.id}')">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
@@ -762,7 +1066,10 @@
                   <span class="status-badge" id="status-${ep.id}">200 OK</span>
                   <span class="response-time" id="time-${ep.id}">0.0 ms</span>
                 </div>
-                <button type="button" class="btn btn-xs btn-outline" onclick="copyResponse('${ep.id}')">Copy JSON</button>
+                <button type="button" class="btn btn-xs btn-outline btn-copy-cmd" onclick="copyResponse('${ep.id}', this)">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  <span>Copy JSON</span>
+                </button>
               </div>
               <pre class="response-pre" id="pre-${ep.id}"></pre>
             </div>
@@ -770,6 +1077,12 @@
         `;
 
         container.appendChild(card);
+
+        // Populate initial cURL command and attach live change listeners
+        updateEndpointCurl(ep.id);
+        card.querySelectorAll('.param-input, .body-textarea').forEach(input => {
+          input.addEventListener('input', () => updateEndpointCurl(ep.id));
+        });
       });
     }
 
@@ -865,12 +1178,120 @@
       if (respContainer) respContainer.style.display = 'none';
     }
 
-    function copyResponse(id) {
-      const preEl = document.getElementById(`pre-${id}`);
-      if (!preEl) return;
-      navigator.clipboard.writeText(preEl.textContent).then(() => {
-        alert('Response copied to clipboard!');
+    function generateCurlCommand(id) {
+      const ep = ENDPOINTS.find(e => e.id === id);
+      const card = document.getElementById(id);
+      if (!ep || !card) return '';
+
+      let url = 'http://127.0.0.1:8765' + ep.path;
+      const queryParams = new URLSearchParams();
+      const headerList = [];
+
+      const paramInputs = card.querySelectorAll('.param-input');
+      paramInputs.forEach(input => {
+        const paramName = input.getAttribute('data-param-name');
+        const paramIn = input.getAttribute('data-param-in');
+        const headerName = input.getAttribute('data-header-name');
+        const val = input.value.trim();
+
+        if (paramIn === 'path' && paramName) {
+          url = url.replace(`{${paramName}}`, encodeURIComponent(val));
+        } else if (paramIn === 'query' && paramName && val) {
+          queryParams.append(paramName, val);
+        } else if (headerName && val) {
+          headerList.push(`-H "${headerName}: ${val}"`);
+        }
       });
+
+      const queryString = queryParams.toString();
+      if (queryString) {
+        url += (url.includes('?') ? '&' : '?') + queryString;
+      }
+
+      let curl = `curl -X ${ep.method} "${url}"`;
+
+      if (headerList.length > 0) {
+        curl += ' \\\n  ' + headerList.join(' \\\n  ');
+      }
+
+      if (ep.method === 'POST') {
+        const textarea = card.querySelector(`textarea[data-body-id="${id}"]`);
+        if (textarea && textarea.value.trim()) {
+          if (!headerList.some(h => h.includes('Content-Type'))) {
+            curl += ' \\\n  -H "Content-Type: application/json"';
+          }
+          const bodyVal = textarea.value.trim().replace(/\r?\n/g, ' ');
+          curl += ` \\\n  -d '${bodyVal}'`;
+        }
+      }
+
+      return curl;
+    }
+
+    function updateEndpointCurl(id) {
+      const pre = document.getElementById(`curl-${id}`);
+      if (pre) {
+        const code = pre.querySelector('code') || pre;
+        code.textContent = generateCurlCommand(id);
+      }
+    }
+
+    function copyToClipboard(text, btn, defaultLabel) {
+      const doFeedback = () => {
+        if (!btn) return;
+        const origHtml = btn.innerHTML;
+        btn.classList.add('copied');
+        btn.innerHTML = `
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Copied!</span>
+        `;
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = origHtml;
+        }, 2000);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(doFeedback).catch(() => {
+          fallbackCopy(text);
+          doFeedback();
+        });
+      } else {
+        fallbackCopy(text);
+        doFeedback();
+      }
+    }
+
+    function fallbackCopy(text) {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-999999px';
+      textArea.style.top = '-999999px';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        console.error('Fallback copy failed', err);
+      }
+      document.body.removeChild(textArea);
+    }
+
+    function copyEndpointCurl(id, btn) {
+      const cmd = generateCurlCommand(id);
+      copyToClipboard(cmd, btn, 'Copy cURL');
+    }
+
+    function copySnippet(text, btn) {
+      copyToClipboard(text, btn, 'Copy');
+    }
+
+    function copyResponse(id, btn) {
+      const preEl = document.getElementById(`pre-${id}`);
+      if (!preEl || !preEl.textContent) return;
+      copyToClipboard(preEl.textContent, btn, 'Copy JSON');
     }
 
     function setupFilters() {

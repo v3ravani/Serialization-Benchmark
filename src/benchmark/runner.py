@@ -191,12 +191,17 @@ class BenchmarkRunner:
         if cached is not None:
             return cached
 
-        data = generate(
-            structure=workload.structure,
-            target_size_kb=workload.target_size_kb,
-            redundancy=workload.redundancy,
-            seed=run_seed,
-        )
+        from src.data.workloads import get_custom_workload_data
+        custom_data = get_custom_workload_data(workload.name)
+        if custom_data is not None:
+            data = custom_data
+        else:
+            data = generate(
+                structure=workload.structure,
+                target_size_kb=workload.target_size_kb,
+                redundancy=workload.redundancy,
+                seed=run_seed,
+            )
         json_baseline_bytes = measure_json_size(data)
         result = (data, run_seed, json_baseline_bytes)
 

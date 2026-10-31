@@ -12,7 +12,7 @@ experiment runner and experiment.yaml.
 """
 
 from dataclasses import dataclass, field
-from typing import List, Dict
+from typing import Any, Dict, List, Optional
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -187,3 +187,35 @@ def get_workloads_by_size(size_label: str) -> List[Workload]:
     if target is None:
         raise ValueError(f"Unknown size label '{size_label}'. Use 'small', 'medium', or 'large'.")
     return [w for w in WORKLOADS if w.target_size_kb == target]
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Custom Workload Registry
+# ─────────────────────────────────────────────────────────────────────────────
+
+_CUSTOM_WORKLOAD_DATA: Dict[str, Any] = {}
+
+
+def register_custom_workload(workload: Workload, data: Any = None) -> Workload:
+    """
+    Register a dynamically defined custom user workload.
+
+    :param workload: Workload instance.
+    :param data: Optional raw Python data structure to benchmark against.
+    :return: The registered Workload.
+    """
+    _WORKLOAD_INDEX[workload.name] = workload
+    if data is not None:
+        _CUSTOM_WORKLOAD_DATA[workload.name] = data
+    return workload
+
+
+def get_custom_workload_data(name: str) -> Optional[Any]:
+    """Retrieve raw dataset for a custom workload if registered."""
+    return _CUSTOM_WORKLOAD_DATA.get(name)
+
+
+def list_custom_workloads() -> List[Workload]:
+    """Return all currently registered custom workloads."""
+    return [w for name, w in _WORKLOAD_INDEX.items() if name.startswith("custom_")]
+
