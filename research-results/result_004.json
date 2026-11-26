@@ -1,0 +1,263 @@
+{
+  "result_id": "result_004",
+  "batch_id": "batch_004",
+  "dataset": "dataset-research/batches/batch_004.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.706241+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json",
+    "network_profile": "VERY_SLOW",
+    "bandwidth_mbps": 1.0,
+    "network_latency_ms": 150.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4485,
+    "output_wire_size_bytes": 4485,
+    "compression_ratio": 1.0,
+    "space_savings_pct": 0.0,
+    "t_serialization_ms": 0.1313,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.0958,
+    "t_simulated_network_ms": 185.88,
+    "t_total_latency_ms": 186.1071,
+    "throughput_records_per_sec": 26.87,
+    "throughput_kb_per_sec": 23.53
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00016",
+      "MOCK-00017",
+      "MOCK-00018",
+      "MOCK-00019",
+      "MOCK-00020"
+    ],
+    "record_names": [
+      "Dorothy Nguyen",
+      "Ashley Taylor",
+      "Jason Reyes",
+      "Jason Hernandez",
+      "Nancy Bailey"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00016",
+      "name": "Dorothy Nguyen",
+      "phone_number": "+1-243-531-9888",
+      "email": "dorothy.nguyen.016@datacenter-test.org",
+      "address": {
+        "street": "9253 Silicon Avenue Suite 787",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 209861.64,
+      "is_active": false,
+      "created_at": "2025-01-25T16:46:38+00:00",
+      "tags": [
+        "experimental",
+        "compressed",
+        "production",
+        "validated"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 1695.66,
+        "latency_p95_ms": 6.49,
+        "error_rate_pct": 0.0255,
+        "cpu_usage_pct": 54.3,
+        "sample_readings": [
+          97.1,
+          63.18,
+          73.55,
+          64.53,
+          96.55
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00017",
+      "name": "Ashley Taylor",
+      "phone_number": "+61-920-408-2566",
+      "email": "ashley.taylor.017@synthetic-research.test",
+      "address": {
+        "street": "553 Cyber Plaza Suite 776",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Apex Dynamics",
+      "department": "Distributed Systems",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 118855.76,
+      "is_active": true,
+      "created_at": "2025-04-30T00:12:11+00:00",
+      "tags": [
+        "compressed",
+        "validated",
+        "experimental",
+        "json-payload",
+        "archival"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 8327.15,
+        "latency_p95_ms": 0.363,
+        "error_rate_pct": 0.0332,
+        "cpu_usage_pct": 39.6,
+        "sample_readings": [
+          82.41,
+          86.08,
+          32.98,
+          95.87,
+          96.29,
+          35.59,
+          64.68,
+          40.22,
+          31.54,
+          55.15,
+          95.07,
+          35.75,
+          20.82
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00018",
+      "name": "Jason Reyes",
+      "phone_number": "+1-522-457-8255",
+      "email": "jason.reyes.018@datacenter-test.org",
+      "address": {
+        "street": "7720 Cyber Plaza Suite 414",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Network Architecture",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 202873.42,
+      "is_active": true,
+      "created_at": "2026-06-14T09:33:51+00:00",
+      "tags": [
+        "latency-sensitive",
+        "production",
+        "experimental",
+        "high-throughput",
+        "validated",
+        "binary-wire"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 5719.95,
+        "latency_p95_ms": 0.788,
+        "error_rate_pct": 0.0051,
+        "cpu_usage_pct": 24.1,
+        "sample_readings": [
+          37.92,
+          27.37,
+          48.25,
+          48.88,
+          58.9,
+          53.78
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00019",
+      "name": "Jason Hernandez",
+      "phone_number": "+1-995-720-3290",
+      "email": "jason.hernandez.019@mockdata.net",
+      "address": {
+        "street": "6746 Beacon Street",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Zenith AI Research",
+      "department": "Data Infrastructure",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 175087.58,
+      "is_active": true,
+      "created_at": "2025-04-08T04:24:10+00:00",
+      "tags": [
+        "latency-sensitive",
+        "compressed",
+        "binary-wire"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 1548.28,
+        "latency_p95_ms": 16.217,
+        "error_rate_pct": 0.0269,
+        "cpu_usage_pct": 57.5,
+        "sample_readings": [
+          40.63,
+          99.74,
+          31.67,
+          49.66,
+          65.5,
+          50.76,
+          57.38,
+          81.24,
+          57.8
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00020",
+      "name": "Nancy Bailey",
+      "phone_number": "+61-736-653-9574",
+      "email": "nancy.bailey.020@mockdata.net",
+      "address": {
+        "street": "9386 Cyber Plaza",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Platform Engineering",
+      "role": "Senior Research Scientist",
+      "salary_usd": 192594.73,
+      "is_active": true,
+      "created_at": "2024-06-13T23:39:30+00:00",
+      "tags": [
+        "compressed",
+        "cacheable"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 7515.4,
+        "latency_p95_ms": 11.579,
+        "error_rate_pct": 0.0221,
+        "cpu_usage_pct": 21.4,
+        "sample_readings": [
+          18.74,
+          41.8,
+          73.12,
+          76.86,
+          19.26,
+          61.17,
+          20.58,
+          86.37,
+          62.3,
+          34.05,
+          71.52,
+          78.26,
+          91.19
+        ]
+      }
+    }
+  ]
+}

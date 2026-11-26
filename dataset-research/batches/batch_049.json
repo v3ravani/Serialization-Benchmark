@@ -1,0 +1,223 @@
+{
+  "batch_id": "batch_049",
+  "batch_index": 49,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00241",
+      "name": "John Anderson",
+      "phone_number": "+1-522-798-2467",
+      "email": "john.anderson.241@mockdata.net",
+      "address": {
+        "street": "9892 Maple Avenue Suite 492",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Aether Computing",
+      "department": "Cloud Systems Group",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 137179.4,
+      "is_active": true,
+      "created_at": "2025-03-29T15:19:33+00:00",
+      "tags": [
+        "archival",
+        "cacheable",
+        "compressed"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 7208.64,
+        "latency_p95_ms": 3.7,
+        "error_rate_pct": 0.0396,
+        "cpu_usage_pct": 52.5,
+        "sample_readings": [
+          32.12,
+          22.6,
+          34.72,
+          21.03,
+          61.36,
+          73.77,
+          86.8,
+          40.9,
+          85.96,
+          10.84,
+          37.14,
+          10.99,
+          56.45
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00242",
+      "name": "Ashley Morales",
+      "phone_number": "+61-717-910-9568",
+      "email": "ashley.morales.242@mockenterprise.com",
+      "address": {
+        "street": "7723 Enterprise Circle Suite 354",
+        "city": "Paris",
+        "state": "Ile-de-France",
+        "postal_code": "75001",
+        "country": "France"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Platform Engineering",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 163296.04,
+      "is_active": true,
+      "created_at": "2025-03-14T18:00:56+00:00",
+      "tags": [
+        "json-payload",
+        "compressed",
+        "high-throughput",
+        "experimental",
+        "validated",
+        "binary-wire"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 5426.38,
+        "latency_p95_ms": 7.738,
+        "error_rate_pct": 0.0204,
+        "cpu_usage_pct": 80.1,
+        "sample_readings": [
+          68.57,
+          28.26,
+          88.8,
+          41.29,
+          51.65,
+          44.15
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00243",
+      "name": "Jacob Carter",
+      "phone_number": "+61-279-386-7648",
+      "email": "jacob.carter.243@datacenter-test.org",
+      "address": {
+        "street": "444 Algorithm Way Suite 514",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Aether Computing",
+      "department": "Research & Development",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 207052.77,
+      "is_active": true,
+      "created_at": "2026-05-10T05:20:09+00:00",
+      "tags": [
+        "validated",
+        "compressed",
+        "binary-wire",
+        "latency-sensitive",
+        "json-payload"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 2795.18,
+        "latency_p95_ms": 13.994,
+        "error_rate_pct": 0.0467,
+        "cpu_usage_pct": 15.1,
+        "sample_readings": [
+          86.79,
+          14.77,
+          58.22,
+          15.73,
+          69.27,
+          45.55,
+          29.61,
+          12.11,
+          29.22,
+          37.24
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00244",
+      "name": "Aaron Green",
+      "phone_number": "+61-631-634-2075",
+      "email": "aaron.green.244@mockdata.net",
+      "address": {
+        "street": "4349 Research Boulevard Suite 856",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 144334.98,
+      "is_active": false,
+      "created_at": "2025-10-25T04:55:44+00:00",
+      "tags": [
+        "binary-wire",
+        "validated",
+        "experimental",
+        "latency-sensitive"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 1465.84,
+        "latency_p95_ms": 11.99,
+        "error_rate_pct": 0.022,
+        "cpu_usage_pct": 58.0,
+        "sample_readings": [
+          89.6,
+          40.75,
+          68.67,
+          97.54,
+          66.31,
+          21.64
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00245",
+      "name": "Mary Cox",
+      "phone_number": "+1-824-109-3096",
+      "email": "mary.cox.245@example.org",
+      "address": {
+        "street": "6366 Pine Crest Road Suite 902",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Core Serialization Team",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 159890.12,
+      "is_active": true,
+      "created_at": "2025-08-17T13:56:28+00:00",
+      "tags": [
+        "high-throughput",
+        "latency-sensitive",
+        "json-payload",
+        "binary-wire",
+        "archival",
+        "production"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 6303.01,
+        "latency_p95_ms": 5.732,
+        "error_rate_pct": 0.019,
+        "cpu_usage_pct": 43.4,
+        "sample_readings": [
+          51.3,
+          65.09,
+          37.94,
+          43.38,
+          93.24,
+          57.27,
+          36.19
+        ]
+      }
+    }
+  ]
+}

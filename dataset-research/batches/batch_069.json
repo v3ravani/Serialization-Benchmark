@@ -1,0 +1,229 @@
+{
+  "batch_id": "batch_069",
+  "batch_index": 69,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00341",
+      "name": "Michael Richardson",
+      "phone_number": "+49-736-822-2756",
+      "email": "michael.richardson.341@example.org",
+      "address": {
+        "street": "522 Research Boulevard Suite 102",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Symphony Analytics",
+      "department": "Network Architecture",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 168919.3,
+      "is_active": true,
+      "created_at": "2025-04-27T01:35:40+00:00",
+      "tags": [
+        "experimental",
+        "cacheable",
+        "latency-sensitive",
+        "json-payload"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 734.05,
+        "latency_p95_ms": 12.154,
+        "error_rate_pct": 0.0444,
+        "cpu_usage_pct": 61.1,
+        "sample_readings": [
+          67.45,
+          81.13,
+          22.4,
+          92.25,
+          90.54
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00342",
+      "name": "Alexander Richardson",
+      "phone_number": "+61-851-308-8512",
+      "email": "alexander.richardson.342@datacenter-test.org",
+      "address": {
+        "street": "1613 Quantum Way Suite 624",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Research & Development",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 174320.84,
+      "is_active": true,
+      "created_at": "2024-08-28T07:19:28+00:00",
+      "tags": [
+        "json-payload",
+        "archival",
+        "experimental",
+        "cacheable",
+        "validated",
+        "high-throughput"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 1100.54,
+        "latency_p95_ms": 17.691,
+        "error_rate_pct": 0.0258,
+        "cpu_usage_pct": 21.1,
+        "sample_readings": [
+          30.41,
+          40.82,
+          68.57,
+          79.31,
+          41.43,
+          30.21,
+          78.08,
+          57.04,
+          11.28,
+          26.53,
+          11.89,
+          24.51,
+          89.36
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00343",
+      "name": "Benjamin Cooper",
+      "phone_number": "+1-259-742-7169",
+      "email": "benjamin.cooper.343@example.org",
+      "address": {
+        "street": "8015 Riverside Terrace",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Zenith AI Research",
+      "department": "Network Architecture",
+      "role": "Senior Research Scientist",
+      "salary_usd": 76947.69,
+      "is_active": true,
+      "created_at": "2025-01-05T18:44:28+00:00",
+      "tags": [
+        "validated",
+        "cacheable",
+        "high-throughput",
+        "binary-wire",
+        "latency-sensitive",
+        "compressed"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 1274.48,
+        "latency_p95_ms": 5.417,
+        "error_rate_pct": 0.0473,
+        "cpu_usage_pct": 22.8,
+        "sample_readings": [
+          16.68,
+          91.77,
+          32.47,
+          51.57,
+          85.88,
+          36.16,
+          59.32,
+          24.76
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00344",
+      "name": "Brian Davis",
+      "phone_number": "+1-417-128-7766",
+      "email": "brian.davis.344@example.org",
+      "address": {
+        "street": "420 Beacon Street Suite 270",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Distributed Systems",
+      "role": "Senior Research Scientist",
+      "salary_usd": 106478.84,
+      "is_active": true,
+      "created_at": "2025-05-11T21:36:54+00:00",
+      "tags": [
+        "high-throughput",
+        "cacheable",
+        "experimental",
+        "production",
+        "archival",
+        "compressed"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 3497.35,
+        "latency_p95_ms": 15.708,
+        "error_rate_pct": 0.0011,
+        "cpu_usage_pct": 12.4,
+        "sample_readings": [
+          93.87,
+          88.69,
+          18.92,
+          28.56,
+          93.47,
+          94.75
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00345",
+      "name": "Linda Rivera",
+      "phone_number": "+61-966-497-5490",
+      "email": "linda.rivera.345@synthetic-research.test",
+      "address": {
+        "street": "2711 Riverside Terrace Suite 280",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Data Infrastructure",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 179889.84,
+      "is_active": false,
+      "created_at": "2025-03-22T21:30:30+00:00",
+      "tags": [
+        "cacheable",
+        "binary-wire",
+        "production"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 3327.32,
+        "latency_p95_ms": 12.002,
+        "error_rate_pct": 0.0396,
+        "cpu_usage_pct": 31.1,
+        "sample_readings": [
+          37.64,
+          31.35,
+          50.35,
+          95.55,
+          50.61,
+          19.43,
+          92.07,
+          97.7,
+          66.62,
+          30.03,
+          44.83,
+          92.99,
+          54.54,
+          59.28,
+          31.38
+        ]
+      }
+    }
+  ]
+}

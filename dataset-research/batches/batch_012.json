@@ -1,0 +1,217 @@
+{
+  "batch_id": "batch_012",
+  "batch_index": 12,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00056",
+      "name": "Susan Lopez",
+      "phone_number": "+1-357-116-6695",
+      "email": "susan.lopez.056@mockdata.net",
+      "address": {
+        "street": "1548 Riverside Terrace Suite 149",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Cloud Systems Group",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 147451.54,
+      "is_active": false,
+      "created_at": "2024-10-07T10:49:44+00:00",
+      "tags": [
+        "validated",
+        "production",
+        "experimental",
+        "cacheable",
+        "binary-wire"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 4734.67,
+        "latency_p95_ms": 1.315,
+        "error_rate_pct": 0.0186,
+        "cpu_usage_pct": 25.4,
+        "sample_readings": [
+          67.41,
+          89.1,
+          13.21,
+          12.86,
+          13.13,
+          32.98,
+          80.21
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00057",
+      "name": "Michelle Thomas",
+      "phone_number": "+1-654-187-7936",
+      "email": "michelle.thomas.057@example.org",
+      "address": {
+        "street": "4966 Quantum Way Suite 366",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Platform Engineering",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 91705.94,
+      "is_active": true,
+      "created_at": "2024-02-29T06:55:04+00:00",
+      "tags": [
+        "latency-sensitive",
+        "json-payload",
+        "experimental"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 7830.0,
+        "latency_p95_ms": 16.325,
+        "error_rate_pct": 0.0198,
+        "cpu_usage_pct": 81.7,
+        "sample_readings": [
+          52.22,
+          58.96,
+          61.49,
+          34.92,
+          49.48,
+          52.02,
+          94.58,
+          33.09,
+          62.65
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00058",
+      "name": "Anthony Wilson",
+      "phone_number": "+61-860-849-6168",
+      "email": "anthony.wilson.058@mockdata.net",
+      "address": {
+        "street": "4309 Algorithm Way",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Apex Dynamics",
+      "department": "Core Serialization Team",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 127650.7,
+      "is_active": true,
+      "created_at": "2025-11-12T09:04:56+00:00",
+      "tags": [
+        "latency-sensitive",
+        "json-payload",
+        "binary-wire",
+        "high-throughput",
+        "compressed"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 2192.82,
+        "latency_p95_ms": 5.321,
+        "error_rate_pct": 0.0463,
+        "cpu_usage_pct": 39.4,
+        "sample_readings": [
+          42.65,
+          74.79,
+          69.91,
+          14.1,
+          78.59,
+          55.4,
+          72.88,
+          64.34,
+          91.62
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00059",
+      "name": "Karen Gutierrez",
+      "phone_number": "+61-847-164-4384",
+      "email": "karen.gutierrez.059@mockenterprise.com",
+      "address": {
+        "street": "2711 Pine Crest Road Suite 656",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 91150.57,
+      "is_active": true,
+      "created_at": "2026-09-16T02:43:20+00:00",
+      "tags": [
+        "high-throughput",
+        "production",
+        "cacheable"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 9154.82,
+        "latency_p95_ms": 0.857,
+        "error_rate_pct": 0.0105,
+        "cpu_usage_pct": 77.6,
+        "sample_readings": [
+          59.85,
+          66.38,
+          77.21,
+          87.0,
+          91.22,
+          85.1,
+          92.66,
+          78.1
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00060",
+      "name": "Kevin Cruz",
+      "phone_number": "+1-684-290-2426",
+      "email": "kevin.cruz.060@mockdata.net",
+      "address": {
+        "street": "2299 Quantum Way",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Helios Logistics",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 152413.39,
+      "is_active": true,
+      "created_at": "2026-05-16T03:18:48+00:00",
+      "tags": [
+        "compressed",
+        "cacheable",
+        "production",
+        "high-throughput"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 4589.82,
+        "latency_p95_ms": 11.782,
+        "error_rate_pct": 0.026,
+        "cpu_usage_pct": 35.9,
+        "sample_readings": [
+          32.72,
+          58.05,
+          37.71,
+          20.38,
+          35.71,
+          73.04,
+          21.86
+        ]
+      }
+    }
+  ]
+}

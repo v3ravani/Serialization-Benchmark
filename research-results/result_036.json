@@ -1,0 +1,261 @@
+{
+  "result_id": "result_036",
+  "batch_id": "batch_036",
+  "dataset": "dataset-research/batches/batch_036.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.975583+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "messagepack",
+    "network_profile": "VERY_SLOW",
+    "bandwidth_mbps": 1.0,
+    "network_latency_ms": 150.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 5039,
+    "output_wire_size_bytes": 4787,
+    "compression_ratio": 1.0526,
+    "space_savings_pct": 5.0,
+    "t_serialization_ms": 0.05,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.1369,
+    "t_simulated_network_ms": 188.296,
+    "t_total_latency_ms": 188.4829,
+    "throughput_records_per_sec": 26.53,
+    "throughput_kb_per_sec": 26.11
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00176",
+      "MOCK-00177",
+      "MOCK-00178",
+      "MOCK-00179",
+      "MOCK-00180"
+    ],
+    "record_names": [
+      "Donald Torres",
+      "Mary Jones",
+      "Katherine Harris",
+      "Emily Brooks",
+      "Carolyn Hall"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00176",
+      "name": "Donald Torres",
+      "phone_number": "+1-807-834-1285",
+      "email": "donald.torres.176@example.org",
+      "address": {
+        "street": "1932 Enterprise Circle Suite 268",
+        "city": "Boston",
+        "state": "MA",
+        "postal_code": "02108",
+        "country": "United States"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Network Architecture",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 189212.84,
+      "is_active": true,
+      "created_at": "2025-03-11T20:43:40+00:00",
+      "tags": [
+        "high-throughput",
+        "json-payload"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 1560.47,
+        "latency_p95_ms": 9.393,
+        "error_rate_pct": 0.0368,
+        "cpu_usage_pct": 51.1,
+        "sample_readings": [
+          46.59,
+          50.24,
+          26.34,
+          73.39,
+          41.1,
+          11.73,
+          29.96,
+          53.04,
+          99.64,
+          27.83,
+          54.56,
+          76.71,
+          30.26,
+          65.5,
+          28.26
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00177",
+      "name": "Mary Jones",
+      "phone_number": "+61-594-747-7043",
+      "email": "mary.jones.177@benchmark-lab.internal",
+      "address": {
+        "street": "1031 Research Boulevard",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Veritas BioTech",
+      "department": "Data Infrastructure",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 101977.6,
+      "is_active": true,
+      "created_at": "2024-12-25T15:22:53+00:00",
+      "tags": [
+        "validated",
+        "production",
+        "cacheable"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 7553.4,
+        "latency_p95_ms": 16.048,
+        "error_rate_pct": 0.0233,
+        "cpu_usage_pct": 54.3,
+        "sample_readings": [
+          93.34,
+          18.99,
+          65.76,
+          27.84,
+          80.98,
+          52.85,
+          12.2,
+          48.92,
+          67.13
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00178",
+      "name": "Katherine Harris",
+      "phone_number": "+61-951-326-4102",
+      "email": "katherine.harris.178@mockenterprise.com",
+      "address": {
+        "street": "9188 Quantum Way Suite 669",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Network Architecture",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 99448.18,
+      "is_active": true,
+      "created_at": "2026-07-30T00:58:26+00:00",
+      "tags": [
+        "archival",
+        "experimental",
+        "binary-wire",
+        "json-payload",
+        "validated",
+        "compressed"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 3987.25,
+        "latency_p95_ms": 10.889,
+        "error_rate_pct": 0.038,
+        "cpu_usage_pct": 29.5,
+        "sample_readings": [
+          30.22,
+          83.93,
+          87.81,
+          11.47,
+          46.45,
+          40.27,
+          84.01
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00179",
+      "name": "Emily Brooks",
+      "phone_number": "+61-889-540-7039",
+      "email": "emily.brooks.179@mockenterprise.com",
+      "address": {
+        "street": "5868 Tech Boulevard",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Data Infrastructure",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 181813.85,
+      "is_active": true,
+      "created_at": "2024-04-20T11:04:29+00:00",
+      "tags": [
+        "validated",
+        "latency-sensitive",
+        "experimental"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 5307.37,
+        "latency_p95_ms": 2.172,
+        "error_rate_pct": 0.024,
+        "cpu_usage_pct": 74.0,
+        "sample_readings": [
+          63.99,
+          92.23,
+          99.91,
+          55.8,
+          74.14
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00180",
+      "name": "Carolyn Hall",
+      "phone_number": "+1-497-529-6622",
+      "email": "carolyn.hall.180@example.org",
+      "address": {
+        "street": "1713 Quantum Way Suite 143",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Platform Engineering",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 91699.94,
+      "is_active": true,
+      "created_at": "2025-08-03T02:48:46+00:00",
+      "tags": [
+        "binary-wire",
+        "json-payload",
+        "high-throughput"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 9379.25,
+        "latency_p95_ms": 7.732,
+        "error_rate_pct": 0.0298,
+        "cpu_usage_pct": 59.7,
+        "sample_readings": [
+          85.54,
+          45.63,
+          11.23,
+          38.51,
+          71.24,
+          94.6,
+          98.22,
+          37.15,
+          14.59,
+          98.02,
+          79.22
+        ]
+      }
+    }
+  ]
+}

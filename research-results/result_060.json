@@ -1,0 +1,261 @@
+{
+  "result_id": "result_060",
+  "batch_id": "batch_060",
+  "dataset": "dataset-research/batches/batch_060.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.167944+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "messagepack",
+    "network_profile": "VERY_SLOW",
+    "bandwidth_mbps": 1.0,
+    "network_latency_ms": 150.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 5055,
+    "output_wire_size_bytes": 4805,
+    "compression_ratio": 1.052,
+    "space_savings_pct": 4.95,
+    "t_serialization_ms": 0.0432,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.1231,
+    "t_simulated_network_ms": 188.44,
+    "t_total_latency_ms": 188.6063,
+    "throughput_records_per_sec": 26.51,
+    "throughput_kb_per_sec": 26.17
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00296",
+      "MOCK-00297",
+      "MOCK-00298",
+      "MOCK-00299",
+      "MOCK-00300"
+    ],
+    "record_names": [
+      "Deborah Lopez",
+      "Andrew Thomas",
+      "Cynthia Nguyen",
+      "Sharon Hernandez",
+      "Jessica Baker"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00296",
+      "name": "Deborah Lopez",
+      "phone_number": "+1-682-704-9577",
+      "email": "deborah.lopez.296@datacenter-test.org",
+      "address": {
+        "street": "8099 Enterprise Circle",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Symphony Analytics",
+      "department": "Platform Engineering",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 223745.19,
+      "is_active": true,
+      "created_at": "2024-04-13T19:34:14+00:00",
+      "tags": [
+        "compressed",
+        "experimental",
+        "archival"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 2102.08,
+        "latency_p95_ms": 1.095,
+        "error_rate_pct": 0.0252,
+        "cpu_usage_pct": 64.9,
+        "sample_readings": [
+          95.94,
+          23.12,
+          72.88,
+          36.53,
+          77.29,
+          64.74,
+          62.01,
+          77.8,
+          33.57,
+          30.22
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00297",
+      "name": "Andrew Thomas",
+      "phone_number": "+1-437-831-1618",
+      "email": "andrew.thomas.297@benchmark-lab.internal",
+      "address": {
+        "street": "5528 Quantum Way Suite 789",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Helios Logistics",
+      "department": "Network Architecture",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 109242.02,
+      "is_active": true,
+      "created_at": "2025-01-22T04:26:12+00:00",
+      "tags": [
+        "latency-sensitive",
+        "experimental",
+        "high-throughput",
+        "archival",
+        "cacheable",
+        "validated"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 773.9,
+        "latency_p95_ms": 9.572,
+        "error_rate_pct": 0.0108,
+        "cpu_usage_pct": 42.7,
+        "sample_readings": [
+          31.06,
+          22.22,
+          72.39,
+          72.59,
+          91.73,
+          77.95,
+          13.9,
+          29.51,
+          18.55,
+          88.6,
+          80.01,
+          91.04
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00298",
+      "name": "Cynthia Nguyen",
+      "phone_number": "+61-438-775-6409",
+      "email": "cynthia.nguyen.298@datacenter-test.org",
+      "address": {
+        "street": "7887 Tech Boulevard",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Cloud Systems Group",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 199559.99,
+      "is_active": false,
+      "created_at": "2026-02-10T06:47:42+00:00",
+      "tags": [
+        "validated",
+        "high-throughput"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 6016.2,
+        "latency_p95_ms": 1.349,
+        "error_rate_pct": 0.033,
+        "cpu_usage_pct": 58.5,
+        "sample_readings": [
+          30.64,
+          78.48,
+          61.27,
+          53.95,
+          87.34,
+          54.9,
+          47.62,
+          74.14,
+          87.34,
+          45.36,
+          63.84,
+          57.6
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00299",
+      "name": "Sharon Hernandez",
+      "phone_number": "+1-398-523-5812",
+      "email": "sharon.hernandez.299@benchmark-lab.internal",
+      "address": {
+        "street": "5637 Market Street",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Network Architecture",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 106072.98,
+      "is_active": true,
+      "created_at": "2024-02-08T12:38:03+00:00",
+      "tags": [
+        "high-throughput",
+        "archival"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 8540.19,
+        "latency_p95_ms": 9.378,
+        "error_rate_pct": 0.0401,
+        "cpu_usage_pct": 14.0,
+        "sample_readings": [
+          23.34,
+          70.83,
+          58.42,
+          11.14,
+          68.93,
+          91.31,
+          32.5
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00300",
+      "name": "Jessica Baker",
+      "phone_number": "+61-931-358-1357",
+      "email": "jessica.baker.300@example.org",
+      "address": {
+        "street": "3668 Research Boulevard Suite 271",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 166277.36,
+      "is_active": true,
+      "created_at": "2024-09-23T15:58:07+00:00",
+      "tags": [
+        "high-throughput",
+        "experimental",
+        "cacheable",
+        "binary-wire"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 6484.52,
+        "latency_p95_ms": 17.693,
+        "error_rate_pct": 0.0274,
+        "cpu_usage_pct": 39.3,
+        "sample_readings": [
+          60.74,
+          76.72,
+          95.37,
+          62.02,
+          45.47,
+          85.14
+        ]
+      }
+    }
+  ]
+}

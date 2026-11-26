@@ -1,0 +1,270 @@
+{
+  "result_id": "result_092",
+  "batch_id": "batch_092",
+  "dataset": "dataset-research/batches/batch_092.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.533004+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json_gzip",
+    "network_profile": "VERY_SLOW",
+    "bandwidth_mbps": 1.0,
+    "network_latency_ms": 150.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 5175,
+    "output_wire_size_bytes": 1709,
+    "compression_ratio": 3.0281,
+    "space_savings_pct": 66.98,
+    "t_serialization_ms": 0.411,
+    "t_decompression_ms": 0.0686,
+    "t_deserialization_ms": 0.1037,
+    "t_simulated_network_ms": 163.672,
+    "t_total_latency_ms": 164.2553,
+    "throughput_records_per_sec": 30.44,
+    "throughput_kb_per_sec": 30.77
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00456",
+      "MOCK-00457",
+      "MOCK-00458",
+      "MOCK-00459",
+      "MOCK-00460"
+    ],
+    "record_names": [
+      "Rebecca Morales",
+      "Jerry Anderson",
+      "Lisa Ortiz",
+      "Patricia Williams",
+      "Joseph Scott"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00456",
+      "name": "Rebecca Morales",
+      "phone_number": "+61-554-356-5162",
+      "email": "rebecca.morales.456@synthetic-research.test",
+      "address": {
+        "street": "3620 Summit Ridge Road Suite 916",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Veritas BioTech",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 96903.61,
+      "is_active": true,
+      "created_at": "2026-01-25T13:07:33+00:00",
+      "tags": [
+        "experimental",
+        "cacheable",
+        "high-throughput",
+        "validated",
+        "compressed",
+        "binary-wire"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 5685.97,
+        "latency_p95_ms": 10.425,
+        "error_rate_pct": 0.0125,
+        "cpu_usage_pct": 20.7,
+        "sample_readings": [
+          20.48,
+          68.91,
+          82.62,
+          32.59,
+          13.14,
+          49.62,
+          62.51,
+          25.07,
+          42.29,
+          90.48,
+          69.38,
+          46.42
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00457",
+      "name": "Jerry Anderson",
+      "phone_number": "+61-987-846-9550",
+      "email": "jerry.anderson.457@mockdata.net",
+      "address": {
+        "street": "3836 Innovation Parkway Suite 795",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Research & Development",
+      "role": "Senior Research Scientist",
+      "salary_usd": 154445.18,
+      "is_active": true,
+      "created_at": "2024-01-10T12:56:13+00:00",
+      "tags": [
+        "experimental",
+        "compressed",
+        "validated",
+        "cacheable",
+        "latency-sensitive"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 351.32,
+        "latency_p95_ms": 14.486,
+        "error_rate_pct": 0.0149,
+        "cpu_usage_pct": 30.7,
+        "sample_readings": [
+          85.34,
+          55.72,
+          17.25,
+          66.55,
+          81.44
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00458",
+      "name": "Lisa Ortiz",
+      "phone_number": "+1-294-418-9198",
+      "email": "lisa.ortiz.458@mockdata.net",
+      "address": {
+        "street": "1239 Market Street Suite 879",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Helios Logistics",
+      "department": "Cloud Systems Group",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 187274.66,
+      "is_active": true,
+      "created_at": "2025-05-10T11:14:22+00:00",
+      "tags": [
+        "latency-sensitive",
+        "validated",
+        "compressed",
+        "json-payload",
+        "archival"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 7044.21,
+        "latency_p95_ms": 0.185,
+        "error_rate_pct": 0.0254,
+        "cpu_usage_pct": 83.4,
+        "sample_readings": [
+          42.62,
+          55.78,
+          39.45,
+          24.25,
+          20.05,
+          78.19,
+          94.32,
+          61.86,
+          96.07,
+          73.52,
+          33.85,
+          83.63
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00459",
+      "name": "Patricia Williams",
+      "phone_number": "+44-367-129-1448",
+      "email": "patricia.williams.459@benchmark-lab.internal",
+      "address": {
+        "street": "745 Harbor View Drive Suite 889",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Network Architecture",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 176765.07,
+      "is_active": true,
+      "created_at": "2026-03-01T23:21:04+00:00",
+      "tags": [
+        "production",
+        "archival",
+        "compressed",
+        "json-payload",
+        "cacheable",
+        "latency-sensitive"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 1083.21,
+        "latency_p95_ms": 17.562,
+        "error_rate_pct": 0.0394,
+        "cpu_usage_pct": 26.2,
+        "sample_readings": [
+          15.71,
+          31.41,
+          53.17,
+          26.37,
+          32.1,
+          65.2,
+          29.7,
+          74.14,
+          24.67,
+          36.55
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00460",
+      "name": "Joseph Scott",
+      "phone_number": "+1-552-892-7981",
+      "email": "joseph.scott.460@benchmark-lab.internal",
+      "address": {
+        "street": "9324 Innovation Parkway Suite 775",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Research & Development",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 203207.55,
+      "is_active": true,
+      "created_at": "2026-02-11T06:40:12+00:00",
+      "tags": [
+        "compressed",
+        "experimental",
+        "validated",
+        "production",
+        "json-payload"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 8506.08,
+        "latency_p95_ms": 6.382,
+        "error_rate_pct": 0.0144,
+        "cpu_usage_pct": 70.9,
+        "sample_readings": [
+          88.52,
+          13.4,
+          92.58,
+          14.5,
+          13.39,
+          59.12,
+          37.48
+        ]
+      }
+    }
+  ]
+}

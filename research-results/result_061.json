@@ -1,0 +1,278 @@
+{
+  "result_id": "result_061",
+  "batch_id": "batch_061",
+  "dataset": "dataset-research/batches/batch_061.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.176232+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json",
+    "network_profile": "FAST",
+    "bandwidth_mbps": 1000.0,
+    "network_latency_ms": 1.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4608,
+    "output_wire_size_bytes": 4608,
+    "compression_ratio": 1.0,
+    "space_savings_pct": 0.0,
+    "t_serialization_ms": 0.1299,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.098,
+    "t_simulated_network_ms": 1.03686,
+    "t_total_latency_ms": 1.2648,
+    "throughput_records_per_sec": 3953.19,
+    "throughput_kb_per_sec": 3557.87
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00301",
+      "MOCK-00302",
+      "MOCK-00303",
+      "MOCK-00304",
+      "MOCK-00305"
+    ],
+    "record_names": [
+      "Brenda Garcia",
+      "Eric Clark",
+      "Donna Wood",
+      "Sarah Thompson",
+      "Amanda Roberts"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00301",
+      "name": "Brenda Garcia",
+      "phone_number": "+61-275-194-8142",
+      "email": "brenda.garcia.301@datacenter-test.org",
+      "address": {
+        "street": "3679 Beacon Street",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Aether Computing",
+      "department": "Core Serialization Team",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 103541.5,
+      "is_active": true,
+      "created_at": "2026-02-24T14:56:55+00:00",
+      "tags": [
+        "cacheable",
+        "latency-sensitive",
+        "binary-wire",
+        "production",
+        "archival"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 9429.9,
+        "latency_p95_ms": 7.595,
+        "error_rate_pct": 0.0197,
+        "cpu_usage_pct": 77.4,
+        "sample_readings": [
+          90.18,
+          79.85,
+          32.72,
+          63.63,
+          82.36,
+          16.4,
+          21.67,
+          44.96,
+          90.25,
+          10.1,
+          52.15,
+          73.41,
+          45.17,
+          42.65,
+          20.65
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00302",
+      "name": "Eric Clark",
+      "phone_number": "+44-839-223-8124",
+      "email": "eric.clark.302@benchmark-lab.internal",
+      "address": {
+        "street": "50 Silicon Avenue",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Core Serialization Team",
+      "role": "Senior Research Scientist",
+      "salary_usd": 113875.28,
+      "is_active": false,
+      "created_at": "2025-01-24T11:15:05+00:00",
+      "tags": [
+        "production",
+        "experimental",
+        "high-throughput",
+        "latency-sensitive",
+        "cacheable"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 3135.46,
+        "latency_p95_ms": 1.021,
+        "error_rate_pct": 0.0092,
+        "cpu_usage_pct": 15.0,
+        "sample_readings": [
+          43.92,
+          80.32,
+          26.75,
+          33.07,
+          24.79,
+          81.16,
+          68.99,
+          67.78,
+          82.5,
+          92.85,
+          30.67,
+          38.56,
+          35.23
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00303",
+      "name": "Donna Wood",
+      "phone_number": "+61-588-980-6658",
+      "email": "donna.wood.303@mockenterprise.com",
+      "address": {
+        "street": "2288 Maple Avenue Suite 184",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 177458.8,
+      "is_active": true,
+      "created_at": "2024-05-23T10:39:54+00:00",
+      "tags": [
+        "cacheable",
+        "validated",
+        "archival",
+        "high-throughput"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 6479.32,
+        "latency_p95_ms": 2.624,
+        "error_rate_pct": 0.0107,
+        "cpu_usage_pct": 83.3,
+        "sample_readings": [
+          27.77,
+          31.02,
+          51.27,
+          37.57,
+          83.71,
+          99.27,
+          95.0,
+          73.26,
+          84.27,
+          39.32,
+          40.25,
+          92.83,
+          24.99
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00304",
+      "name": "Sarah Thompson",
+      "phone_number": "+1-958-725-9073",
+      "email": "sarah.thompson.304@example.org",
+      "address": {
+        "street": "6477 Beacon Street Suite 739",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Veritas BioTech",
+      "department": "Research & Development",
+      "role": "Senior Research Scientist",
+      "salary_usd": 89647.65,
+      "is_active": true,
+      "created_at": "2025-07-25T14:31:51+00:00",
+      "tags": [
+        "archival",
+        "cacheable",
+        "production",
+        "latency-sensitive"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 2302.16,
+        "latency_p95_ms": 6.875,
+        "error_rate_pct": 0.0007,
+        "cpu_usage_pct": 37.4,
+        "sample_readings": [
+          77.11,
+          15.74,
+          16.31,
+          54.25,
+          17.73,
+          63.98,
+          22.66,
+          18.21,
+          21.38,
+          38.05,
+          78.44
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00305",
+      "name": "Amanda Roberts",
+      "phone_number": "+61-586-326-1733",
+      "email": "amanda.roberts.305@benchmark-lab.internal",
+      "address": {
+        "street": "8987 Research Boulevard",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Data Infrastructure",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 196512.76,
+      "is_active": true,
+      "created_at": "2024-01-27T00:33:16+00:00",
+      "tags": [
+        "compressed",
+        "high-throughput",
+        "cacheable",
+        "validated",
+        "experimental",
+        "json-payload"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 5234.02,
+        "latency_p95_ms": 16.668,
+        "error_rate_pct": 0.0286,
+        "cpu_usage_pct": 41.5,
+        "sample_readings": [
+          59.68,
+          87.87,
+          77.28,
+          32.5,
+          72.0
+        ]
+      }
+    }
+  ]
+}

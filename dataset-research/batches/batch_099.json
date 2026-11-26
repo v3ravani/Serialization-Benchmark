@@ -1,0 +1,232 @@
+{
+  "batch_id": "batch_099",
+  "batch_index": 99,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00491",
+      "name": "Betty Hill",
+      "phone_number": "+61-859-399-4243",
+      "email": "betty.hill.491@mockenterprise.com",
+      "address": {
+        "street": "5429 Tech Boulevard",
+        "city": "Paris",
+        "state": "Ile-de-France",
+        "postal_code": "75001",
+        "country": "France"
+      },
+      "company": "Helios Logistics",
+      "department": "High-Performance Computing",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 147344.78,
+      "is_active": true,
+      "created_at": "2024-01-15T19:35:53+00:00",
+      "tags": [
+        "json-payload",
+        "production",
+        "validated",
+        "archival",
+        "compressed"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 7868.74,
+        "latency_p95_ms": 8.121,
+        "error_rate_pct": 0.0431,
+        "cpu_usage_pct": 83.8,
+        "sample_readings": [
+          11.35,
+          95.11,
+          97.31,
+          19.74,
+          51.8,
+          21.91,
+          93.62,
+          10.97,
+          56.57,
+          91.48,
+          83.13,
+          19.11,
+          58.7
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00492",
+      "name": "Mark Martin",
+      "phone_number": "+44-425-729-7509",
+      "email": "mark.martin.492@mockdata.net",
+      "address": {
+        "street": "957 Oakridge Lane Suite 933",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Aether Computing",
+      "department": "Data Infrastructure",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 89532.03,
+      "is_active": true,
+      "created_at": "2024-08-20T23:18:29+00:00",
+      "tags": [
+        "production",
+        "validated",
+        "binary-wire"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 3147.92,
+        "latency_p95_ms": 9.897,
+        "error_rate_pct": 0.0429,
+        "cpu_usage_pct": 23.4,
+        "sample_readings": [
+          13.38,
+          64.44,
+          86.66,
+          93.97,
+          92.97,
+          87.74,
+          94.38,
+          55.74,
+          46.55,
+          37.79,
+          27.64,
+          85.26,
+          82.41,
+          73.59
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00493",
+      "name": "William Lee",
+      "phone_number": "+1-835-147-9363",
+      "email": "william.lee.493@benchmark-lab.internal",
+      "address": {
+        "street": "6412 Algorithm Way Suite 157",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Aether Computing",
+      "department": "High-Performance Computing",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 93702.96,
+      "is_active": true,
+      "created_at": "2024-03-16T21:33:32+00:00",
+      "tags": [
+        "latency-sensitive",
+        "experimental",
+        "binary-wire",
+        "archival"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 4443.74,
+        "latency_p95_ms": 1.406,
+        "error_rate_pct": 0.0441,
+        "cpu_usage_pct": 21.0,
+        "sample_readings": [
+          55.28,
+          75.44,
+          25.96,
+          41.74,
+          11.03,
+          74.01,
+          83.72,
+          49.72,
+          57.77,
+          60.79,
+          47.1,
+          31.01,
+          59.45
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00494",
+      "name": "Sarah Jackson",
+      "phone_number": "+61-473-602-9465",
+      "email": "sarah.jackson.494@benchmark-lab.internal",
+      "address": {
+        "street": "4733 Innovation Parkway",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Network Architecture",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 82231.67,
+      "is_active": true,
+      "created_at": "2024-07-03T21:26:40+00:00",
+      "tags": [
+        "archival",
+        "high-throughput"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 682.81,
+        "latency_p95_ms": 9.141,
+        "error_rate_pct": 0.0384,
+        "cpu_usage_pct": 78.3,
+        "sample_readings": [
+          11.64,
+          19.54,
+          43.01,
+          96.0,
+          37.21,
+          54.62,
+          68.77,
+          56.02,
+          33.29,
+          78.23,
+          75.69,
+          49.36,
+          83.02
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00495",
+      "name": "Eric King",
+      "phone_number": "+61-526-989-1266",
+      "email": "eric.king.495@synthetic-research.test",
+      "address": {
+        "street": "6109 Algorithm Way Suite 941",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Data Infrastructure",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 123933.62,
+      "is_active": true,
+      "created_at": "2024-10-29T11:05:32+00:00",
+      "tags": [
+        "cacheable",
+        "high-throughput",
+        "compressed"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 5679.86,
+        "latency_p95_ms": 5.32,
+        "error_rate_pct": 0.0105,
+        "cpu_usage_pct": 18.8,
+        "sample_readings": [
+          79.2,
+          19.46,
+          30.25,
+          93.68,
+          15.91
+        ]
+      }
+    }
+  ]
+}

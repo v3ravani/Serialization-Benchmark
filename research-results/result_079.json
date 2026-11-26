@@ -1,0 +1,280 @@
+{
+  "result_id": "result_079",
+  "batch_id": "batch_079",
+  "dataset": "dataset-research/batches/batch_079.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.416499+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json",
+    "network_profile": "SLOW",
+    "bandwidth_mbps": 10.0,
+    "network_latency_ms": 50.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4402,
+    "output_wire_size_bytes": 4402,
+    "compression_ratio": 1.0,
+    "space_savings_pct": 0.0,
+    "t_serialization_ms": 0.1338,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.0985,
+    "t_simulated_network_ms": 53.5216,
+    "t_total_latency_ms": 53.7539,
+    "throughput_records_per_sec": 93.02,
+    "throughput_kb_per_sec": 79.97
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00391",
+      "MOCK-00392",
+      "MOCK-00393",
+      "MOCK-00394",
+      "MOCK-00395"
+    ],
+    "record_names": [
+      "Margaret Howard",
+      "Anthony Adams",
+      "Michael Diaz",
+      "Kevin Jones",
+      "Betty Roberts"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00391",
+      "name": "Margaret Howard",
+      "phone_number": "+1-794-186-2849",
+      "email": "margaret.howard.391@mockdata.net",
+      "address": {
+        "street": "7032 Market Street",
+        "city": "Boston",
+        "state": "MA",
+        "postal_code": "02108",
+        "country": "United States"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 213682.28,
+      "is_active": true,
+      "created_at": "2024-07-05T05:49:47+00:00",
+      "tags": [
+        "production",
+        "high-throughput",
+        "compressed",
+        "experimental",
+        "archival"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 2576.62,
+        "latency_p95_ms": 0.422,
+        "error_rate_pct": 0.0171,
+        "cpu_usage_pct": 42.4,
+        "sample_readings": [
+          18.7,
+          85.12,
+          21.33,
+          97.19,
+          39.56,
+          30.49,
+          48.48,
+          51.93,
+          67.21,
+          52.35,
+          60.42,
+          93.21,
+          30.49,
+          63.06
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00392",
+      "name": "Anthony Adams",
+      "phone_number": "+61-768-922-7756",
+      "email": "anthony.adams.392@mockenterprise.com",
+      "address": {
+        "street": "8914 Riverside Terrace Suite 762",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Helios Logistics",
+      "department": "Network Architecture",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 131354.9,
+      "is_active": true,
+      "created_at": "2025-05-11T06:59:36+00:00",
+      "tags": [
+        "validated",
+        "compressed",
+        "cacheable",
+        "high-throughput"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 590.59,
+        "latency_p95_ms": 11.528,
+        "error_rate_pct": 0.0498,
+        "cpu_usage_pct": 81.1,
+        "sample_readings": [
+          44.63,
+          32.8,
+          40.93,
+          66.2,
+          23.46,
+          29.89,
+          74.16,
+          12.25,
+          75.66,
+          40.1,
+          29.77
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00393",
+      "name": "Michael Diaz",
+      "phone_number": "+1-538-304-9339",
+      "email": "michael.diaz.393@synthetic-research.test",
+      "address": {
+        "street": "4494 Harbor View Drive Suite 668",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Veritas BioTech",
+      "department": "Cloud Systems Group",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 216015.83,
+      "is_active": true,
+      "created_at": "2024-10-09T04:21:15+00:00",
+      "tags": [
+        "experimental",
+        "validated",
+        "cacheable",
+        "high-throughput",
+        "binary-wire"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 1277.05,
+        "latency_p95_ms": 2.068,
+        "error_rate_pct": 0.029,
+        "cpu_usage_pct": 55.2,
+        "sample_readings": [
+          45.0,
+          35.1,
+          29.12,
+          92.82,
+          76.86,
+          68.0,
+          90.45,
+          22.66,
+          69.66,
+          26.28,
+          95.68,
+          99.36
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00394",
+      "name": "Kevin Jones",
+      "phone_number": "+61-278-495-3026",
+      "email": "kevin.jones.394@benchmark-lab.internal",
+      "address": {
+        "street": "6508 Riverside Terrace Suite 222",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Zenith AI Research",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 200754.61,
+      "is_active": false,
+      "created_at": "2025-06-04T21:19:20+00:00",
+      "tags": [
+        "high-throughput",
+        "production"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 5872.18,
+        "latency_p95_ms": 8.872,
+        "error_rate_pct": 0.0335,
+        "cpu_usage_pct": 10.3,
+        "sample_readings": [
+          30.77,
+          80.21,
+          36.07,
+          36.51,
+          74.42,
+          72.47,
+          10.59,
+          35.26,
+          97.13,
+          24.09,
+          71.72,
+          61.23,
+          49.33,
+          42.5
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00395",
+      "name": "Betty Roberts",
+      "phone_number": "+1-402-876-8656",
+      "email": "betty.roberts.395@synthetic-research.test",
+      "address": {
+        "street": "4832 Market Street Suite 543",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Aether Computing",
+      "department": "Research & Development",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 224294.07,
+      "is_active": true,
+      "created_at": "2024-04-29T14:41:48+00:00",
+      "tags": [
+        "latency-sensitive",
+        "experimental",
+        "json-payload",
+        "compressed"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 7297.77,
+        "latency_p95_ms": 9.988,
+        "error_rate_pct": 0.0039,
+        "cpu_usage_pct": 11.4,
+        "sample_readings": [
+          73.34,
+          97.22,
+          97.9,
+          57.57,
+          62.64,
+          87.5,
+          48.25,
+          43.48,
+          77.88,
+          83.11,
+          31.77,
+          52.6
+        ]
+      }
+    }
+  ]
+}

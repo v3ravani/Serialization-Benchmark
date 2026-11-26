@@ -1,0 +1,288 @@
+{
+  "result_id": "result_002",
+  "batch_id": "batch_002",
+  "dataset": "dataset-research/batches/batch_002.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.685421+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json_gzip",
+    "network_profile": "MODERATE",
+    "bandwidth_mbps": 100.0,
+    "network_latency_ms": 15.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4860,
+    "output_wire_size_bytes": 1607,
+    "compression_ratio": 3.0243,
+    "space_savings_pct": 66.93,
+    "t_serialization_ms": 0.4441,
+    "t_decompression_ms": 0.1743,
+    "t_deserialization_ms": 0.1142,
+    "t_simulated_network_ms": 15.12856,
+    "t_total_latency_ms": 15.8612,
+    "throughput_records_per_sec": 315.23,
+    "throughput_kb_per_sec": 299.23
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00006",
+      "MOCK-00007",
+      "MOCK-00008",
+      "MOCK-00009",
+      "MOCK-00010"
+    ],
+    "record_names": [
+      "Jason Parker",
+      "Lisa Sanchez",
+      "Jeffrey Jones",
+      "Andrew Green",
+      "Maria Kim"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00006",
+      "name": "Jason Parker",
+      "phone_number": "+61-613-590-1696",
+      "email": "jason.parker.006@datacenter-test.org",
+      "address": {
+        "street": "3660 Harbor View Drive",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Symphony Analytics",
+      "department": "Core Serialization Team",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 111108.31,
+      "is_active": true,
+      "created_at": "2025-02-18T13:23:57+00:00",
+      "tags": [
+        "binary-wire",
+        "production",
+        "experimental",
+        "archival",
+        "cacheable",
+        "compressed"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5310.44,
+        "latency_p95_ms": 10.802,
+        "error_rate_pct": 0.0071,
+        "cpu_usage_pct": 18.5,
+        "sample_readings": [
+          88.82,
+          19.23,
+          44.97,
+          58.49,
+          63.27,
+          48.12,
+          52.83,
+          74.16,
+          46.35,
+          95.17,
+          99.46,
+          18.39,
+          31.17,
+          33.67,
+          17.03
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00007",
+      "name": "Lisa Sanchez",
+      "phone_number": "+1-816-619-4125",
+      "email": "lisa.sanchez.007@datacenter-test.org",
+      "address": {
+        "street": "2971 Harbor View Drive",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 165169.44,
+      "is_active": true,
+      "created_at": "2026-02-01T14:38:32+00:00",
+      "tags": [
+        "cacheable",
+        "latency-sensitive",
+        "json-payload",
+        "binary-wire",
+        "archival",
+        "production"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5366.05,
+        "latency_p95_ms": 4.477,
+        "error_rate_pct": 0.0214,
+        "cpu_usage_pct": 47.2,
+        "sample_readings": [
+          72.3,
+          25.75,
+          12.22,
+          18.62,
+          63.56,
+          60.87,
+          83.09,
+          66.52,
+          76.21,
+          62.98,
+          44.7,
+          89.6,
+          56.52,
+          82.31,
+          68.59
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00008",
+      "name": "Jeffrey Jones",
+      "phone_number": "+61-311-378-8369",
+      "email": "jeffrey.jones.008@example.org",
+      "address": {
+        "street": "837 Summit Ridge Road Suite 446",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Helios Logistics",
+      "department": "Data Infrastructure",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 220759.11,
+      "is_active": true,
+      "created_at": "2024-05-02T23:51:52+00:00",
+      "tags": [
+        "archival",
+        "compressed",
+        "json-payload",
+        "latency-sensitive"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 7290.83,
+        "latency_p95_ms": 9.188,
+        "error_rate_pct": 0.044,
+        "cpu_usage_pct": 52.9,
+        "sample_readings": [
+          25.28,
+          36.11,
+          98.98,
+          19.68,
+          20.65,
+          28.26,
+          37.21,
+          90.64,
+          93.83,
+          25.58,
+          22.83,
+          21.41,
+          25.5,
+          95.06
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00009",
+      "name": "Andrew Green",
+      "phone_number": "+1-909-172-4121",
+      "email": "andrew.green.009@example.org",
+      "address": {
+        "street": "7334 Maple Avenue Suite 207",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Distributed Systems",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 146564.47,
+      "is_active": true,
+      "created_at": "2026-09-06T12:02:51+00:00",
+      "tags": [
+        "cacheable",
+        "latency-sensitive",
+        "binary-wire",
+        "compressed",
+        "high-throughput",
+        "validated"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 2773.89,
+        "latency_p95_ms": 0.28,
+        "error_rate_pct": 0.0168,
+        "cpu_usage_pct": 25.6,
+        "sample_readings": [
+          16.82,
+          59.93,
+          41.93,
+          48.78,
+          64.42,
+          62.8,
+          42.52,
+          91.47
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00010",
+      "name": "Maria Kim",
+      "phone_number": "+1-429-679-9672",
+      "email": "maria.kim.010@datacenter-test.org",
+      "address": {
+        "street": "6268 Pine Crest Road Suite 988",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Zenith AI Research",
+      "department": "Core Serialization Team",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 188326.64,
+      "is_active": false,
+      "created_at": "2025-08-23T22:28:23+00:00",
+      "tags": [
+        "archival",
+        "json-payload",
+        "experimental"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 4824.1,
+        "latency_p95_ms": 11.066,
+        "error_rate_pct": 0.0074,
+        "cpu_usage_pct": 19.7,
+        "sample_readings": [
+          93.14,
+          81.89,
+          30.38,
+          26.05,
+          91.82,
+          20.09,
+          42.83,
+          65.03,
+          13.3,
+          95.88,
+          80.69,
+          42.75,
+          22.64,
+          25.6
+        ]
+      }
+    }
+  ]
+}

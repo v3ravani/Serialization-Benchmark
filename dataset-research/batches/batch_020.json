@@ -1,0 +1,228 @@
+{
+  "batch_id": "batch_020",
+  "batch_index": 20,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00096",
+      "name": "Edward Cox",
+      "phone_number": "+44-839-775-6229",
+      "email": "edward.cox.096@synthetic-research.test",
+      "address": {
+        "street": "414 Beacon Street Suite 364",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "Network Architecture",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 118744.25,
+      "is_active": true,
+      "created_at": "2026-07-23T13:13:02+00:00",
+      "tags": [
+        "binary-wire",
+        "experimental",
+        "json-payload",
+        "production",
+        "high-throughput"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 7099.01,
+        "latency_p95_ms": 8.841,
+        "error_rate_pct": 0.0458,
+        "cpu_usage_pct": 84.0,
+        "sample_readings": [
+          68.45,
+          11.23,
+          48.52,
+          76.9,
+          82.27,
+          99.26,
+          67.08,
+          28.91
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00097",
+      "name": "Donald Howard",
+      "phone_number": "+1-221-933-1648",
+      "email": "donald.howard.097@example.org",
+      "address": {
+        "street": "7989 Algorithm Way Suite 269",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Network Architecture",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 103544.37,
+      "is_active": true,
+      "created_at": "2025-04-26T07:21:11+00:00",
+      "tags": [
+        "latency-sensitive",
+        "archival",
+        "binary-wire",
+        "json-payload",
+        "experimental",
+        "high-throughput"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 1313.79,
+        "latency_p95_ms": 15.903,
+        "error_rate_pct": 0.0414,
+        "cpu_usage_pct": 51.7,
+        "sample_readings": [
+          93.67,
+          81.72,
+          16.89,
+          21.25,
+          32.68,
+          19.0,
+          15.39,
+          76.38,
+          64.29,
+          32.53
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00098",
+      "name": "Nicholas Rogers",
+      "phone_number": "+1-378-430-8878",
+      "email": "nicholas.rogers.098@benchmark-lab.internal",
+      "address": {
+        "street": "1314 Research Boulevard",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Research & Development",
+      "role": "Senior Research Scientist",
+      "salary_usd": 150261.68,
+      "is_active": true,
+      "created_at": "2025-03-08T01:57:23+00:00",
+      "tags": [
+        "compressed",
+        "experimental"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 6651.49,
+        "latency_p95_ms": 15.806,
+        "error_rate_pct": 0.0254,
+        "cpu_usage_pct": 76.1,
+        "sample_readings": [
+          22.07,
+          12.52,
+          74.76,
+          51.65,
+          33.47,
+          75.41
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00099",
+      "name": "Carol Rogers",
+      "phone_number": "+1-789-984-4194",
+      "email": "carol.rogers.099@mockdata.net",
+      "address": {
+        "street": "9334 Quantum Way Suite 574",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Apex Dynamics",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 102696.73,
+      "is_active": true,
+      "created_at": "2025-03-29T10:07:57+00:00",
+      "tags": [
+        "json-payload",
+        "cacheable",
+        "high-throughput",
+        "production",
+        "latency-sensitive"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 1707.67,
+        "latency_p95_ms": 1.045,
+        "error_rate_pct": 0.0421,
+        "cpu_usage_pct": 22.4,
+        "sample_readings": [
+          33.06,
+          10.49,
+          32.07,
+          67.51,
+          74.7,
+          42.67,
+          91.6,
+          78.49,
+          60.07,
+          59.03,
+          88.92,
+          83.06,
+          35.59,
+          33.13
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00100",
+      "name": "Stephen Rogers",
+      "phone_number": "+44-733-389-2621",
+      "email": "stephen.rogers.100@datacenter-test.org",
+      "address": {
+        "street": "5656 Innovation Parkway",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Optima Edge Systems",
+      "department": "High-Performance Computing",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 132002.29,
+      "is_active": true,
+      "created_at": "2025-02-19T01:45:53+00:00",
+      "tags": [
+        "latency-sensitive",
+        "archival",
+        "cacheable",
+        "validated",
+        "experimental",
+        "production"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 5981.4,
+        "latency_p95_ms": 2.555,
+        "error_rate_pct": 0.0196,
+        "cpu_usage_pct": 60.1,
+        "sample_readings": [
+          65.86,
+          34.84,
+          52.77,
+          56.48,
+          62.29,
+          23.74,
+          12.75,
+          15.31,
+          43.92
+        ]
+      }
+    }
+  ]
+}

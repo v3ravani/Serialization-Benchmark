@@ -1,0 +1,230 @@
+{
+  "batch_id": "batch_015",
+  "batch_index": 15,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00071",
+      "name": "Kimberly Allen",
+      "phone_number": "+61-584-307-1339",
+      "email": "kimberly.allen.071@benchmark-lab.internal",
+      "address": {
+        "street": "5667 Beacon Street",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Symphony Analytics",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 96775.45,
+      "is_active": true,
+      "created_at": "2025-11-09T00:37:43+00:00",
+      "tags": [
+        "json-payload",
+        "high-throughput",
+        "experimental",
+        "latency-sensitive",
+        "validated"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 8217.16,
+        "latency_p95_ms": 8.177,
+        "error_rate_pct": 0.0371,
+        "cpu_usage_pct": 79.7,
+        "sample_readings": [
+          92.66,
+          12.7,
+          46.79,
+          76.93,
+          84.2,
+          59.44,
+          21.11,
+          13.82,
+          98.89,
+          15.71,
+          34.2
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00072",
+      "name": "Debra Hernandez",
+      "phone_number": "+61-210-438-7494",
+      "email": "debra.hernandez.072@example.org",
+      "address": {
+        "street": "5742 Pine Crest Road",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Data Infrastructure",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 174340.85,
+      "is_active": true,
+      "created_at": "2025-04-15T22:24:32+00:00",
+      "tags": [
+        "archival",
+        "experimental",
+        "binary-wire",
+        "latency-sensitive",
+        "high-throughput"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 3805.29,
+        "latency_p95_ms": 18.159,
+        "error_rate_pct": 0.0269,
+        "cpu_usage_pct": 16.0,
+        "sample_readings": [
+          33.21,
+          54.02,
+          24.75,
+          20.56,
+          56.86,
+          17.79
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00073",
+      "name": "Jessica Watson",
+      "phone_number": "+61-845-814-1926",
+      "email": "jessica.watson.073@mockdata.net",
+      "address": {
+        "street": "1429 Innovation Parkway Suite 554",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Research & Development",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 78672.6,
+      "is_active": true,
+      "created_at": "2026-05-27T06:31:49+00:00",
+      "tags": [
+        "cacheable",
+        "high-throughput",
+        "production",
+        "compressed",
+        "json-payload"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 9127.66,
+        "latency_p95_ms": 12.628,
+        "error_rate_pct": 0.0328,
+        "cpu_usage_pct": 53.1,
+        "sample_readings": [
+          56.88,
+          60.5,
+          49.17,
+          40.29,
+          23.9,
+          56.79,
+          10.98
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00074",
+      "name": "Mary Phillips",
+      "phone_number": "+44-817-436-8892",
+      "email": "mary.phillips.074@mockenterprise.com",
+      "address": {
+        "street": "5382 Harbor View Drive",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Apex Dynamics",
+      "department": "Network Architecture",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 220261.68,
+      "is_active": true,
+      "created_at": "2025-11-27T13:27:42+00:00",
+      "tags": [
+        "archival",
+        "experimental",
+        "binary-wire",
+        "latency-sensitive",
+        "cacheable"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 7705.25,
+        "latency_p95_ms": 16.549,
+        "error_rate_pct": 0.003,
+        "cpu_usage_pct": 37.5,
+        "sample_readings": [
+          95.45,
+          81.58,
+          13.59,
+          85.04,
+          86.14,
+          43.06,
+          92.0,
+          99.5,
+          64.17,
+          32.25,
+          48.32,
+          23.7,
+          45.77
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00075",
+      "name": "Janet Diaz",
+      "phone_number": "+1-405-912-6147",
+      "email": "janet.diaz.075@mockdata.net",
+      "address": {
+        "street": "6392 Innovation Parkway",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Symphony Analytics",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 117235.4,
+      "is_active": true,
+      "created_at": "2024-04-01T03:26:29+00:00",
+      "tags": [
+        "validated",
+        "archival",
+        "json-payload",
+        "compressed",
+        "production"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 9418.34,
+        "latency_p95_ms": 12.874,
+        "error_rate_pct": 0.0286,
+        "cpu_usage_pct": 78.0,
+        "sample_readings": [
+          26.21,
+          14.55,
+          81.82,
+          64.32,
+          75.54,
+          23.22,
+          94.53,
+          16.13,
+          65.73,
+          31.85,
+          50.01
+        ]
+      }
+    }
+  ]
+}

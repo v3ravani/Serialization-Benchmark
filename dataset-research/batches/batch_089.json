@@ -1,0 +1,222 @@
+{
+  "batch_id": "batch_089",
+  "batch_index": 89,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00441",
+      "name": "Kevin Cruz",
+      "phone_number": "+61-937-289-5051",
+      "email": "kevin.cruz.441@mockenterprise.com",
+      "address": {
+        "street": "6063 Riverside Terrace Suite 604",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 79132.16,
+      "is_active": true,
+      "created_at": "2026-08-09T11:56:58+00:00",
+      "tags": [
+        "compressed",
+        "latency-sensitive",
+        "validated",
+        "experimental"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 8569.31,
+        "latency_p95_ms": 4.921,
+        "error_rate_pct": 0.017,
+        "cpu_usage_pct": 46.2,
+        "sample_readings": [
+          10.52,
+          47.6,
+          90.46,
+          26.8,
+          18.79,
+          99.43,
+          11.25,
+          50.2
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00442",
+      "name": "Patrick Turner",
+      "phone_number": "+1-581-828-6520",
+      "email": "patrick.turner.442@example.org",
+      "address": {
+        "street": "9763 Enterprise Circle Suite 231",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Zenith AI Research",
+      "department": "Network Architecture",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 125675.55,
+      "is_active": true,
+      "created_at": "2025-06-02T13:47:10+00:00",
+      "tags": [
+        "binary-wire",
+        "latency-sensitive"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 6345.19,
+        "latency_p95_ms": 12.49,
+        "error_rate_pct": 0.0425,
+        "cpu_usage_pct": 56.1,
+        "sample_readings": [
+          40.57,
+          94.58,
+          15.42,
+          16.47,
+          98.55,
+          78.28,
+          99.72,
+          18.35,
+          33.77,
+          94.35,
+          17.32,
+          97.33,
+          33.77
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00443",
+      "name": "Eric Smith",
+      "phone_number": "+1-737-620-8918",
+      "email": "eric.smith.443@mockdata.net",
+      "address": {
+        "street": "8604 Silicon Avenue Suite 916",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Optima Edge Systems",
+      "department": "High-Performance Computing",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 99189.7,
+      "is_active": true,
+      "created_at": "2025-09-07T01:31:49+00:00",
+      "tags": [
+        "archival",
+        "compressed"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 5876.81,
+        "latency_p95_ms": 1.265,
+        "error_rate_pct": 0.047,
+        "cpu_usage_pct": 72.2,
+        "sample_readings": [
+          91.01,
+          53.9,
+          36.5,
+          38.13,
+          10.57,
+          98.9,
+          11.59,
+          64.8,
+          67.92,
+          88.57,
+          90.77,
+          54.89,
+          34.94,
+          82.84,
+          61.16
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00444",
+      "name": "Karen Lee",
+      "phone_number": "+61-937-833-3086",
+      "email": "karen.lee.444@mockdata.net",
+      "address": {
+        "street": "8129 Quantum Way Suite 254",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Core Serialization Team",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 205067.71,
+      "is_active": true,
+      "created_at": "2026-03-21T00:19:26+00:00",
+      "tags": [
+        "cacheable",
+        "binary-wire",
+        "compressed"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 4849.97,
+        "latency_p95_ms": 13.417,
+        "error_rate_pct": 0.0235,
+        "cpu_usage_pct": 35.2,
+        "sample_readings": [
+          93.38,
+          13.61,
+          37.51,
+          45.59,
+          67.91,
+          29.84,
+          89.43,
+          51.43,
+          14.51,
+          74.64
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00445",
+      "name": "Jonathan James",
+      "phone_number": "+61-672-307-2227",
+      "email": "jonathan.james.445@mockenterprise.com",
+      "address": {
+        "street": "1278 Enterprise Circle Suite 877",
+        "city": "Paris",
+        "state": "Ile-de-France",
+        "postal_code": "75001",
+        "country": "France"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Research & Development",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 121014.94,
+      "is_active": true,
+      "created_at": "2026-02-22T23:18:03+00:00",
+      "tags": [
+        "json-payload",
+        "cacheable",
+        "latency-sensitive"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 3715.09,
+        "latency_p95_ms": 6.412,
+        "error_rate_pct": 0.008,
+        "cpu_usage_pct": 29.1,
+        "sample_readings": [
+          83.35,
+          99.72,
+          79.62,
+          70.11,
+          19.44
+        ]
+      }
+    }
+  ]
+}

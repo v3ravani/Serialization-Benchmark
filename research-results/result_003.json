@@ -1,0 +1,275 @@
+{
+  "result_id": "result_003",
+  "batch_id": "batch_003",
+  "dataset": "dataset-research/batches/batch_003.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.697135+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "messagepack",
+    "network_profile": "SLOW",
+    "bandwidth_mbps": 10.0,
+    "network_latency_ms": 50.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4673,
+    "output_wire_size_bytes": 4445,
+    "compression_ratio": 1.0513,
+    "space_savings_pct": 4.88,
+    "t_serialization_ms": 0.066,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.117,
+    "t_simulated_network_ms": 53.556,
+    "t_total_latency_ms": 53.739,
+    "throughput_records_per_sec": 93.04,
+    "throughput_kb_per_sec": 84.92
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00011",
+      "MOCK-00012",
+      "MOCK-00013",
+      "MOCK-00014",
+      "MOCK-00015"
+    ],
+    "record_names": [
+      "Jerry Parker",
+      "Charles Lopez",
+      "Amy Green",
+      "Jennifer Gonzalez",
+      "James Richardson"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00011",
+      "name": "Jerry Parker",
+      "phone_number": "+61-614-624-2789",
+      "email": "jerry.parker.011@example.org",
+      "address": {
+        "street": "7970 Summit Ridge Road",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Core Serialization Team",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 99027.13,
+      "is_active": true,
+      "created_at": "2024-05-09T18:05:47+00:00",
+      "tags": [
+        "validated",
+        "json-payload",
+        "high-throughput",
+        "experimental"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 8258.23,
+        "latency_p95_ms": 1.143,
+        "error_rate_pct": 0.0481,
+        "cpu_usage_pct": 60.8,
+        "sample_readings": [
+          71.15,
+          66.5,
+          21.73,
+          18.12,
+          82.43,
+          53.34,
+          79.98,
+          26.08,
+          15.39,
+          96.06
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00012",
+      "name": "Charles Lopez",
+      "phone_number": "+61-575-560-6475",
+      "email": "charles.lopez.012@benchmark-lab.internal",
+      "address": {
+        "street": "1145 Research Boulevard",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Symphony Analytics",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 95910.13,
+      "is_active": true,
+      "created_at": "2025-01-02T01:10:20+00:00",
+      "tags": [
+        "json-payload",
+        "archival",
+        "binary-wire",
+        "high-throughput",
+        "production",
+        "cacheable"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 2004.52,
+        "latency_p95_ms": 3.923,
+        "error_rate_pct": 0.0445,
+        "cpu_usage_pct": 50.8,
+        "sample_readings": [
+          26.4,
+          49.33,
+          50.94,
+          29.54,
+          14.2,
+          22.73,
+          32.68,
+          12.82,
+          31.1
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00013",
+      "name": "Amy Green",
+      "phone_number": "+61-806-766-6108",
+      "email": "amy.green.013@datacenter-test.org",
+      "address": {
+        "street": "6372 Algorithm Way Suite 835",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Zenith AI Research",
+      "department": "Data Infrastructure",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 93665.42,
+      "is_active": true,
+      "created_at": "2025-10-04T05:18:52+00:00",
+      "tags": [
+        "experimental",
+        "binary-wire",
+        "validated"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 9118.85,
+        "latency_p95_ms": 11.236,
+        "error_rate_pct": 0.0044,
+        "cpu_usage_pct": 73.4,
+        "sample_readings": [
+          20.61,
+          33.05,
+          64.93,
+          87.32,
+          70.03,
+          22.88,
+          79.46,
+          28.49,
+          80.7,
+          78.44,
+          38.18,
+          61.43,
+          15.13,
+          73.55,
+          64.95
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00014",
+      "name": "Jennifer Gonzalez",
+      "phone_number": "+61-599-327-9421",
+      "email": "jennifer.gonzalez.014@synthetic-research.test",
+      "address": {
+        "street": "2963 Algorithm Way Suite 389",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Core Serialization Team",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 157409.74,
+      "is_active": true,
+      "created_at": "2025-03-14T06:00:16+00:00",
+      "tags": [
+        "json-payload",
+        "experimental",
+        "binary-wire",
+        "cacheable"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 863.08,
+        "latency_p95_ms": 14.416,
+        "error_rate_pct": 0.0343,
+        "cpu_usage_pct": 60.6,
+        "sample_readings": [
+          64.41,
+          53.25,
+          29.52,
+          39.95,
+          84.4,
+          90.76,
+          77.26,
+          43.9,
+          32.85,
+          88.57,
+          58.97
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00015",
+      "name": "James Richardson",
+      "phone_number": "+1-216-122-7650",
+      "email": "james.richardson.015@datacenter-test.org",
+      "address": {
+        "street": "2128 Harbor View Drive Suite 280",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Cloud Systems Group",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 161888.05,
+      "is_active": true,
+      "created_at": "2024-07-20T12:40:38+00:00",
+      "tags": [
+        "json-payload",
+        "high-throughput",
+        "cacheable",
+        "production"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 8823.58,
+        "latency_p95_ms": 2.19,
+        "error_rate_pct": 0.0223,
+        "cpu_usage_pct": 48.1,
+        "sample_readings": [
+          70.58,
+          30.42,
+          83.35,
+          15.14,
+          81.26,
+          84.94,
+          18.12,
+          22.97,
+          83.42,
+          67.9,
+          70.32,
+          70.94
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+{
+  "result_id": "result_017",
+  "batch_id": "batch_017",
+  "dataset": "dataset-research/batches/batch_017.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.813470+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json_gzip",
+    "network_profile": "FAST",
+    "bandwidth_mbps": 1000.0,
+    "network_latency_ms": 1.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4551,
+    "output_wire_size_bytes": 1518,
+    "compression_ratio": 2.998,
+    "space_savings_pct": 66.64,
+    "t_serialization_ms": 0.3114,
+    "t_decompression_ms": 0.0639,
+    "t_deserialization_ms": 0.0985,
+    "t_simulated_network_ms": 1.01214,
+    "t_total_latency_ms": 1.4859,
+    "throughput_records_per_sec": 3364.96,
+    "throughput_kb_per_sec": 2991.01
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00081",
+      "MOCK-00082",
+      "MOCK-00083",
+      "MOCK-00084",
+      "MOCK-00085"
+    ],
+    "record_names": [
+      "Sharon Ward",
+      "Paul Gomez",
+      "Brenda Thomas",
+      "Brian Wright",
+      "Frank Edwards"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00081",
+      "name": "Sharon Ward",
+      "phone_number": "+44-721-755-6205",
+      "email": "sharon.ward.081@mockenterprise.com",
+      "address": {
+        "street": "2540 Cyber Plaza Suite 338",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "Research & Development",
+      "role": "Senior Research Scientist",
+      "salary_usd": 120160.04,
+      "is_active": true,
+      "created_at": "2026-07-20T13:03:06+00:00",
+      "tags": [
+        "high-throughput",
+        "archival",
+        "latency-sensitive",
+        "experimental",
+        "cacheable",
+        "json-payload"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 1403.32,
+        "latency_p95_ms": 10.017,
+        "error_rate_pct": 0.0192,
+        "cpu_usage_pct": 46.7,
+        "sample_readings": [
+          70.34,
+          51.22,
+          29.85,
+          87.59,
+          26.26,
+          85.26,
+          72.01,
+          49.37
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00082",
+      "name": "Paul Gomez",
+      "phone_number": "+1-647-108-3930",
+      "email": "paul.gomez.082@datacenter-test.org",
+      "address": {
+        "street": "1817 Harbor View Drive Suite 190",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 135020.71,
+      "is_active": true,
+      "created_at": "2026-04-17T23:00:47+00:00",
+      "tags": [
+        "validated",
+        "experimental",
+        "archival",
+        "json-payload"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 4020.73,
+        "latency_p95_ms": 3.274,
+        "error_rate_pct": 0.0291,
+        "cpu_usage_pct": 25.8,
+        "sample_readings": [
+          41.01,
+          70.48,
+          41.03,
+          47.96,
+          50.21,
+          25.35,
+          77.65,
+          74.72
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00083",
+      "name": "Brenda Thomas",
+      "phone_number": "+44-901-849-6148",
+      "email": "brenda.thomas.083@datacenter-test.org",
+      "address": {
+        "street": "7486 Tech Boulevard Suite 582",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Helios Logistics",
+      "department": "Core Serialization Team",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 84920.61,
+      "is_active": false,
+      "created_at": "2024-08-22T00:51:02+00:00",
+      "tags": [
+        "binary-wire",
+        "compressed"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 4532.96,
+        "latency_p95_ms": 6.35,
+        "error_rate_pct": 0.0279,
+        "cpu_usage_pct": 28.8,
+        "sample_readings": [
+          42.77,
+          86.15,
+          87.05,
+          29.26,
+          95.6,
+          70.13
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00084",
+      "name": "Brian Wright",
+      "phone_number": "+1-941-559-9677",
+      "email": "brian.wright.084@example.org",
+      "address": {
+        "street": "3859 Silicon Avenue Suite 811",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "High-Performance Computing",
+      "role": "Senior Research Scientist",
+      "salary_usd": 171169.88,
+      "is_active": false,
+      "created_at": "2024-01-10T20:28:04+00:00",
+      "tags": [
+        "cacheable",
+        "archival",
+        "high-throughput"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 3332.66,
+        "latency_p95_ms": 2.26,
+        "error_rate_pct": 0.0083,
+        "cpu_usage_pct": 22.6,
+        "sample_readings": [
+          89.59,
+          65.2,
+          84.09,
+          49.7,
+          82.16,
+          29.51,
+          92.1,
+          78.08,
+          10.79,
+          90.39,
+          81.89,
+          67.48,
+          31.16,
+          15.54
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00085",
+      "name": "Frank Edwards",
+      "phone_number": "+1-281-949-1338",
+      "email": "frank.edwards.085@datacenter-test.org",
+      "address": {
+        "street": "3541 Silicon Avenue Suite 766",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Network Architecture",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 105278.41,
+      "is_active": true,
+      "created_at": "2024-07-26T19:19:28+00:00",
+      "tags": [
+        "high-throughput",
+        "binary-wire",
+        "experimental",
+        "compressed"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 3785.64,
+        "latency_p95_ms": 3.453,
+        "error_rate_pct": 0.0279,
+        "cpu_usage_pct": 42.3,
+        "sample_readings": [
+          69.2,
+          60.11,
+          52.81,
+          80.3,
+          93.84,
+          12.54,
+          80.25,
+          36.09,
+          92.43,
+          11.96,
+          11.54
+        ]
+      }
+    }
+  ]
+}

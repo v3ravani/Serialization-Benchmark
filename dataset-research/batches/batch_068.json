@@ -1,0 +1,223 @@
+{
+  "batch_id": "batch_068",
+  "batch_index": 68,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00336",
+      "name": "Jessica Edwards",
+      "phone_number": "+61-659-577-5708",
+      "email": "jessica.edwards.336@example.org",
+      "address": {
+        "street": "4322 Quantum Way",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Apex Dynamics",
+      "department": "Core Serialization Team",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 206278.9,
+      "is_active": true,
+      "created_at": "2024-08-07T14:31:35+00:00",
+      "tags": [
+        "compressed",
+        "experimental",
+        "latency-sensitive"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 4572.23,
+        "latency_p95_ms": 15.997,
+        "error_rate_pct": 0.0354,
+        "cpu_usage_pct": 37.7,
+        "sample_readings": [
+          64.36,
+          76.51,
+          49.72,
+          26.32,
+          52.17,
+          23.73,
+          59.56,
+          89.87,
+          24.2
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00337",
+      "name": "Diane Campbell",
+      "phone_number": "+61-389-191-9601",
+      "email": "diane.campbell.337@example.org",
+      "address": {
+        "street": "7177 Research Boulevard Suite 818",
+        "city": "Paris",
+        "state": "Ile-de-France",
+        "postal_code": "75001",
+        "country": "France"
+      },
+      "company": "Symphony Analytics",
+      "department": "High-Performance Computing",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 107594.83,
+      "is_active": true,
+      "created_at": "2025-02-20T20:55:17+00:00",
+      "tags": [
+        "high-throughput",
+        "cacheable",
+        "archival",
+        "compressed",
+        "json-payload"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5462.48,
+        "latency_p95_ms": 3.276,
+        "error_rate_pct": 0.0242,
+        "cpu_usage_pct": 53.2,
+        "sample_readings": [
+          84.36,
+          76.69,
+          51.05,
+          21.43,
+          93.53,
+          76.52
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00338",
+      "name": "Christine Cook",
+      "phone_number": "+1-316-285-6683",
+      "email": "christine.cook.338@datacenter-test.org",
+      "address": {
+        "street": "8836 Harbor View Drive Suite 582",
+        "city": "Boston",
+        "state": "MA",
+        "postal_code": "02108",
+        "country": "United States"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Cloud Systems Group",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 151173.76,
+      "is_active": true,
+      "created_at": "2024-05-31T21:21:49+00:00",
+      "tags": [
+        "binary-wire",
+        "high-throughput",
+        "cacheable",
+        "validated",
+        "latency-sensitive",
+        "experimental"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 6157.15,
+        "latency_p95_ms": 17.275,
+        "error_rate_pct": 0.0012,
+        "cpu_usage_pct": 16.8,
+        "sample_readings": [
+          99.76,
+          47.38,
+          49.26,
+          81.27,
+          87.49,
+          42.31
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00339",
+      "name": "Gregory Ramirez",
+      "phone_number": "+44-742-819-6288",
+      "email": "gregory.ramirez.339@synthetic-research.test",
+      "address": {
+        "street": "7118 Pine Crest Road Suite 204",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Network Architecture",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 83509.95,
+      "is_active": true,
+      "created_at": "2026-04-25T16:11:19+00:00",
+      "tags": [
+        "binary-wire",
+        "compressed",
+        "archival",
+        "json-payload",
+        "production",
+        "cacheable"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 8776.77,
+        "latency_p95_ms": 12.326,
+        "error_rate_pct": 0.0322,
+        "cpu_usage_pct": 84.6,
+        "sample_readings": [
+          89.42,
+          85.23,
+          85.07,
+          71.47,
+          97.54,
+          40.09,
+          46.43,
+          78.12,
+          24.83,
+          57.52
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00340",
+      "name": "Dorothy Lopez",
+      "phone_number": "+61-735-293-6274",
+      "email": "dorothy.lopez.340@mockdata.net",
+      "address": {
+        "street": "2001 Market Street Suite 271",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Research & Development",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 147293.53,
+      "is_active": true,
+      "created_at": "2024-10-03T11:24:38+00:00",
+      "tags": [
+        "cacheable",
+        "compressed",
+        "high-throughput",
+        "json-payload",
+        "latency-sensitive",
+        "production"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 3175.04,
+        "latency_p95_ms": 11.846,
+        "error_rate_pct": 0.0416,
+        "cpu_usage_pct": 11.7,
+        "sample_readings": [
+          76.31,
+          52.0,
+          72.71,
+          30.88,
+          69.28,
+          26.77,
+          42.13,
+          39.53,
+          29.8
+        ]
+      }
+    }
+  ]
+}

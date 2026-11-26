@@ -1,0 +1,236 @@
+{
+  "batch_id": "batch_010",
+  "batch_index": 10,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00046",
+      "name": "Edward Smith",
+      "phone_number": "+61-345-284-3658",
+      "email": "edward.smith.046@datacenter-test.org",
+      "address": {
+        "street": "4386 Quantum Way Suite 604",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Data Infrastructure",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 202827.55,
+      "is_active": true,
+      "created_at": "2024-08-01T11:02:23+00:00",
+      "tags": [
+        "latency-sensitive",
+        "archival",
+        "high-throughput",
+        "cacheable",
+        "json-payload",
+        "experimental"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 4327.32,
+        "latency_p95_ms": 16.144,
+        "error_rate_pct": 0.012,
+        "cpu_usage_pct": 53.8,
+        "sample_readings": [
+          76.01,
+          23.86,
+          69.05,
+          44.18,
+          41.24,
+          10.95,
+          98.71,
+          19.26,
+          50.35,
+          23.66,
+          25.23,
+          69.27,
+          17.78,
+          77.3,
+          44.49
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00047",
+      "name": "Gary Chavez",
+      "phone_number": "+44-693-258-1485",
+      "email": "gary.chavez.047@mockdata.net",
+      "address": {
+        "street": "6896 Pine Crest Road",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Aether Computing",
+      "department": "Cloud Systems Group",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 144841.75,
+      "is_active": true,
+      "created_at": "2026-01-15T22:54:58+00:00",
+      "tags": [
+        "validated",
+        "latency-sensitive",
+        "production",
+        "archival",
+        "high-throughput",
+        "json-payload"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 6803.84,
+        "latency_p95_ms": 5.159,
+        "error_rate_pct": 0.0381,
+        "cpu_usage_pct": 20.4,
+        "sample_readings": [
+          22.44,
+          71.38,
+          19.54,
+          89.28,
+          56.31,
+          47.42,
+          45.08,
+          72.49
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00048",
+      "name": "Ruth Martinez",
+      "phone_number": "+61-587-916-8607",
+      "email": "ruth.martinez.048@example.org",
+      "address": {
+        "street": "2172 Tech Boulevard",
+        "city": "Paris",
+        "state": "Ile-de-France",
+        "postal_code": "75001",
+        "country": "France"
+      },
+      "company": "Symphony Analytics",
+      "department": "Cloud Systems Group",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 167148.49,
+      "is_active": true,
+      "created_at": "2024-03-12T09:38:24+00:00",
+      "tags": [
+        "binary-wire",
+        "high-throughput",
+        "compressed",
+        "latency-sensitive",
+        "archival",
+        "validated"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 1379.85,
+        "latency_p95_ms": 16.656,
+        "error_rate_pct": 0.0067,
+        "cpu_usage_pct": 76.6,
+        "sample_readings": [
+          86.81,
+          26.26,
+          81.3,
+          22.66,
+          47.03,
+          83.61,
+          31.99,
+          80.01,
+          41.83
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00049",
+      "name": "Jonathan Ward",
+      "phone_number": "+61-442-579-5067",
+      "email": "jonathan.ward.049@synthetic-research.test",
+      "address": {
+        "street": "3169 Research Boulevard Suite 388",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Aether Computing",
+      "department": "Distributed Systems",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 117139.79,
+      "is_active": true,
+      "created_at": "2024-05-25T17:17:47+00:00",
+      "tags": [
+        "compressed",
+        "experimental",
+        "binary-wire"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 6902.0,
+        "latency_p95_ms": 15.273,
+        "error_rate_pct": 0.0015,
+        "cpu_usage_pct": 69.8,
+        "sample_readings": [
+          62.26,
+          83.35,
+          22.17,
+          15.58,
+          58.77,
+          83.04,
+          44.86,
+          35.59,
+          98.38,
+          91.3
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00050",
+      "name": "Nicholas Evans",
+      "phone_number": "+44-367-655-2654",
+      "email": "nicholas.evans.050@example.org",
+      "address": {
+        "street": "3689 Tech Boulevard",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Network Architecture",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 172039.61,
+      "is_active": true,
+      "created_at": "2024-04-18T16:34:15+00:00",
+      "tags": [
+        "latency-sensitive",
+        "high-throughput",
+        "compressed",
+        "production",
+        "validated",
+        "cacheable"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 2504.91,
+        "latency_p95_ms": 0.125,
+        "error_rate_pct": 0.0109,
+        "cpu_usage_pct": 35.1,
+        "sample_readings": [
+          21.47,
+          92.22,
+          37.04,
+          28.21,
+          83.3,
+          46.33,
+          85.94,
+          65.87,
+          92.81,
+          88.67
+        ]
+      }
+    }
+  ]
+}

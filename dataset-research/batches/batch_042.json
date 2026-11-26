@@ -1,0 +1,234 @@
+{
+  "batch_id": "batch_042",
+  "batch_index": 42,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00206",
+      "name": "Charles Mendoza",
+      "phone_number": "+61-316-264-1764",
+      "email": "charles.mendoza.206@synthetic-research.test",
+      "address": {
+        "street": "9644 Quantum Way Suite 986",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Apex Dynamics",
+      "department": "Cloud Systems Group",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 115538.78,
+      "is_active": true,
+      "created_at": "2026-08-13T06:50:18+00:00",
+      "tags": [
+        "cacheable",
+        "archival"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 5778.01,
+        "latency_p95_ms": 4.703,
+        "error_rate_pct": 0.0331,
+        "cpu_usage_pct": 56.9,
+        "sample_readings": [
+          21.72,
+          40.83,
+          18.15,
+          99.32,
+          67.96,
+          30.4,
+          32.64,
+          64.34,
+          10.95,
+          35.88
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00207",
+      "name": "Susan Wright",
+      "phone_number": "+1-266-164-6039",
+      "email": "susan.wright.207@mockenterprise.com",
+      "address": {
+        "street": "6460 Pine Crest Road",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Symphony Analytics",
+      "department": "High-Performance Computing",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 121082.04,
+      "is_active": false,
+      "created_at": "2024-01-31T17:28:23+00:00",
+      "tags": [
+        "latency-sensitive",
+        "high-throughput",
+        "cacheable",
+        "binary-wire",
+        "production",
+        "experimental"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 5990.81,
+        "latency_p95_ms": 14.68,
+        "error_rate_pct": 0.036,
+        "cpu_usage_pct": 25.5,
+        "sample_readings": [
+          99.58,
+          10.69,
+          19.4,
+          64.76,
+          98.87,
+          55.34,
+          89.33,
+          53.78,
+          54.87,
+          21.41,
+          15.23,
+          49.98,
+          47.21,
+          85.81
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00208",
+      "name": "Dennis Clark",
+      "phone_number": "+49-259-110-5611",
+      "email": "dennis.clark.208@benchmark-lab.internal",
+      "address": {
+        "street": "7691 Oakridge Lane",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Platform Engineering",
+      "role": "Senior Research Scientist",
+      "salary_usd": 134528.55,
+      "is_active": true,
+      "created_at": "2026-06-03T02:30:03+00:00",
+      "tags": [
+        "json-payload",
+        "latency-sensitive",
+        "validated",
+        "production"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 4614.91,
+        "latency_p95_ms": 13.107,
+        "error_rate_pct": 0.0491,
+        "cpu_usage_pct": 29.4,
+        "sample_readings": [
+          10.94,
+          42.12,
+          95.09,
+          90.91,
+          12.35,
+          23.6,
+          55.7,
+          17.84
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00209",
+      "name": "Kimberly Hall",
+      "phone_number": "+1-495-787-5568",
+      "email": "kimberly.hall.209@mockdata.net",
+      "address": {
+        "street": "1700 Enterprise Circle Suite 125",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 88027.87,
+      "is_active": true,
+      "created_at": "2024-05-15T00:57:08+00:00",
+      "tags": [
+        "high-throughput",
+        "experimental",
+        "compressed",
+        "json-payload"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 1947.25,
+        "latency_p95_ms": 13.363,
+        "error_rate_pct": 0.0257,
+        "cpu_usage_pct": 51.3,
+        "sample_readings": [
+          44.94,
+          16.54,
+          72.63,
+          11.91,
+          38.13,
+          77.04,
+          31.86,
+          49.76,
+          63.72,
+          47.08,
+          48.89,
+          61.36,
+          60.8
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00210",
+      "name": "Cynthia Peterson",
+      "phone_number": "+61-296-892-2840",
+      "email": "cynthia.peterson.210@mockdata.net",
+      "address": {
+        "street": "8724 Oakridge Lane Suite 478",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 217652.94,
+      "is_active": true,
+      "created_at": "2024-11-29T13:12:07+00:00",
+      "tags": [
+        "validated",
+        "archival"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 7700.57,
+        "latency_p95_ms": 15.388,
+        "error_rate_pct": 0.0249,
+        "cpu_usage_pct": 31.3,
+        "sample_readings": [
+          60.53,
+          88.6,
+          30.73,
+          29.66,
+          90.47,
+          92.97,
+          89.31,
+          41.02,
+          76.17,
+          61.08,
+          11.04,
+          55.32,
+          95.01,
+          21.98
+        ]
+      }
+    }
+  ]
+}

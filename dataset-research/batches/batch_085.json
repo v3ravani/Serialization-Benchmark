@@ -1,0 +1,235 @@
+{
+  "batch_id": "batch_085",
+  "batch_index": 85,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00421",
+      "name": "Thomas Rivera",
+      "phone_number": "+61-219-619-5026",
+      "email": "thomas.rivera.421@mockdata.net",
+      "address": {
+        "street": "5771 Pine Crest Road Suite 900",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Veritas BioTech",
+      "department": "Research & Development",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 80404.78,
+      "is_active": true,
+      "created_at": "2024-07-22T01:02:21+00:00",
+      "tags": [
+        "latency-sensitive",
+        "binary-wire",
+        "cacheable",
+        "archival",
+        "json-payload"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 8860.37,
+        "latency_p95_ms": 7.996,
+        "error_rate_pct": 0.0018,
+        "cpu_usage_pct": 45.4,
+        "sample_readings": [
+          60.37,
+          54.49,
+          22.97,
+          25.58,
+          79.94,
+          69.91,
+          29.8,
+          92.48
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00422",
+      "name": "Mary Mendoza",
+      "phone_number": "+1-352-619-5988",
+      "email": "mary.mendoza.422@mockdata.net",
+      "address": {
+        "street": "3614 Pine Crest Road",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Data Infrastructure",
+      "role": "Senior Research Scientist",
+      "salary_usd": 103807.2,
+      "is_active": true,
+      "created_at": "2024-11-05T08:06:05+00:00",
+      "tags": [
+        "archival",
+        "cacheable"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5987.05,
+        "latency_p95_ms": 3.279,
+        "error_rate_pct": 0.0242,
+        "cpu_usage_pct": 11.9,
+        "sample_readings": [
+          11.46,
+          38.54,
+          10.09,
+          82.17,
+          34.97,
+          88.61,
+          86.94,
+          99.62,
+          71.31,
+          77.08,
+          36.59,
+          23.09,
+          18.82,
+          46.34,
+          51.47
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00423",
+      "name": "Robert Davis",
+      "phone_number": "+44-425-344-5413",
+      "email": "robert.davis.423@mockdata.net",
+      "address": {
+        "street": "7505 Research Boulevard Suite 711",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Data Infrastructure",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 88775.31,
+      "is_active": true,
+      "created_at": "2024-04-17T16:38:56+00:00",
+      "tags": [
+        "high-throughput",
+        "binary-wire",
+        "compressed",
+        "latency-sensitive"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 5819.61,
+        "latency_p95_ms": 5.939,
+        "error_rate_pct": 0.0122,
+        "cpu_usage_pct": 25.4,
+        "sample_readings": [
+          21.47,
+          21.62,
+          10.97,
+          80.4,
+          56.54,
+          61.23,
+          27.01,
+          93.02,
+          22.69,
+          19.08,
+          33.1
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00424",
+      "name": "Gary Wright",
+      "phone_number": "+1-435-661-3922",
+      "email": "gary.wright.424@synthetic-research.test",
+      "address": {
+        "street": "3892 Algorithm Way Suite 569",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Platform Engineering",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 172877.4,
+      "is_active": true,
+      "created_at": "2025-05-18T06:38:13+00:00",
+      "tags": [
+        "high-throughput",
+        "archival"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 6829.81,
+        "latency_p95_ms": 14.118,
+        "error_rate_pct": 0.0253,
+        "cpu_usage_pct": 38.5,
+        "sample_readings": [
+          35.65,
+          11.5,
+          15.47,
+          98.77,
+          34.91,
+          79.31,
+          98.06,
+          87.9,
+          44.89,
+          93.04,
+          17.27,
+          36.33,
+          30.67,
+          19.25
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00425",
+      "name": "Lisa Johnson",
+      "phone_number": "+1-939-179-7050",
+      "email": "lisa.johnson.425@mockdata.net",
+      "address": {
+        "street": "9125 Beacon Street Suite 187",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "High-Performance Computing",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 197658.14,
+      "is_active": true,
+      "created_at": "2025-12-08T01:37:00+00:00",
+      "tags": [
+        "archival",
+        "compressed",
+        "validated",
+        "binary-wire"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 9338.35,
+        "latency_p95_ms": 2.29,
+        "error_rate_pct": 0.0223,
+        "cpu_usage_pct": 60.4,
+        "sample_readings": [
+          96.89,
+          26.82,
+          31.34,
+          17.31,
+          18.42,
+          31.47,
+          86.68,
+          16.15,
+          81.57,
+          74.67,
+          98.44,
+          66.61,
+          71.2
+        ]
+      }
+    }
+  ]
+}

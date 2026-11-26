@@ -1,0 +1,212 @@
+{
+  "batch_id": "batch_023",
+  "batch_index": 23,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00111",
+      "name": "Emily Gomez",
+      "phone_number": "+61-527-433-4566",
+      "email": "emily.gomez.111@datacenter-test.org",
+      "address": {
+        "street": "8950 Research Boulevard Suite 615",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Cloud Systems Group",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 94840.95,
+      "is_active": true,
+      "created_at": "2025-12-16T03:52:21+00:00",
+      "tags": [
+        "json-payload",
+        "production",
+        "latency-sensitive",
+        "compressed"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 4607.32,
+        "latency_p95_ms": 2.035,
+        "error_rate_pct": 0.0475,
+        "cpu_usage_pct": 49.0,
+        "sample_readings": [
+          20.0,
+          98.87,
+          77.93,
+          12.7,
+          42.5,
+          20.44,
+          11.3,
+          96.41,
+          78.29,
+          60.62,
+          70.75
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00112",
+      "name": "Eric Cruz",
+      "phone_number": "+61-387-576-9373",
+      "email": "eric.cruz.112@mockdata.net",
+      "address": {
+        "street": "4895 Algorithm Way Suite 561",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Helios Logistics",
+      "department": "Distributed Systems",
+      "role": "Senior Research Scientist",
+      "salary_usd": 167693.29,
+      "is_active": true,
+      "created_at": "2024-05-25T01:06:19+00:00",
+      "tags": [
+        "latency-sensitive",
+        "production",
+        "json-payload"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 7783.42,
+        "latency_p95_ms": 17.029,
+        "error_rate_pct": 0.0333,
+        "cpu_usage_pct": 39.7,
+        "sample_readings": [
+          56.9,
+          88.64,
+          76.37,
+          34.77,
+          58.1,
+          52.19,
+          88.27,
+          98.36
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00113",
+      "name": "Nancy Bennett",
+      "phone_number": "+1-763-723-8919",
+      "email": "nancy.bennett.113@datacenter-test.org",
+      "address": {
+        "street": "898 Pine Crest Road Suite 487",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Aether Computing",
+      "department": "Cloud Systems Group",
+      "role": "Senior Research Scientist",
+      "salary_usd": 139251.28,
+      "is_active": true,
+      "created_at": "2025-07-30T14:14:23+00:00",
+      "tags": [
+        "high-throughput",
+        "latency-sensitive",
+        "experimental"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 7784.39,
+        "latency_p95_ms": 15.775,
+        "error_rate_pct": 0.0032,
+        "cpu_usage_pct": 30.4,
+        "sample_readings": [
+          57.46,
+          42.21,
+          28.35,
+          86.67,
+          23.21,
+          62.66,
+          44.41,
+          44.17,
+          96.58,
+          98.55
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00114",
+      "name": "Rebecca Carter",
+      "phone_number": "+61-618-710-7455",
+      "email": "rebecca.carter.114@mockenterprise.com",
+      "address": {
+        "street": "9071 Tech Boulevard",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Data Infrastructure",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 152973.19,
+      "is_active": true,
+      "created_at": "2025-02-15T15:28:34+00:00",
+      "tags": [
+        "json-payload",
+        "binary-wire"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 8524.06,
+        "latency_p95_ms": 3.098,
+        "error_rate_pct": 0.0001,
+        "cpu_usage_pct": 20.9,
+        "sample_readings": [
+          54.49,
+          47.97,
+          54.38,
+          17.39,
+          23.16
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00115",
+      "name": "Steven King",
+      "phone_number": "+61-757-469-7637",
+      "email": "steven.king.115@datacenter-test.org",
+      "address": {
+        "street": "9587 Market Street",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Distributed Systems",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 204599.92,
+      "is_active": true,
+      "created_at": "2024-08-02T02:25:35+00:00",
+      "tags": [
+        "validated",
+        "json-payload",
+        "latency-sensitive"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5864.74,
+        "latency_p95_ms": 15.001,
+        "error_rate_pct": 0.0056,
+        "cpu_usage_pct": 73.3,
+        "sample_readings": [
+          37.38,
+          34.02,
+          43.13,
+          88.47,
+          70.92,
+          44.7
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+{
+  "result_id": "result_026",
+  "batch_id": "batch_026",
+  "dataset": "dataset-research/batches/batch_026.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.890095+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json_gzip",
+    "network_profile": "MODERATE",
+    "bandwidth_mbps": 100.0,
+    "network_latency_ms": 15.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4290,
+    "output_wire_size_bytes": 1619,
+    "compression_ratio": 2.6498,
+    "space_savings_pct": 62.26,
+    "t_serialization_ms": 0.3062,
+    "t_decompression_ms": 0.0621,
+    "t_deserialization_ms": 0.0889,
+    "t_simulated_network_ms": 15.12952,
+    "t_total_latency_ms": 15.5867,
+    "throughput_records_per_sec": 320.79,
+    "throughput_kb_per_sec": 268.78
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00126",
+      "MOCK-00127",
+      "MOCK-00128",
+      "MOCK-00129",
+      "MOCK-00130"
+    ],
+    "record_names": [
+      "Maria Gutierrez",
+      "Cynthia Moore",
+      "Kimberly Martinez",
+      "Shirley Mitchell",
+      "Stephanie Gonzalez"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00126",
+      "name": "Maria Gutierrez",
+      "phone_number": "+61-429-808-3796",
+      "email": "maria.gutierrez.126@benchmark-lab.internal",
+      "address": {
+        "street": "6341 Cyber Plaza Suite 663",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Symphony Analytics",
+      "department": "Network Architecture",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 210516.37,
+      "is_active": true,
+      "created_at": "2026-06-27T18:59:26+00:00",
+      "tags": [
+        "experimental",
+        "validated",
+        "high-throughput"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 511.06,
+        "latency_p95_ms": 12.314,
+        "error_rate_pct": 0.0432,
+        "cpu_usage_pct": 80.2,
+        "sample_readings": [
+          10.57,
+          87.59,
+          67.83,
+          61.25,
+          75.97,
+          20.76,
+          11.66,
+          67.04,
+          31.41,
+          98.04,
+          99.56,
+          36.42,
+          67.23,
+          43.24,
+          92.9
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00127",
+      "name": "Cynthia Moore",
+      "phone_number": "+1-681-606-7186",
+      "email": "cynthia.moore.127@mockdata.net",
+      "address": {
+        "street": "1894 Enterprise Circle Suite 497",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Helios Logistics",
+      "department": "Research & Development",
+      "role": "Senior Research Scientist",
+      "salary_usd": 218816.91,
+      "is_active": true,
+      "created_at": "2026-03-25T07:24:09+00:00",
+      "tags": [
+        "json-payload",
+        "high-throughput",
+        "archival",
+        "compressed",
+        "binary-wire"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 8632.69,
+        "latency_p95_ms": 15.766,
+        "error_rate_pct": 0.0083,
+        "cpu_usage_pct": 83.3,
+        "sample_readings": [
+          53.79,
+          13.61,
+          22.33,
+          23.57,
+          88.1,
+          40.92,
+          34.37
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00128",
+      "name": "Kimberly Martinez",
+      "phone_number": "+1-810-134-3574",
+      "email": "kimberly.martinez.128@benchmark-lab.internal",
+      "address": {
+        "street": "2081 Riverside Terrace Suite 216",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Helios Logistics",
+      "department": "Platform Engineering",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 108496.56,
+      "is_active": true,
+      "created_at": "2026-06-22T15:23:11+00:00",
+      "tags": [
+        "cacheable",
+        "archival",
+        "compressed"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 1600.62,
+        "latency_p95_ms": 5.082,
+        "error_rate_pct": 0.01,
+        "cpu_usage_pct": 48.2,
+        "sample_readings": [
+          74.0,
+          63.51,
+          72.99,
+          98.78,
+          80.58
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00129",
+      "name": "Shirley Mitchell",
+      "phone_number": "+61-455-932-9703",
+      "email": "shirley.mitchell.129@synthetic-research.test",
+      "address": {
+        "street": "4272 Riverside Terrace",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 103765.63,
+      "is_active": true,
+      "created_at": "2025-05-16T12:01:45+00:00",
+      "tags": [
+        "binary-wire",
+        "latency-sensitive",
+        "json-payload",
+        "experimental",
+        "high-throughput"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 312.95,
+        "latency_p95_ms": 10.877,
+        "error_rate_pct": 0.0123,
+        "cpu_usage_pct": 63.8,
+        "sample_readings": [
+          74.37,
+          94.05,
+          40.92,
+          97.98,
+          52.7,
+          49.65,
+          17.62,
+          13.26,
+          31.45,
+          14.22,
+          89.98
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00130",
+      "name": "Stephanie Gonzalez",
+      "phone_number": "+61-964-304-2992",
+      "email": "stephanie.gonzalez.130@benchmark-lab.internal",
+      "address": {
+        "street": "4019 Silicon Avenue Suite 466",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Network Architecture",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 85993.14,
+      "is_active": true,
+      "created_at": "2025-12-14T01:38:28+00:00",
+      "tags": [
+        "binary-wire",
+        "compressed",
+        "production"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 6407.7,
+        "latency_p95_ms": 18.411,
+        "error_rate_pct": 0.0268,
+        "cpu_usage_pct": 47.3,
+        "sample_readings": [
+          41.57,
+          49.68,
+          48.6,
+          89.63,
+          22.3,
+          50.59
+        ]
+      }
+    }
+  ]
+}

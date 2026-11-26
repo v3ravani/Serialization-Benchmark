@@ -1,0 +1,257 @@
+{
+  "result_id": "result_071",
+  "batch_id": "batch_071",
+  "dataset": "dataset-research/batches/batch_071.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.345264+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json_gzip",
+    "network_profile": "SLOW",
+    "bandwidth_mbps": 10.0,
+    "network_latency_ms": 50.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4833,
+    "output_wire_size_bytes": 1428,
+    "compression_ratio": 3.3845,
+    "space_savings_pct": 70.45,
+    "t_serialization_ms": 0.3444,
+    "t_decompression_ms": 0.0683,
+    "t_deserialization_ms": 0.1086,
+    "t_simulated_network_ms": 51.1424,
+    "t_total_latency_ms": 51.6637,
+    "throughput_records_per_sec": 96.78,
+    "throughput_kb_per_sec": 91.35
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00351",
+      "MOCK-00352",
+      "MOCK-00353",
+      "MOCK-00354",
+      "MOCK-00355"
+    ],
+    "record_names": [
+      "Sarah Green",
+      "Linda Harris",
+      "Rachel Ramirez",
+      "John Robinson",
+      "Samuel Martinez"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00351",
+      "name": "Sarah Green",
+      "phone_number": "+61-493-426-7139",
+      "email": "sarah.green.351@benchmark-lab.internal",
+      "address": {
+        "street": "1296 Maple Avenue",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Helios Logistics",
+      "department": "Platform Engineering",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 159734.28,
+      "is_active": true,
+      "created_at": "2025-04-15T13:34:44+00:00",
+      "tags": [
+        "experimental",
+        "validated"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 6122.5,
+        "latency_p95_ms": 10.477,
+        "error_rate_pct": 0.0271,
+        "cpu_usage_pct": 56.8,
+        "sample_readings": [
+          58.22,
+          35.0,
+          14.36,
+          69.51,
+          76.43,
+          52.7,
+          44.01,
+          14.88,
+          66.54,
+          93.35,
+          59.93
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00352",
+      "name": "Linda Harris",
+      "phone_number": "+1-742-829-9825",
+      "email": "linda.harris.352@mockdata.net",
+      "address": {
+        "street": "88 Summit Ridge Road Suite 737",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Aether Computing",
+      "department": "Cloud Systems Group",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 214415.41,
+      "is_active": true,
+      "created_at": "2024-11-25T05:40:23+00:00",
+      "tags": [
+        "high-throughput",
+        "compressed",
+        "archival",
+        "experimental",
+        "binary-wire",
+        "latency-sensitive"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 3829.28,
+        "latency_p95_ms": 9.782,
+        "error_rate_pct": 0.0415,
+        "cpu_usage_pct": 31.0,
+        "sample_readings": [
+          41.48,
+          89.78,
+          27.88,
+          43.31,
+          99.39,
+          18.47,
+          70.78,
+          49.82,
+          13.95,
+          44.91,
+          27.19,
+          78.45
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00353",
+      "name": "Rachel Ramirez",
+      "phone_number": "+1-767-541-1358",
+      "email": "rachel.ramirez.353@benchmark-lab.internal",
+      "address": {
+        "street": "4417 Enterprise Circle",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Apex Dynamics",
+      "department": "Core Serialization Team",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 162666.46,
+      "is_active": false,
+      "created_at": "2025-03-12T15:38:28+00:00",
+      "tags": [
+        "latency-sensitive",
+        "binary-wire",
+        "archival",
+        "json-payload"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 180.03,
+        "latency_p95_ms": 16.978,
+        "error_rate_pct": 0.0181,
+        "cpu_usage_pct": 80.8,
+        "sample_readings": [
+          35.56,
+          38.32,
+          76.94,
+          12.83,
+          50.43
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00354",
+      "name": "John Robinson",
+      "phone_number": "+61-538-871-1444",
+      "email": "john.robinson.354@synthetic-research.test",
+      "address": {
+        "street": "754 Oakridge Lane Suite 587",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Zenith AI Research",
+      "department": "Cloud Systems Group",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 177639.02,
+      "is_active": true,
+      "created_at": "2026-05-23T08:22:05+00:00",
+      "tags": [
+        "compressed",
+        "binary-wire",
+        "json-payload",
+        "validated"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5924.62,
+        "latency_p95_ms": 6.52,
+        "error_rate_pct": 0.0426,
+        "cpu_usage_pct": 39.9,
+        "sample_readings": [
+          51.1,
+          79.28,
+          10.95,
+          50.94,
+          29.34,
+          73.16,
+          45.19
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00355",
+      "name": "Samuel Martinez",
+      "phone_number": "+1-500-406-9178",
+      "email": "samuel.martinez.355@example.org",
+      "address": {
+        "street": "1773 Pine Crest Road Suite 382",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Platform Engineering",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 195865.61,
+      "is_active": true,
+      "created_at": "2026-04-10T02:18:23+00:00",
+      "tags": [
+        "experimental",
+        "compressed",
+        "json-payload"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 7965.75,
+        "latency_p95_ms": 8.532,
+        "error_rate_pct": 0.0163,
+        "cpu_usage_pct": 71.4,
+        "sample_readings": [
+          76.64,
+          45.7,
+          63.95,
+          79.07,
+          43.67,
+          90.53
+        ]
+      }
+    }
+  ]
+}

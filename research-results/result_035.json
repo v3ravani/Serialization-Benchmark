@@ -1,0 +1,270 @@
+{
+  "result_id": "result_035",
+  "batch_id": "batch_035",
+  "dataset": "dataset-research/batches/batch_035.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.965485+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json_gzip",
+    "network_profile": "SLOW",
+    "bandwidth_mbps": 10.0,
+    "network_latency_ms": 50.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4143,
+    "output_wire_size_bytes": 1641,
+    "compression_ratio": 2.5247,
+    "space_savings_pct": 60.39,
+    "t_serialization_ms": 0.3055,
+    "t_decompression_ms": 0.0583,
+    "t_deserialization_ms": 0.0905,
+    "t_simulated_network_ms": 51.3128,
+    "t_total_latency_ms": 51.7671,
+    "throughput_records_per_sec": 96.59,
+    "throughput_kb_per_sec": 78.16
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00171",
+      "MOCK-00172",
+      "MOCK-00173",
+      "MOCK-00174",
+      "MOCK-00175"
+    ],
+    "record_names": [
+      "Raymond Green",
+      "Rachel Green",
+      "Rebecca Davis",
+      "Joshua Murphy",
+      "Tyler Martin"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00171",
+      "name": "Raymond Green",
+      "phone_number": "+61-705-232-4288",
+      "email": "raymond.green.171@synthetic-research.test",
+      "address": {
+        "street": "7863 Algorithm Way",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Senior Research Scientist",
+      "salary_usd": 204229.32,
+      "is_active": true,
+      "created_at": "2025-01-03T22:03:36+00:00",
+      "tags": [
+        "latency-sensitive",
+        "archival",
+        "binary-wire"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 4505.34,
+        "latency_p95_ms": 16.489,
+        "error_rate_pct": 0.0282,
+        "cpu_usage_pct": 45.5,
+        "sample_readings": [
+          20.55,
+          99.68,
+          93.65,
+          87.22,
+          52.03,
+          52.61,
+          15.18,
+          56.57,
+          62.47,
+          71.73
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00172",
+      "name": "Rachel Green",
+      "phone_number": "+61-789-995-8403",
+      "email": "rachel.green.172@benchmark-lab.internal",
+      "address": {
+        "street": "2868 Beacon Street Suite 358",
+        "city": "Paris",
+        "state": "Ile-de-France",
+        "postal_code": "75001",
+        "country": "France"
+      },
+      "company": "Aegis Software Systems",
+      "department": "High-Performance Computing",
+      "role": "Senior Research Scientist",
+      "salary_usd": 102120.74,
+      "is_active": true,
+      "created_at": "2025-07-18T11:57:59+00:00",
+      "tags": [
+        "compressed",
+        "json-payload",
+        "validated",
+        "archival",
+        "experimental",
+        "latency-sensitive"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 5564.63,
+        "latency_p95_ms": 15.796,
+        "error_rate_pct": 0.0456,
+        "cpu_usage_pct": 71.8,
+        "sample_readings": [
+          54.52,
+          53.97,
+          36.02,
+          97.67,
+          51.72,
+          76.87
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00173",
+      "name": "Rebecca Davis",
+      "phone_number": "+1-899-982-8397",
+      "email": "rebecca.davis.173@datacenter-test.org",
+      "address": {
+        "street": "7843 Beacon Street",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Pinnacle Networks",
+      "department": "High-Performance Computing",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 80889.57,
+      "is_active": true,
+      "created_at": "2026-05-25T06:57:09+00:00",
+      "tags": [
+        "validated",
+        "json-payload"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 9102.27,
+        "latency_p95_ms": 2.808,
+        "error_rate_pct": 0.0293,
+        "cpu_usage_pct": 74.7,
+        "sample_readings": [
+          70.39,
+          93.97,
+          41.58,
+          72.44,
+          73.03,
+          18.12,
+          87.33,
+          17.05,
+          23.39,
+          90.6,
+          25.42,
+          86.71,
+          37.64,
+          57.24,
+          58.73
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00174",
+      "name": "Joshua Murphy",
+      "phone_number": "+49-325-920-3070",
+      "email": "joshua.murphy.174@mockdata.net",
+      "address": {
+        "street": "9345 Research Boulevard",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Veritas BioTech",
+      "department": "Data Infrastructure",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 221432.45,
+      "is_active": true,
+      "created_at": "2025-03-12T02:24:43+00:00",
+      "tags": [
+        "json-payload",
+        "experimental",
+        "latency-sensitive",
+        "high-throughput"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 994.18,
+        "latency_p95_ms": 3.548,
+        "error_rate_pct": 0.0465,
+        "cpu_usage_pct": 66.9,
+        "sample_readings": [
+          60.54,
+          17.63,
+          69.25,
+          55.1,
+          73.23,
+          59.55,
+          79.93,
+          65.01,
+          89.4,
+          20.27,
+          64.39,
+          45.81,
+          92.79
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00175",
+      "name": "Tyler Martin",
+      "phone_number": "+1-775-139-1881",
+      "email": "tyler.martin.175@synthetic-research.test",
+      "address": {
+        "street": "6261 Algorithm Way Suite 608",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 144956.98,
+      "is_active": true,
+      "created_at": "2026-02-25T07:19:26+00:00",
+      "tags": [
+        "json-payload",
+        "binary-wire",
+        "latency-sensitive",
+        "high-throughput",
+        "validated"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 2856.61,
+        "latency_p95_ms": 3.561,
+        "error_rate_pct": 0.0353,
+        "cpu_usage_pct": 76.0,
+        "sample_readings": [
+          16.8,
+          76.01,
+          16.82,
+          15.78,
+          11.93,
+          66.4,
+          68.99,
+          60.96,
+          59.8
+        ]
+      }
+    }
+  ]
+}

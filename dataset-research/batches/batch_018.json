@@ -1,0 +1,235 @@
+{
+  "batch_id": "batch_018",
+  "batch_index": 18,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00086",
+      "name": "Edward Harris",
+      "phone_number": "+1-567-190-1688",
+      "email": "edward.harris.086@mockdata.net",
+      "address": {
+        "street": "9884 Beacon Street Suite 182",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Network Architecture",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 110550.81,
+      "is_active": true,
+      "created_at": "2024-10-23T09:32:32+00:00",
+      "tags": [
+        "production",
+        "binary-wire",
+        "latency-sensitive"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 1591.45,
+        "latency_p95_ms": 0.868,
+        "error_rate_pct": 0.0346,
+        "cpu_usage_pct": 27.4,
+        "sample_readings": [
+          79.44,
+          57.19,
+          60.59,
+          89.12,
+          77.06,
+          60.32,
+          94.24,
+          86.65,
+          26.54
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00087",
+      "name": "Kenneth Morgan",
+      "phone_number": "+61-914-233-4705",
+      "email": "kenneth.morgan.087@example.org",
+      "address": {
+        "street": "5399 Silicon Avenue Suite 897",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Zenith AI Research",
+      "department": "Network Architecture",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 133197.45,
+      "is_active": true,
+      "created_at": "2024-11-09T01:14:43+00:00",
+      "tags": [
+        "cacheable",
+        "archival",
+        "latency-sensitive"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 1339.85,
+        "latency_p95_ms": 5.153,
+        "error_rate_pct": 0.0445,
+        "cpu_usage_pct": 40.1,
+        "sample_readings": [
+          76.76,
+          38.03,
+          19.6,
+          25.8,
+          64.32,
+          58.89,
+          56.73,
+          16.7,
+          89.92,
+          27.9,
+          58.41,
+          57.28,
+          84.18,
+          13.86,
+          18.14
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00088",
+      "name": "Ruth Gomez",
+      "phone_number": "+1-255-177-9987",
+      "email": "ruth.gomez.088@benchmark-lab.internal",
+      "address": {
+        "street": "7873 Summit Ridge Road",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Network Architecture",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 192052.15,
+      "is_active": true,
+      "created_at": "2025-03-12T21:57:16+00:00",
+      "tags": [
+        "experimental",
+        "cacheable",
+        "latency-sensitive",
+        "binary-wire",
+        "compressed"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 1151.51,
+        "latency_p95_ms": 5.152,
+        "error_rate_pct": 0.0417,
+        "cpu_usage_pct": 49.4,
+        "sample_readings": [
+          88.05,
+          40.64,
+          84.78,
+          11.3,
+          76.45,
+          79.21,
+          73.1,
+          82.91,
+          26.69,
+          82.98
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00089",
+      "name": "Jerry Reed",
+      "phone_number": "+61-425-259-6923",
+      "email": "jerry.reed.089@synthetic-research.test",
+      "address": {
+        "street": "566 Innovation Parkway Suite 968",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 108285.25,
+      "is_active": true,
+      "created_at": "2025-01-13T17:09:49+00:00",
+      "tags": [
+        "high-throughput",
+        "production",
+        "validated",
+        "cacheable"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 7948.6,
+        "latency_p95_ms": 0.795,
+        "error_rate_pct": 0.0232,
+        "cpu_usage_pct": 67.7,
+        "sample_readings": [
+          40.77,
+          39.78,
+          48.97,
+          11.17,
+          94.18,
+          76.71,
+          26.87,
+          37.84,
+          73.2,
+          68.62,
+          30.33
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00090",
+      "name": "Janet Adams",
+      "phone_number": "+1-874-276-3223",
+      "email": "janet.adams.090@mockdata.net",
+      "address": {
+        "street": "4505 Riverside Terrace Suite 827",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Zenith AI Research",
+      "department": "Research & Development",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 207545.49,
+      "is_active": true,
+      "created_at": "2024-03-28T17:55:22+00:00",
+      "tags": [
+        "latency-sensitive",
+        "archival",
+        "json-payload",
+        "cacheable"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 9093.24,
+        "latency_p95_ms": 11.209,
+        "error_rate_pct": 0.0194,
+        "cpu_usage_pct": 17.5,
+        "sample_readings": [
+          24.85,
+          34.46,
+          71.43,
+          17.47,
+          51.83,
+          33.08,
+          30.91,
+          78.05,
+          90.71,
+          11.18,
+          88.65,
+          45.88,
+          42.98,
+          93.25
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "result_id": "result_083",
+  "batch_id": "batch_083",
+  "dataset": "dataset-research/batches/batch_083.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.456205+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json_gzip",
+    "network_profile": "SLOW",
+    "bandwidth_mbps": 10.0,
+    "network_latency_ms": 50.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4739,
+    "output_wire_size_bytes": 1640,
+    "compression_ratio": 2.8896,
+    "space_savings_pct": 65.39,
+    "t_serialization_ms": 0.3902,
+    "t_decompression_ms": 0.0679,
+    "t_deserialization_ms": 0.1059,
+    "t_simulated_network_ms": 51.312,
+    "t_total_latency_ms": 51.876,
+    "throughput_records_per_sec": 96.38,
+    "throughput_kb_per_sec": 89.21
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00411",
+      "MOCK-00412",
+      "MOCK-00413",
+      "MOCK-00414",
+      "MOCK-00415"
+    ],
+    "record_names": [
+      "Donald Mendoza",
+      "Nicole Wood",
+      "Shirley Edwards",
+      "Gregory Thompson",
+      "Michelle Gutierrez"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00411",
+      "name": "Donald Mendoza",
+      "phone_number": "+1-571-715-5982",
+      "email": "donald.mendoza.411@mockenterprise.com",
+      "address": {
+        "street": "7229 Riverside Terrace Suite 586",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "Research & Development",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 112852.15,
+      "is_active": true,
+      "created_at": "2024-07-19T00:47:59+00:00",
+      "tags": [
+        "validated",
+        "latency-sensitive",
+        "cacheable"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 6191.71,
+        "latency_p95_ms": 9.153,
+        "error_rate_pct": 0.0069,
+        "cpu_usage_pct": 63.6,
+        "sample_readings": [
+          85.59,
+          84.1,
+          96.9,
+          20.24,
+          47.31,
+          75.49,
+          93.41,
+          38.09,
+          37.41,
+          20.5
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00412",
+      "name": "Nicole Wood",
+      "phone_number": "+61-348-269-7294",
+      "email": "nicole.wood.412@synthetic-research.test",
+      "address": {
+        "street": "1006 Enterprise Circle Suite 670",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Distributed Systems",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 76376.11,
+      "is_active": true,
+      "created_at": "2025-10-26T23:03:01+00:00",
+      "tags": [
+        "archival",
+        "production",
+        "cacheable",
+        "validated"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 4628.31,
+        "latency_p95_ms": 0.133,
+        "error_rate_pct": 0.0469,
+        "cpu_usage_pct": 65.7,
+        "sample_readings": [
+          25.5,
+          16.62,
+          72.92,
+          80.94,
+          47.81,
+          97.51
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00413",
+      "name": "Shirley Edwards",
+      "phone_number": "+1-351-541-4014",
+      "email": "shirley.edwards.413@synthetic-research.test",
+      "address": {
+        "street": "6469 Beacon Street Suite 557",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Research & Development",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 100918.49,
+      "is_active": true,
+      "created_at": "2024-10-26T20:17:04+00:00",
+      "tags": [
+        "json-payload",
+        "cacheable",
+        "archival",
+        "validated"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 213.42,
+        "latency_p95_ms": 18.062,
+        "error_rate_pct": 0.0327,
+        "cpu_usage_pct": 14.5,
+        "sample_readings": [
+          69.28,
+          26.48,
+          36.82,
+          75.17,
+          50.54,
+          34.38,
+          48.43,
+          11.96,
+          68.68,
+          13.2,
+          29.44,
+          41.61,
+          17.36,
+          24.62
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00414",
+      "name": "Gregory Thompson",
+      "phone_number": "+1-380-347-1407",
+      "email": "gregory.thompson.414@mockenterprise.com",
+      "address": {
+        "street": "27 Algorithm Way",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Symphony Analytics",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 199866.02,
+      "is_active": true,
+      "created_at": "2024-07-28T20:34:04+00:00",
+      "tags": [
+        "archival",
+        "experimental",
+        "production",
+        "compressed",
+        "json-payload",
+        "binary-wire"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 3219.96,
+        "latency_p95_ms": 0.964,
+        "error_rate_pct": 0.0406,
+        "cpu_usage_pct": 37.8,
+        "sample_readings": [
+          48.06,
+          93.52,
+          20.82,
+          58.07,
+          67.95,
+          32.03,
+          23.44,
+          93.74
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00415",
+      "name": "Michelle Gutierrez",
+      "phone_number": "+1-427-413-6046",
+      "email": "michelle.gutierrez.415@synthetic-research.test",
+      "address": {
+        "street": "5580 Research Boulevard",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Veritas BioTech",
+      "department": "Core Serialization Team",
+      "role": "Senior Research Scientist",
+      "salary_usd": 141061.02,
+      "is_active": true,
+      "created_at": "2026-01-27T17:14:52+00:00",
+      "tags": [
+        "latency-sensitive",
+        "binary-wire"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 3988.53,
+        "latency_p95_ms": 11.578,
+        "error_rate_pct": 0.0254,
+        "cpu_usage_pct": 63.6,
+        "sample_readings": [
+          63.66,
+          16.07,
+          17.13,
+          30.62,
+          24.0,
+          47.8,
+          48.57,
+          70.17,
+          57.28,
+          29.15,
+          16.34,
+          54.46,
+          18.24,
+          28.38,
+          65.48
+        ]
+      }
+    }
+  ]
+}

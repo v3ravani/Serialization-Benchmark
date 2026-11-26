@@ -1,0 +1,222 @@
+{
+  "batch_id": "batch_021",
+  "batch_index": 21,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00101",
+      "name": "Frank Brooks",
+      "phone_number": "+1-829-810-5554",
+      "email": "frank.brooks.101@mockenterprise.com",
+      "address": {
+        "street": "6710 Oakridge Lane",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 96340.63,
+      "is_active": true,
+      "created_at": "2026-07-06T18:22:34+00:00",
+      "tags": [
+        "latency-sensitive",
+        "binary-wire",
+        "experimental",
+        "compressed",
+        "archival"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 7701.9,
+        "latency_p95_ms": 13.998,
+        "error_rate_pct": 0.0012,
+        "cpu_usage_pct": 61.6,
+        "sample_readings": [
+          95.36,
+          92.59,
+          30.4,
+          12.92,
+          54.85,
+          84.32,
+          51.0,
+          77.12,
+          95.47,
+          34.22,
+          81.09,
+          10.37,
+          50.29,
+          97.01
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00102",
+      "name": "Daniel Chavez",
+      "phone_number": "+1-651-637-8911",
+      "email": "daniel.chavez.102@synthetic-research.test",
+      "address": {
+        "street": "8477 Tech Boulevard Suite 859",
+        "city": "Boston",
+        "state": "MA",
+        "postal_code": "02108",
+        "country": "United States"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Platform Engineering",
+      "role": "Senior Research Scientist",
+      "salary_usd": 131819.8,
+      "is_active": true,
+      "created_at": "2024-07-07T09:34:01+00:00",
+      "tags": [
+        "experimental",
+        "archival",
+        "compressed",
+        "latency-sensitive",
+        "binary-wire",
+        "validated"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 2171.29,
+        "latency_p95_ms": 16.043,
+        "error_rate_pct": 0.0303,
+        "cpu_usage_pct": 24.9,
+        "sample_readings": [
+          61.43,
+          28.71,
+          50.14,
+          70.21,
+          14.69,
+          84.98,
+          91.75,
+          87.1,
+          30.6,
+          44.11
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00103",
+      "name": "Barbara Carter",
+      "phone_number": "+61-594-410-4883",
+      "email": "barbara.carter.103@benchmark-lab.internal",
+      "address": {
+        "street": "2740 Summit Ridge Road",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Zenith AI Research",
+      "department": "Cloud Systems Group",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 180405.33,
+      "is_active": false,
+      "created_at": "2024-09-07T06:07:19+00:00",
+      "tags": [
+        "production",
+        "json-payload",
+        "cacheable",
+        "latency-sensitive"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5913.39,
+        "latency_p95_ms": 3.395,
+        "error_rate_pct": 0.0475,
+        "cpu_usage_pct": 29.6,
+        "sample_readings": [
+          96.72,
+          25.42,
+          74.68,
+          98.56,
+          50.34
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00104",
+      "name": "Helen Moore",
+      "phone_number": "+1-855-624-2419",
+      "email": "helen.moore.104@synthetic-research.test",
+      "address": {
+        "street": "4464 Maple Avenue Suite 424",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "Platform Engineering",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 157328.33,
+      "is_active": true,
+      "created_at": "2025-10-10T18:03:17+00:00",
+      "tags": [
+        "compressed",
+        "cacheable",
+        "binary-wire"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 1023.46,
+        "latency_p95_ms": 8.309,
+        "error_rate_pct": 0.0494,
+        "cpu_usage_pct": 17.5,
+        "sample_readings": [
+          73.12,
+          33.05,
+          26.51,
+          72.8,
+          95.78,
+          69.05,
+          35.11,
+          13.01,
+          12.45,
+          13.96,
+          69.85
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00105",
+      "name": "Carolyn Richardson",
+      "phone_number": "+61-700-749-9635",
+      "email": "carolyn.richardson.105@example.org",
+      "address": {
+        "street": "6741 Cyber Plaza Suite 799",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Cloud Systems Group",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 206874.77,
+      "is_active": true,
+      "created_at": "2025-06-03T11:52:49+00:00",
+      "tags": [
+        "experimental",
+        "cacheable"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 4130.38,
+        "latency_p95_ms": 11.749,
+        "error_rate_pct": 0.0123,
+        "cpu_usage_pct": 23.9,
+        "sample_readings": [
+          53.39,
+          59.6,
+          53.46,
+          34.65,
+          77.59
+        ]
+      }
+    }
+  ]
+}

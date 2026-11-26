@@ -1,0 +1,269 @@
+{
+  "result_id": "result_097",
+  "batch_id": "batch_097",
+  "dataset": "dataset-research/batches/batch_097.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.575801+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json",
+    "network_profile": "FAST",
+    "bandwidth_mbps": 1000.0,
+    "network_latency_ms": 1.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 5327,
+    "output_wire_size_bytes": 5327,
+    "compression_ratio": 1.0,
+    "space_savings_pct": 0.0,
+    "t_serialization_ms": 0.1337,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.097,
+    "t_simulated_network_ms": 1.04262,
+    "t_total_latency_ms": 1.2733,
+    "throughput_records_per_sec": 3926.8,
+    "throughput_kb_per_sec": 4085.56
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00481",
+      "MOCK-00482",
+      "MOCK-00483",
+      "MOCK-00484",
+      "MOCK-00485"
+    ],
+    "record_names": [
+      "Linda Green",
+      "Nicholas Sanchez",
+      "Amanda Adams",
+      "Maria Allen",
+      "Linda James"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00481",
+      "name": "Linda Green",
+      "phone_number": "+61-290-380-7074",
+      "email": "linda.green.481@mockdata.net",
+      "address": {
+        "street": "4270 Riverside Terrace",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Platform Engineering",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 121211.91,
+      "is_active": true,
+      "created_at": "2026-01-01T20:11:40+00:00",
+      "tags": [
+        "cacheable",
+        "experimental"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 8689.52,
+        "latency_p95_ms": 11.231,
+        "error_rate_pct": 0.0243,
+        "cpu_usage_pct": 52.7,
+        "sample_readings": [
+          34.13,
+          79.98,
+          58.32,
+          93.6,
+          18.97
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00482",
+      "name": "Nicholas Sanchez",
+      "phone_number": "+61-480-878-9727",
+      "email": "nicholas.sanchez.482@synthetic-research.test",
+      "address": {
+        "street": "1625 Silicon Avenue",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Optima Edge Systems",
+      "department": "High-Performance Computing",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 188608.06,
+      "is_active": true,
+      "created_at": "2026-08-25T03:56:29+00:00",
+      "tags": [
+        "high-throughput",
+        "production",
+        "cacheable"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 8576.04,
+        "latency_p95_ms": 12.636,
+        "error_rate_pct": 0.0115,
+        "cpu_usage_pct": 76.1,
+        "sample_readings": [
+          97.34,
+          72.91,
+          29.36,
+          60.33,
+          81.05,
+          24.75,
+          53.55,
+          77.19,
+          78.35,
+          47.98,
+          20.17,
+          78.78,
+          79.83,
+          13.37,
+          38.8
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00483",
+      "name": "Amanda Adams",
+      "phone_number": "+1-302-694-4652",
+      "email": "amanda.adams.483@synthetic-research.test",
+      "address": {
+        "street": "8876 Beacon Street",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Apex Dynamics",
+      "department": "Data Infrastructure",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 221396.18,
+      "is_active": true,
+      "created_at": "2024-06-22T14:59:04+00:00",
+      "tags": [
+        "cacheable",
+        "production",
+        "archival",
+        "experimental"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 419.86,
+        "latency_p95_ms": 2.691,
+        "error_rate_pct": 0.0337,
+        "cpu_usage_pct": 35.7,
+        "sample_readings": [
+          63.2,
+          74.77,
+          99.87,
+          40.94,
+          97.77,
+          68.68,
+          91.07,
+          29.48,
+          56.39
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00484",
+      "name": "Maria Allen",
+      "phone_number": "+61-773-665-7924",
+      "email": "maria.allen.484@mockenterprise.com",
+      "address": {
+        "street": "7806 Cyber Plaza",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Core Serialization Team",
+      "role": "Senior Research Scientist",
+      "salary_usd": 168871.77,
+      "is_active": true,
+      "created_at": "2026-06-21T04:22:37+00:00",
+      "tags": [
+        "binary-wire",
+        "json-payload",
+        "compressed",
+        "high-throughput"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5550.37,
+        "latency_p95_ms": 8.041,
+        "error_rate_pct": 0.0455,
+        "cpu_usage_pct": 36.5,
+        "sample_readings": [
+          56.41,
+          37.13,
+          68.43,
+          18.59,
+          39.17,
+          73.0,
+          36.12,
+          32.28,
+          28.05,
+          25.02,
+          52.15,
+          63.59
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00485",
+      "name": "Linda James",
+      "phone_number": "+1-251-103-1551",
+      "email": "linda.james.485@benchmark-lab.internal",
+      "address": {
+        "street": "2096 Beacon Street Suite 894",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Helios Logistics",
+      "department": "Data Infrastructure",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 156433.37,
+      "is_active": true,
+      "created_at": "2026-09-14T07:30:05+00:00",
+      "tags": [
+        "archival",
+        "high-throughput",
+        "experimental",
+        "latency-sensitive",
+        "validated"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 7176.38,
+        "latency_p95_ms": 5.099,
+        "error_rate_pct": 0.0461,
+        "cpu_usage_pct": 27.1,
+        "sample_readings": [
+          11.73,
+          42.0,
+          61.6,
+          27.96,
+          22.45,
+          95.95,
+          77.78,
+          76.18,
+          67.81,
+          96.9,
+          72.92,
+          24.19,
+          17.58
+        ]
+      }
+    }
+  ]
+}

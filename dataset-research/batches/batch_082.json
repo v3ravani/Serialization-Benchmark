@@ -1,0 +1,234 @@
+{
+  "batch_id": "batch_082",
+  "batch_index": 82,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00406",
+      "name": "Scott King",
+      "phone_number": "+61-990-182-4459",
+      "email": "scott.king.406@synthetic-research.test",
+      "address": {
+        "street": "3938 Enterprise Circle Suite 168",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Aether Computing",
+      "department": "Platform Engineering",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 90582.35,
+      "is_active": true,
+      "created_at": "2024-05-02T08:14:58+00:00",
+      "tags": [
+        "cacheable",
+        "compressed",
+        "binary-wire",
+        "high-throughput"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 759.99,
+        "latency_p95_ms": 11.073,
+        "error_rate_pct": 0.0194,
+        "cpu_usage_pct": 80.4,
+        "sample_readings": [
+          55.49,
+          89.41,
+          72.93,
+          20.3,
+          64.31,
+          80.72,
+          76.53,
+          67.2,
+          59.28,
+          22.03,
+          60.85,
+          84.24,
+          54.95,
+          36.8
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00407",
+      "name": "Andrew Taylor",
+      "phone_number": "+61-455-413-9988",
+      "email": "andrew.taylor.407@mockdata.net",
+      "address": {
+        "street": "7845 Quantum Way",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Aether Computing",
+      "department": "Data Infrastructure",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 84604.61,
+      "is_active": true,
+      "created_at": "2024-03-19T04:36:19+00:00",
+      "tags": [
+        "binary-wire",
+        "compressed",
+        "cacheable",
+        "json-payload",
+        "experimental",
+        "archival"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 6072.59,
+        "latency_p95_ms": 2.945,
+        "error_rate_pct": 0.0142,
+        "cpu_usage_pct": 69.3,
+        "sample_readings": [
+          91.17,
+          20.37,
+          39.24,
+          18.2,
+          75.97,
+          11.09,
+          45.04,
+          32.37,
+          46.34,
+          76.38
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00408",
+      "name": "Larry Thompson",
+      "phone_number": "+49-359-788-1461",
+      "email": "larry.thompson.408@synthetic-research.test",
+      "address": {
+        "street": "3280 Market Street Suite 487",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Zenith AI Research",
+      "department": "Research & Development",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 164951.79,
+      "is_active": true,
+      "created_at": "2024-05-21T20:28:32+00:00",
+      "tags": [
+        "latency-sensitive",
+        "cacheable",
+        "binary-wire",
+        "validated",
+        "experimental"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 8943.69,
+        "latency_p95_ms": 1.819,
+        "error_rate_pct": 0.0193,
+        "cpu_usage_pct": 16.4,
+        "sample_readings": [
+          27.14,
+          23.28,
+          58.19,
+          55.39,
+          49.33,
+          55.7,
+          54.42,
+          52.61,
+          33.58,
+          44.91
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00409",
+      "name": "Linda White",
+      "phone_number": "+1-758-563-6129",
+      "email": "linda.white.409@benchmark-lab.internal",
+      "address": {
+        "street": "6963 Algorithm Way Suite 180",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Aether Computing",
+      "department": "Platform Engineering",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 191540.74,
+      "is_active": true,
+      "created_at": "2025-02-21T08:21:45+00:00",
+      "tags": [
+        "validated",
+        "latency-sensitive",
+        "experimental",
+        "binary-wire"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 1671.21,
+        "latency_p95_ms": 1.076,
+        "error_rate_pct": 0.0095,
+        "cpu_usage_pct": 24.3,
+        "sample_readings": [
+          73.46,
+          57.67,
+          30.78,
+          32.59,
+          63.55,
+          77.32,
+          20.11,
+          16.36,
+          62.65,
+          63.72,
+          74.55,
+          96.45
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00410",
+      "name": "Elizabeth Watson",
+      "phone_number": "+1-799-649-5523",
+      "email": "elizabeth.watson.410@mockenterprise.com",
+      "address": {
+        "street": "862 Market Street Suite 585",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Network Architecture",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 152585.87,
+      "is_active": true,
+      "created_at": "2025-06-09T09:04:21+00:00",
+      "tags": [
+        "json-payload",
+        "high-throughput",
+        "validated",
+        "production",
+        "binary-wire",
+        "experimental"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 8314.5,
+        "latency_p95_ms": 8.753,
+        "error_rate_pct": 0.0251,
+        "cpu_usage_pct": 55.5,
+        "sample_readings": [
+          39.5,
+          84.07,
+          49.64,
+          48.46,
+          27.45,
+          50.59
+        ]
+      }
+    }
+  ]
+}

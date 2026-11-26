@@ -1,0 +1,225 @@
+{
+  "batch_id": "batch_094",
+  "batch_index": 94,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00466",
+      "name": "Carol Peterson",
+      "phone_number": "+1-466-976-9049",
+      "email": "carol.peterson.466@datacenter-test.org",
+      "address": {
+        "street": "5498 Riverside Terrace Suite 755",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "High-Performance Computing",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 157216.03,
+      "is_active": true,
+      "created_at": "2025-03-25T15:26:09+00:00",
+      "tags": [
+        "compressed",
+        "cacheable",
+        "validated",
+        "archival",
+        "experimental"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 6415.09,
+        "latency_p95_ms": 5.096,
+        "error_rate_pct": 0.0164,
+        "cpu_usage_pct": 54.5,
+        "sample_readings": [
+          58.18,
+          41.32,
+          75.29,
+          99.01,
+          15.74
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00467",
+      "name": "Heather Adams",
+      "phone_number": "+61-526-409-4294",
+      "email": "heather.adams.467@datacenter-test.org",
+      "address": {
+        "street": "3651 Oakridge Lane Suite 767",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Veritas BioTech",
+      "department": "Cloud Systems Group",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 93986.81,
+      "is_active": true,
+      "created_at": "2026-02-06T16:40:27+00:00",
+      "tags": [
+        "production",
+        "binary-wire",
+        "archival",
+        "compressed",
+        "latency-sensitive"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 8914.34,
+        "latency_p95_ms": 9.656,
+        "error_rate_pct": 0.0098,
+        "cpu_usage_pct": 83.7,
+        "sample_readings": [
+          22.95,
+          12.92,
+          17.49,
+          35.96,
+          34.49,
+          47.47,
+          57.3,
+          36.42,
+          66.7,
+          62.55
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00468",
+      "name": "Linda Anderson",
+      "phone_number": "+61-734-738-7178",
+      "email": "linda.anderson.468@mockenterprise.com",
+      "address": {
+        "street": "8798 Market Street",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Platform Engineering",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 120603.35,
+      "is_active": true,
+      "created_at": "2026-01-25T14:45:36+00:00",
+      "tags": [
+        "validated",
+        "json-payload",
+        "compressed",
+        "cacheable",
+        "experimental"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 1702.4,
+        "latency_p95_ms": 2.91,
+        "error_rate_pct": 0.0016,
+        "cpu_usage_pct": 25.7,
+        "sample_readings": [
+          11.67,
+          21.74,
+          88.99,
+          69.63,
+          96.42
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00469",
+      "name": "Sharon Turner",
+      "phone_number": "+61-459-185-3142",
+      "email": "sharon.turner.469@mockenterprise.com",
+      "address": {
+        "street": "4107 Oakridge Lane Suite 289",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Network Architecture",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 215792.75,
+      "is_active": true,
+      "created_at": "2024-10-01T19:49:01+00:00",
+      "tags": [
+        "production",
+        "validated",
+        "experimental",
+        "json-payload",
+        "cacheable"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 7379.91,
+        "latency_p95_ms": 7.94,
+        "error_rate_pct": 0.0112,
+        "cpu_usage_pct": 20.3,
+        "sample_readings": [
+          16.27,
+          39.34,
+          34.05,
+          47.98,
+          72.93,
+          90.79,
+          27.46,
+          86.04,
+          19.31,
+          63.78,
+          66.52
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00470",
+      "name": "Nancy Turner",
+      "phone_number": "+61-651-993-6740",
+      "email": "nancy.turner.470@mockdata.net",
+      "address": {
+        "street": "7506 Research Boulevard Suite 987",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Helios Logistics",
+      "department": "Distributed Systems",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 110036.42,
+      "is_active": true,
+      "created_at": "2026-08-01T05:10:30+00:00",
+      "tags": [
+        "validated",
+        "latency-sensitive",
+        "production",
+        "archival"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 1604.33,
+        "latency_p95_ms": 7.413,
+        "error_rate_pct": 0.017,
+        "cpu_usage_pct": 48.1,
+        "sample_readings": [
+          88.6,
+          94.73,
+          92.57,
+          70.87,
+          15.36,
+          49.17,
+          57.1,
+          26.38,
+          60.66,
+          98.92,
+          96.05,
+          57.08,
+          64.11
+        ]
+      }
+    }
+  ]
+}

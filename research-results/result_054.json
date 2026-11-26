@@ -1,0 +1,264 @@
+{
+  "result_id": "result_054",
+  "batch_id": "batch_054",
+  "dataset": "dataset-research/batches/batch_054.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.120655+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "messagepack",
+    "network_profile": "MODERATE",
+    "bandwidth_mbps": 100.0,
+    "network_latency_ms": 15.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4209,
+    "output_wire_size_bytes": 3945,
+    "compression_ratio": 1.0669,
+    "space_savings_pct": 6.27,
+    "t_serialization_ms": 0.0557,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.1142,
+    "t_simulated_network_ms": 15.3156,
+    "t_total_latency_ms": 15.4855,
+    "throughput_records_per_sec": 322.88,
+    "throughput_kb_per_sec": 265.43
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00266",
+      "MOCK-00267",
+      "MOCK-00268",
+      "MOCK-00269",
+      "MOCK-00270"
+    ],
+    "record_names": [
+      "Debra Taylor",
+      "Angela Gray",
+      "Aaron Thompson",
+      "Debra Howard",
+      "Ruth Diaz"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00266",
+      "name": "Debra Taylor",
+      "phone_number": "+61-660-993-4527",
+      "email": "debra.taylor.266@datacenter-test.org",
+      "address": {
+        "street": "5002 Innovation Parkway Suite 922",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Aether Computing",
+      "department": "Network Architecture",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 147654.14,
+      "is_active": true,
+      "created_at": "2024-01-14T07:01:32+00:00",
+      "tags": [
+        "latency-sensitive",
+        "archival"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 525.03,
+        "latency_p95_ms": 10.743,
+        "error_rate_pct": 0.0022,
+        "cpu_usage_pct": 84.7,
+        "sample_readings": [
+          91.61,
+          38.69,
+          68.21,
+          37.74,
+          21.71,
+          52.95,
+          69.49
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00267",
+      "name": "Angela Gray",
+      "phone_number": "+44-801-951-7631",
+      "email": "angela.gray.267@mockdata.net",
+      "address": {
+        "street": "7958 Tech Boulevard Suite 453",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Optima Edge Systems",
+      "department": "High-Performance Computing",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 110418.24,
+      "is_active": true,
+      "created_at": "2025-10-29T20:55:56+00:00",
+      "tags": [
+        "json-payload",
+        "cacheable",
+        "experimental",
+        "archival",
+        "latency-sensitive",
+        "binary-wire"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 8435.56,
+        "latency_p95_ms": 14.762,
+        "error_rate_pct": 0.0316,
+        "cpu_usage_pct": 50.2,
+        "sample_readings": [
+          86.12,
+          62.72,
+          49.51,
+          38.25,
+          21.25,
+          35.8,
+          67.33,
+          29.75,
+          97.17,
+          27.27,
+          95.16,
+          86.9,
+          77.44,
+          43.43,
+          82.5
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00268",
+      "name": "Aaron Thompson",
+      "phone_number": "+61-285-736-9180",
+      "email": "aaron.thompson.268@synthetic-research.test",
+      "address": {
+        "street": "5748 Silicon Avenue",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Veritas BioTech",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 106032.12,
+      "is_active": true,
+      "created_at": "2024-03-12T19:02:33+00:00",
+      "tags": [
+        "json-payload",
+        "cacheable",
+        "binary-wire",
+        "archival"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 4773.69,
+        "latency_p95_ms": 5.474,
+        "error_rate_pct": 0.028,
+        "cpu_usage_pct": 17.9,
+        "sample_readings": [
+          42.64,
+          10.48,
+          55.07,
+          31.67,
+          69.74,
+          72.6,
+          68.69
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00269",
+      "name": "Debra Howard",
+      "phone_number": "+1-703-582-9289",
+      "email": "debra.howard.269@example.org",
+      "address": {
+        "street": "9086 Harbor View Drive",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Apex Dynamics",
+      "department": "Data Infrastructure",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 207197.02,
+      "is_active": true,
+      "created_at": "2026-08-30T23:01:08+00:00",
+      "tags": [
+        "high-throughput",
+        "validated",
+        "compressed",
+        "experimental",
+        "production"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 8422.82,
+        "latency_p95_ms": 10.812,
+        "error_rate_pct": 0.0414,
+        "cpu_usage_pct": 35.6,
+        "sample_readings": [
+          68.75,
+          66.81,
+          66.98,
+          56.73,
+          86.77
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00270",
+      "name": "Ruth Diaz",
+      "phone_number": "+1-544-965-3264",
+      "email": "ruth.diaz.270@example.org",
+      "address": {
+        "street": "5699 Quantum Way Suite 155",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 130225.21,
+      "is_active": true,
+      "created_at": "2024-09-05T20:12:22+00:00",
+      "tags": [
+        "compressed",
+        "validated",
+        "high-throughput"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 1578.39,
+        "latency_p95_ms": 8.52,
+        "error_rate_pct": 0.0316,
+        "cpu_usage_pct": 10.1,
+        "sample_readings": [
+          49.62,
+          88.18,
+          10.28,
+          42.26,
+          65.05,
+          30.78,
+          71.05,
+          73.61,
+          63.52,
+          67.49,
+          69.46,
+          21.69,
+          52.45
+        ]
+      }
+    }
+  ]
+}

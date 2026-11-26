@@ -1,0 +1,273 @@
+{
+  "result_id": "result_098",
+  "batch_id": "batch_098",
+  "dataset": "dataset-research/batches/batch_098.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.583765+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json_gzip",
+    "network_profile": "MODERATE",
+    "bandwidth_mbps": 100.0,
+    "network_latency_ms": 15.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4477,
+    "output_wire_size_bytes": 1685,
+    "compression_ratio": 2.657,
+    "space_savings_pct": 62.36,
+    "t_serialization_ms": 0.252,
+    "t_decompression_ms": 0.0515,
+    "t_deserialization_ms": 0.0632,
+    "t_simulated_network_ms": 15.1348,
+    "t_total_latency_ms": 15.5015,
+    "throughput_records_per_sec": 322.55,
+    "throughput_kb_per_sec": 282.04
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00486",
+      "MOCK-00487",
+      "MOCK-00488",
+      "MOCK-00489",
+      "MOCK-00490"
+    ],
+    "record_names": [
+      "Carolyn Bailey",
+      "Donald Carter",
+      "Edward Collins",
+      "Ronald Miller",
+      "James Hill"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00486",
+      "name": "Carolyn Bailey",
+      "phone_number": "+44-592-113-6081",
+      "email": "carolyn.bailey.486@mockdata.net",
+      "address": {
+        "street": "2581 Pine Crest Road Suite 855",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Core Serialization Team",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 150846.79,
+      "is_active": true,
+      "created_at": "2026-02-17T00:51:51+00:00",
+      "tags": [
+        "experimental",
+        "json-payload",
+        "archival",
+        "latency-sensitive",
+        "cacheable",
+        "high-throughput"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 4978.7,
+        "latency_p95_ms": 7.182,
+        "error_rate_pct": 0.0336,
+        "cpu_usage_pct": 32.7,
+        "sample_readings": [
+          50.4,
+          37.61,
+          40.69,
+          74.66,
+          36.85,
+          95.81
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00487",
+      "name": "Donald Carter",
+      "phone_number": "+1-213-892-2072",
+      "email": "donald.carter.487@example.org",
+      "address": {
+        "street": "7597 Riverside Terrace",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 164474.12,
+      "is_active": true,
+      "created_at": "2025-09-07T02:16:12+00:00",
+      "tags": [
+        "latency-sensitive",
+        "archival"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 369.46,
+        "latency_p95_ms": 16.178,
+        "error_rate_pct": 0.0226,
+        "cpu_usage_pct": 70.2,
+        "sample_readings": [
+          86.27,
+          11.92,
+          12.27,
+          97.67,
+          11.38,
+          88.64,
+          93.52,
+          54.72,
+          18.91,
+          52.55,
+          20.22,
+          84.39
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00488",
+      "name": "Edward Collins",
+      "phone_number": "+1-984-576-8524",
+      "email": "edward.collins.488@mockenterprise.com",
+      "address": {
+        "street": "916 Riverside Terrace",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Apex Dynamics",
+      "department": "Cloud Systems Group",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 151975.46,
+      "is_active": true,
+      "created_at": "2026-03-06T18:50:26+00:00",
+      "tags": [
+        "compressed",
+        "json-payload",
+        "cacheable",
+        "experimental",
+        "archival",
+        "production"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 9192.83,
+        "latency_p95_ms": 0.448,
+        "error_rate_pct": 0.0292,
+        "cpu_usage_pct": 48.5,
+        "sample_readings": [
+          53.52,
+          95.76,
+          96.47,
+          55.06,
+          85.77,
+          37.04,
+          46.74,
+          17.77,
+          43.37,
+          68.92,
+          90.67,
+          45.96,
+          67.59
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00489",
+      "name": "Ronald Miller",
+      "phone_number": "+61-582-905-7664",
+      "email": "ronald.miller.489@mockenterprise.com",
+      "address": {
+        "street": "2403 Harbor View Drive Suite 547",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "Network Architecture",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 159541.35,
+      "is_active": true,
+      "created_at": "2024-05-12T05:37:59+00:00",
+      "tags": [
+        "binary-wire",
+        "high-throughput",
+        "json-payload"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 4209.65,
+        "latency_p95_ms": 16.031,
+        "error_rate_pct": 0.0146,
+        "cpu_usage_pct": 74.7,
+        "sample_readings": [
+          76.97,
+          87.02,
+          41.74,
+          74.97,
+          77.82,
+          77.87,
+          57.84,
+          65.66,
+          69.42,
+          76.09,
+          78.22,
+          10.96
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00490",
+      "name": "James Hill",
+      "phone_number": "+1-226-575-1508",
+      "email": "james.hill.490@mockdata.net",
+      "address": {
+        "street": "1454 Tech Boulevard Suite 675",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Helios Logistics",
+      "department": "Cloud Systems Group",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 117853.03,
+      "is_active": true,
+      "created_at": "2026-02-05T11:31:09+00:00",
+      "tags": [
+        "production",
+        "json-payload",
+        "latency-sensitive"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 3934.23,
+        "latency_p95_ms": 5.02,
+        "error_rate_pct": 0.0069,
+        "cpu_usage_pct": 22.8,
+        "sample_readings": [
+          56.21,
+          28.16,
+          23.1,
+          93.19,
+          42.68,
+          21.4,
+          47.37,
+          20.45,
+          63.72,
+          77.67,
+          18.97,
+          14.71,
+          77.53
+        ]
+      }
+    }
+  ]
+}

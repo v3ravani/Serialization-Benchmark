@@ -1,0 +1,227 @@
+{
+  "batch_id": "batch_022",
+  "batch_index": 22,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00106",
+      "name": "Janet Cooper",
+      "phone_number": "+44-348-680-7510",
+      "email": "janet.cooper.106@datacenter-test.org",
+      "address": {
+        "street": "5450 Innovation Parkway Suite 825",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Senior Research Scientist",
+      "salary_usd": 166642.29,
+      "is_active": true,
+      "created_at": "2024-06-19T18:46:45+00:00",
+      "tags": [
+        "validated",
+        "cacheable"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 5362.75,
+        "latency_p95_ms": 8.187,
+        "error_rate_pct": 0.0409,
+        "cpu_usage_pct": 22.0,
+        "sample_readings": [
+          71.35,
+          89.23,
+          56.86,
+          61.05,
+          71.85,
+          72.36,
+          49.63,
+          16.12
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00107",
+      "name": "Carol Flores",
+      "phone_number": "+61-881-752-4301",
+      "email": "carol.flores.107@mockenterprise.com",
+      "address": {
+        "street": "1301 Oakridge Lane Suite 180",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Symphony Analytics",
+      "department": "Cloud Systems Group",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 125536.24,
+      "is_active": true,
+      "created_at": "2025-07-06T11:22:20+00:00",
+      "tags": [
+        "json-payload",
+        "cacheable"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 8017.41,
+        "latency_p95_ms": 9.468,
+        "error_rate_pct": 0.0118,
+        "cpu_usage_pct": 71.1,
+        "sample_readings": [
+          80.23,
+          71.43,
+          21.67,
+          45.14,
+          55.09,
+          19.83,
+          97.42,
+          24.51,
+          11.96,
+          60.98,
+          53.55
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00108",
+      "name": "Amy Rogers",
+      "phone_number": "+61-321-474-1003",
+      "email": "amy.rogers.108@synthetic-research.test",
+      "address": {
+        "street": "8690 Oakridge Lane Suite 853",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Zenith AI Research",
+      "department": "Network Architecture",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 180407.92,
+      "is_active": false,
+      "created_at": "2026-09-27T00:06:50+00:00",
+      "tags": [
+        "binary-wire",
+        "json-payload",
+        "latency-sensitive",
+        "production",
+        "compressed"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 5012.89,
+        "latency_p95_ms": 15.625,
+        "error_rate_pct": 0.0287,
+        "cpu_usage_pct": 15.7,
+        "sample_readings": [
+          41.27,
+          86.28,
+          29.03,
+          89.09,
+          58.49,
+          34.37,
+          27.91,
+          38.66,
+          68.09,
+          24.89,
+          72.32,
+          19.77,
+          42.91,
+          89.51,
+          27.59
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00109",
+      "name": "Ryan Martin",
+      "phone_number": "+61-995-244-3246",
+      "email": "ryan.martin.109@mockdata.net",
+      "address": {
+        "street": "6340 Summit Ridge Road",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 101574.99,
+      "is_active": true,
+      "created_at": "2026-07-19T17:59:04+00:00",
+      "tags": [
+        "high-throughput",
+        "production",
+        "cacheable"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 5081.37,
+        "latency_p95_ms": 16.395,
+        "error_rate_pct": 0.0366,
+        "cpu_usage_pct": 71.6,
+        "sample_readings": [
+          19.88,
+          33.51,
+          58.75,
+          18.85,
+          99.69,
+          25.49,
+          79.33,
+          38.88,
+          79.05,
+          64.31,
+          10.19,
+          61.32,
+          89.85
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00110",
+      "name": "Edward Hernandez",
+      "phone_number": "+44-828-934-7348",
+      "email": "edward.hernandez.110@synthetic-research.test",
+      "address": {
+        "street": "23 Maple Avenue Suite 676",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Platform Engineering",
+      "role": "Senior Research Scientist",
+      "salary_usd": 130408.3,
+      "is_active": false,
+      "created_at": "2026-07-22T17:10:43+00:00",
+      "tags": [
+        "production",
+        "high-throughput",
+        "archival",
+        "compressed"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5862.76,
+        "latency_p95_ms": 17.247,
+        "error_rate_pct": 0.0318,
+        "cpu_usage_pct": 68.4,
+        "sample_readings": [
+          94.55,
+          62.38,
+          11.47,
+          67.49,
+          56.35,
+          45.22,
+          62.49
+        ]
+      }
+    }
+  ]
+}

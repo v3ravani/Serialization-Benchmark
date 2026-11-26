@@ -1,0 +1,259 @@
+{
+  "result_id": "result_093",
+  "batch_id": "batch_093",
+  "dataset": "dataset-research/batches/batch_093.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.541422+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "messagepack",
+    "network_profile": "FAST",
+    "bandwidth_mbps": 1000.0,
+    "network_latency_ms": 1.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4505,
+    "output_wire_size_bytes": 4252,
+    "compression_ratio": 1.0595,
+    "space_savings_pct": 5.62,
+    "t_serialization_ms": 0.0426,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.1125,
+    "t_simulated_network_ms": 1.03402,
+    "t_total_latency_ms": 1.1891,
+    "throughput_records_per_sec": 4204.86,
+    "throughput_kb_per_sec": 3699.78
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00461",
+      "MOCK-00462",
+      "MOCK-00463",
+      "MOCK-00464",
+      "MOCK-00465"
+    ],
+    "record_names": [
+      "Susan Martin",
+      "Laura Ortiz",
+      "Janet Morgan",
+      "Ronald Rivera",
+      "Susan Harris"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00461",
+      "name": "Susan Martin",
+      "phone_number": "+61-667-732-1595",
+      "email": "susan.martin.461@mockenterprise.com",
+      "address": {
+        "street": "7888 Harbor View Drive",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Symphony Analytics",
+      "department": "Distributed Systems",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 136086.71,
+      "is_active": true,
+      "created_at": "2024-05-28T20:06:16+00:00",
+      "tags": [
+        "high-throughput",
+        "compressed"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 2900.08,
+        "latency_p95_ms": 4.826,
+        "error_rate_pct": 0.0113,
+        "cpu_usage_pct": 18.1,
+        "sample_readings": [
+          20.93,
+          52.91,
+          94.85,
+          75.35,
+          53.02,
+          21.87
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00462",
+      "name": "Laura Ortiz",
+      "phone_number": "+61-362-887-3225",
+      "email": "laura.ortiz.462@mockdata.net",
+      "address": {
+        "street": "6377 Harbor View Drive",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Zenith AI Research",
+      "department": "Cloud Systems Group",
+      "role": "Senior Research Scientist",
+      "salary_usd": 211023.18,
+      "is_active": true,
+      "created_at": "2025-06-01T13:06:01+00:00",
+      "tags": [
+        "high-throughput",
+        "experimental",
+        "cacheable"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 7752.0,
+        "latency_p95_ms": 7.182,
+        "error_rate_pct": 0.0051,
+        "cpu_usage_pct": 48.4,
+        "sample_readings": [
+          51.93,
+          30.45,
+          37.4,
+          76.49,
+          81.64,
+          71.52,
+          43.89,
+          46.59,
+          48.31,
+          34.25,
+          10.39,
+          51.32,
+          52.66
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00463",
+      "name": "Janet Morgan",
+      "phone_number": "+44-702-898-6407",
+      "email": "janet.morgan.463@benchmark-lab.internal",
+      "address": {
+        "street": "691 Innovation Parkway Suite 695",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Core Serialization Team",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 155824.01,
+      "is_active": false,
+      "created_at": "2025-03-02T13:33:03+00:00",
+      "tags": [
+        "latency-sensitive",
+        "high-throughput",
+        "cacheable"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 1897.59,
+        "latency_p95_ms": 6.459,
+        "error_rate_pct": 0.0141,
+        "cpu_usage_pct": 16.8,
+        "sample_readings": [
+          42.6,
+          79.31,
+          47.11,
+          37.69,
+          92.63
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00464",
+      "name": "Ronald Rivera",
+      "phone_number": "+61-464-978-8799",
+      "email": "ronald.rivera.464@example.org",
+      "address": {
+        "street": "4627 Tech Boulevard Suite 997",
+        "city": "Paris",
+        "state": "Ile-de-France",
+        "postal_code": "75001",
+        "country": "France"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Core Serialization Team",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 148882.12,
+      "is_active": true,
+      "created_at": "2026-01-10T14:32:52+00:00",
+      "tags": [
+        "experimental",
+        "validated"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 4987.48,
+        "latency_p95_ms": 3.786,
+        "error_rate_pct": 0.0243,
+        "cpu_usage_pct": 68.6,
+        "sample_readings": [
+          45.63,
+          82.0,
+          49.72,
+          13.8,
+          76.83,
+          36.66,
+          25.47,
+          60.72,
+          53.09,
+          76.61,
+          48.1,
+          49.95
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00465",
+      "name": "Susan Harris",
+      "phone_number": "+1-607-944-9845",
+      "email": "susan.harris.465@benchmark-lab.internal",
+      "address": {
+        "street": "3939 Beacon Street Suite 694",
+        "city": "Boston",
+        "state": "MA",
+        "postal_code": "02108",
+        "country": "United States"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Distributed Systems",
+      "role": "Senior Research Scientist",
+      "salary_usd": 107227.24,
+      "is_active": true,
+      "created_at": "2025-01-19T06:45:28+00:00",
+      "tags": [
+        "compressed",
+        "cacheable",
+        "archival",
+        "experimental",
+        "binary-wire",
+        "latency-sensitive"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 2410.73,
+        "latency_p95_ms": 1.411,
+        "error_rate_pct": 0.0395,
+        "cpu_usage_pct": 70.6,
+        "sample_readings": [
+          69.37,
+          39.88,
+          25.24,
+          84.2,
+          58.81,
+          91.97,
+          29.64,
+          12.0,
+          99.6,
+          27.55
+        ]
+      }
+    }
+  ]
+}

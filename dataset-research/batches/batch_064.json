@@ -1,0 +1,225 @@
+{
+  "batch_id": "batch_064",
+  "batch_index": 64,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00316",
+      "name": "William Cook",
+      "phone_number": "+44-523-968-4204",
+      "email": "william.cook.316@synthetic-research.test",
+      "address": {
+        "street": "2639 Harbor View Drive",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Cloud Systems Group",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 144350.9,
+      "is_active": true,
+      "created_at": "2024-01-29T21:14:00+00:00",
+      "tags": [
+        "compressed",
+        "validated",
+        "json-payload",
+        "high-throughput",
+        "archival"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 334.92,
+        "latency_p95_ms": 2.434,
+        "error_rate_pct": 0.0362,
+        "cpu_usage_pct": 34.9,
+        "sample_readings": [
+          72.91,
+          55.2,
+          75.6,
+          23.54,
+          65.67,
+          40.38,
+          49.99,
+          97.19,
+          49.13,
+          86.63
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00317",
+      "name": "Andrew Morales",
+      "phone_number": "+61-315-968-4201",
+      "email": "andrew.morales.317@mockdata.net",
+      "address": {
+        "street": "2241 Summit Ridge Road",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Symphony Analytics",
+      "department": "Network Architecture",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 120499.88,
+      "is_active": true,
+      "created_at": "2025-02-28T20:15:09+00:00",
+      "tags": [
+        "compressed",
+        "cacheable",
+        "validated"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 8923.63,
+        "latency_p95_ms": 2.284,
+        "error_rate_pct": 0.0075,
+        "cpu_usage_pct": 82.8,
+        "sample_readings": [
+          80.28,
+          25.3,
+          97.68,
+          71.3,
+          18.06,
+          73.93,
+          50.77,
+          98.84
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00318",
+      "name": "Daniel Gutierrez",
+      "phone_number": "+61-548-726-9617",
+      "email": "daniel.gutierrez.318@example.org",
+      "address": {
+        "street": "3901 Beacon Street Suite 211",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Distributed Systems",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 173324.91,
+      "is_active": true,
+      "created_at": "2024-07-29T01:02:41+00:00",
+      "tags": [
+        "latency-sensitive",
+        "validated",
+        "experimental",
+        "binary-wire"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 3146.21,
+        "latency_p95_ms": 17.041,
+        "error_rate_pct": 0.0024,
+        "cpu_usage_pct": 19.3,
+        "sample_readings": [
+          58.92,
+          46.71,
+          74.32,
+          16.16,
+          88.67,
+          70.93,
+          15.35
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00319",
+      "name": "Carol Ortiz",
+      "phone_number": "+1-940-224-5135",
+      "email": "carol.ortiz.319@datacenter-test.org",
+      "address": {
+        "street": "6159 Research Boulevard",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Zenith AI Research",
+      "department": "Platform Engineering",
+      "role": "Senior Research Scientist",
+      "salary_usd": 94241.11,
+      "is_active": true,
+      "created_at": "2024-05-05T08:24:14+00:00",
+      "tags": [
+        "compressed",
+        "validated"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 3795.81,
+        "latency_p95_ms": 14.955,
+        "error_rate_pct": 0.0456,
+        "cpu_usage_pct": 10.5,
+        "sample_readings": [
+          50.12,
+          39.65,
+          58.82,
+          99.22,
+          92.53,
+          55.97,
+          84.8,
+          94.32,
+          60.22,
+          80.35,
+          94.24,
+          59.75,
+          45.39,
+          40.35
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00320",
+      "name": "Stephanie Martinez",
+      "phone_number": "+61-793-718-3559",
+      "email": "stephanie.martinez.320@example.org",
+      "address": {
+        "street": "3807 Maple Avenue",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "Research & Development",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 88195.41,
+      "is_active": true,
+      "created_at": "2025-08-21T15:52:18+00:00",
+      "tags": [
+        "json-payload",
+        "high-throughput"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 3125.79,
+        "latency_p95_ms": 9.997,
+        "error_rate_pct": 0.0224,
+        "cpu_usage_pct": 39.1,
+        "sample_readings": [
+          27.92,
+          56.69,
+          10.52,
+          57.37,
+          19.55,
+          64.29,
+          56.76,
+          88.94,
+          33.23,
+          41.48,
+          75.61,
+          65.24,
+          43.45
+        ]
+      }
+    }
+  ]
+}

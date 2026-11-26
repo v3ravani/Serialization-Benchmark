@@ -1,0 +1,272 @@
+{
+  "result_id": "result_090",
+  "batch_id": "batch_090",
+  "dataset": "dataset-research/batches/batch_090.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.516254+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "messagepack",
+    "network_profile": "MODERATE",
+    "bandwidth_mbps": 100.0,
+    "network_latency_ms": 15.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4074,
+    "output_wire_size_bytes": 3819,
+    "compression_ratio": 1.0668,
+    "space_savings_pct": 6.26,
+    "t_serialization_ms": 0.0372,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.084,
+    "t_simulated_network_ms": 15.30552,
+    "t_total_latency_ms": 15.4267,
+    "throughput_records_per_sec": 324.11,
+    "throughput_kb_per_sec": 257.9
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00446",
+      "MOCK-00447",
+      "MOCK-00448",
+      "MOCK-00449",
+      "MOCK-00450"
+    ],
+    "record_names": [
+      "Carolyn Hill",
+      "Scott Kelly",
+      "Anna Gomez",
+      "Richard Wright",
+      "Carolyn Lee"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00446",
+      "name": "Carolyn Hill",
+      "phone_number": "+61-369-960-8960",
+      "email": "carolyn.hill.446@mockenterprise.com",
+      "address": {
+        "street": "5248 Harbor View Drive Suite 262",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Cloud Systems Group",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 122152.66,
+      "is_active": true,
+      "created_at": "2025-01-12T19:11:39+00:00",
+      "tags": [
+        "experimental",
+        "production",
+        "archival",
+        "json-payload",
+        "compressed"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 1317.92,
+        "latency_p95_ms": 5.568,
+        "error_rate_pct": 0.0238,
+        "cpu_usage_pct": 35.6,
+        "sample_readings": [
+          92.92,
+          34.14,
+          36.16,
+          54.08,
+          99.44,
+          32.52,
+          63.23,
+          20.67,
+          84.88,
+          99.76,
+          71.91,
+          39.14,
+          65.68
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00447",
+      "name": "Scott Kelly",
+      "phone_number": "+61-945-622-6454",
+      "email": "scott.kelly.447@mockdata.net",
+      "address": {
+        "street": "5981 Pine Crest Road",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Platform Engineering",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 160197.41,
+      "is_active": true,
+      "created_at": "2025-10-01T20:01:56+00:00",
+      "tags": [
+        "json-payload",
+        "validated"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 6055.83,
+        "latency_p95_ms": 14.839,
+        "error_rate_pct": 0.0023,
+        "cpu_usage_pct": 40.7,
+        "sample_readings": [
+          65.94,
+          40.97,
+          77.94,
+          83.65,
+          12.5,
+          49.27,
+          78.67,
+          69.51,
+          34.31,
+          19.34,
+          24.72,
+          73.06
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00448",
+      "name": "Anna Gomez",
+      "phone_number": "+1-267-734-9652",
+      "email": "anna.gomez.448@mockdata.net",
+      "address": {
+        "street": "1672 Tech Boulevard",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Zenith AI Research",
+      "department": "Distributed Systems",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 146892.58,
+      "is_active": true,
+      "created_at": "2026-07-15T17:37:02+00:00",
+      "tags": [
+        "validated",
+        "production",
+        "archival",
+        "json-payload",
+        "binary-wire",
+        "experimental"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 928.56,
+        "latency_p95_ms": 16.095,
+        "error_rate_pct": 0.0466,
+        "cpu_usage_pct": 66.4,
+        "sample_readings": [
+          56.9,
+          70.06,
+          17.84,
+          39.13,
+          89.96,
+          89.82,
+          78.51,
+          55.92,
+          50.77,
+          27.4
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00449",
+      "name": "Richard Wright",
+      "phone_number": "+61-472-640-8366",
+      "email": "richard.wright.449@mockdata.net",
+      "address": {
+        "street": "1250 Innovation Parkway Suite 442",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Aether Computing",
+      "department": "Research & Development",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 116993.72,
+      "is_active": false,
+      "created_at": "2024-10-13T14:32:53+00:00",
+      "tags": [
+        "compressed",
+        "latency-sensitive",
+        "binary-wire",
+        "validated",
+        "high-throughput",
+        "experimental"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 8358.41,
+        "latency_p95_ms": 2.539,
+        "error_rate_pct": 0.0009,
+        "cpu_usage_pct": 13.7,
+        "sample_readings": [
+          27.87,
+          39.58,
+          85.45,
+          96.91,
+          86.74,
+          49.98,
+          21.98,
+          28.06,
+          67.42,
+          80.52
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00450",
+      "name": "Carolyn Lee",
+      "phone_number": "+49-725-803-3084",
+      "email": "carolyn.lee.450@example.org",
+      "address": {
+        "street": "9314 Innovation Parkway",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Helios Logistics",
+      "department": "Cloud Systems Group",
+      "role": "Senior Research Scientist",
+      "salary_usd": 75869.58,
+      "is_active": true,
+      "created_at": "2024-05-08T16:07:26+00:00",
+      "tags": [
+        "validated",
+        "binary-wire",
+        "experimental"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 1751.13,
+        "latency_p95_ms": 12.483,
+        "error_rate_pct": 0.0452,
+        "cpu_usage_pct": 46.7,
+        "sample_readings": [
+          44.31,
+          87.53,
+          89.84,
+          78.4,
+          35.06,
+          65.31,
+          67.76,
+          96.86
+        ]
+      }
+    }
+  ]
+}

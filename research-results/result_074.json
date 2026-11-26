@@ -1,0 +1,269 @@
+{
+  "result_id": "result_074",
+  "batch_id": "batch_074",
+  "dataset": "dataset-research/batches/batch_074.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.376136+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json_gzip",
+    "network_profile": "MODERATE",
+    "bandwidth_mbps": 100.0,
+    "network_latency_ms": 15.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 5400,
+    "output_wire_size_bytes": 1566,
+    "compression_ratio": 3.4483,
+    "space_savings_pct": 71.0,
+    "t_serialization_ms": 0.3515,
+    "t_decompression_ms": 0.072,
+    "t_deserialization_ms": 0.1097,
+    "t_simulated_network_ms": 15.12528,
+    "t_total_latency_ms": 15.6585,
+    "throughput_records_per_sec": 319.32,
+    "throughput_kb_per_sec": 336.78
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00366",
+      "MOCK-00367",
+      "MOCK-00368",
+      "MOCK-00369",
+      "MOCK-00370"
+    ],
+    "record_names": [
+      "Nicholas Lewis",
+      "Andrew King",
+      "Gregory Richardson",
+      "Steven Bailey",
+      "Maria Jones"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00366",
+      "name": "Nicholas Lewis",
+      "phone_number": "+61-696-631-1469",
+      "email": "nicholas.lewis.366@benchmark-lab.internal",
+      "address": {
+        "street": "2881 Algorithm Way",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Zenith AI Research",
+      "department": "Research & Development",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 100609.03,
+      "is_active": true,
+      "created_at": "2026-04-25T09:25:53+00:00",
+      "tags": [
+        "binary-wire",
+        "experimental",
+        "high-throughput",
+        "latency-sensitive",
+        "cacheable"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 2937.12,
+        "latency_p95_ms": 3.116,
+        "error_rate_pct": 0.002,
+        "cpu_usage_pct": 25.6,
+        "sample_readings": [
+          83.77,
+          45.3,
+          74.87,
+          42.27,
+          36.35,
+          88.02,
+          10.06,
+          94.64
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00367",
+      "name": "Andrew King",
+      "phone_number": "+1-902-875-1973",
+      "email": "andrew.king.367@datacenter-test.org",
+      "address": {
+        "street": "7879 Quantum Way",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "Cloud Systems Group",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 203662.36,
+      "is_active": true,
+      "created_at": "2026-05-13T02:07:35+00:00",
+      "tags": [
+        "json-payload",
+        "compressed",
+        "cacheable"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 1235.45,
+        "latency_p95_ms": 1.993,
+        "error_rate_pct": 0.0251,
+        "cpu_usage_pct": 37.4,
+        "sample_readings": [
+          32.18,
+          17.55,
+          95.29,
+          33.54,
+          95.69,
+          20.46,
+          73.13,
+          39.2,
+          38.75,
+          94.77,
+          22.78
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00368",
+      "name": "Gregory Richardson",
+      "phone_number": "+61-712-992-5579",
+      "email": "gregory.richardson.368@datacenter-test.org",
+      "address": {
+        "street": "6260 Quantum Way Suite 507",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Network Architecture",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 116527.67,
+      "is_active": true,
+      "created_at": "2026-09-14T16:26:27+00:00",
+      "tags": [
+        "archival",
+        "production",
+        "high-throughput",
+        "binary-wire",
+        "compressed"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 7661.75,
+        "latency_p95_ms": 3.23,
+        "error_rate_pct": 0.0177,
+        "cpu_usage_pct": 14.9,
+        "sample_readings": [
+          70.94,
+          39.16,
+          83.45,
+          45.95,
+          78.07,
+          19.66,
+          40.57,
+          34.05,
+          60.91,
+          75.64,
+          78.33
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00369",
+      "name": "Steven Bailey",
+      "phone_number": "+1-544-103-7799",
+      "email": "steven.bailey.369@datacenter-test.org",
+      "address": {
+        "street": "9486 Tech Boulevard Suite 936",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Aether Computing",
+      "department": "Cloud Systems Group",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 148204.48,
+      "is_active": true,
+      "created_at": "2026-03-01T15:20:38+00:00",
+      "tags": [
+        "json-payload",
+        "binary-wire",
+        "compressed",
+        "validated",
+        "latency-sensitive",
+        "production"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 4415.12,
+        "latency_p95_ms": 4.352,
+        "error_rate_pct": 0.0496,
+        "cpu_usage_pct": 45.6,
+        "sample_readings": [
+          65.1,
+          80.61,
+          74.95,
+          38.14,
+          42.79,
+          78.83
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00370",
+      "name": "Maria Jones",
+      "phone_number": "+1-659-318-8284",
+      "email": "maria.jones.370@synthetic-research.test",
+      "address": {
+        "street": "300 Beacon Street",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Apex Dynamics",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 126273.79,
+      "is_active": true,
+      "created_at": "2024-04-01T16:10:36+00:00",
+      "tags": [
+        "cacheable",
+        "binary-wire",
+        "compressed"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 595.93,
+        "latency_p95_ms": 7.877,
+        "error_rate_pct": 0.0402,
+        "cpu_usage_pct": 70.8,
+        "sample_readings": [
+          38.63,
+          83.51,
+          33.37,
+          66.31,
+          61.78,
+          84.64,
+          73.46,
+          56.46,
+          61.46,
+          35.27,
+          94.79,
+          74.65,
+          25.46,
+          94.15
+        ]
+      }
+    }
+  ]
+}

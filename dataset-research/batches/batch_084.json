@@ -1,0 +1,231 @@
+{
+  "batch_id": "batch_084",
+  "batch_index": 84,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00416",
+      "name": "Samantha Allen",
+      "phone_number": "+1-314-191-4471",
+      "email": "samantha.allen.416@synthetic-research.test",
+      "address": {
+        "street": "1422 Enterprise Circle",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Symphony Analytics",
+      "department": "Distributed Systems",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 100986.64,
+      "is_active": false,
+      "created_at": "2025-06-27T18:05:07+00:00",
+      "tags": [
+        "archival",
+        "compressed",
+        "production",
+        "high-throughput"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 1401.82,
+        "latency_p95_ms": 5.841,
+        "error_rate_pct": 0.0395,
+        "cpu_usage_pct": 56.6,
+        "sample_readings": [
+          47.07,
+          43.9,
+          73.97,
+          53.13,
+          50.13,
+          20.52,
+          76.45,
+          25.63,
+          57.36,
+          51.3,
+          73.59,
+          33.32,
+          84.88,
+          54.98,
+          51.81
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00417",
+      "name": "Richard Evans",
+      "phone_number": "+61-207-411-5503",
+      "email": "richard.evans.417@mockdata.net",
+      "address": {
+        "street": "2333 Algorithm Way Suite 671",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Aegis Software Systems",
+      "department": "High-Performance Computing",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 117377.6,
+      "is_active": true,
+      "created_at": "2026-05-28T08:24:07+00:00",
+      "tags": [
+        "validated",
+        "cacheable",
+        "json-payload",
+        "production"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 7202.38,
+        "latency_p95_ms": 17.998,
+        "error_rate_pct": 0.0474,
+        "cpu_usage_pct": 15.3,
+        "sample_readings": [
+          83.95,
+          63.26,
+          40.2,
+          35.6,
+          94.78,
+          57.23,
+          49.45,
+          33.8,
+          27.44,
+          11.81,
+          74.44,
+          12.07,
+          99.38,
+          51.15
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00418",
+      "name": "Richard Howard",
+      "phone_number": "+61-457-583-5163",
+      "email": "richard.howard.418@mockdata.net",
+      "address": {
+        "street": "7229 Research Boulevard Suite 117",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Aether Computing",
+      "department": "Network Architecture",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 92474.73,
+      "is_active": true,
+      "created_at": "2024-11-15T14:32:12+00:00",
+      "tags": [
+        "production",
+        "high-throughput"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 6001.52,
+        "latency_p95_ms": 15.558,
+        "error_rate_pct": 0.0489,
+        "cpu_usage_pct": 81.4,
+        "sample_readings": [
+          37.97,
+          67.6,
+          49.46,
+          72.96,
+          17.24,
+          36.89,
+          18.77,
+          48.83,
+          51.58
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00419",
+      "name": "Angela Evans",
+      "phone_number": "+61-797-289-7894",
+      "email": "angela.evans.419@synthetic-research.test",
+      "address": {
+        "street": "9015 Quantum Way Suite 772",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 94980.34,
+      "is_active": true,
+      "created_at": "2025-12-31T23:04:36+00:00",
+      "tags": [
+        "cacheable",
+        "production",
+        "validated"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 1997.49,
+        "latency_p95_ms": 7.511,
+        "error_rate_pct": 0.0457,
+        "cpu_usage_pct": 72.0,
+        "sample_readings": [
+          32.33,
+          89.55,
+          52.63,
+          40.36,
+          41.13,
+          33.14,
+          55.23,
+          51.47,
+          62.72,
+          64.3,
+          24.91,
+          74.35,
+          20.59,
+          39.65
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00420",
+      "name": "Donna Jones",
+      "phone_number": "+49-607-732-3034",
+      "email": "donna.jones.420@synthetic-research.test",
+      "address": {
+        "street": "8728 Riverside Terrace Suite 811",
+        "city": "Munich",
+        "state": "Bavaria",
+        "postal_code": "80331",
+        "country": "Germany"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Platform Engineering",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 90500.62,
+      "is_active": true,
+      "created_at": "2024-02-09T14:45:55+00:00",
+      "tags": [
+        "production",
+        "binary-wire",
+        "high-throughput",
+        "experimental"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 5982.77,
+        "latency_p95_ms": 2.55,
+        "error_rate_pct": 0.0304,
+        "cpu_usage_pct": 56.6,
+        "sample_readings": [
+          99.32,
+          36.94,
+          18.67,
+          92.66,
+          37.91
+        ]
+      }
+    }
+  ]
+}

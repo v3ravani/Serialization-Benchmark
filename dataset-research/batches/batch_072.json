@@ -1,0 +1,226 @@
+{
+  "batch_id": "batch_072",
+  "batch_index": 72,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00356",
+      "name": "Sarah Torres",
+      "phone_number": "+61-351-930-6914",
+      "email": "sarah.torres.356@benchmark-lab.internal",
+      "address": {
+        "street": "3900 Riverside Terrace Suite 885",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Research & Development",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 217372.75,
+      "is_active": true,
+      "created_at": "2025-10-08T04:31:35+00:00",
+      "tags": [
+        "cacheable",
+        "compressed",
+        "archival",
+        "production"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 478.55,
+        "latency_p95_ms": 5.176,
+        "error_rate_pct": 0.0214,
+        "cpu_usage_pct": 44.2,
+        "sample_readings": [
+          89.55,
+          36.59,
+          10.36,
+          42.97,
+          77.82,
+          94.25,
+          76.21,
+          59.25,
+          93.47,
+          24.91,
+          85.61
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00357",
+      "name": "Diane Richardson",
+      "phone_number": "+44-546-272-9877",
+      "email": "diane.richardson.357@mockdata.net",
+      "address": {
+        "street": "2607 Maple Avenue",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Cloud Systems Group",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 133394.0,
+      "is_active": true,
+      "created_at": "2024-03-24T09:47:46+00:00",
+      "tags": [
+        "json-payload",
+        "cacheable"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 6509.51,
+        "latency_p95_ms": 4.116,
+        "error_rate_pct": 0.0294,
+        "cpu_usage_pct": 20.2,
+        "sample_readings": [
+          54.07,
+          77.94,
+          57.07,
+          50.21,
+          61.0,
+          54.75,
+          31.9,
+          71.15,
+          76.74,
+          68.97,
+          90.49,
+          30.21
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00358",
+      "name": "Jason Clark",
+      "phone_number": "+1-552-598-6318",
+      "email": "jason.clark.358@synthetic-research.test",
+      "address": {
+        "street": "1229 Maple Avenue",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Core Serialization Team",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 197212.06,
+      "is_active": true,
+      "created_at": "2025-06-14T07:05:46+00:00",
+      "tags": [
+        "archival",
+        "high-throughput",
+        "production"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 1304.68,
+        "latency_p95_ms": 7.572,
+        "error_rate_pct": 0.0102,
+        "cpu_usage_pct": 60.5,
+        "sample_readings": [
+          16.42,
+          93.69,
+          70.8,
+          34.51,
+          15.32,
+          17.97,
+          10.27,
+          33.62
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00359",
+      "name": "Aaron Baker",
+      "phone_number": "+1-811-115-2235",
+      "email": "aaron.baker.359@benchmark-lab.internal",
+      "address": {
+        "street": "9377 Harbor View Drive",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Apex Dynamics",
+      "department": "Research & Development",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 123996.76,
+      "is_active": true,
+      "created_at": "2024-08-02T01:17:59+00:00",
+      "tags": [
+        "compressed",
+        "high-throughput",
+        "cacheable"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 8001.19,
+        "latency_p95_ms": 3.166,
+        "error_rate_pct": 0.0236,
+        "cpu_usage_pct": 26.2,
+        "sample_readings": [
+          79.41,
+          75.72,
+          31.89,
+          89.52,
+          34.17,
+          84.15,
+          87.61,
+          40.55,
+          19.77,
+          72.38,
+          68.81,
+          97.96,
+          12.86,
+          86.81
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00360",
+      "name": "Jeffrey Ortiz",
+      "phone_number": "+49-552-140-7410",
+      "email": "jeffrey.ortiz.360@datacenter-test.org",
+      "address": {
+        "street": "7063 Market Street",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Aether Computing",
+      "department": "Data Infrastructure",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 214613.05,
+      "is_active": true,
+      "created_at": "2024-06-14T18:19:07+00:00",
+      "tags": [
+        "production",
+        "cacheable",
+        "latency-sensitive",
+        "validated",
+        "high-throughput",
+        "archival"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 7643.94,
+        "latency_p95_ms": 7.831,
+        "error_rate_pct": 0.032,
+        "cpu_usage_pct": 64.6,
+        "sample_readings": [
+          56.93,
+          89.28,
+          22.49,
+          12.03,
+          91.01,
+          99.07
+        ]
+      }
+    }
+  ]
+}

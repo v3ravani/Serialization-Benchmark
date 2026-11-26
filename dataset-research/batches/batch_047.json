@@ -1,0 +1,216 @@
+{
+  "batch_id": "batch_047",
+  "batch_index": 47,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00231",
+      "name": "Jonathan Adams",
+      "phone_number": "+61-484-948-2891",
+      "email": "jonathan.adams.231@synthetic-research.test",
+      "address": {
+        "street": "6103 Oakridge Lane Suite 372",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Helios Logistics",
+      "department": "Network Architecture",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 101918.62,
+      "is_active": true,
+      "created_at": "2025-03-04T13:47:48+00:00",
+      "tags": [
+        "binary-wire",
+        "validated",
+        "experimental"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 7982.83,
+        "latency_p95_ms": 6.034,
+        "error_rate_pct": 0.0416,
+        "cpu_usage_pct": 75.2,
+        "sample_readings": [
+          36.13,
+          20.87,
+          11.24,
+          68.2,
+          18.52,
+          32.16,
+          10.38,
+          23.24,
+          64.22
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00232",
+      "name": "Frank Reyes",
+      "phone_number": "+1-710-958-8830",
+      "email": "frank.reyes.232@benchmark-lab.internal",
+      "address": {
+        "street": "8000 Innovation Parkway",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Research & Development",
+      "role": "Senior Research Scientist",
+      "salary_usd": 135814.82,
+      "is_active": true,
+      "created_at": "2024-02-01T21:16:39+00:00",
+      "tags": [
+        "validated",
+        "latency-sensitive",
+        "binary-wire",
+        "high-throughput"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 1263.04,
+        "latency_p95_ms": 12.571,
+        "error_rate_pct": 0.0323,
+        "cpu_usage_pct": 58.4,
+        "sample_readings": [
+          38.75,
+          61.71,
+          58.31,
+          69.66,
+          91.06,
+          33.04,
+          66.54,
+          12.24,
+          28.69
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00233",
+      "name": "Jeffrey Morgan",
+      "phone_number": "+1-534-333-8822",
+      "email": "jeffrey.morgan.233@synthetic-research.test",
+      "address": {
+        "street": "5925 Oakridge Lane Suite 741",
+        "city": "Boston",
+        "state": "MA",
+        "postal_code": "02108",
+        "country": "United States"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Core Serialization Team",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 193095.99,
+      "is_active": true,
+      "created_at": "2024-06-08T04:10:19+00:00",
+      "tags": [
+        "validated",
+        "binary-wire",
+        "json-payload",
+        "experimental",
+        "archival"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 8771.95,
+        "latency_p95_ms": 13.348,
+        "error_rate_pct": 0.0194,
+        "cpu_usage_pct": 38.1,
+        "sample_readings": [
+          84.64,
+          55.62,
+          12.4,
+          54.49,
+          60.31,
+          90.88,
+          32.16,
+          83.2
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00234",
+      "name": "Edward Morgan",
+      "phone_number": "+44-968-932-3042",
+      "email": "edward.morgan.234@datacenter-test.org",
+      "address": {
+        "street": "9487 Cyber Plaza",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Apex Dynamics",
+      "department": "High-Performance Computing",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 208019.45,
+      "is_active": true,
+      "created_at": "2024-07-26T03:59:30+00:00",
+      "tags": [
+        "validated",
+        "json-payload",
+        "archival"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5108.68,
+        "latency_p95_ms": 9.137,
+        "error_rate_pct": 0.0133,
+        "cpu_usage_pct": 70.7,
+        "sample_readings": [
+          81.96,
+          70.41,
+          74.4,
+          66.22,
+          56.15,
+          58.42,
+          23.0,
+          48.83,
+          80.07
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00235",
+      "name": "Gary Bennett",
+      "phone_number": "+1-526-912-3900",
+      "email": "gary.bennett.235@synthetic-research.test",
+      "address": {
+        "street": "1606 Innovation Parkway Suite 218",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Apex Dynamics",
+      "department": "Cloud Systems Group",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 164487.5,
+      "is_active": true,
+      "created_at": "2025-08-20T01:16:43+00:00",
+      "tags": [
+        "compressed",
+        "binary-wire",
+        "archival",
+        "production"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5146.26,
+        "latency_p95_ms": 0.619,
+        "error_rate_pct": 0.0209,
+        "cpu_usage_pct": 78.5,
+        "sample_readings": [
+          65.65,
+          65.33,
+          92.74,
+          11.77,
+          18.14
+        ]
+      }
+    }
+  ]
+}

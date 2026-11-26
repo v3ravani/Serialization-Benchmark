@@ -1,0 +1,231 @@
+{
+  "batch_id": "batch_081",
+  "batch_index": 81,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00401",
+      "name": "Laura Ward",
+      "phone_number": "+1-671-947-8443",
+      "email": "laura.ward.401@mockdata.net",
+      "address": {
+        "street": "6073 Enterprise Circle",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Helios Logistics",
+      "department": "Cloud Systems Group",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 199475.22,
+      "is_active": true,
+      "created_at": "2026-01-24T09:52:02+00:00",
+      "tags": [
+        "high-throughput",
+        "json-payload",
+        "binary-wire",
+        "cacheable",
+        "validated",
+        "compressed"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 7265.93,
+        "latency_p95_ms": 12.053,
+        "error_rate_pct": 0.0292,
+        "cpu_usage_pct": 10.4,
+        "sample_readings": [
+          24.59,
+          97.7,
+          11.86,
+          57.64,
+          58.11,
+          60.4,
+          90.77,
+          88.96,
+          44.13,
+          27.48,
+          88.05,
+          66.18,
+          33.02,
+          49.94
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00402",
+      "name": "Nicole Gray",
+      "phone_number": "+61-377-615-4722",
+      "email": "nicole.gray.402@example.org",
+      "address": {
+        "street": "7770 Summit Ridge Road",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Data Infrastructure",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 166102.81,
+      "is_active": true,
+      "created_at": "2025-05-19T07:19:58+00:00",
+      "tags": [
+        "json-payload",
+        "binary-wire",
+        "high-throughput"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 8242.2,
+        "latency_p95_ms": 13.68,
+        "error_rate_pct": 0.0059,
+        "cpu_usage_pct": 38.1,
+        "sample_readings": [
+          54.29,
+          89.93,
+          30.96,
+          28.74,
+          51.53,
+          84.93
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00403",
+      "name": "Brian Gray",
+      "phone_number": "+61-869-797-4712",
+      "email": "brian.gray.403@synthetic-research.test",
+      "address": {
+        "street": "3557 Cyber Plaza Suite 643",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Aether Computing",
+      "department": "High-Performance Computing",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 222043.84,
+      "is_active": true,
+      "created_at": "2025-03-06T12:02:03+00:00",
+      "tags": [
+        "production",
+        "compressed",
+        "validated",
+        "archival",
+        "json-payload"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 4151.69,
+        "latency_p95_ms": 3.198,
+        "error_rate_pct": 0.009,
+        "cpu_usage_pct": 55.1,
+        "sample_readings": [
+          31.64,
+          27.67,
+          33.9,
+          86.28,
+          90.29,
+          83.51,
+          57.12,
+          72.19,
+          91.54,
+          79.48
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00404",
+      "name": "Jennifer Gutierrez",
+      "phone_number": "+1-693-768-7462",
+      "email": "jennifer.gutierrez.404@benchmark-lab.internal",
+      "address": {
+        "street": "5771 Tech Boulevard",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Zenith AI Research",
+      "department": "Cloud Systems Group",
+      "role": "Senior Research Scientist",
+      "salary_usd": 155683.87,
+      "is_active": true,
+      "created_at": "2025-08-19T13:59:57+00:00",
+      "tags": [
+        "experimental",
+        "json-payload",
+        "high-throughput",
+        "compressed"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 2911.29,
+        "latency_p95_ms": 14.955,
+        "error_rate_pct": 0.0367,
+        "cpu_usage_pct": 83.5,
+        "sample_readings": [
+          90.88,
+          91.54,
+          31.66,
+          40.4,
+          45.34,
+          68.41,
+          10.23,
+          28.98,
+          49.3,
+          41.33
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00405",
+      "name": "Patricia Walker",
+      "phone_number": "+44-287-901-4333",
+      "email": "patricia.walker.405@mockenterprise.com",
+      "address": {
+        "street": "510 Oakridge Lane Suite 431",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Pinnacle Networks",
+      "department": "High-Performance Computing",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 209040.08,
+      "is_active": true,
+      "created_at": "2025-03-30T12:12:14+00:00",
+      "tags": [
+        "compressed",
+        "experimental",
+        "production",
+        "binary-wire",
+        "json-payload",
+        "high-throughput"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 7400.48,
+        "latency_p95_ms": 16.222,
+        "error_rate_pct": 0.0319,
+        "cpu_usage_pct": 48.5,
+        "sample_readings": [
+          83.04,
+          81.99,
+          75.75,
+          21.68,
+          81.77,
+          93.67,
+          76.13,
+          67.68,
+          84.36,
+          41.48
+        ]
+      }
+    }
+  ]
+}

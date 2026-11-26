@@ -1,0 +1,271 @@
+{
+  "result_id": "result_066",
+  "batch_id": "batch_066",
+  "dataset": "dataset-research/batches/batch_066.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.220571+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "messagepack",
+    "network_profile": "MODERATE",
+    "bandwidth_mbps": 100.0,
+    "network_latency_ms": 15.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4142,
+    "output_wire_size_bytes": 3879,
+    "compression_ratio": 1.0678,
+    "space_savings_pct": 6.35,
+    "t_serialization_ms": 0.047,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.1272,
+    "t_simulated_network_ms": 15.31032,
+    "t_total_latency_ms": 15.4845,
+    "throughput_records_per_sec": 322.9,
+    "throughput_kb_per_sec": 261.22
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00326",
+      "MOCK-00327",
+      "MOCK-00328",
+      "MOCK-00329",
+      "MOCK-00330"
+    ],
+    "record_names": [
+      "Helen Harris",
+      "Rachel Ortiz",
+      "Stephen Scott",
+      "Patricia Davis",
+      "Helen Ramirez"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00326",
+      "name": "Helen Harris",
+      "phone_number": "+1-759-400-9571",
+      "email": "helen.harris.326@mockenterprise.com",
+      "address": {
+        "street": "5309 Enterprise Circle Suite 722",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "Core Serialization Team",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 160344.8,
+      "is_active": true,
+      "created_at": "2025-09-03T22:34:22+00:00",
+      "tags": [
+        "high-throughput",
+        "binary-wire",
+        "json-payload",
+        "cacheable"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 2970.42,
+        "latency_p95_ms": 9.704,
+        "error_rate_pct": 0.0031,
+        "cpu_usage_pct": 34.6,
+        "sample_readings": [
+          86.92,
+          25.3,
+          12.76,
+          96.37,
+          97.86,
+          22.26,
+          53.93,
+          86.36
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00327",
+      "name": "Rachel Ortiz",
+      "phone_number": "+61-600-621-9793",
+      "email": "rachel.ortiz.327@datacenter-test.org",
+      "address": {
+        "street": "4864 Pine Crest Road Suite 211",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Data Infrastructure",
+      "role": "Senior Research Scientist",
+      "salary_usd": 124316.65,
+      "is_active": true,
+      "created_at": "2024-06-08T08:01:25+00:00",
+      "tags": [
+        "binary-wire",
+        "json-payload",
+        "high-throughput",
+        "latency-sensitive",
+        "archival",
+        "validated"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 7049.15,
+        "latency_p95_ms": 11.683,
+        "error_rate_pct": 0.0339,
+        "cpu_usage_pct": 22.2,
+        "sample_readings": [
+          85.23,
+          57.06,
+          42.77,
+          78.31,
+          78.06,
+          63.76,
+          87.79,
+          79.76,
+          28.94,
+          95.28,
+          70.13,
+          56.7
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00328",
+      "name": "Stephen Scott",
+      "phone_number": "+49-739-465-3092",
+      "email": "stephen.scott.328@mockenterprise.com",
+      "address": {
+        "street": "991 Quantum Way",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Symphony Analytics",
+      "department": "Distributed Systems",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 97373.29,
+      "is_active": true,
+      "created_at": "2024-05-22T05:07:55+00:00",
+      "tags": [
+        "production",
+        "archival",
+        "binary-wire",
+        "high-throughput",
+        "experimental",
+        "latency-sensitive"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 1315.37,
+        "latency_p95_ms": 13.439,
+        "error_rate_pct": 0.0189,
+        "cpu_usage_pct": 30.4,
+        "sample_readings": [
+          22.52,
+          88.81,
+          31.7,
+          63.52,
+          75.85,
+          99.7,
+          38.57,
+          51.55,
+          85.48,
+          48.41,
+          71.32
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00329",
+      "name": "Patricia Davis",
+      "phone_number": "+1-596-405-3150",
+      "email": "patricia.davis.329@mockdata.net",
+      "address": {
+        "street": "164 Market Street Suite 193",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Symphony Analytics",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 164751.1,
+      "is_active": true,
+      "created_at": "2024-12-18T07:53:23+00:00",
+      "tags": [
+        "binary-wire",
+        "latency-sensitive",
+        "high-throughput",
+        "cacheable",
+        "experimental"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 7766.34,
+        "latency_p95_ms": 3.646,
+        "error_rate_pct": 0.0251,
+        "cpu_usage_pct": 24.6,
+        "sample_readings": [
+          46.29,
+          72.49,
+          34.27,
+          83.05,
+          64.4,
+          80.24,
+          54.76,
+          16.11,
+          35.62,
+          80.77,
+          22.76,
+          58.93,
+          35.8,
+          83.76
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00330",
+      "name": "Helen Ramirez",
+      "phone_number": "+49-932-605-3736",
+      "email": "helen.ramirez.330@example.org",
+      "address": {
+        "street": "3768 Silicon Avenue Suite 330",
+        "city": "Munich",
+        "state": "Bavaria",
+        "postal_code": "80331",
+        "country": "Germany"
+      },
+      "company": "Symphony Analytics",
+      "department": "Cloud Systems Group",
+      "role": "Senior Research Scientist",
+      "salary_usd": 178481.61,
+      "is_active": true,
+      "created_at": "2025-11-09T02:02:43+00:00",
+      "tags": [
+        "production",
+        "latency-sensitive",
+        "high-throughput"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 4653.25,
+        "latency_p95_ms": 17.461,
+        "error_rate_pct": 0.0277,
+        "cpu_usage_pct": 14.7,
+        "sample_readings": [
+          13.59,
+          22.49,
+          38.02,
+          16.49,
+          63.57
+        ]
+      }
+    }
+  ]
+}

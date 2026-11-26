@@ -1,0 +1,224 @@
+{
+  "batch_id": "batch_087",
+  "batch_index": 87,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00431",
+      "name": "Brenda Parker",
+      "phone_number": "+49-824-903-9796",
+      "email": "brenda.parker.431@benchmark-lab.internal",
+      "address": {
+        "street": "7381 Tech Boulevard Suite 261",
+        "city": "Munich",
+        "state": "Bavaria",
+        "postal_code": "80331",
+        "country": "Germany"
+      },
+      "company": "Symphony Analytics",
+      "department": "Platform Engineering",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 159601.87,
+      "is_active": true,
+      "created_at": "2025-06-16T13:38:27+00:00",
+      "tags": [
+        "high-throughput",
+        "production",
+        "experimental"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 5057.28,
+        "latency_p95_ms": 17.5,
+        "error_rate_pct": 0.0216,
+        "cpu_usage_pct": 45.0,
+        "sample_readings": [
+          97.8,
+          72.98,
+          33.27,
+          12.11,
+          63.91
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00432",
+      "name": "Kenneth Gutierrez",
+      "phone_number": "+1-854-631-2660",
+      "email": "kenneth.gutierrez.432@datacenter-test.org",
+      "address": {
+        "street": "2834 Riverside Terrace",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Data Infrastructure",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 141042.47,
+      "is_active": true,
+      "created_at": "2026-06-29T12:44:52+00:00",
+      "tags": [
+        "latency-sensitive",
+        "validated",
+        "compressed"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 3474.94,
+        "latency_p95_ms": 6.451,
+        "error_rate_pct": 0.0327,
+        "cpu_usage_pct": 33.3,
+        "sample_readings": [
+          11.59,
+          54.91,
+          32.58,
+          17.38,
+          36.0,
+          42.93,
+          55.35,
+          36.93,
+          27.73,
+          80.38,
+          94.6,
+          35.25
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00433",
+      "name": "Sarah Miller",
+      "phone_number": "+49-341-181-7601",
+      "email": "sarah.miller.433@mockdata.net",
+      "address": {
+        "street": "1792 Market Street Suite 639",
+        "city": "Munich",
+        "state": "Bavaria",
+        "postal_code": "80331",
+        "country": "Germany"
+      },
+      "company": "Apex Dynamics",
+      "department": "Network Architecture",
+      "role": "Senior Research Scientist",
+      "salary_usd": 109915.32,
+      "is_active": true,
+      "created_at": "2026-06-29T10:26:38+00:00",
+      "tags": [
+        "binary-wire",
+        "validated"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 3711.84,
+        "latency_p95_ms": 4.117,
+        "error_rate_pct": 0.0271,
+        "cpu_usage_pct": 37.8,
+        "sample_readings": [
+          31.96,
+          94.36,
+          24.83,
+          54.25,
+          16.43,
+          55.16,
+          47.15,
+          57.97,
+          52.1
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00434",
+      "name": "Michael Scott",
+      "phone_number": "+1-959-741-9612",
+      "email": "michael.scott.434@mockenterprise.com",
+      "address": {
+        "street": "7345 Oakridge Lane Suite 672",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Distributed Systems",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 200956.89,
+      "is_active": true,
+      "created_at": "2024-03-22T13:26:12+00:00",
+      "tags": [
+        "experimental",
+        "latency-sensitive"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 6714.58,
+        "latency_p95_ms": 1.486,
+        "error_rate_pct": 0.0191,
+        "cpu_usage_pct": 67.8,
+        "sample_readings": [
+          88.0,
+          63.85,
+          57.17,
+          16.3,
+          95.48,
+          59.99,
+          86.78,
+          54.3,
+          77.93,
+          84.1,
+          19.92,
+          56.08,
+          12.28,
+          67.37
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00435",
+      "name": "Jennifer Bennett",
+      "phone_number": "+61-741-822-1848",
+      "email": "jennifer.bennett.435@datacenter-test.org",
+      "address": {
+        "street": "744 Summit Ridge Road Suite 134",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Research & Development",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 213994.93,
+      "is_active": false,
+      "created_at": "2026-03-08T15:31:41+00:00",
+      "tags": [
+        "compressed",
+        "archival",
+        "json-payload"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 6671.22,
+        "latency_p95_ms": 15.472,
+        "error_rate_pct": 0.036,
+        "cpu_usage_pct": 18.0,
+        "sample_readings": [
+          24.87,
+          83.7,
+          73.93,
+          49.69,
+          60.33,
+          40.47,
+          97.8,
+          63.18,
+          91.56,
+          58.72,
+          94.34,
+          76.83,
+          17.98,
+          67.48
+        ]
+      }
+    }
+  ]
+}

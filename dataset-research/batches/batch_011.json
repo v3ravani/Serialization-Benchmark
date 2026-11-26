@@ -1,0 +1,222 @@
+{
+  "batch_id": "batch_011",
+  "batch_index": 11,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00051",
+      "name": "Deborah Brown",
+      "phone_number": "+1-845-867-6297",
+      "email": "deborah.brown.051@synthetic-research.test",
+      "address": {
+        "street": "3401 Tech Boulevard Suite 127",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Zenith AI Research",
+      "department": "Research & Development",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 120604.37,
+      "is_active": true,
+      "created_at": "2024-01-20T12:07:24+00:00",
+      "tags": [
+        "high-throughput",
+        "archival",
+        "compressed"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 7868.28,
+        "latency_p95_ms": 9.268,
+        "error_rate_pct": 0.0081,
+        "cpu_usage_pct": 30.0,
+        "sample_readings": [
+          69.27,
+          30.74,
+          89.37,
+          34.83,
+          21.8,
+          58.9,
+          27.22,
+          91.15
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00052",
+      "name": "Brenda Morales",
+      "phone_number": "+61-253-280-4364",
+      "email": "brenda.morales.052@benchmark-lab.internal",
+      "address": {
+        "street": "1346 Research Boulevard Suite 860",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Optima Edge Systems",
+      "department": "High-Performance Computing",
+      "role": "Senior Research Scientist",
+      "salary_usd": 176521.03,
+      "is_active": true,
+      "created_at": "2025-05-02T05:50:50+00:00",
+      "tags": [
+        "compressed",
+        "latency-sensitive"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 7284.95,
+        "latency_p95_ms": 12.736,
+        "error_rate_pct": 0.0066,
+        "cpu_usage_pct": 79.6,
+        "sample_readings": [
+          66.56,
+          38.89,
+          68.61,
+          83.02,
+          62.17,
+          88.09
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00053",
+      "name": "Janet Jackson",
+      "phone_number": "+61-379-950-7583",
+      "email": "janet.jackson.053@mockdata.net",
+      "address": {
+        "street": "1080 Oakridge Lane",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Data Infrastructure",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 218448.12,
+      "is_active": true,
+      "created_at": "2025-03-11T05:00:59+00:00",
+      "tags": [
+        "production",
+        "cacheable",
+        "latency-sensitive",
+        "binary-wire",
+        "archival"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 6045.67,
+        "latency_p95_ms": 5.985,
+        "error_rate_pct": 0.0294,
+        "cpu_usage_pct": 77.2,
+        "sample_readings": [
+          57.69,
+          38.34,
+          32.56,
+          88.05,
+          94.52,
+          45.98,
+          38.72,
+          90.72,
+          72.14,
+          88.28,
+          80.44,
+          30.6
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00054",
+      "name": "Donna Gonzalez",
+      "phone_number": "+44-339-570-3436",
+      "email": "donna.gonzalez.054@benchmark-lab.internal",
+      "address": {
+        "street": "3759 Research Boulevard",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Zenith AI Research",
+      "department": "Research & Development",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 108909.1,
+      "is_active": true,
+      "created_at": "2024-07-10T05:25:07+00:00",
+      "tags": [
+        "json-payload",
+        "experimental",
+        "latency-sensitive"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 3455.82,
+        "latency_p95_ms": 7.032,
+        "error_rate_pct": 0.0258,
+        "cpu_usage_pct": 30.7,
+        "sample_readings": [
+          81.86,
+          50.86,
+          26.74,
+          51.06,
+          25.25,
+          56.5,
+          79.67,
+          18.19,
+          84.28,
+          16.38,
+          43.74,
+          37.02
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00055",
+      "name": "William Cooper",
+      "phone_number": "+1-264-679-6197",
+      "email": "william.cooper.055@synthetic-research.test",
+      "address": {
+        "street": "4518 Enterprise Circle Suite 914",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Helios Logistics",
+      "department": "Distributed Systems",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 222555.8,
+      "is_active": true,
+      "created_at": "2025-06-20T12:47:12+00:00",
+      "tags": [
+        "cacheable",
+        "experimental",
+        "binary-wire"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5736.62,
+        "latency_p95_ms": 3.679,
+        "error_rate_pct": 0.0086,
+        "cpu_usage_pct": 11.5,
+        "sample_readings": [
+          60.75,
+          50.68,
+          44.87,
+          74.43,
+          41.86,
+          18.65,
+          65.86,
+          75.31,
+          76.84,
+          11.11,
+          51.8
+        ]
+      }
+    }
+  ]
+}

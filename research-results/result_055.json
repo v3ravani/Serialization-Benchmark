@@ -1,0 +1,270 @@
+{
+  "result_id": "result_055",
+  "batch_id": "batch_055",
+  "dataset": "dataset-research/batches/batch_055.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.128587+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json",
+    "network_profile": "SLOW",
+    "bandwidth_mbps": 10.0,
+    "network_latency_ms": 50.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4591,
+    "output_wire_size_bytes": 4591,
+    "compression_ratio": 1.0,
+    "space_savings_pct": 0.0,
+    "t_serialization_ms": 0.0838,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.0571,
+    "t_simulated_network_ms": 53.6728,
+    "t_total_latency_ms": 53.8137,
+    "throughput_records_per_sec": 92.91,
+    "throughput_kb_per_sec": 83.31
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00271",
+      "MOCK-00272",
+      "MOCK-00273",
+      "MOCK-00274",
+      "MOCK-00275"
+    ],
+    "record_names": [
+      "Jonathan Miller",
+      "Kenneth Mitchell",
+      "Edward Stewart",
+      "Mary Mendoza",
+      "Carol Green"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00271",
+      "name": "Jonathan Miller",
+      "phone_number": "+44-843-303-3151",
+      "email": "jonathan.miller.271@datacenter-test.org",
+      "address": {
+        "street": "8216 Summit Ridge Road Suite 897",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Veritas BioTech",
+      "department": "Platform Engineering",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 137619.72,
+      "is_active": true,
+      "created_at": "2024-09-05T07:51:51+00:00",
+      "tags": [
+        "binary-wire",
+        "json-payload",
+        "cacheable",
+        "high-throughput",
+        "archival",
+        "latency-sensitive"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 4866.54,
+        "latency_p95_ms": 17.163,
+        "error_rate_pct": 0.0228,
+        "cpu_usage_pct": 37.6,
+        "sample_readings": [
+          63.73,
+          38.52,
+          49.4,
+          98.84,
+          57.41,
+          77.69,
+          38.79,
+          95.78,
+          69.9,
+          39.93,
+          44.71,
+          68.29,
+          86.66,
+          83.63
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00272",
+      "name": "Kenneth Mitchell",
+      "phone_number": "+1-710-653-7974",
+      "email": "kenneth.mitchell.272@synthetic-research.test",
+      "address": {
+        "street": "7534 Pine Crest Road Suite 990",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Veritas BioTech",
+      "department": "High-Performance Computing",
+      "role": "Senior Research Scientist",
+      "salary_usd": 160826.51,
+      "is_active": true,
+      "created_at": "2025-06-26T11:56:25+00:00",
+      "tags": [
+        "latency-sensitive",
+        "high-throughput",
+        "cacheable",
+        "compressed",
+        "binary-wire"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 1326.74,
+        "latency_p95_ms": 9.75,
+        "error_rate_pct": 0.0192,
+        "cpu_usage_pct": 10.1,
+        "sample_readings": [
+          84.2,
+          17.9,
+          39.52,
+          96.32,
+          43.88,
+          97.16,
+          20.12,
+          50.08,
+          18.19,
+          28.36,
+          82.33,
+          25.13,
+          86.12,
+          65.4
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00273",
+      "name": "Edward Stewart",
+      "phone_number": "+61-425-600-2914",
+      "email": "edward.stewart.273@mockenterprise.com",
+      "address": {
+        "street": "1197 Quantum Way",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Research & Development",
+      "role": "Senior Research Scientist",
+      "salary_usd": 100357.86,
+      "is_active": true,
+      "created_at": "2026-01-24T01:07:36+00:00",
+      "tags": [
+        "production",
+        "cacheable",
+        "binary-wire",
+        "compressed"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 2849.05,
+        "latency_p95_ms": 7.828,
+        "error_rate_pct": 0.01,
+        "cpu_usage_pct": 44.7,
+        "sample_readings": [
+          80.48,
+          41.05,
+          39.66,
+          37.03,
+          73.02,
+          46.27,
+          24.27,
+          41.97,
+          41.18,
+          89.78,
+          39.19,
+          42.68
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00274",
+      "name": "Mary Mendoza",
+      "phone_number": "+49-812-112-5678",
+      "email": "mary.mendoza.274@example.org",
+      "address": {
+        "street": "6765 Silicon Avenue Suite 507",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Cloud Systems Group",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 151932.95,
+      "is_active": true,
+      "created_at": "2024-09-12T14:56:59+00:00",
+      "tags": [
+        "json-payload",
+        "production"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 1432.32,
+        "latency_p95_ms": 11.364,
+        "error_rate_pct": 0.0098,
+        "cpu_usage_pct": 48.0,
+        "sample_readings": [
+          93.24,
+          65.44,
+          68.49,
+          69.43,
+          13.06
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00275",
+      "name": "Carol Green",
+      "phone_number": "+61-586-791-6962",
+      "email": "carol.green.275@benchmark-lab.internal",
+      "address": {
+        "street": "2838 Summit Ridge Road Suite 828",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Zenith AI Research",
+      "department": "High-Performance Computing",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 211552.97,
+      "is_active": false,
+      "created_at": "2025-11-27T03:03:48+00:00",
+      "tags": [
+        "json-payload",
+        "high-throughput",
+        "cacheable",
+        "binary-wire",
+        "compressed"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 720.77,
+        "latency_p95_ms": 6.806,
+        "error_rate_pct": 0.0462,
+        "cpu_usage_pct": 50.3,
+        "sample_readings": [
+          99.6,
+          40.7,
+          25.64,
+          23.46,
+          48.46,
+          95.94
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "batch_id": "batch_037",
+  "batch_index": 37,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00181",
+      "name": "Carol Gutierrez",
+      "phone_number": "+1-546-910-9483",
+      "email": "carol.gutierrez.181@datacenter-test.org",
+      "address": {
+        "street": "6160 Quantum Way",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Research & Development",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 125869.61,
+      "is_active": false,
+      "created_at": "2026-05-11T07:13:05+00:00",
+      "tags": [
+        "high-throughput",
+        "archival",
+        "production",
+        "binary-wire",
+        "validated"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 762.74,
+        "latency_p95_ms": 0.339,
+        "error_rate_pct": 0.0452,
+        "cpu_usage_pct": 48.8,
+        "sample_readings": [
+          54.67,
+          64.31,
+          24.33,
+          33.64,
+          79.05,
+          38.83,
+          94.71,
+          26.6,
+          31.19,
+          86.86,
+          70.67,
+          77.84,
+          56.51,
+          32.9
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00182",
+      "name": "Gary Adams",
+      "phone_number": "+1-868-646-9928",
+      "email": "gary.adams.182@datacenter-test.org",
+      "address": {
+        "street": "9326 Summit Ridge Road Suite 619",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Aether Computing",
+      "department": "Distributed Systems",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 97591.16,
+      "is_active": true,
+      "created_at": "2025-08-26T04:00:15+00:00",
+      "tags": [
+        "validated",
+        "compressed"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 7289.29,
+        "latency_p95_ms": 9.246,
+        "error_rate_pct": 0.0283,
+        "cpu_usage_pct": 26.8,
+        "sample_readings": [
+          45.32,
+          88.78,
+          96.06,
+          85.39,
+          78.83,
+          85.13
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00183",
+      "name": "Catherine Martin",
+      "phone_number": "+61-366-626-7570",
+      "email": "catherine.martin.183@benchmark-lab.internal",
+      "address": {
+        "street": "7098 Algorithm Way",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Data Infrastructure",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 221677.03,
+      "is_active": false,
+      "created_at": "2024-11-09T04:12:17+00:00",
+      "tags": [
+        "compressed",
+        "experimental"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 9245.71,
+        "latency_p95_ms": 0.289,
+        "error_rate_pct": 0.0285,
+        "cpu_usage_pct": 55.3,
+        "sample_readings": [
+          75.31,
+          63.12,
+          60.16,
+          35.25,
+          66.33,
+          78.59,
+          86.5,
+          97.44,
+          15.18,
+          75.62,
+          77.28,
+          68.99,
+          88.07,
+          94.58
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00184",
+      "name": "James Young",
+      "phone_number": "+1-872-570-1378",
+      "email": "james.young.184@benchmark-lab.internal",
+      "address": {
+        "street": "5329 Beacon Street",
+        "city": "Boston",
+        "state": "MA",
+        "postal_code": "02108",
+        "country": "United States"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Distributed Systems",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 186912.73,
+      "is_active": true,
+      "created_at": "2024-08-11T18:54:27+00:00",
+      "tags": [
+        "production",
+        "high-throughput",
+        "validated",
+        "experimental"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 3211.9,
+        "latency_p95_ms": 3.497,
+        "error_rate_pct": 0.0103,
+        "cpu_usage_pct": 71.4,
+        "sample_readings": [
+          89.62,
+          60.5,
+          36.19,
+          31.16,
+          74.95,
+          28.54,
+          55.53,
+          77.0,
+          52.28,
+          92.54,
+          64.37,
+          25.19,
+          31.53
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00185",
+      "name": "Emma Scott",
+      "phone_number": "+61-698-823-3269",
+      "email": "emma.scott.185@synthetic-research.test",
+      "address": {
+        "street": "4589 Tech Boulevard",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Helios Logistics",
+      "department": "Platform Engineering",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 75304.7,
+      "is_active": true,
+      "created_at": "2024-03-08T00:42:55+00:00",
+      "tags": [
+        "compressed",
+        "latency-sensitive",
+        "validated",
+        "archival",
+        "high-throughput",
+        "experimental"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 4829.21,
+        "latency_p95_ms": 0.793,
+        "error_rate_pct": 0.0476,
+        "cpu_usage_pct": 32.9,
+        "sample_readings": [
+          89.26,
+          56.75,
+          62.82,
+          69.99,
+          49.15,
+          11.62
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "result_id": "result_001",
+  "batch_id": "batch_001",
+  "dataset": "dataset-research/batches/batch_001.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.676004+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json",
+    "network_profile": "FAST",
+    "bandwidth_mbps": 1000.0,
+    "network_latency_ms": 1.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4366,
+    "output_wire_size_bytes": 4366,
+    "compression_ratio": 1.0,
+    "space_savings_pct": 0.0,
+    "t_serialization_ms": 0.0828,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.0735,
+    "t_simulated_network_ms": 1.03493,
+    "t_total_latency_ms": 1.1912,
+    "throughput_records_per_sec": 4197.45,
+    "throughput_kb_per_sec": 3579.31
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00001",
+      "MOCK-00002",
+      "MOCK-00003",
+      "MOCK-00004",
+      "MOCK-00005"
+    ],
+    "record_names": [
+      "Robert Ramos",
+      "Donald Torres",
+      "Daniel Diaz",
+      "Dennis Reyes",
+      "Samantha Adams"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00001",
+      "name": "Robert Ramos",
+      "phone_number": "+44-442-374-2417",
+      "email": "robert.ramos.001@benchmark-lab.internal",
+      "address": {
+        "street": "4963 Maple Avenue",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Platform Engineering",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 80121.5,
+      "is_active": true,
+      "created_at": "2026-02-02T07:25:40+00:00",
+      "tags": [
+        "high-throughput",
+        "validated"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 632.25,
+        "latency_p95_ms": 16.033,
+        "error_rate_pct": 0.0258,
+        "cpu_usage_pct": 53.3,
+        "sample_readings": [
+          97.89,
+          59.08,
+          34.68,
+          72.7,
+          57.35,
+          52.82,
+          31.71,
+          56.01,
+          44.63,
+          32.69,
+          92.07,
+          34.76,
+          46.81,
+          22.38,
+          66.4
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00002",
+      "name": "Donald Torres",
+      "phone_number": "+61-298-983-3259",
+      "email": "donald.torres.002@synthetic-research.test",
+      "address": {
+        "street": "8641 Oakridge Lane Suite 788",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "High-Performance Computing",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 100243.18,
+      "is_active": false,
+      "created_at": "2024-01-26T21:49:53+00:00",
+      "tags": [
+        "binary-wire",
+        "compressed"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 4283.23,
+        "latency_p95_ms": 4.778,
+        "error_rate_pct": 0.0006,
+        "cpu_usage_pct": 55.6,
+        "sample_readings": [
+          78.95,
+          53.87,
+          78.15,
+          57.85,
+          52.21,
+          72.65
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00003",
+      "name": "Daniel Diaz",
+      "phone_number": "+1-909-828-5694",
+      "email": "daniel.diaz.003@example.org",
+      "address": {
+        "street": "4218 Oakridge Lane",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Aether Computing",
+      "department": "High-Performance Computing",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 173442.26,
+      "is_active": true,
+      "created_at": "2026-09-22T08:06:01+00:00",
+      "tags": [
+        "experimental",
+        "binary-wire",
+        "cacheable",
+        "latency-sensitive",
+        "production",
+        "compressed"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 6624.26,
+        "latency_p95_ms": 17.815,
+        "error_rate_pct": 0.0435,
+        "cpu_usage_pct": 21.0,
+        "sample_readings": [
+          36.95,
+          58.51,
+          36.87,
+          61.64,
+          12.86,
+          18.95,
+          38.45,
+          95.43,
+          75.94,
+          80.35,
+          42.72
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00004",
+      "name": "Dennis Reyes",
+      "phone_number": "+61-649-413-7148",
+      "email": "dennis.reyes.004@datacenter-test.org",
+      "address": {
+        "street": "7889 Research Boulevard Suite 645",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Apex Dynamics",
+      "department": "Core Serialization Team",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 208023.17,
+      "is_active": true,
+      "created_at": "2026-07-08T10:24:32+00:00",
+      "tags": [
+        "compressed",
+        "archival",
+        "validated"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 1512.37,
+        "latency_p95_ms": 9.71,
+        "error_rate_pct": 0.0235,
+        "cpu_usage_pct": 20.8,
+        "sample_readings": [
+          81.42,
+          19.84,
+          96.96,
+          30.55,
+          62.3,
+          62.73,
+          42.51,
+          99.08,
+          60.25
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00005",
+      "name": "Samantha Adams",
+      "phone_number": "+61-737-201-4457",
+      "email": "samantha.adams.005@mockenterprise.com",
+      "address": {
+        "street": "8476 Riverside Terrace",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Zenith AI Research",
+      "department": "Data Infrastructure",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 81901.59,
+      "is_active": true,
+      "created_at": "2024-03-21T19:58:39+00:00",
+      "tags": [
+        "validated",
+        "high-throughput"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 6369.43,
+        "latency_p95_ms": 5.341,
+        "error_rate_pct": 0.0176,
+        "cpu_usage_pct": 22.0,
+        "sample_readings": [
+          73.8,
+          22.86,
+          13.26,
+          98.57,
+          47.97
+        ]
+      }
+    }
+  ]
+}

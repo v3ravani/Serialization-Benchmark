@@ -1,0 +1,263 @@
+{
+  "result_id": "result_029",
+  "batch_id": "batch_029",
+  "dataset": "dataset-research/batches/batch_029.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.915972+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json_gzip",
+    "network_profile": "FAST",
+    "bandwidth_mbps": 1000.0,
+    "network_latency_ms": 1.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4465,
+    "output_wire_size_bytes": 1584,
+    "compression_ratio": 2.8188,
+    "space_savings_pct": 64.52,
+    "t_serialization_ms": 0.3427,
+    "t_decompression_ms": 0.0607,
+    "t_deserialization_ms": 0.0961,
+    "t_simulated_network_ms": 1.01267,
+    "t_total_latency_ms": 1.5122,
+    "throughput_records_per_sec": 3306.44,
+    "throughput_kb_per_sec": 2883.45
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00141",
+      "MOCK-00142",
+      "MOCK-00143",
+      "MOCK-00144",
+      "MOCK-00145"
+    ],
+    "record_names": [
+      "Donald Nelson",
+      "Alexander Kim",
+      "Daniel Perez",
+      "Stephen Walker",
+      "Charles Gutierrez"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00141",
+      "name": "Donald Nelson",
+      "phone_number": "+1-394-354-9567",
+      "email": "donald.nelson.141@mockenterprise.com",
+      "address": {
+        "street": "3751 Riverside Terrace Suite 510",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Distributed Systems",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 215423.45,
+      "is_active": true,
+      "created_at": "2026-01-11T05:47:20+00:00",
+      "tags": [
+        "validated",
+        "cacheable",
+        "compressed",
+        "experimental",
+        "archival"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 3148.3,
+        "latency_p95_ms": 2.41,
+        "error_rate_pct": 0.0354,
+        "cpu_usage_pct": 24.8,
+        "sample_readings": [
+          59.55,
+          44.87,
+          86.42,
+          75.37,
+          13.28
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00142",
+      "name": "Alexander Kim",
+      "phone_number": "+1-673-142-4472",
+      "email": "alexander.kim.142@benchmark-lab.internal",
+      "address": {
+        "street": "2991 Cyber Plaza",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Research & Development",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 119682.97,
+      "is_active": true,
+      "created_at": "2024-10-24T16:03:11+00:00",
+      "tags": [
+        "cacheable",
+        "experimental",
+        "latency-sensitive"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 8919.92,
+        "latency_p95_ms": 13.481,
+        "error_rate_pct": 0.0066,
+        "cpu_usage_pct": 21.7,
+        "sample_readings": [
+          41.4,
+          27.9,
+          51.64,
+          38.57,
+          48.42,
+          42.86,
+          77.46,
+          46.64,
+          94.61,
+          68.47,
+          79.99,
+          94.79,
+          25.6,
+          47.47
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00143",
+      "name": "Daniel Perez",
+      "phone_number": "+1-729-748-2766",
+      "email": "daniel.perez.143@mockdata.net",
+      "address": {
+        "street": "2108 Cyber Plaza Suite 865",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Core Serialization Team",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 150439.66,
+      "is_active": true,
+      "created_at": "2025-02-20T23:16:29+00:00",
+      "tags": [
+        "json-payload",
+        "cacheable",
+        "production",
+        "latency-sensitive"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 5069.29,
+        "latency_p95_ms": 10.172,
+        "error_rate_pct": 0.0072,
+        "cpu_usage_pct": 65.6,
+        "sample_readings": [
+          52.19,
+          59.52,
+          45.11,
+          89.53,
+          57.03,
+          32.7
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00144",
+      "name": "Stephen Walker",
+      "phone_number": "+61-476-249-7022",
+      "email": "stephen.walker.144@mockdata.net",
+      "address": {
+        "street": "8913 Algorithm Way Suite 275",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Aegis Software Systems",
+      "department": "High-Performance Computing",
+      "role": "Senior Research Scientist",
+      "salary_usd": 182466.71,
+      "is_active": false,
+      "created_at": "2024-12-08T19:56:23+00:00",
+      "tags": [
+        "production",
+        "archival"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 9369.29,
+        "latency_p95_ms": 5.344,
+        "error_rate_pct": 0.0036,
+        "cpu_usage_pct": 42.5,
+        "sample_readings": [
+          55.1,
+          74.41,
+          87.99,
+          93.27,
+          14.78,
+          22.68,
+          97.72,
+          15.76,
+          86.69,
+          28.72,
+          28.18
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00145",
+      "name": "Charles Gutierrez",
+      "phone_number": "+1-310-318-5294",
+      "email": "charles.gutierrez.145@datacenter-test.org",
+      "address": {
+        "street": "6851 Maple Avenue",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Apex Dynamics",
+      "department": "Research & Development",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 96659.39,
+      "is_active": false,
+      "created_at": "2026-02-23T12:01:06+00:00",
+      "tags": [
+        "validated",
+        "json-payload"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 3107.61,
+        "latency_p95_ms": 12.186,
+        "error_rate_pct": 0.036,
+        "cpu_usage_pct": 80.2,
+        "sample_readings": [
+          57.9,
+          97.86,
+          74.24,
+          53.51,
+          74.28,
+          80.4,
+          25.0,
+          73.71,
+          65.79,
+          22.84,
+          85.26,
+          26.78,
+          83.74,
+          80.52
+        ]
+      }
+    }
+  ]
+}

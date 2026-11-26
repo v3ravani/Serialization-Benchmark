@@ -1,0 +1,217 @@
+{
+  "batch_id": "batch_041",
+  "batch_index": 41,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00201",
+      "name": "Elizabeth Diaz",
+      "phone_number": "+61-258-558-1208",
+      "email": "elizabeth.diaz.201@mockenterprise.com",
+      "address": {
+        "street": "1690 Beacon Street Suite 396",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Symphony Analytics",
+      "department": "Research & Development",
+      "role": "Senior Research Scientist",
+      "salary_usd": 218694.14,
+      "is_active": false,
+      "created_at": "2025-06-03T21:41:08+00:00",
+      "tags": [
+        "cacheable",
+        "experimental"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 8547.63,
+        "latency_p95_ms": 2.306,
+        "error_rate_pct": 0.0141,
+        "cpu_usage_pct": 31.4,
+        "sample_readings": [
+          49.98,
+          91.97,
+          58.0,
+          99.04,
+          49.91,
+          57.51
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00202",
+      "name": "Jeffrey Campbell",
+      "phone_number": "+49-783-533-9781",
+      "email": "jeffrey.campbell.202@mockdata.net",
+      "address": {
+        "street": "141 Innovation Parkway",
+        "city": "Munich",
+        "state": "Bavaria",
+        "postal_code": "80331",
+        "country": "Germany"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Platform Engineering",
+      "role": "Senior Research Scientist",
+      "salary_usd": 110828.86,
+      "is_active": true,
+      "created_at": "2024-04-23T03:02:35+00:00",
+      "tags": [
+        "validated",
+        "experimental",
+        "high-throughput"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 8443.32,
+        "latency_p95_ms": 0.151,
+        "error_rate_pct": 0.0096,
+        "cpu_usage_pct": 82.3,
+        "sample_readings": [
+          28.21,
+          99.44,
+          64.82,
+          24.97,
+          70.8,
+          47.54
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00203",
+      "name": "Anthony Gutierrez",
+      "phone_number": "+61-321-835-9849",
+      "email": "anthony.gutierrez.203@mockenterprise.com",
+      "address": {
+        "street": "5434 Riverside Terrace",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Cloud Systems Group",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 90346.67,
+      "is_active": true,
+      "created_at": "2026-03-14T16:23:37+00:00",
+      "tags": [
+        "archival",
+        "validated",
+        "production",
+        "json-payload",
+        "high-throughput",
+        "compressed"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 2952.71,
+        "latency_p95_ms": 17.895,
+        "error_rate_pct": 0.0353,
+        "cpu_usage_pct": 30.6,
+        "sample_readings": [
+          66.25,
+          15.4,
+          89.83,
+          81.0,
+          48.44,
+          75.77,
+          64.54,
+          24.64,
+          95.02,
+          30.39
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00204",
+      "name": "Shirley James",
+      "phone_number": "+44-467-979-6809",
+      "email": "shirley.james.204@datacenter-test.org",
+      "address": {
+        "street": "3305 Beacon Street Suite 644",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Apex Dynamics",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 126470.15,
+      "is_active": true,
+      "created_at": "2025-08-25T11:49:09+00:00",
+      "tags": [
+        "archival",
+        "json-payload",
+        "validated"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 6390.19,
+        "latency_p95_ms": 0.801,
+        "error_rate_pct": 0.029,
+        "cpu_usage_pct": 34.7,
+        "sample_readings": [
+          61.24,
+          27.22,
+          98.88,
+          54.8,
+          53.64,
+          94.67
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00205",
+      "name": "Richard Rogers",
+      "phone_number": "+1-581-778-5328",
+      "email": "richard.rogers.205@benchmark-lab.internal",
+      "address": {
+        "street": "5790 Tech Boulevard Suite 668",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Helios Logistics",
+      "department": "High-Performance Computing",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 114987.02,
+      "is_active": true,
+      "created_at": "2026-02-23T19:36:52+00:00",
+      "tags": [
+        "validated",
+        "compressed",
+        "latency-sensitive",
+        "experimental",
+        "json-payload",
+        "high-throughput"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 4135.31,
+        "latency_p95_ms": 0.221,
+        "error_rate_pct": 0.0413,
+        "cpu_usage_pct": 65.9,
+        "sample_readings": [
+          21.66,
+          96.47,
+          41.0,
+          21.06,
+          14.52,
+          46.53,
+          27.77,
+          86.92,
+          43.93,
+          70.02,
+          40.81,
+          38.87
+        ]
+      }
+    }
+  ]
+}

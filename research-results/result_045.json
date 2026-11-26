@@ -1,0 +1,261 @@
+{
+  "result_id": "result_045",
+  "batch_id": "batch_045",
+  "dataset": "dataset-research/batches/batch_045.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.046623+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "messagepack",
+    "network_profile": "FAST",
+    "bandwidth_mbps": 1000.0,
+    "network_latency_ms": 1.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4457,
+    "output_wire_size_bytes": 4203,
+    "compression_ratio": 1.0604,
+    "space_savings_pct": 5.7,
+    "t_serialization_ms": 0.0266,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.0806,
+    "t_simulated_network_ms": 1.03362,
+    "t_total_latency_ms": 1.1408,
+    "throughput_records_per_sec": 4382.89,
+    "throughput_kb_per_sec": 3815.34
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00221",
+      "MOCK-00222",
+      "MOCK-00223",
+      "MOCK-00224",
+      "MOCK-00225"
+    ],
+    "record_names": [
+      "Elizabeth Torres",
+      "Andrew Clark",
+      "Andrew Campbell",
+      "Kathleen Peterson",
+      "Eric Mitchell"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00221",
+      "name": "Elizabeth Torres",
+      "phone_number": "+1-927-760-4544",
+      "email": "elizabeth.torres.221@synthetic-research.test",
+      "address": {
+        "street": "9306 Maple Avenue",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Helios Logistics",
+      "department": "Research & Development",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 197907.57,
+      "is_active": true,
+      "created_at": "2025-07-22T00:15:56+00:00",
+      "tags": [
+        "experimental",
+        "compressed",
+        "archival",
+        "json-payload",
+        "high-throughput",
+        "cacheable"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 8001.99,
+        "latency_p95_ms": 6.377,
+        "error_rate_pct": 0.0382,
+        "cpu_usage_pct": 23.0,
+        "sample_readings": [
+          35.58,
+          69.7,
+          60.03,
+          55.35,
+          45.11,
+          91.37,
+          86.26
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00222",
+      "name": "Andrew Clark",
+      "phone_number": "+61-567-447-8864",
+      "email": "andrew.clark.222@synthetic-research.test",
+      "address": {
+        "street": "1371 Oakridge Lane Suite 971",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Symphony Analytics",
+      "department": "Platform Engineering",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 195038.79,
+      "is_active": true,
+      "created_at": "2026-01-14T02:47:50+00:00",
+      "tags": [
+        "experimental",
+        "archival"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 8819.67,
+        "latency_p95_ms": 9.313,
+        "error_rate_pct": 0.029,
+        "cpu_usage_pct": 16.0,
+        "sample_readings": [
+          85.05,
+          48.63,
+          19.38,
+          65.49,
+          87.41,
+          65.69,
+          74.12,
+          47.22,
+          86.5,
+          76.98,
+          47.82,
+          96.57
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00223",
+      "name": "Andrew Campbell",
+      "phone_number": "+49-965-487-3031",
+      "email": "andrew.campbell.223@synthetic-research.test",
+      "address": {
+        "street": "3684 Oakridge Lane Suite 212",
+        "city": "Munich",
+        "state": "Bavaria",
+        "postal_code": "80331",
+        "country": "Germany"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Cloud Systems Group",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 145508.89,
+      "is_active": true,
+      "created_at": "2024-01-16T08:52:18+00:00",
+      "tags": [
+        "cacheable",
+        "compressed"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 6861.77,
+        "latency_p95_ms": 0.548,
+        "error_rate_pct": 0.045,
+        "cpu_usage_pct": 17.8,
+        "sample_readings": [
+          24.51,
+          62.15,
+          36.44,
+          87.64,
+          65.29,
+          79.11
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00224",
+      "name": "Kathleen Peterson",
+      "phone_number": "+1-653-723-4562",
+      "email": "kathleen.peterson.224@synthetic-research.test",
+      "address": {
+        "street": "2819 Innovation Parkway Suite 425",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Cloud Systems Group",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 85647.97,
+      "is_active": true,
+      "created_at": "2026-09-23T11:42:20+00:00",
+      "tags": [
+        "cacheable",
+        "binary-wire",
+        "production",
+        "experimental"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 7227.51,
+        "latency_p95_ms": 3.748,
+        "error_rate_pct": 0.0469,
+        "cpu_usage_pct": 54.9,
+        "sample_readings": [
+          14.44,
+          72.34,
+          46.28,
+          69.73,
+          65.17,
+          98.89,
+          74.09,
+          67.29,
+          56.49,
+          10.91,
+          29.4,
+          69.68,
+          60.56
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00225",
+      "name": "Eric Mitchell",
+      "phone_number": "+61-864-861-6210",
+      "email": "eric.mitchell.225@example.org",
+      "address": {
+        "street": "8676 Riverside Terrace Suite 287",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Veritas BioTech",
+      "department": "Core Serialization Team",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 142231.67,
+      "is_active": false,
+      "created_at": "2024-01-27T19:00:08+00:00",
+      "tags": [
+        "experimental",
+        "binary-wire",
+        "production"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5847.93,
+        "latency_p95_ms": 3.017,
+        "error_rate_pct": 0.0234,
+        "cpu_usage_pct": 28.0,
+        "sample_readings": [
+          31.24,
+          46.37,
+          33.42,
+          72.34,
+          56.54,
+          21.01,
+          66.5,
+          78.47,
+          95.97
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "result_id": "result_075",
+  "batch_id": "batch_075",
+  "dataset": "dataset-research/batches/batch_075.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.384481+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "messagepack",
+    "network_profile": "SLOW",
+    "bandwidth_mbps": 10.0,
+    "network_latency_ms": 50.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4553,
+    "output_wire_size_bytes": 4312,
+    "compression_ratio": 1.0559,
+    "space_savings_pct": 5.29,
+    "t_serialization_ms": 0.0457,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.116,
+    "t_simulated_network_ms": 53.4496,
+    "t_total_latency_ms": 53.6113,
+    "throughput_records_per_sec": 93.26,
+    "throughput_kb_per_sec": 82.94
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00371",
+      "MOCK-00372",
+      "MOCK-00373",
+      "MOCK-00374",
+      "MOCK-00375"
+    ],
+    "record_names": [
+      "Nicholas Peterson",
+      "Maria Gonzalez",
+      "Nicole Ruiz",
+      "Shirley Edwards",
+      "Cynthia Green"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00371",
+      "name": "Nicholas Peterson",
+      "phone_number": "+1-261-585-6743",
+      "email": "nicholas.peterson.371@synthetic-research.test",
+      "address": {
+        "street": "8118 Research Boulevard Suite 332",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Core Serialization Team",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 212286.24,
+      "is_active": true,
+      "created_at": "2026-06-03T13:49:03+00:00",
+      "tags": [
+        "binary-wire",
+        "experimental",
+        "production",
+        "latency-sensitive"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 849.55,
+        "latency_p95_ms": 9.215,
+        "error_rate_pct": 0.0037,
+        "cpu_usage_pct": 56.0,
+        "sample_readings": [
+          38.37,
+          87.73,
+          96.96,
+          34.56,
+          58.52,
+          67.42,
+          44.72,
+          98.87,
+          83.55,
+          14.17,
+          69.02,
+          52.56,
+          32.82,
+          99.66
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00372",
+      "name": "Maria Gonzalez",
+      "phone_number": "+61-688-966-2744",
+      "email": "maria.gonzalez.372@benchmark-lab.internal",
+      "address": {
+        "street": "1653 Market Street Suite 385",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Aether Computing",
+      "department": "Cloud Systems Group",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 214869.91,
+      "is_active": true,
+      "created_at": "2024-06-12T22:09:22+00:00",
+      "tags": [
+        "high-throughput",
+        "archival",
+        "experimental",
+        "production",
+        "json-payload",
+        "latency-sensitive"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 557.09,
+        "latency_p95_ms": 5.209,
+        "error_rate_pct": 0.0072,
+        "cpu_usage_pct": 59.1,
+        "sample_readings": [
+          90.44,
+          96.91,
+          50.0,
+          99.87,
+          79.55,
+          45.68,
+          79.2,
+          60.62,
+          42.33,
+          43.0,
+          44.04,
+          73.9
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00373",
+      "name": "Nicole Ruiz",
+      "phone_number": "+1-554-999-2577",
+      "email": "nicole.ruiz.373@benchmark-lab.internal",
+      "address": {
+        "street": "3554 Research Boulevard Suite 855",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 85124.2,
+      "is_active": true,
+      "created_at": "2024-06-24T01:14:46+00:00",
+      "tags": [
+        "json-payload",
+        "latency-sensitive",
+        "compressed",
+        "binary-wire"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 1493.86,
+        "latency_p95_ms": 9.185,
+        "error_rate_pct": 0.0296,
+        "cpu_usage_pct": 70.2,
+        "sample_readings": [
+          44.77,
+          16.01,
+          17.48,
+          28.19,
+          18.19,
+          73.09
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00374",
+      "name": "Shirley Edwards",
+      "phone_number": "+61-432-968-2526",
+      "email": "shirley.edwards.374@benchmark-lab.internal",
+      "address": {
+        "street": "8047 Riverside Terrace Suite 402",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Zenith AI Research",
+      "department": "Data Infrastructure",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 222354.84,
+      "is_active": true,
+      "created_at": "2025-09-18T06:19:23+00:00",
+      "tags": [
+        "compressed",
+        "latency-sensitive",
+        "high-throughput"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 2953.5,
+        "latency_p95_ms": 10.326,
+        "error_rate_pct": 0.0231,
+        "cpu_usage_pct": 58.0,
+        "sample_readings": [
+          80.63,
+          29.18,
+          87.93,
+          49.64,
+          17.43,
+          12.44,
+          44.18,
+          67.86,
+          99.36
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00375",
+      "name": "Cynthia Green",
+      "phone_number": "+1-711-883-6122",
+      "email": "cynthia.green.375@benchmark-lab.internal",
+      "address": {
+        "street": "4746 Quantum Way",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Aether Computing",
+      "department": "Cloud Systems Group",
+      "role": "Senior Research Scientist",
+      "salary_usd": 92449.46,
+      "is_active": true,
+      "created_at": "2026-05-24T01:01:39+00:00",
+      "tags": [
+        "binary-wire",
+        "validated",
+        "high-throughput",
+        "latency-sensitive"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 7077.61,
+        "latency_p95_ms": 1.39,
+        "error_rate_pct": 0.0215,
+        "cpu_usage_pct": 69.3,
+        "sample_readings": [
+          55.81,
+          81.3,
+          86.86,
+          72.18,
+          88.4,
+          17.15,
+          38.83,
+          89.96,
+          56.36,
+          66.17
+        ]
+      }
+    }
+  ]
+}

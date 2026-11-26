@@ -1,0 +1,260 @@
+{
+  "result_id": "result_057",
+  "batch_id": "batch_057",
+  "dataset": "dataset-research/batches/batch_057.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.144400+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "messagepack",
+    "network_profile": "FAST",
+    "bandwidth_mbps": 1000.0,
+    "network_latency_ms": 1.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4490,
+    "output_wire_size_bytes": 4216,
+    "compression_ratio": 1.065,
+    "space_savings_pct": 6.1,
+    "t_serialization_ms": 0.041,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.1128,
+    "t_simulated_network_ms": 1.03373,
+    "t_total_latency_ms": 1.1875,
+    "throughput_records_per_sec": 4210.53,
+    "throughput_kb_per_sec": 3692.43
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00281",
+      "MOCK-00282",
+      "MOCK-00283",
+      "MOCK-00284",
+      "MOCK-00285"
+    ],
+    "record_names": [
+      "James Kim",
+      "Lisa Williams",
+      "Jeffrey Lewis",
+      "Rebecca Clark",
+      "Kathleen Torres"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00281",
+      "name": "James Kim",
+      "phone_number": "+49-722-231-3285",
+      "email": "james.kim.281@mockenterprise.com",
+      "address": {
+        "street": "7882 Cyber Plaza Suite 210",
+        "city": "Munich",
+        "state": "Bavaria",
+        "postal_code": "80331",
+        "country": "Germany"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 147001.87,
+      "is_active": true,
+      "created_at": "2026-06-27T15:32:27+00:00",
+      "tags": [
+        "cacheable",
+        "compressed",
+        "latency-sensitive",
+        "validated"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 6048.87,
+        "latency_p95_ms": 1.669,
+        "error_rate_pct": 0.0316,
+        "cpu_usage_pct": 46.6,
+        "sample_readings": [
+          93.67,
+          23.23,
+          45.15,
+          61.57,
+          41.65,
+          60.97,
+          11.26,
+          27.45,
+          24.77,
+          66.92
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00282",
+      "name": "Lisa Williams",
+      "phone_number": "+1-471-137-7741",
+      "email": "lisa.williams.282@mockdata.net",
+      "address": {
+        "street": "5695 Summit Ridge Road Suite 204",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Aether Computing",
+      "department": "Network Architecture",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 94131.98,
+      "is_active": true,
+      "created_at": "2025-05-08T00:07:13+00:00",
+      "tags": [
+        "high-throughput",
+        "production"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 5366.14,
+        "latency_p95_ms": 12.582,
+        "error_rate_pct": 0.0484,
+        "cpu_usage_pct": 75.1,
+        "sample_readings": [
+          65.55,
+          71.1,
+          72.37,
+          33.52,
+          46.76,
+          29.3,
+          90.74,
+          62.81
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00283",
+      "name": "Jeffrey Lewis",
+      "phone_number": "+61-336-985-8250",
+      "email": "jeffrey.lewis.283@example.org",
+      "address": {
+        "street": "9285 Research Boulevard",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Aether Computing",
+      "department": "High-Performance Computing",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 223286.12,
+      "is_active": true,
+      "created_at": "2026-02-26T09:37:15+00:00",
+      "tags": [
+        "json-payload",
+        "archival",
+        "high-throughput",
+        "binary-wire"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 6151.08,
+        "latency_p95_ms": 7.506,
+        "error_rate_pct": 0.0317,
+        "cpu_usage_pct": 73.9,
+        "sample_readings": [
+          19.61,
+          37.01,
+          84.53,
+          12.03,
+          97.73,
+          92.96,
+          43.64,
+          81.99
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00284",
+      "name": "Rebecca Clark",
+      "phone_number": "+61-676-137-9330",
+      "email": "rebecca.clark.284@datacenter-test.org",
+      "address": {
+        "street": "211 Innovation Parkway Suite 981",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Aether Computing",
+      "department": "Network Architecture",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 188097.77,
+      "is_active": true,
+      "created_at": "2024-01-09T15:46:19+00:00",
+      "tags": [
+        "latency-sensitive",
+        "cacheable",
+        "production",
+        "compressed",
+        "experimental"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 3897.25,
+        "latency_p95_ms": 1.024,
+        "error_rate_pct": 0.0145,
+        "cpu_usage_pct": 37.0,
+        "sample_readings": [
+          49.56,
+          31.09,
+          42.07,
+          37.31,
+          95.74,
+          92.59
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00285",
+      "name": "Kathleen Torres",
+      "phone_number": "+1-872-879-2760",
+      "email": "kathleen.torres.285@mockenterprise.com",
+      "address": {
+        "street": "5620 Pine Crest Road Suite 149",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Symphony Analytics",
+      "department": "Distributed Systems",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 103365.09,
+      "is_active": true,
+      "created_at": "2025-12-30T19:09:19+00:00",
+      "tags": [
+        "validated",
+        "compressed",
+        "experimental",
+        "archival",
+        "high-throughput"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 8147.78,
+        "latency_p95_ms": 5.596,
+        "error_rate_pct": 0.0375,
+        "cpu_usage_pct": 13.3,
+        "sample_readings": [
+          75.8,
+          76.67,
+          44.39,
+          80.79,
+          18.41,
+          19.44,
+          74.74,
+          37.08,
+          30.53,
+          48.66,
+          67.68
+        ]
+      }
+    }
+  ]
+}

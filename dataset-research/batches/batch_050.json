@@ -1,0 +1,225 @@
+{
+  "batch_id": "batch_050",
+  "batch_index": 50,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00246",
+      "name": "Sandra Smith",
+      "phone_number": "+1-706-663-2309",
+      "email": "sandra.smith.246@benchmark-lab.internal",
+      "address": {
+        "street": "9813 Beacon Street Suite 216",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Zenith AI Research",
+      "department": "Data Infrastructure",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 126855.5,
+      "is_active": true,
+      "created_at": "2026-07-24T12:17:06+00:00",
+      "tags": [
+        "archival",
+        "production",
+        "binary-wire"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 6533.76,
+        "latency_p95_ms": 10.711,
+        "error_rate_pct": 0.036,
+        "cpu_usage_pct": 44.3,
+        "sample_readings": [
+          79.05,
+          56.31,
+          39.2,
+          56.4,
+          32.93,
+          84.84,
+          78.42,
+          93.99,
+          24.96,
+          29.78,
+          91.51
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00247",
+      "name": "Ronald Brown",
+      "phone_number": "+44-590-307-7096",
+      "email": "ronald.brown.247@datacenter-test.org",
+      "address": {
+        "street": "8647 Maple Avenue Suite 862",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Data Infrastructure",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 203462.29,
+      "is_active": true,
+      "created_at": "2026-09-27T17:11:23+00:00",
+      "tags": [
+        "latency-sensitive",
+        "compressed",
+        "cacheable",
+        "production",
+        "experimental"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 9399.04,
+        "latency_p95_ms": 4.672,
+        "error_rate_pct": 0.0219,
+        "cpu_usage_pct": 12.2,
+        "sample_readings": [
+          23.39,
+          38.12,
+          86.39,
+          31.28,
+          18.57,
+          96.18,
+          97.16,
+          95.37
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00248",
+      "name": "Jonathan Bennett",
+      "phone_number": "+1-347-432-8056",
+      "email": "jonathan.bennett.248@benchmark-lab.internal",
+      "address": {
+        "street": "6219 Pine Crest Road",
+        "city": "Boston",
+        "state": "MA",
+        "postal_code": "02108",
+        "country": "United States"
+      },
+      "company": "Zenith AI Research",
+      "department": "High-Performance Computing",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 120314.24,
+      "is_active": true,
+      "created_at": "2026-04-04T19:50:25+00:00",
+      "tags": [
+        "json-payload",
+        "binary-wire",
+        "high-throughput",
+        "compressed",
+        "latency-sensitive"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 3739.77,
+        "latency_p95_ms": 3.64,
+        "error_rate_pct": 0.0341,
+        "cpu_usage_pct": 68.5,
+        "sample_readings": [
+          18.35,
+          96.62,
+          75.06,
+          63.44,
+          45.07,
+          91.2
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00249",
+      "name": "Lisa Brown",
+      "phone_number": "+49-704-228-7164",
+      "email": "lisa.brown.249@datacenter-test.org",
+      "address": {
+        "street": "6130 Innovation Parkway Suite 310",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Symphony Analytics",
+      "department": "Data Infrastructure",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 112265.18,
+      "is_active": true,
+      "created_at": "2025-02-28T11:10:29+00:00",
+      "tags": [
+        "compressed",
+        "binary-wire",
+        "production",
+        "json-payload",
+        "cacheable",
+        "experimental"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 2591.58,
+        "latency_p95_ms": 17.497,
+        "error_rate_pct": 0.037,
+        "cpu_usage_pct": 70.2,
+        "sample_readings": [
+          92.59,
+          22.08,
+          73.51,
+          34.04,
+          58.81,
+          37.84,
+          61.13
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00250",
+      "name": "Jerry Martinez",
+      "phone_number": "+1-540-460-3066",
+      "email": "jerry.martinez.250@benchmark-lab.internal",
+      "address": {
+        "street": "2767 Silicon Avenue",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Apex Dynamics",
+      "department": "Cloud Systems Group",
+      "role": "Senior Research Scientist",
+      "salary_usd": 89822.41,
+      "is_active": true,
+      "created_at": "2024-04-15T02:12:43+00:00",
+      "tags": [
+        "production",
+        "validated",
+        "archival",
+        "compressed"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 4912.32,
+        "latency_p95_ms": 0.431,
+        "error_rate_pct": 0.0234,
+        "cpu_usage_pct": 80.1,
+        "sample_readings": [
+          30.11,
+          66.63,
+          17.4,
+          81.45,
+          87.51,
+          61.0,
+          44.13,
+          56.46,
+          60.54,
+          20.82,
+          86.22,
+          23.97,
+          96.41
+        ]
+      }
+    }
+  ]
+}

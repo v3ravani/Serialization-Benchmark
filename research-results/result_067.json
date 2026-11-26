@@ -1,0 +1,271 @@
+{
+  "result_id": "result_067",
+  "batch_id": "batch_067",
+  "dataset": "dataset-research/batches/batch_067.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.240914+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json",
+    "network_profile": "SLOW",
+    "bandwidth_mbps": 10.0,
+    "network_latency_ms": 50.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 5072,
+    "output_wire_size_bytes": 5072,
+    "compression_ratio": 1.0,
+    "space_savings_pct": 0.0,
+    "t_serialization_ms": 0.135,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.1024,
+    "t_simulated_network_ms": 54.0576,
+    "t_total_latency_ms": 54.295,
+    "throughput_records_per_sec": 92.09,
+    "throughput_kb_per_sec": 91.23
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00331",
+      "MOCK-00332",
+      "MOCK-00333",
+      "MOCK-00334",
+      "MOCK-00335"
+    ],
+    "record_names": [
+      "Jessica Hernandez",
+      "Ryan Martin",
+      "Jonathan Smith",
+      "Christine Kim",
+      "Michelle Moore"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00331",
+      "name": "Jessica Hernandez",
+      "phone_number": "+61-973-743-3179",
+      "email": "jessica.hernandez.331@mockenterprise.com",
+      "address": {
+        "street": "3548 Riverside Terrace",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Aether Computing",
+      "department": "Network Architecture",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 174681.64,
+      "is_active": true,
+      "created_at": "2025-05-18T15:14:59+00:00",
+      "tags": [
+        "production",
+        "latency-sensitive",
+        "archival",
+        "binary-wire",
+        "experimental"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 1995.67,
+        "latency_p95_ms": 13.505,
+        "error_rate_pct": 0.0309,
+        "cpu_usage_pct": 38.8,
+        "sample_readings": [
+          97.29,
+          89.06,
+          84.95,
+          83.88,
+          34.36,
+          47.64,
+          23.28,
+          10.88,
+          46.01,
+          14.25,
+          74.04,
+          34.53,
+          25.83,
+          58.4,
+          55.13
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00332",
+      "name": "Ryan Martin",
+      "phone_number": "+1-823-884-8429",
+      "email": "ryan.martin.332@mockdata.net",
+      "address": {
+        "street": "7396 Maple Avenue Suite 747",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Data Infrastructure",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 88553.22,
+      "is_active": true,
+      "created_at": "2026-05-11T12:25:13+00:00",
+      "tags": [
+        "experimental",
+        "cacheable"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 242.31,
+        "latency_p95_ms": 10.485,
+        "error_rate_pct": 0.0459,
+        "cpu_usage_pct": 78.6,
+        "sample_readings": [
+          36.47,
+          32.02,
+          44.05,
+          16.06,
+          66.38
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00333",
+      "name": "Jonathan Smith",
+      "phone_number": "+61-726-774-7021",
+      "email": "jonathan.smith.333@example.org",
+      "address": {
+        "street": "3449 Maple Avenue Suite 588",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "High-Performance Computing",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 163978.55,
+      "is_active": true,
+      "created_at": "2024-07-27T06:23:05+00:00",
+      "tags": [
+        "compressed",
+        "experimental",
+        "production",
+        "archival",
+        "binary-wire",
+        "latency-sensitive"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 5883.58,
+        "latency_p95_ms": 8.2,
+        "error_rate_pct": 0.0221,
+        "cpu_usage_pct": 49.1,
+        "sample_readings": [
+          75.39,
+          91.26,
+          61.11,
+          18.11,
+          84.49,
+          58.16,
+          71.59,
+          90.99,
+          40.97,
+          60.38
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00334",
+      "name": "Christine Kim",
+      "phone_number": "+61-605-446-5241",
+      "email": "christine.kim.334@mockenterprise.com",
+      "address": {
+        "street": "4363 Maple Avenue",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Symphony Analytics",
+      "department": "Data Infrastructure",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 93350.93,
+      "is_active": true,
+      "created_at": "2025-01-22T05:26:55+00:00",
+      "tags": [
+        "cacheable",
+        "validated"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5851.82,
+        "latency_p95_ms": 7.14,
+        "error_rate_pct": 0.0261,
+        "cpu_usage_pct": 43.3,
+        "sample_readings": [
+          94.93,
+          71.27,
+          90.05,
+          29.4,
+          30.03,
+          24.17,
+          27.64,
+          83.63,
+          59.11,
+          41.3,
+          85.41,
+          58.8
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00335",
+      "name": "Michelle Moore",
+      "phone_number": "+61-425-804-4488",
+      "email": "michelle.moore.335@benchmark-lab.internal",
+      "address": {
+        "street": "949 Enterprise Circle Suite 977",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Platform Engineering",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 146719.98,
+      "is_active": true,
+      "created_at": "2025-11-06T11:20:58+00:00",
+      "tags": [
+        "high-throughput",
+        "latency-sensitive",
+        "validated",
+        "json-payload",
+        "binary-wire",
+        "production"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 4440.91,
+        "latency_p95_ms": 7.322,
+        "error_rate_pct": 0.0499,
+        "cpu_usage_pct": 16.6,
+        "sample_readings": [
+          92.03,
+          76.53,
+          84.28,
+          74.52,
+          44.12,
+          49.98,
+          55.71,
+          18.01,
+          56.62,
+          69.56,
+          63.81
+        ]
+      }
+    }
+  ]
+}

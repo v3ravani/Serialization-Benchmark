@@ -1,0 +1,273 @@
+{
+  "result_id": "result_007",
+  "batch_id": "batch_007",
+  "dataset": "dataset-research/batches/batch_007.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.729551+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json",
+    "network_profile": "SLOW",
+    "bandwidth_mbps": 10.0,
+    "network_latency_ms": 50.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4368,
+    "output_wire_size_bytes": 4368,
+    "compression_ratio": 1.0,
+    "space_savings_pct": 0.0,
+    "t_serialization_ms": 0.1356,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.0983,
+    "t_simulated_network_ms": 53.4944,
+    "t_total_latency_ms": 53.7283,
+    "throughput_records_per_sec": 93.06,
+    "throughput_kb_per_sec": 79.39
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00031",
+      "MOCK-00032",
+      "MOCK-00033",
+      "MOCK-00034",
+      "MOCK-00035"
+    ],
+    "record_names": [
+      "Jennifer Stewart",
+      "Samantha James",
+      "Diane King",
+      "Justin Hall",
+      "Christopher Lee"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00031",
+      "name": "Jennifer Stewart",
+      "phone_number": "+61-830-953-8823",
+      "email": "jennifer.stewart.031@synthetic-research.test",
+      "address": {
+        "street": "3099 Oakridge Lane",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Data Infrastructure",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 205514.92,
+      "is_active": false,
+      "created_at": "2025-07-07T10:18:15+00:00",
+      "tags": [
+        "latency-sensitive",
+        "production"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 4408.18,
+        "latency_p95_ms": 0.334,
+        "error_rate_pct": 0.0103,
+        "cpu_usage_pct": 30.9,
+        "sample_readings": [
+          69.15,
+          18.31,
+          31.72,
+          84.41,
+          10.61,
+          32.71,
+          44.66,
+          50.02,
+          14.58,
+          17.57,
+          50.3,
+          76.24
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00032",
+      "name": "Samantha James",
+      "phone_number": "+1-681-287-3306",
+      "email": "samantha.james.032@synthetic-research.test",
+      "address": {
+        "street": "2087 Market Street",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Network Architecture",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 213461.42,
+      "is_active": false,
+      "created_at": "2025-09-19T00:22:43+00:00",
+      "tags": [
+        "json-payload",
+        "cacheable",
+        "binary-wire",
+        "production",
+        "latency-sensitive",
+        "archival"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 794.13,
+        "latency_p95_ms": 18.202,
+        "error_rate_pct": 0.0283,
+        "cpu_usage_pct": 11.5,
+        "sample_readings": [
+          95.88,
+          25.45,
+          28.49,
+          89.53,
+          54.61,
+          22.24,
+          23.29,
+          10.84,
+          77.25,
+          88.43
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00033",
+      "name": "Diane King",
+      "phone_number": "+44-343-292-9264",
+      "email": "diane.king.033@example.org",
+      "address": {
+        "street": "5112 Cyber Plaza Suite 271",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Cloud Systems Group",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 213184.9,
+      "is_active": true,
+      "created_at": "2024-07-18T19:12:15+00:00",
+      "tags": [
+        "high-throughput",
+        "validated",
+        "latency-sensitive",
+        "archival"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 3383.66,
+        "latency_p95_ms": 1.281,
+        "error_rate_pct": 0.0093,
+        "cpu_usage_pct": 28.7,
+        "sample_readings": [
+          24.22,
+          35.11,
+          51.71,
+          67.47,
+          62.74,
+          54.96,
+          77.11,
+          35.15,
+          50.74,
+          30.35
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00034",
+      "name": "Justin Hall",
+      "phone_number": "+44-218-745-5036",
+      "email": "justin.hall.034@synthetic-research.test",
+      "address": {
+        "street": "2290 Enterprise Circle",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Distributed Systems",
+      "role": "Senior Research Scientist",
+      "salary_usd": 217578.19,
+      "is_active": true,
+      "created_at": "2024-12-23T16:54:12+00:00",
+      "tags": [
+        "production",
+        "json-payload"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 2213.24,
+        "latency_p95_ms": 18.426,
+        "error_rate_pct": 0.0445,
+        "cpu_usage_pct": 83.5,
+        "sample_readings": [
+          56.91,
+          93.99,
+          13.52,
+          93.25,
+          49.27,
+          23.6,
+          16.73,
+          35.65,
+          88.76,
+          52.95,
+          36.37,
+          51.54,
+          38.07
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00035",
+      "name": "Christopher Lee",
+      "phone_number": "+61-282-451-9016",
+      "email": "christopher.lee.035@example.org",
+      "address": {
+        "street": "914 Summit Ridge Road",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Network Architecture",
+      "role": "Senior Research Scientist",
+      "salary_usd": 112498.35,
+      "is_active": true,
+      "created_at": "2024-02-20T08:56:30+00:00",
+      "tags": [
+        "archival",
+        "high-throughput"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 2408.53,
+        "latency_p95_ms": 12.87,
+        "error_rate_pct": 0.0427,
+        "cpu_usage_pct": 58.6,
+        "sample_readings": [
+          66.55,
+          47.93,
+          26.65,
+          26.44,
+          77.44,
+          81.03,
+          88.4,
+          98.52,
+          47.16,
+          97.44,
+          35.36,
+          38.89,
+          11.04,
+          50.22,
+          94.31
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "batch_id": "batch_073",
+  "batch_index": 73,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00361",
+      "name": "Jack Taylor",
+      "phone_number": "+44-733-613-3736",
+      "email": "jack.taylor.361@datacenter-test.org",
+      "address": {
+        "street": "6563 Pine Crest Road Suite 791",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "High-Performance Computing",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 167003.8,
+      "is_active": false,
+      "created_at": "2026-01-16T01:07:34+00:00",
+      "tags": [
+        "production",
+        "archival",
+        "binary-wire",
+        "high-throughput"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 7074.92,
+        "latency_p95_ms": 4.32,
+        "error_rate_pct": 0.0281,
+        "cpu_usage_pct": 69.5,
+        "sample_readings": [
+          61.48,
+          70.99,
+          58.93,
+          90.62,
+          71.1,
+          76.98,
+          93.25,
+          76.52,
+          63.94,
+          72.53
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00362",
+      "name": "Christopher Martinez",
+      "phone_number": "+61-395-609-1147",
+      "email": "christopher.martinez.362@mockenterprise.com",
+      "address": {
+        "street": "6689 Beacon Street Suite 777",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Veritas BioTech",
+      "department": "Research & Development",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 91669.21,
+      "is_active": true,
+      "created_at": "2026-01-20T22:22:06+00:00",
+      "tags": [
+        "cacheable",
+        "production",
+        "archival",
+        "high-throughput",
+        "validated",
+        "latency-sensitive"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 8461.19,
+        "latency_p95_ms": 7.539,
+        "error_rate_pct": 0.0154,
+        "cpu_usage_pct": 32.7,
+        "sample_readings": [
+          20.8,
+          32.83,
+          91.74,
+          12.97,
+          63.74,
+          39.88,
+          69.7,
+          21.95,
+          70.38,
+          72.42,
+          72.8,
+          30.06,
+          90.84,
+          59.45,
+          68.86
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00363",
+      "name": "Heather Hill",
+      "phone_number": "+1-912-252-1377",
+      "email": "heather.hill.363@synthetic-research.test",
+      "address": {
+        "street": "6655 Cyber Plaza",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Apex Dynamics",
+      "department": "Data Infrastructure",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 102540.56,
+      "is_active": true,
+      "created_at": "2024-05-01T13:25:26+00:00",
+      "tags": [
+        "production",
+        "json-payload",
+        "latency-sensitive",
+        "experimental",
+        "binary-wire"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 3648.93,
+        "latency_p95_ms": 7.156,
+        "error_rate_pct": 0.028,
+        "cpu_usage_pct": 12.7,
+        "sample_readings": [
+          82.57,
+          30.27,
+          32.5,
+          38.96,
+          57.76,
+          64.42,
+          84.66,
+          25.05
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00364",
+      "name": "Rebecca Kelly",
+      "phone_number": "+1-315-140-8286",
+      "email": "rebecca.kelly.364@mockdata.net",
+      "address": {
+        "street": "927 Oakridge Lane Suite 457",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Aether Computing",
+      "department": "Cloud Systems Group",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 158679.41,
+      "is_active": true,
+      "created_at": "2024-08-06T21:10:30+00:00",
+      "tags": [
+        "archival",
+        "high-throughput",
+        "latency-sensitive",
+        "validated"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 6190.36,
+        "latency_p95_ms": 10.056,
+        "error_rate_pct": 0.0394,
+        "cpu_usage_pct": 56.3,
+        "sample_readings": [
+          12.4,
+          27.56,
+          90.62,
+          43.23,
+          51.09
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00365",
+      "name": "Carol Howard",
+      "phone_number": "+1-695-761-9369",
+      "email": "carol.howard.365@datacenter-test.org",
+      "address": {
+        "street": "4983 Market Street",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Symphony Analytics",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 87373.04,
+      "is_active": true,
+      "created_at": "2024-07-22T08:04:34+00:00",
+      "tags": [
+        "json-payload",
+        "latency-sensitive",
+        "cacheable",
+        "production"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 1834.06,
+        "latency_p95_ms": 11.865,
+        "error_rate_pct": 0.0002,
+        "cpu_usage_pct": 66.6,
+        "sample_readings": [
+          90.19,
+          11.14,
+          41.03,
+          53.53,
+          28.7,
+          64.44,
+          79.28,
+          34.7
+        ]
+      }
+    }
+  ]
+}

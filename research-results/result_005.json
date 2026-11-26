@@ -1,0 +1,272 @@
+{
+  "result_id": "result_005",
+  "batch_id": "batch_005",
+  "dataset": "dataset-research/batches/batch_005.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.713837+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json_gzip",
+    "network_profile": "FAST",
+    "bandwidth_mbps": 1000.0,
+    "network_latency_ms": 1.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 5082,
+    "output_wire_size_bytes": 1628,
+    "compression_ratio": 3.1216,
+    "space_savings_pct": 67.97,
+    "t_serialization_ms": 0.3578,
+    "t_decompression_ms": 0.0772,
+    "t_deserialization_ms": 0.0861,
+    "t_simulated_network_ms": 1.01302,
+    "t_total_latency_ms": 1.5341,
+    "throughput_records_per_sec": 3259.24,
+    "throughput_kb_per_sec": 3235.05
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00021",
+      "MOCK-00022",
+      "MOCK-00023",
+      "MOCK-00024",
+      "MOCK-00025"
+    ],
+    "record_names": [
+      "Sandra Thomas",
+      "Elizabeth Carter",
+      "Margaret Cox",
+      "Jason Jackson",
+      "Michelle Johnson"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00021",
+      "name": "Sandra Thomas",
+      "phone_number": "+61-283-196-9834",
+      "email": "sandra.thomas.021@synthetic-research.test",
+      "address": {
+        "street": "6723 Maple Avenue Suite 372",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Platform Engineering",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 215072.55,
+      "is_active": false,
+      "created_at": "2024-06-10T09:30:09+00:00",
+      "tags": [
+        "binary-wire",
+        "experimental",
+        "production",
+        "high-throughput"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 7188.62,
+        "latency_p95_ms": 11.045,
+        "error_rate_pct": 0.0282,
+        "cpu_usage_pct": 57.4,
+        "sample_readings": [
+          78.34,
+          98.56,
+          35.7,
+          43.2,
+          89.94
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00022",
+      "name": "Elizabeth Carter",
+      "phone_number": "+44-347-928-8875",
+      "email": "elizabeth.carter.022@synthetic-research.test",
+      "address": {
+        "street": "9015 Quantum Way",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Network Architecture",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 217471.86,
+      "is_active": true,
+      "created_at": "2025-05-25T08:18:15+00:00",
+      "tags": [
+        "compressed",
+        "experimental",
+        "production",
+        "binary-wire"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 7223.65,
+        "latency_p95_ms": 12.483,
+        "error_rate_pct": 0.0067,
+        "cpu_usage_pct": 21.0,
+        "sample_readings": [
+          57.68,
+          43.31,
+          99.97,
+          45.81,
+          86.89,
+          86.53,
+          71.55,
+          31.21,
+          90.55,
+          60.51,
+          80.5,
+          94.15,
+          33.35,
+          84.27,
+          56.78
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00023",
+      "name": "Margaret Cox",
+      "phone_number": "+49-379-347-9985",
+      "email": "margaret.cox.023@datacenter-test.org",
+      "address": {
+        "street": "711 Tech Boulevard Suite 264",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Apex Dynamics",
+      "department": "Distributed Systems",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 177549.54,
+      "is_active": true,
+      "created_at": "2024-11-06T01:32:41+00:00",
+      "tags": [
+        "high-throughput",
+        "archival"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 6430.15,
+        "latency_p95_ms": 15.371,
+        "error_rate_pct": 0.0256,
+        "cpu_usage_pct": 46.4,
+        "sample_readings": [
+          38.55,
+          12.85,
+          90.11,
+          68.12,
+          58.2,
+          96.05,
+          68.15,
+          49.04,
+          29.65,
+          68.31,
+          30.91
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00024",
+      "name": "Jason Jackson",
+      "phone_number": "+1-773-411-8367",
+      "email": "jason.jackson.024@benchmark-lab.internal",
+      "address": {
+        "street": "1661 Beacon Street",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Network Architecture",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 128163.11,
+      "is_active": true,
+      "created_at": "2026-03-09T07:39:19+00:00",
+      "tags": [
+        "production",
+        "latency-sensitive",
+        "high-throughput",
+        "json-payload",
+        "compressed",
+        "binary-wire"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 1837.08,
+        "latency_p95_ms": 9.069,
+        "error_rate_pct": 0.0493,
+        "cpu_usage_pct": 80.9,
+        "sample_readings": [
+          51.37,
+          49.87,
+          49.06,
+          24.76,
+          57.33,
+          16.51,
+          83.66,
+          11.33,
+          70.35,
+          84.74,
+          14.97,
+          69.47,
+          92.95
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00025",
+      "name": "Michelle Johnson",
+      "phone_number": "+61-242-182-4276",
+      "email": "michelle.johnson.025@mockdata.net",
+      "address": {
+        "street": "453 Oakridge Lane",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Zenith AI Research",
+      "department": "Data Infrastructure",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 185309.04,
+      "is_active": true,
+      "created_at": "2025-06-19T06:52:12+00:00",
+      "tags": [
+        "json-payload",
+        "cacheable",
+        "production"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 4097.85,
+        "latency_p95_ms": 8.757,
+        "error_rate_pct": 0.0009,
+        "cpu_usage_pct": 81.4,
+        "sample_readings": [
+          61.31,
+          50.71,
+          78.3,
+          57.32,
+          89.52,
+          58.12,
+          81.59,
+          14.04,
+          30.1,
+          24.84,
+          67.81,
+          93.46
+        ]
+      }
+    }
+  ]
+}

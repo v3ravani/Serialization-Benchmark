@@ -1,0 +1,253 @@
+{
+  "result_id": "result_053",
+  "batch_id": "batch_053",
+  "dataset": "dataset-research/batches/batch_053.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.112372+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json_gzip",
+    "network_profile": "FAST",
+    "bandwidth_mbps": 1000.0,
+    "network_latency_ms": 1.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4827,
+    "output_wire_size_bytes": 1577,
+    "compression_ratio": 3.0609,
+    "space_savings_pct": 67.33,
+    "t_serialization_ms": 0.3251,
+    "t_decompression_ms": 0.0644,
+    "t_deserialization_ms": 0.0887,
+    "t_simulated_network_ms": 1.01262,
+    "t_total_latency_ms": 1.4908,
+    "throughput_records_per_sec": 3353.9,
+    "throughput_kb_per_sec": 3161.97
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00261",
+      "MOCK-00262",
+      "MOCK-00263",
+      "MOCK-00264",
+      "MOCK-00265"
+    ],
+    "record_names": [
+      "David Richardson",
+      "Stephen Lewis",
+      "Debra Cook",
+      "Christine Wood",
+      "Kimberly Sanchez"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00261",
+      "name": "David Richardson",
+      "phone_number": "+61-269-673-8726",
+      "email": "david.richardson.261@mockenterprise.com",
+      "address": {
+        "street": "6212 Silicon Avenue Suite 223",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Cloud Systems Group",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 92554.19,
+      "is_active": true,
+      "created_at": "2026-06-19T10:50:50+00:00",
+      "tags": [
+        "latency-sensitive",
+        "compressed",
+        "binary-wire",
+        "validated"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 6186.65,
+        "latency_p95_ms": 13.417,
+        "error_rate_pct": 0.0098,
+        "cpu_usage_pct": 22.3,
+        "sample_readings": [
+          23.23,
+          86.91,
+          19.96,
+          29.4,
+          17.96,
+          67.0,
+          25.28
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00262",
+      "name": "Stephen Lewis",
+      "phone_number": "+1-958-245-9842",
+      "email": "stephen.lewis.262@datacenter-test.org",
+      "address": {
+        "street": "529 Beacon Street",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Research & Development",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 164894.74,
+      "is_active": false,
+      "created_at": "2024-01-27T09:29:29+00:00",
+      "tags": [
+        "binary-wire",
+        "validated",
+        "latency-sensitive",
+        "compressed",
+        "production"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 597.54,
+        "latency_p95_ms": 2.421,
+        "error_rate_pct": 0.0225,
+        "cpu_usage_pct": 60.3,
+        "sample_readings": [
+          63.97,
+          76.99,
+          58.91,
+          95.16,
+          21.27,
+          94.82,
+          31.5,
+          76.58
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00263",
+      "name": "Debra Cook",
+      "phone_number": "+61-769-892-9526",
+      "email": "debra.cook.263@example.org",
+      "address": {
+        "street": "3407 Harbor View Drive",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Aether Computing",
+      "department": "Research & Development",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 152606.46,
+      "is_active": true,
+      "created_at": "2025-02-11T07:10:47+00:00",
+      "tags": [
+        "validated",
+        "binary-wire",
+        "experimental",
+        "production",
+        "json-payload"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 9242.63,
+        "latency_p95_ms": 9.192,
+        "error_rate_pct": 0.0316,
+        "cpu_usage_pct": 63.8,
+        "sample_readings": [
+          21.29,
+          99.02,
+          24.4,
+          97.33,
+          67.65
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00264",
+      "name": "Christine Wood",
+      "phone_number": "+49-214-111-6056",
+      "email": "christine.wood.264@datacenter-test.org",
+      "address": {
+        "street": "2037 Innovation Parkway",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Veritas BioTech",
+      "department": "Distributed Systems",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 123622.3,
+      "is_active": true,
+      "created_at": "2025-04-19T12:58:57+00:00",
+      "tags": [
+        "json-payload",
+        "validated",
+        "experimental",
+        "latency-sensitive",
+        "binary-wire",
+        "archival"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 6310.64,
+        "latency_p95_ms": 9.866,
+        "error_rate_pct": 0.0196,
+        "cpu_usage_pct": 73.3,
+        "sample_readings": [
+          45.71,
+          52.61,
+          69.27,
+          36.81,
+          60.85,
+          92.92,
+          83.52
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00265",
+      "name": "Kimberly Sanchez",
+      "phone_number": "+1-310-852-8459",
+      "email": "kimberly.sanchez.265@mockenterprise.com",
+      "address": {
+        "street": "6640 Quantum Way",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Pinnacle Networks",
+      "department": "High-Performance Computing",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 187114.42,
+      "is_active": true,
+      "created_at": "2024-06-08T11:17:03+00:00",
+      "tags": [
+        "json-payload",
+        "experimental",
+        "cacheable"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 5213.81,
+        "latency_p95_ms": 6.513,
+        "error_rate_pct": 0.0034,
+        "cpu_usage_pct": 18.0,
+        "sample_readings": [
+          52.45,
+          64.62,
+          24.12,
+          77.49,
+          21.66,
+          61.36
+        ]
+      }
+    }
+  ]
+}

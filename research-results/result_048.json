@@ -1,0 +1,272 @@
+{
+  "result_id": "result_048",
+  "batch_id": "batch_048",
+  "dataset": "dataset-research/batches/batch_048.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.071119+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "messagepack",
+    "network_profile": "VERY_SLOW",
+    "bandwidth_mbps": 1.0,
+    "network_latency_ms": 150.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4578,
+    "output_wire_size_bytes": 4377,
+    "compression_ratio": 1.0459,
+    "space_savings_pct": 4.39,
+    "t_serialization_ms": 0.027,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.0902,
+    "t_simulated_network_ms": 185.016,
+    "t_total_latency_ms": 185.1332,
+    "throughput_records_per_sec": 27.01,
+    "throughput_kb_per_sec": 24.15
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00236",
+      "MOCK-00237",
+      "MOCK-00238",
+      "MOCK-00239",
+      "MOCK-00240"
+    ],
+    "record_names": [
+      "Kenneth King",
+      "Jessica Cook",
+      "Patrick Jones",
+      "Donald Adams",
+      "Thomas Cooper"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00236",
+      "name": "Kenneth King",
+      "phone_number": "+1-614-394-5672",
+      "email": "kenneth.king.236@mockdata.net",
+      "address": {
+        "street": "4038 Quantum Way",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Veritas BioTech",
+      "department": "Distributed Systems",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 216582.99,
+      "is_active": true,
+      "created_at": "2025-01-18T06:47:12+00:00",
+      "tags": [
+        "cacheable",
+        "compressed"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 4513.32,
+        "latency_p95_ms": 5.421,
+        "error_rate_pct": 0.0221,
+        "cpu_usage_pct": 70.6,
+        "sample_readings": [
+          17.76,
+          51.5,
+          45.24,
+          92.73,
+          92.13,
+          13.13,
+          87.46,
+          73.18,
+          50.52,
+          43.4
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00237",
+      "name": "Jessica Cook",
+      "phone_number": "+61-708-228-2288",
+      "email": "jessica.cook.237@example.org",
+      "address": {
+        "street": "1709 Enterprise Circle Suite 753",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Symphony Analytics",
+      "department": "High-Performance Computing",
+      "role": "Senior Research Scientist",
+      "salary_usd": 218090.07,
+      "is_active": true,
+      "created_at": "2026-01-01T15:21:40+00:00",
+      "tags": [
+        "cacheable",
+        "production",
+        "binary-wire"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 6273.99,
+        "latency_p95_ms": 5.178,
+        "error_rate_pct": 0.0304,
+        "cpu_usage_pct": 15.3,
+        "sample_readings": [
+          73.42,
+          44.36,
+          18.46,
+          63.33,
+          17.59,
+          77.03,
+          48.2,
+          54.1,
+          39.48,
+          30.88,
+          87.08,
+          11.09,
+          84.58,
+          57.75,
+          85.84
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00238",
+      "name": "Patrick Jones",
+      "phone_number": "+1-455-742-2854",
+      "email": "patrick.jones.238@mockenterprise.com",
+      "address": {
+        "street": "5658 Enterprise Circle Suite 325",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Cloud Systems Group",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 125760.4,
+      "is_active": true,
+      "created_at": "2025-01-11T08:46:25+00:00",
+      "tags": [
+        "json-payload",
+        "binary-wire"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 7978.61,
+        "latency_p95_ms": 16.504,
+        "error_rate_pct": 0.0391,
+        "cpu_usage_pct": 81.9,
+        "sample_readings": [
+          57.04,
+          14.57,
+          14.44,
+          37.83,
+          40.55,
+          54.58,
+          64.33,
+          26.95,
+          87.19,
+          12.71,
+          70.45
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00239",
+      "name": "Donald Adams",
+      "phone_number": "+1-813-104-7014",
+      "email": "donald.adams.239@mockenterprise.com",
+      "address": {
+        "street": "4697 Innovation Parkway",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Veritas BioTech",
+      "department": "Core Serialization Team",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 120009.02,
+      "is_active": true,
+      "created_at": "2026-09-14T21:52:19+00:00",
+      "tags": [
+        "high-throughput",
+        "compressed",
+        "cacheable"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 761.07,
+        "latency_p95_ms": 15.41,
+        "error_rate_pct": 0.0203,
+        "cpu_usage_pct": 60.9,
+        "sample_readings": [
+          64.08,
+          51.01,
+          36.86,
+          10.38,
+          58.71,
+          45.23,
+          81.63,
+          63.95,
+          16.92,
+          95.81,
+          99.91,
+          52.91,
+          41.52,
+          99.85
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00240",
+      "name": "Thomas Cooper",
+      "phone_number": "+1-400-608-1276",
+      "email": "thomas.cooper.240@example.org",
+      "address": {
+        "street": "4515 Maple Avenue Suite 725",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Apex Dynamics",
+      "department": "High-Performance Computing",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 133477.46,
+      "is_active": true,
+      "created_at": "2025-07-27T06:13:07+00:00",
+      "tags": [
+        "compressed",
+        "cacheable",
+        "json-payload"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 7145.84,
+        "latency_p95_ms": 17.602,
+        "error_rate_pct": 0.0312,
+        "cpu_usage_pct": 34.4,
+        "sample_readings": [
+          28.98,
+          70.05,
+          77.3,
+          39.82,
+          36.55,
+          77.67,
+          44.65,
+          51.97,
+          15.8,
+          83.55,
+          11.04,
+          43.86
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "result_id": "result_086",
+  "batch_id": "batch_086",
+  "dataset": "dataset-research/batches/batch_086.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.483836+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json_gzip",
+    "network_profile": "MODERATE",
+    "bandwidth_mbps": 100.0,
+    "network_latency_ms": 15.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4589,
+    "output_wire_size_bytes": 1512,
+    "compression_ratio": 3.0351,
+    "space_savings_pct": 67.05,
+    "t_serialization_ms": 0.3161,
+    "t_decompression_ms": 0.0641,
+    "t_deserialization_ms": 0.0649,
+    "t_simulated_network_ms": 15.12096,
+    "t_total_latency_ms": 15.5661,
+    "throughput_records_per_sec": 321.21,
+    "throughput_kb_per_sec": 287.9
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00426",
+      "MOCK-00427",
+      "MOCK-00428",
+      "MOCK-00429",
+      "MOCK-00430"
+    ],
+    "record_names": [
+      "Ronald Mitchell",
+      "Larry Hall",
+      "Karen Cooper",
+      "Alexander Collins",
+      "Katherine Davis"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00426",
+      "name": "Ronald Mitchell",
+      "phone_number": "+1-510-633-6652",
+      "email": "ronald.mitchell.426@example.org",
+      "address": {
+        "street": "3347 Summit Ridge Road",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Helios Logistics",
+      "department": "Platform Engineering",
+      "role": "Senior Research Scientist",
+      "salary_usd": 81812.84,
+      "is_active": false,
+      "created_at": "2025-03-26T21:05:22+00:00",
+      "tags": [
+        "archival",
+        "high-throughput",
+        "json-payload"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 2376.78,
+        "latency_p95_ms": 7.589,
+        "error_rate_pct": 0.0122,
+        "cpu_usage_pct": 59.7,
+        "sample_readings": [
+          49.3,
+          42.59,
+          79.43,
+          56.53,
+          32.05,
+          39.02,
+          42.32,
+          19.58,
+          49.06,
+          79.49,
+          66.55,
+          28.07
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00427",
+      "name": "Larry Hall",
+      "phone_number": "+1-557-994-1985",
+      "email": "larry.hall.427@datacenter-test.org",
+      "address": {
+        "street": "9096 Cyber Plaza Suite 198",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Apex Dynamics",
+      "department": "Cloud Systems Group",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 203650.56,
+      "is_active": true,
+      "created_at": "2026-04-22T22:18:05+00:00",
+      "tags": [
+        "json-payload",
+        "cacheable",
+        "high-throughput",
+        "production",
+        "compressed"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 6396.53,
+        "latency_p95_ms": 10.269,
+        "error_rate_pct": 0.0093,
+        "cpu_usage_pct": 80.0,
+        "sample_readings": [
+          22.06,
+          68.19,
+          53.84,
+          20.6,
+          75.81,
+          13.23,
+          18.65
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00428",
+      "name": "Karen Cooper",
+      "phone_number": "+1-725-597-2812",
+      "email": "karen.cooper.428@datacenter-test.org",
+      "address": {
+        "street": "6210 Summit Ridge Road Suite 351",
+        "city": "Boston",
+        "state": "MA",
+        "postal_code": "02108",
+        "country": "United States"
+      },
+      "company": "Aether Computing",
+      "department": "High-Performance Computing",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 75256.46,
+      "is_active": true,
+      "created_at": "2024-11-02T18:10:52+00:00",
+      "tags": [
+        "cacheable",
+        "experimental"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5627.31,
+        "latency_p95_ms": 3.027,
+        "error_rate_pct": 0.0306,
+        "cpu_usage_pct": 51.0,
+        "sample_readings": [
+          35.64,
+          65.5,
+          44.59,
+          50.68,
+          62.73,
+          46.24,
+          16.82,
+          58.21,
+          38.8,
+          14.28,
+          67.7
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00429",
+      "name": "Alexander Collins",
+      "phone_number": "+61-779-314-7391",
+      "email": "alexander.collins.429@datacenter-test.org",
+      "address": {
+        "street": "3545 Cyber Plaza",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Zenith AI Research",
+      "department": "Platform Engineering",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 78288.65,
+      "is_active": true,
+      "created_at": "2025-10-23T23:53:13+00:00",
+      "tags": [
+        "latency-sensitive",
+        "cacheable",
+        "json-payload",
+        "archival"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 316.5,
+        "latency_p95_ms": 6.477,
+        "error_rate_pct": 0.042,
+        "cpu_usage_pct": 66.6,
+        "sample_readings": [
+          50.35,
+          85.97,
+          10.98,
+          23.99,
+          14.54
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00430",
+      "name": "Katherine Davis",
+      "phone_number": "+61-560-640-2979",
+      "email": "katherine.davis.430@benchmark-lab.internal",
+      "address": {
+        "street": "6699 Pine Crest Road",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Veritas BioTech",
+      "department": "Research & Development",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 118923.56,
+      "is_active": true,
+      "created_at": "2026-08-11T20:16:15+00:00",
+      "tags": [
+        "latency-sensitive",
+        "binary-wire",
+        "high-throughput"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 1338.48,
+        "latency_p95_ms": 15.469,
+        "error_rate_pct": 0.0165,
+        "cpu_usage_pct": 25.9,
+        "sample_readings": [
+          44.1,
+          79.73,
+          31.17,
+          67.01,
+          19.05,
+          70.6,
+          86.81
+        ]
+      }
+    }
+  ]
+}

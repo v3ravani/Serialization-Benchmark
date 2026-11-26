@@ -1,0 +1,256 @@
+{
+  "result_id": "result_008",
+  "batch_id": "batch_008",
+  "dataset": "dataset-research/batches/batch_008.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.739217+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json_gzip",
+    "network_profile": "VERY_SLOW",
+    "bandwidth_mbps": 1.0,
+    "network_latency_ms": 150.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4040,
+    "output_wire_size_bytes": 1624,
+    "compression_ratio": 2.4877,
+    "space_savings_pct": 59.8,
+    "t_serialization_ms": 0.2351,
+    "t_decompression_ms": 0.0475,
+    "t_deserialization_ms": 0.0592,
+    "t_simulated_network_ms": 162.992,
+    "t_total_latency_ms": 163.3338,
+    "throughput_records_per_sec": 30.61,
+    "throughput_kb_per_sec": 24.15
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00036",
+      "MOCK-00037",
+      "MOCK-00038",
+      "MOCK-00039",
+      "MOCK-00040"
+    ],
+    "record_names": [
+      "Diane Richardson",
+      "Rachel Rodriguez",
+      "Benjamin Mendoza",
+      "Shirley Ramos",
+      "Thomas Wilson"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00036",
+      "name": "Diane Richardson",
+      "phone_number": "+61-869-370-3639",
+      "email": "diane.richardson.036@synthetic-research.test",
+      "address": {
+        "street": "4406 Quantum Way Suite 289",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Helios Logistics",
+      "department": "Platform Engineering",
+      "role": "Senior Research Scientist",
+      "salary_usd": 204478.2,
+      "is_active": true,
+      "created_at": "2024-02-04T17:06:35+00:00",
+      "tags": [
+        "binary-wire",
+        "json-payload",
+        "latency-sensitive",
+        "cacheable"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 592.3,
+        "latency_p95_ms": 13.806,
+        "error_rate_pct": 0.0198,
+        "cpu_usage_pct": 21.3,
+        "sample_readings": [
+          35.54,
+          18.68,
+          67.49,
+          96.77,
+          35.52,
+          73.0,
+          67.57,
+          37.82
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00037",
+      "name": "Rachel Rodriguez",
+      "phone_number": "+1-316-620-1947",
+      "email": "rachel.rodriguez.037@benchmark-lab.internal",
+      "address": {
+        "street": "2935 Pine Crest Road Suite 700",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Research & Development",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 206785.07,
+      "is_active": true,
+      "created_at": "2026-07-27T05:17:18+00:00",
+      "tags": [
+        "validated",
+        "compressed",
+        "production",
+        "archival"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 6841.52,
+        "latency_p95_ms": 1.795,
+        "error_rate_pct": 0.035,
+        "cpu_usage_pct": 78.4,
+        "sample_readings": [
+          80.95,
+          63.45,
+          59.71,
+          35.09,
+          36.59
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00038",
+      "name": "Benjamin Mendoza",
+      "phone_number": "+61-452-306-5273",
+      "email": "benjamin.mendoza.038@mockdata.net",
+      "address": {
+        "street": "293 Maple Avenue",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Distributed Systems",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 132678.63,
+      "is_active": true,
+      "created_at": "2025-08-25T19:57:11+00:00",
+      "tags": [
+        "experimental",
+        "archival",
+        "production",
+        "validated",
+        "compressed",
+        "binary-wire"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 3454.96,
+        "latency_p95_ms": 9.238,
+        "error_rate_pct": 0.0306,
+        "cpu_usage_pct": 42.0,
+        "sample_readings": [
+          53.4,
+          70.6,
+          70.42,
+          80.35,
+          49.26,
+          28.88,
+          64.82,
+          53.42,
+          44.01
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00039",
+      "name": "Shirley Ramos",
+      "phone_number": "+1-417-942-8793",
+      "email": "shirley.ramos.039@datacenter-test.org",
+      "address": {
+        "street": "1669 Research Boulevard",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Veritas BioTech",
+      "department": "High-Performance Computing",
+      "role": "Senior Research Scientist",
+      "salary_usd": 177448.32,
+      "is_active": true,
+      "created_at": "2026-08-11T12:38:02+00:00",
+      "tags": [
+        "binary-wire",
+        "latency-sensitive"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 639.31,
+        "latency_p95_ms": 11.415,
+        "error_rate_pct": 0.0352,
+        "cpu_usage_pct": 34.3,
+        "sample_readings": [
+          89.84,
+          39.95,
+          97.72,
+          89.85,
+          26.06,
+          12.49
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00040",
+      "name": "Thomas Wilson",
+      "phone_number": "+61-624-285-9148",
+      "email": "thomas.wilson.040@datacenter-test.org",
+      "address": {
+        "street": "5985 Market Street Suite 362",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Symphony Analytics",
+      "department": "Platform Engineering",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 180892.34,
+      "is_active": true,
+      "created_at": "2026-07-04T11:53:46+00:00",
+      "tags": [
+        "production",
+        "binary-wire",
+        "json-payload"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 3191.68,
+        "latency_p95_ms": 2.262,
+        "error_rate_pct": 0.0059,
+        "cpu_usage_pct": 38.1,
+        "sample_readings": [
+          31.03,
+          19.1,
+          38.18,
+          32.14,
+          54.95,
+          56.57,
+          79.0,
+          15.14,
+          72.28,
+          61.57,
+          42.11,
+          95.89
+        ]
+      }
+    }
+  ]
+}

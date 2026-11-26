@@ -1,0 +1,220 @@
+{
+  "batch_id": "batch_070",
+  "batch_index": 70,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00346",
+      "name": "Benjamin Clark",
+      "phone_number": "+1-366-896-2168",
+      "email": "benjamin.clark.346@mockdata.net",
+      "address": {
+        "street": "4587 Enterprise Circle",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Zenith AI Research",
+      "department": "Platform Engineering",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 188271.79,
+      "is_active": true,
+      "created_at": "2025-07-03T04:34:49+00:00",
+      "tags": [
+        "experimental",
+        "production",
+        "compressed"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 6848.78,
+        "latency_p95_ms": 15.196,
+        "error_rate_pct": 0.0365,
+        "cpu_usage_pct": 63.7,
+        "sample_readings": [
+          84.72,
+          37.95,
+          11.7,
+          42.58,
+          31.34,
+          67.75,
+          72.52,
+          29.68
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00347",
+      "name": "Anna Martin",
+      "phone_number": "+61-330-198-7836",
+      "email": "anna.martin.347@synthetic-research.test",
+      "address": {
+        "street": "7454 Cyber Plaza Suite 515",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Zenith AI Research",
+      "department": "Distributed Systems",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 218644.0,
+      "is_active": true,
+      "created_at": "2026-07-06T08:18:54+00:00",
+      "tags": [
+        "archival",
+        "validated",
+        "cacheable",
+        "json-payload"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 7627.07,
+        "latency_p95_ms": 5.378,
+        "error_rate_pct": 0.0339,
+        "cpu_usage_pct": 67.8,
+        "sample_readings": [
+          88.72,
+          61.44,
+          84.42,
+          16.19,
+          79.65,
+          95.48,
+          70.16,
+          46.42,
+          84.56,
+          71.26,
+          11.09,
+          42.0,
+          37.69,
+          40.96
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00348",
+      "name": "Frank Miller",
+      "phone_number": "+1-563-717-2749",
+      "email": "frank.miller.348@synthetic-research.test",
+      "address": {
+        "street": "6441 Oakridge Lane",
+        "city": "Boston",
+        "state": "MA",
+        "postal_code": "02108",
+        "country": "United States"
+      },
+      "company": "Symphony Analytics",
+      "department": "Network Architecture",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 217531.04,
+      "is_active": false,
+      "created_at": "2025-06-19T16:57:48+00:00",
+      "tags": [
+        "production",
+        "compressed",
+        "archival"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 6756.69,
+        "latency_p95_ms": 1.693,
+        "error_rate_pct": 0.0008,
+        "cpu_usage_pct": 75.4,
+        "sample_readings": [
+          71.05,
+          32.2,
+          76.17,
+          78.15,
+          15.71,
+          15.73
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00349",
+      "name": "Anna Mitchell",
+      "phone_number": "+61-361-536-2463",
+      "email": "anna.mitchell.349@example.org",
+      "address": {
+        "street": "7427 Harbor View Drive",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Apex Dynamics",
+      "department": "Core Serialization Team",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 130951.42,
+      "is_active": true,
+      "created_at": "2025-08-07T22:34:09+00:00",
+      "tags": [
+        "production",
+        "high-throughput"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 5360.79,
+        "latency_p95_ms": 0.867,
+        "error_rate_pct": 0.0235,
+        "cpu_usage_pct": 17.9,
+        "sample_readings": [
+          75.84,
+          86.92,
+          23.07,
+          94.68,
+          37.7
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00350",
+      "name": "James Mitchell",
+      "phone_number": "+61-654-255-4770",
+      "email": "james.mitchell.350@mockenterprise.com",
+      "address": {
+        "street": "6128 Riverside Terrace Suite 591",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Cloud Systems Group",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 132893.32,
+      "is_active": true,
+      "created_at": "2025-05-11T22:54:46+00:00",
+      "tags": [
+        "latency-sensitive",
+        "archival",
+        "validated",
+        "json-payload",
+        "experimental",
+        "cacheable"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 5372.3,
+        "latency_p95_ms": 10.474,
+        "error_rate_pct": 0.0036,
+        "cpu_usage_pct": 52.7,
+        "sample_readings": [
+          59.57,
+          88.16,
+          25.04,
+          39.51,
+          51.04,
+          58.0,
+          55.65,
+          34.69,
+          19.66,
+          70.94,
+          11.39,
+          11.01
+        ]
+      }
+    }
+  ]
+}

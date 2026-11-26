@@ -1,0 +1,259 @@
+{
+  "result_id": "result_013",
+  "batch_id": "batch_013",
+  "dataset": "dataset-research/batches/batch_013.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.780371+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json",
+    "network_profile": "FAST",
+    "bandwidth_mbps": 1000.0,
+    "network_latency_ms": 1.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4169,
+    "output_wire_size_bytes": 4169,
+    "compression_ratio": 1.0,
+    "space_savings_pct": 0.0,
+    "t_serialization_ms": 0.0745,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.0537,
+    "t_simulated_network_ms": 1.03335,
+    "t_total_latency_ms": 1.1616,
+    "throughput_records_per_sec": 4304.41,
+    "throughput_kb_per_sec": 3504.9
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00061",
+      "MOCK-00062",
+      "MOCK-00063",
+      "MOCK-00064",
+      "MOCK-00065"
+    ],
+    "record_names": [
+      "Nancy Cook",
+      "Emily Jones",
+      "Jennifer Lee",
+      "Katherine James",
+      "Ashley Mitchell"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00061",
+      "name": "Nancy Cook",
+      "phone_number": "+49-871-981-1215",
+      "email": "nancy.cook.061@benchmark-lab.internal",
+      "address": {
+        "street": "8968 Quantum Way Suite 447",
+        "city": "Munich",
+        "state": "Bavaria",
+        "postal_code": "80331",
+        "country": "Germany"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Network Architecture",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 197451.91,
+      "is_active": true,
+      "created_at": "2026-05-12T00:00:56+00:00",
+      "tags": [
+        "production",
+        "cacheable",
+        "compressed",
+        "json-payload",
+        "high-throughput",
+        "latency-sensitive"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 5328.83,
+        "latency_p95_ms": 10.507,
+        "error_rate_pct": 0.0392,
+        "cpu_usage_pct": 45.5,
+        "sample_readings": [
+          79.43,
+          50.5,
+          36.94,
+          36.22,
+          16.19,
+          31.33,
+          88.42,
+          64.7,
+          38.25,
+          23.86,
+          52.25,
+          89.65,
+          66.6
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00062",
+      "name": "Emily Jones",
+      "phone_number": "+61-288-811-8842",
+      "email": "emily.jones.062@mockenterprise.com",
+      "address": {
+        "street": "3170 Silicon Avenue Suite 632",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Symphony Analytics",
+      "department": "Network Architecture",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 178158.92,
+      "is_active": true,
+      "created_at": "2024-10-05T15:11:49+00:00",
+      "tags": [
+        "high-throughput",
+        "json-payload",
+        "production",
+        "binary-wire"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 1194.45,
+        "latency_p95_ms": 6.272,
+        "error_rate_pct": 0.0375,
+        "cpu_usage_pct": 18.0,
+        "sample_readings": [
+          49.57,
+          57.41,
+          93.98,
+          64.9,
+          19.17,
+          11.9,
+          23.2,
+          78.29,
+          27.2
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00063",
+      "name": "Jennifer Lee",
+      "phone_number": "+44-777-400-3064",
+      "email": "jennifer.lee.063@example.org",
+      "address": {
+        "street": "9147 Maple Avenue",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Data Infrastructure",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 180471.53,
+      "is_active": true,
+      "created_at": "2024-02-08T20:14:50+00:00",
+      "tags": [
+        "archival",
+        "production",
+        "compressed",
+        "experimental"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 8125.6,
+        "latency_p95_ms": 0.31,
+        "error_rate_pct": 0.0428,
+        "cpu_usage_pct": 55.0,
+        "sample_readings": [
+          43.99,
+          12.63,
+          70.48,
+          76.96,
+          79.26,
+          59.52,
+          20.8,
+          21.2
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00064",
+      "name": "Katherine James",
+      "phone_number": "+49-554-270-3379",
+      "email": "katherine.james.064@example.org",
+      "address": {
+        "street": "4034 Tech Boulevard Suite 521",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 86720.76,
+      "is_active": true,
+      "created_at": "2025-07-14T21:10:14+00:00",
+      "tags": [
+        "compressed",
+        "high-throughput",
+        "archival",
+        "json-payload",
+        "experimental"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 4092.93,
+        "latency_p95_ms": 12.784,
+        "error_rate_pct": 0.0354,
+        "cpu_usage_pct": 50.2,
+        "sample_readings": [
+          67.97,
+          83.07,
+          27.55,
+          63.36,
+          30.86
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00065",
+      "name": "Ashley Mitchell",
+      "phone_number": "+61-342-485-3967",
+      "email": "ashley.mitchell.065@mockdata.net",
+      "address": {
+        "street": "1616 Silicon Avenue Suite 359",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Veritas BioTech",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 81963.15,
+      "is_active": true,
+      "created_at": "2025-04-03T10:19:20+00:00",
+      "tags": [
+        "json-payload",
+        "latency-sensitive"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 9332.58,
+        "latency_p95_ms": 6.351,
+        "error_rate_pct": 0.0221,
+        "cpu_usage_pct": 60.2,
+        "sample_readings": [
+          51.11,
+          24.7,
+          40.85,
+          83.17,
+          93.52,
+          65.2
+        ]
+      }
+    }
+  ]
+}

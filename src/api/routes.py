@@ -18,7 +18,7 @@ The server measures deserialization time (T_deser) and decompression time
 
 import logging
 import time
-from typing import Any
+from typing import Any, Dict, List, Optional, Union
 
 from fastapi import APIRouter, Header, HTTPException, Request, Response, Path, Query, Body
 from fastapi.responses import JSONResponse
@@ -1702,5 +1702,165 @@ async def get_decision_radar(
         "status": "ok",
         "radar": radar,
     }
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Feature: Research & Batch Testing API
+# ─────────────────────────────────────────────────────────────────────────────
+
+class ResearchBatchRequest(BaseModel):
+    records: List[Dict[str, Any]] = Field(..., description="Batch of exactly 5 records")
+    format: Optional[str] = Field(default="json", description="Serialization format: 'json', 'json_gzip', or 'messagepack'")
+    network_profile: Optional[str] = Field(default="MODERATE", description="Network condition profile: 'FAST', 'MODERATE', 'SLOW', or 'VERY_SLOW'")
+    batch_id: Optional[str] = Field(default=None, description="Optional batch identifier, e.g. 'batch_001'")
+    dataset_name: Optional[str] = Field(default="dataset-research", description="Provenance dataset name or relative path")
+    result_id: Optional[str] = Field(default=None, description="Optional result identifier, e.g. 'result_001'")
+    save_result: bool = Field(default=True, description="Whether to persist the result to research-results/ directory")
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "batch_id": "batch_001",
+                "format": "json",
+                "network_profile": "MODERATE",
+                "result_id": "result_001",
+                "save_result": True,
+                "records": [
+                    {"id": "MOCK-00001", "name": "Alexander Sterling"},
+                    {"id": "MOCK-00002", "name": "Sophia Chen"},
+                    {"id": "MOCK-00003", "name": "Marcus Vance"},
+                    {"id": "MOCK-00004", "name": "Elena Rostova"},
+                    {"id": "MOCK-00005", "name": "Liam O'Connor"},
+                ],
+            }
+        }
+    }
+
+
+@router.post("/api/research/benchmark-batch", summary="Benchmark a 5-record batch for research", tags=["Research & Batch Testing"])
+async def benchmark_research_batch(
+    payload: Union[ResearchBatchRequest, List[Dict[str, Any]]] = Body(...),
+) -> dict:
+    """
+    Accepts a batch of exactly 5 dataset records, performs serialization benchmarking,
+    measures serialization, decompression, deserialization and simulated network metrics,
+    and stores the structured result in 'research-results'.
+    """
+    from src.benchmark.research import execute_research_batch
+
+    if isinstance(payload, list):
+        records = payload
+        format_name = "json"
+        network_profile = "MODERATE"
+        batch_id = None
+        dataset_name = "dataset-research"
+        result_id = None
+        save_result = True
+    else:
+        records = payload.records
+        format_name = payload.format or "json"
+        network_profile = payload.network_profile or "MODERATE"
+        batch_id = payload.batch_id
+        dataset_name = payload.dataset_name or "dataset-research"
+        result_id = payload.result_id
+        save_result = payload.save_result
+
+    if len(records) != 5:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Batch must contain exactly 5 records, got {len(records)}",
+        )
+
+    try:
+        result = execute_research_batch(
+            records=records,
+            format_name=format_name,
+            network_profile=network_profile,
+            batch_id=batch_id,
+            dataset_name=dataset_name,
+            result_id=result_id,
+            save_result=save_result,
+        )
+        return {
+            "status": "ok",
+            "result": result,
+        }
+    except KeyError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Research batch benchmark failed: {e}")
+
+
+@router.get("/api/research/results", summary="List saved research results", tags=["Research & Batch Testing"])
+async def list_research_results(
+    limit: Optional[int] = Query(default=None, ge=1, le=500, description="Max results to return"),
+) -> dict:
+    """
+    List saved research benchmark results from the 'research-results' directory.
+    """
+    from pathlib import Path
+    import json
+
+    results_dir = Path(__file__).resolve().parent.parent.parent / "research-results"
+    if not results_dir.exists():
+        return {"status": "ok", "count": 0, "results": []}
+
+    results = []
+    for f in sorted(results_dir.glob("*.json")):
+        if f.name == "manifest.json":
+            continue
+        try:
+            with open(f, "r", encoding="utf-8") as fp:
+                data = json.load(fp)
+                results.append({
+                    "result_id": data.get("result_id", f.stem),
+                    "batch_id": data.get("batch_id"),
+                    "format": data.get("test_conditions", {}).get("format"),
+                    "network_profile": data.get("test_conditions", {}).get("network_profile"),
+                    "wire_bytes": data.get("metrics", {}).get("output_wire_size_bytes"),
+                    "total_latency_ms": data.get("metrics", {}).get("t_total_latency_ms"),
+                    "timestamp": data.get("timestamp"),
+                    "filename": f.name,
+                })
+        except Exception:
+            pass
+
+    if limit:
+        results = results[:limit]
+
+    return {
+        "status": "ok",
+        "count": len(results),
+        "results": results,
+    }
+
+
+@router.get("/api/research/results/{result_id}", summary="Get a saved research result by ID", tags=["Research & Batch Testing"])
+async def get_research_result(
+    result_id: str = Path(..., description="Result ID, e.g. 'result_001'"),
+) -> dict:
+    """
+    Retrieve the complete data for a specific saved research result.
+    """
+    from pathlib import Path
+    import json
+
+    results_dir = Path(__file__).resolve().parent.parent.parent / "research-results"
+    clean_id = result_id.removesuffix(".json")
+    file_path = results_dir / f"{clean_id}.json"
+
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail=f"Research result '{result_id}' not found")
+
+    try:
+        with open(file_path, "r", encoding="utf-8") as fp:
+            data = json.load(fp)
+        return {
+            "status": "ok",
+            "result": data,
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to read result file: {e}")
+
 
 

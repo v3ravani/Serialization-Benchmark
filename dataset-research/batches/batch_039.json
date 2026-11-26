@@ -1,0 +1,228 @@
+{
+  "batch_id": "batch_039",
+  "batch_index": 39,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00191",
+      "name": "David James",
+      "phone_number": "+61-633-512-4831",
+      "email": "david.james.191@synthetic-research.test",
+      "address": {
+        "street": "51 Maple Avenue Suite 308",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Apex Dynamics",
+      "department": "Distributed Systems",
+      "role": "Senior Research Scientist",
+      "salary_usd": 156054.96,
+      "is_active": true,
+      "created_at": "2024-12-21T17:57:16+00:00",
+      "tags": [
+        "production",
+        "binary-wire",
+        "compressed"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 8140.73,
+        "latency_p95_ms": 4.189,
+        "error_rate_pct": 0.0037,
+        "cpu_usage_pct": 48.3,
+        "sample_readings": [
+          86.32,
+          41.41,
+          37.56,
+          56.69,
+          71.09
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00192",
+      "name": "Joshua Wilson",
+      "phone_number": "+1-902-871-1944",
+      "email": "joshua.wilson.192@datacenter-test.org",
+      "address": {
+        "street": "6807 Quantum Way",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Aether Computing",
+      "department": "Distributed Systems",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 221196.82,
+      "is_active": true,
+      "created_at": "2024-08-02T20:54:54+00:00",
+      "tags": [
+        "high-throughput",
+        "experimental",
+        "binary-wire"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 6895.67,
+        "latency_p95_ms": 1.987,
+        "error_rate_pct": 0.019,
+        "cpu_usage_pct": 29.8,
+        "sample_readings": [
+          63.41,
+          39.1,
+          90.61,
+          38.88,
+          43.62
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00193",
+      "name": "Shirley Morales",
+      "phone_number": "+1-372-493-3686",
+      "email": "shirley.morales.193@mockdata.net",
+      "address": {
+        "street": "465 Maple Avenue Suite 280",
+        "city": "Boston",
+        "state": "MA",
+        "postal_code": "02108",
+        "country": "United States"
+      },
+      "company": "Apex Dynamics",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 163814.88,
+      "is_active": true,
+      "created_at": "2025-05-31T05:37:00+00:00",
+      "tags": [
+        "latency-sensitive",
+        "binary-wire",
+        "json-payload",
+        "experimental",
+        "archival",
+        "high-throughput"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 2966.89,
+        "latency_p95_ms": 10.251,
+        "error_rate_pct": 0.04,
+        "cpu_usage_pct": 66.9,
+        "sample_readings": [
+          29.3,
+          91.68,
+          70.96,
+          55.0,
+          95.3,
+          45.18,
+          97.22,
+          56.21,
+          56.0,
+          17.82
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00194",
+      "name": "Donald Brown",
+      "phone_number": "+1-515-913-1193",
+      "email": "donald.brown.194@datacenter-test.org",
+      "address": {
+        "street": "992 Tech Boulevard",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Veritas BioTech",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 134977.42,
+      "is_active": true,
+      "created_at": "2024-09-16T00:53:07+00:00",
+      "tags": [
+        "archival",
+        "cacheable",
+        "json-payload",
+        "production",
+        "latency-sensitive"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 3791.57,
+        "latency_p95_ms": 2.811,
+        "error_rate_pct": 0.0068,
+        "cpu_usage_pct": 22.0,
+        "sample_readings": [
+          86.99,
+          92.1,
+          96.32,
+          88.16,
+          69.69,
+          16.08,
+          32.99,
+          19.56,
+          95.52,
+          54.08,
+          96.03,
+          24.3,
+          48.15,
+          46.27,
+          61.68
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00195",
+      "name": "Karen Morgan",
+      "phone_number": "+61-551-205-9415",
+      "email": "karen.morgan.195@example.org",
+      "address": {
+        "street": "8321 Tech Boulevard",
+        "city": "Paris",
+        "state": "Ile-de-France",
+        "postal_code": "75001",
+        "country": "France"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "Distributed Systems",
+      "role": "Senior Research Scientist",
+      "salary_usd": 144765.13,
+      "is_active": true,
+      "created_at": "2024-11-13T01:25:09+00:00",
+      "tags": [
+        "cacheable",
+        "latency-sensitive",
+        "binary-wire",
+        "high-throughput",
+        "production",
+        "json-payload"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5390.23,
+        "latency_p95_ms": 3.92,
+        "error_rate_pct": 0.0426,
+        "cpu_usage_pct": 37.9,
+        "sample_readings": [
+          95.1,
+          13.16,
+          85.66,
+          92.82,
+          24.31,
+          61.89,
+          89.62,
+          70.91,
+          55.86,
+          29.54,
+          68.45,
+          83.97,
+          83.89
+        ]
+      }
+    }
+  ]
+}

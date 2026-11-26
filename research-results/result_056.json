@@ -1,0 +1,267 @@
+{
+  "result_id": "result_056",
+  "batch_id": "batch_056",
+  "dataset": "dataset-research/batches/batch_056.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.136700+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json_gzip",
+    "network_profile": "VERY_SLOW",
+    "bandwidth_mbps": 1.0,
+    "network_latency_ms": 150.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4600,
+    "output_wire_size_bytes": 1687,
+    "compression_ratio": 2.7267,
+    "space_savings_pct": 63.33,
+    "t_serialization_ms": 0.3937,
+    "t_decompression_ms": 0.0706,
+    "t_deserialization_ms": 0.103,
+    "t_simulated_network_ms": 163.496,
+    "t_total_latency_ms": 164.0633,
+    "throughput_records_per_sec": 30.48,
+    "throughput_kb_per_sec": 27.38
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00276",
+      "MOCK-00277",
+      "MOCK-00278",
+      "MOCK-00279",
+      "MOCK-00280"
+    ],
+    "record_names": [
+      "Thomas Clark",
+      "Jonathan Cruz",
+      "Heather Evans",
+      "John Miller",
+      "Barbara King"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00276",
+      "name": "Thomas Clark",
+      "phone_number": "+61-231-658-9721",
+      "email": "thomas.clark.276@synthetic-research.test",
+      "address": {
+        "street": "9515 Market Street Suite 775",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Veritas BioTech",
+      "department": "Core Serialization Team",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 196352.28,
+      "is_active": true,
+      "created_at": "2024-10-04T01:24:32+00:00",
+      "tags": [
+        "high-throughput",
+        "latency-sensitive",
+        "production"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 5981.3,
+        "latency_p95_ms": 6.375,
+        "error_rate_pct": 0.0147,
+        "cpu_usage_pct": 24.6,
+        "sample_readings": [
+          47.46,
+          28.17,
+          52.44,
+          45.7,
+          96.27,
+          20.48,
+          74.07,
+          66.86,
+          81.38,
+          32.45,
+          77.79,
+          25.36,
+          94.59,
+          12.69,
+          11.39
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00277",
+      "name": "Jonathan Cruz",
+      "phone_number": "+1-565-378-1814",
+      "email": "jonathan.cruz.277@mockdata.net",
+      "address": {
+        "street": "4181 Enterprise Circle",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Core Serialization Team",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 215927.87,
+      "is_active": true,
+      "created_at": "2024-12-28T01:56:06+00:00",
+      "tags": [
+        "latency-sensitive",
+        "json-payload",
+        "validated",
+        "binary-wire",
+        "high-throughput",
+        "archival"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 8473.99,
+        "latency_p95_ms": 15.657,
+        "error_rate_pct": 0.0036,
+        "cpu_usage_pct": 59.3,
+        "sample_readings": [
+          92.38,
+          66.41,
+          88.38,
+          31.62,
+          91.04,
+          55.52,
+          18.96
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00278",
+      "name": "Heather Evans",
+      "phone_number": "+1-647-709-5884",
+      "email": "heather.evans.278@synthetic-research.test",
+      "address": {
+        "street": "2078 Riverside Terrace",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Zenith AI Research",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Senior Research Scientist",
+      "salary_usd": 192056.34,
+      "is_active": true,
+      "created_at": "2026-08-17T15:32:49+00:00",
+      "tags": [
+        "json-payload",
+        "latency-sensitive",
+        "production",
+        "experimental",
+        "compressed",
+        "archival"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 1868.97,
+        "latency_p95_ms": 1.179,
+        "error_rate_pct": 0.028,
+        "cpu_usage_pct": 80.2,
+        "sample_readings": [
+          79.03,
+          62.54,
+          15.27,
+          33.56,
+          89.81,
+          79.66,
+          80.27,
+          73.1,
+          17.57,
+          18.89,
+          43.96
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00279",
+      "name": "John Miller",
+      "phone_number": "+1-276-124-6957",
+      "email": "john.miller.279@mockdata.net",
+      "address": {
+        "street": "2118 Research Boulevard Suite 849",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Core Serialization Team",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 102353.74,
+      "is_active": true,
+      "created_at": "2026-01-25T17:39:29+00:00",
+      "tags": [
+        "high-throughput",
+        "cacheable",
+        "archival",
+        "binary-wire",
+        "compressed"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 6025.86,
+        "latency_p95_ms": 3.486,
+        "error_rate_pct": 0.014,
+        "cpu_usage_pct": 76.8,
+        "sample_readings": [
+          16.63,
+          35.12,
+          95.63,
+          28.58,
+          82.72,
+          48.52
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00280",
+      "name": "Barbara King",
+      "phone_number": "+49-341-732-3719",
+      "email": "barbara.king.280@mockdata.net",
+      "address": {
+        "street": "5061 Riverside Terrace",
+        "city": "Munich",
+        "state": "Bavaria",
+        "postal_code": "80331",
+        "country": "Germany"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Data Infrastructure",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 166394.63,
+      "is_active": false,
+      "created_at": "2025-03-03T15:39:58+00:00",
+      "tags": [
+        "experimental",
+        "archival",
+        "binary-wire"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 6492.73,
+        "latency_p95_ms": 6.023,
+        "error_rate_pct": 0.0491,
+        "cpu_usage_pct": 78.8,
+        "sample_readings": [
+          22.75,
+          49.0,
+          95.62,
+          38.15,
+          13.27,
+          69.36,
+          10.88,
+          68.51
+        ]
+      }
+    }
+  ]
+}

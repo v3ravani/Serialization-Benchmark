@@ -1,0 +1,235 @@
+{
+  "batch_id": "batch_100",
+  "batch_index": 100,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00496",
+      "name": "Justin Hernandez",
+      "phone_number": "+1-368-119-6532",
+      "email": "justin.hernandez.496@example.org",
+      "address": {
+        "street": "340 Summit Ridge Road",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Network Architecture",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 170456.86,
+      "is_active": true,
+      "created_at": "2025-02-11T16:24:55+00:00",
+      "tags": [
+        "experimental",
+        "latency-sensitive",
+        "high-throughput",
+        "validated",
+        "cacheable",
+        "compressed"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 1367.02,
+        "latency_p95_ms": 2.032,
+        "error_rate_pct": 0.0453,
+        "cpu_usage_pct": 59.1,
+        "sample_readings": [
+          28.62,
+          55.6,
+          51.37,
+          39.34,
+          85.27,
+          74.72,
+          31.18,
+          60.92,
+          42.72,
+          82.85,
+          88.52,
+          22.21,
+          45.75
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00497",
+      "name": "Barbara Green",
+      "phone_number": "+1-909-867-1662",
+      "email": "barbara.green.497@example.org",
+      "address": {
+        "street": "853 Innovation Parkway",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 99471.48,
+      "is_active": true,
+      "created_at": "2024-06-14T14:14:41+00:00",
+      "tags": [
+        "compressed",
+        "latency-sensitive",
+        "high-throughput",
+        "production",
+        "cacheable",
+        "json-payload"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 1595.0,
+        "latency_p95_ms": 2.169,
+        "error_rate_pct": 0.002,
+        "cpu_usage_pct": 78.7,
+        "sample_readings": [
+          96.24,
+          21.64,
+          73.25,
+          74.28,
+          14.81,
+          13.94,
+          85.99,
+          80.32,
+          70.42,
+          70.05
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00498",
+      "name": "Jeffrey Cook",
+      "phone_number": "+49-747-369-4895",
+      "email": "jeffrey.cook.498@mockenterprise.com",
+      "address": {
+        "street": "2156 Maple Avenue Suite 759",
+        "city": "Munich",
+        "state": "Bavaria",
+        "postal_code": "80331",
+        "country": "Germany"
+      },
+      "company": "Apex Dynamics",
+      "department": "Core Serialization Team",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 204142.13,
+      "is_active": true,
+      "created_at": "2024-04-14T23:53:48+00:00",
+      "tags": [
+        "latency-sensitive",
+        "cacheable",
+        "production",
+        "high-throughput",
+        "experimental"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 4534.36,
+        "latency_p95_ms": 12.854,
+        "error_rate_pct": 0.0277,
+        "cpu_usage_pct": 39.9,
+        "sample_readings": [
+          21.56,
+          41.61,
+          63.48,
+          67.84,
+          94.79,
+          49.01,
+          69.58,
+          76.87,
+          54.71,
+          30.89
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00499",
+      "name": "Gary Morgan",
+      "phone_number": "+61-738-134-4411",
+      "email": "gary.morgan.499@example.org",
+      "address": {
+        "street": "201 Riverside Terrace Suite 599",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Helios Logistics",
+      "department": "Research & Development",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 76021.61,
+      "is_active": true,
+      "created_at": "2026-09-21T00:55:46+00:00",
+      "tags": [
+        "validated",
+        "cacheable",
+        "production",
+        "latency-sensitive",
+        "json-payload"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 1354.82,
+        "latency_p95_ms": 18.346,
+        "error_rate_pct": 0.042,
+        "cpu_usage_pct": 51.5,
+        "sample_readings": [
+          85.43,
+          47.1,
+          63.65,
+          28.4,
+          17.02,
+          24.03,
+          46.95,
+          94.81,
+          49.82,
+          14.5
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00500",
+      "name": "Justin Morales",
+      "phone_number": "+61-770-674-2234",
+      "email": "justin.morales.500@mockdata.net",
+      "address": {
+        "street": "8949 Quantum Way Suite 945",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Cloud Systems Group",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 78328.03,
+      "is_active": true,
+      "created_at": "2026-06-26T00:22:55+00:00",
+      "tags": [
+        "archival",
+        "cacheable",
+        "compressed",
+        "binary-wire",
+        "experimental",
+        "high-throughput"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 8904.14,
+        "latency_p95_ms": 2.179,
+        "error_rate_pct": 0.0252,
+        "cpu_usage_pct": 48.5,
+        "sample_readings": [
+          67.41,
+          55.8,
+          99.34,
+          47.73,
+          83.31,
+          63.51,
+          29.26
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "dataset_name": "Serialization Research Mock Dataset",
+  "version": "1.0.0",
+  "generated_at": "2026-11-26T19:19:44.490128+00:00",
+  "seed": 20261127,
+  "total_records": 500,
+  "records_per_batch": 5,
+  "total_batches": 100,
+  "batch_format": "dataset-research/batches/batch_XXX.json",
+  "fields": [
+    "id",
+    "name",
+    "phone_number",
+    "email",
+    "address",
+    "company",
+    "department",
+    "role",
+    "salary_usd",
+    "is_active",
+    "created_at",
+    "tags",
+    "notes",
+    "metrics_payload"
+  ],
+  "is_synthetic": true,
+  "privacy_note": "Contains zero real personal data. Generated synthetically for benchmark research."
+}

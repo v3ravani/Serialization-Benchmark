@@ -1,0 +1,239 @@
+{
+  "batch_id": "batch_009",
+  "batch_index": 9,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00041",
+      "name": "Katherine Phillips",
+      "phone_number": "+1-220-298-4199",
+      "email": "katherine.phillips.041@example.org",
+      "address": {
+        "street": "8869 Pine Crest Road",
+        "city": "Boston",
+        "state": "MA",
+        "postal_code": "02108",
+        "country": "United States"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Platform Engineering",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 208590.72,
+      "is_active": true,
+      "created_at": "2024-05-17T18:02:00+00:00",
+      "tags": [
+        "latency-sensitive",
+        "experimental",
+        "compressed",
+        "cacheable",
+        "high-throughput",
+        "json-payload"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 279.3,
+        "latency_p95_ms": 8.517,
+        "error_rate_pct": 0.0123,
+        "cpu_usage_pct": 15.4,
+        "sample_readings": [
+          64.81,
+          30.19,
+          67.52,
+          18.42,
+          18.16
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00042",
+      "name": "Katherine Baker",
+      "phone_number": "+49-973-852-6755",
+      "email": "katherine.baker.042@benchmark-lab.internal",
+      "address": {
+        "street": "4031 Quantum Way",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Veritas BioTech",
+      "department": "Network Architecture",
+      "role": "Senior Research Scientist",
+      "salary_usd": 90962.89,
+      "is_active": true,
+      "created_at": "2026-08-31T18:57:43+00:00",
+      "tags": [
+        "archival",
+        "high-throughput",
+        "json-payload",
+        "compressed",
+        "cacheable"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 8574.0,
+        "latency_p95_ms": 6.016,
+        "error_rate_pct": 0.01,
+        "cpu_usage_pct": 71.9,
+        "sample_readings": [
+          43.77,
+          39.21,
+          97.3,
+          71.97,
+          94.68,
+          15.49,
+          38.62,
+          23.43,
+          83.39,
+          12.98,
+          52.46,
+          50.83,
+          92.25,
+          69.72
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00043",
+      "name": "Ronald Williams",
+      "phone_number": "+1-678-520-8571",
+      "email": "ronald.williams.043@synthetic-research.test",
+      "address": {
+        "street": "5335 Silicon Avenue",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Network Architecture",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 155555.25,
+      "is_active": true,
+      "created_at": "2026-04-28T10:42:20+00:00",
+      "tags": [
+        "archival",
+        "production",
+        "validated"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 3994.25,
+        "latency_p95_ms": 2.519,
+        "error_rate_pct": 0.0168,
+        "cpu_usage_pct": 22.4,
+        "sample_readings": [
+          45.09,
+          10.46,
+          97.96,
+          67.13,
+          14.84,
+          99.52,
+          73.28,
+          84.24,
+          17.37,
+          91.98,
+          68.29,
+          62.12,
+          41.21,
+          59.17,
+          91.65
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00044",
+      "name": "Matthew Morales",
+      "phone_number": "+61-580-215-4570",
+      "email": "matthew.morales.044@mockenterprise.com",
+      "address": {
+        "street": "9246 Pine Crest Road",
+        "city": "Paris",
+        "state": "Ile-de-France",
+        "postal_code": "75001",
+        "country": "France"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Distributed Systems",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 203526.93,
+      "is_active": true,
+      "created_at": "2024-09-11T11:45:11+00:00",
+      "tags": [
+        "experimental",
+        "validated",
+        "compressed",
+        "production"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 8973.59,
+        "latency_p95_ms": 5.551,
+        "error_rate_pct": 0.0145,
+        "cpu_usage_pct": 67.7,
+        "sample_readings": [
+          96.27,
+          44.24,
+          81.05,
+          48.64,
+          62.95,
+          77.29,
+          70.4,
+          33.29,
+          74.94,
+          45.5,
+          27.14,
+          58.38
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00045",
+      "name": "Samantha Chavez",
+      "phone_number": "+44-407-599-5218",
+      "email": "samantha.chavez.045@benchmark-lab.internal",
+      "address": {
+        "street": "2979 Maple Avenue Suite 642",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Symphony Analytics",
+      "department": "Platform Engineering",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 126613.99,
+      "is_active": false,
+      "created_at": "2025-05-16T11:34:17+00:00",
+      "tags": [
+        "binary-wire",
+        "experimental",
+        "archival",
+        "high-throughput"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 6279.15,
+        "latency_p95_ms": 9.0,
+        "error_rate_pct": 0.0139,
+        "cpu_usage_pct": 50.3,
+        "sample_readings": [
+          57.06,
+          93.16,
+          72.42,
+          94.35,
+          85.58,
+          49.79,
+          10.36,
+          27.55,
+          87.21,
+          64.42,
+          70.07,
+          16.44,
+          53.91,
+          54.87
+        ]
+      }
+    }
+  ]
+}

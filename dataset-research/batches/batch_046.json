@@ -1,0 +1,229 @@
+{
+  "batch_id": "batch_046",
+  "batch_index": 46,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00226",
+      "name": "Rebecca Clark",
+      "phone_number": "+1-795-123-8752",
+      "email": "rebecca.clark.226@benchmark-lab.internal",
+      "address": {
+        "street": "4018 Silicon Avenue",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Cloud Systems Group",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 216061.27,
+      "is_active": true,
+      "created_at": "2024-12-13T05:35:15+00:00",
+      "tags": [
+        "binary-wire",
+        "cacheable",
+        "high-throughput",
+        "archival"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 1207.72,
+        "latency_p95_ms": 18.356,
+        "error_rate_pct": 0.0093,
+        "cpu_usage_pct": 20.7,
+        "sample_readings": [
+          93.23,
+          45.79,
+          67.87,
+          64.43,
+          79.79,
+          64.72,
+          62.66,
+          68.09,
+          38.68,
+          41.72,
+          85.13,
+          97.63
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00227",
+      "name": "Brandon Peterson",
+      "phone_number": "+1-313-292-7989",
+      "email": "brandon.peterson.227@example.org",
+      "address": {
+        "street": "9678 Riverside Terrace Suite 912",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Apex Dynamics",
+      "department": "High-Performance Computing",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 149315.4,
+      "is_active": true,
+      "created_at": "2025-06-22T04:37:58+00:00",
+      "tags": [
+        "archival",
+        "json-payload"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 9471.07,
+        "latency_p95_ms": 1.323,
+        "error_rate_pct": 0.0056,
+        "cpu_usage_pct": 52.9,
+        "sample_readings": [
+          77.19,
+          13.76,
+          29.74,
+          58.05,
+          30.19,
+          18.29,
+          46.06,
+          57.55,
+          91.72,
+          76.96,
+          22.77,
+          84.95,
+          36.87
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00228",
+      "name": "Laura Turner",
+      "phone_number": "+1-913-277-9291",
+      "email": "laura.turner.228@mockenterprise.com",
+      "address": {
+        "street": "6061 Innovation Parkway",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Platform Engineering",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 124946.48,
+      "is_active": true,
+      "created_at": "2024-12-23T10:59:42+00:00",
+      "tags": [
+        "production",
+        "compressed",
+        "validated",
+        "latency-sensitive"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 9088.97,
+        "latency_p95_ms": 12.338,
+        "error_rate_pct": 0.0297,
+        "cpu_usage_pct": 77.9,
+        "sample_readings": [
+          24.07,
+          15.57,
+          57.34,
+          35.82,
+          38.51,
+          18.12,
+          95.38,
+          12.09,
+          91.33,
+          60.71,
+          38.05
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00229",
+      "name": "Donna Richardson",
+      "phone_number": "+1-890-824-4073",
+      "email": "donna.richardson.229@benchmark-lab.internal",
+      "address": {
+        "street": "5348 Beacon Street Suite 976",
+        "city": "Boston",
+        "state": "MA",
+        "postal_code": "02108",
+        "country": "United States"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Data Infrastructure",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 167707.65,
+      "is_active": true,
+      "created_at": "2024-12-29T13:08:38+00:00",
+      "tags": [
+        "latency-sensitive",
+        "cacheable",
+        "binary-wire"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 1901.24,
+        "latency_p95_ms": 17.739,
+        "error_rate_pct": 0.0011,
+        "cpu_usage_pct": 60.9,
+        "sample_readings": [
+          60.73,
+          34.99,
+          99.24,
+          93.47,
+          34.34
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00230",
+      "name": "Pamela Morris",
+      "phone_number": "+61-365-674-3390",
+      "email": "pamela.morris.230@mockdata.net",
+      "address": {
+        "street": "2581 Silicon Avenue Suite 345",
+        "city": "Paris",
+        "state": "Ile-de-France",
+        "postal_code": "75001",
+        "country": "France"
+      },
+      "company": "Symphony Analytics",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 85106.12,
+      "is_active": true,
+      "created_at": "2025-02-09T12:57:27+00:00",
+      "tags": [
+        "production",
+        "compressed",
+        "cacheable",
+        "validated",
+        "high-throughput",
+        "latency-sensitive"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 9283.98,
+        "latency_p95_ms": 11.429,
+        "error_rate_pct": 0.0277,
+        "cpu_usage_pct": 75.8,
+        "sample_readings": [
+          21.94,
+          91.28,
+          49.47,
+          68.36,
+          91.23,
+          65.43,
+          31.36,
+          59.82,
+          46.46,
+          45.58,
+          98.12,
+          26.04
+        ]
+      }
+    }
+  ]
+}

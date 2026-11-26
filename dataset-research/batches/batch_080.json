@@ -1,0 +1,224 @@
+{
+  "batch_id": "batch_080",
+  "batch_index": 80,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00396",
+      "name": "Michelle Richardson",
+      "phone_number": "+61-510-952-5190",
+      "email": "michelle.richardson.396@benchmark-lab.internal",
+      "address": {
+        "street": "7941 Maple Avenue",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Aether Computing",
+      "department": "Distributed Systems",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 167001.48,
+      "is_active": true,
+      "created_at": "2026-04-20T16:08:43+00:00",
+      "tags": [
+        "validated",
+        "archival",
+        "cacheable",
+        "json-payload"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 993.74,
+        "latency_p95_ms": 8.891,
+        "error_rate_pct": 0.0193,
+        "cpu_usage_pct": 62.1,
+        "sample_readings": [
+          56.07,
+          86.84,
+          79.11,
+          88.09,
+          86.77,
+          79.18,
+          27.63,
+          51.65,
+          41.7,
+          48.0,
+          88.37
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00397",
+      "name": "Catherine Mendoza",
+      "phone_number": "+61-261-721-5868",
+      "email": "catherine.mendoza.397@mockdata.net",
+      "address": {
+        "street": "8085 Silicon Avenue Suite 402",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Distributed Systems",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 90794.19,
+      "is_active": true,
+      "created_at": "2026-03-02T06:55:23+00:00",
+      "tags": [
+        "json-payload",
+        "cacheable"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 218.22,
+        "latency_p95_ms": 3.0,
+        "error_rate_pct": 0.017,
+        "cpu_usage_pct": 24.4,
+        "sample_readings": [
+          14.86,
+          64.73,
+          25.95,
+          16.83,
+          18.24,
+          19.34,
+          35.46,
+          25.6,
+          69.41,
+          83.52
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00398",
+      "name": "Matthew Gonzalez",
+      "phone_number": "+61-995-314-9578",
+      "email": "matthew.gonzalez.398@benchmark-lab.internal",
+      "address": {
+        "street": "2460 Innovation Parkway Suite 992",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Aether Computing",
+      "department": "Core Serialization Team",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 93236.75,
+      "is_active": true,
+      "created_at": "2025-08-29T10:07:33+00:00",
+      "tags": [
+        "validated",
+        "archival",
+        "compressed",
+        "experimental",
+        "high-throughput",
+        "production"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 5386.17,
+        "latency_p95_ms": 11.215,
+        "error_rate_pct": 0.0002,
+        "cpu_usage_pct": 22.7,
+        "sample_readings": [
+          34.97,
+          37.22,
+          13.46,
+          56.26,
+          46.82
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00399",
+      "name": "Brandon Cook",
+      "phone_number": "+61-714-427-9920",
+      "email": "brandon.cook.399@mockdata.net",
+      "address": {
+        "street": "5967 Oakridge Lane Suite 970",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Senior Research Scientist",
+      "salary_usd": 174787.56,
+      "is_active": false,
+      "created_at": "2026-07-13T01:39:28+00:00",
+      "tags": [
+        "validated",
+        "experimental",
+        "production",
+        "compressed"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 7015.81,
+        "latency_p95_ms": 15.732,
+        "error_rate_pct": 0.0149,
+        "cpu_usage_pct": 63.1,
+        "sample_readings": [
+          22.95,
+          79.37,
+          11.32,
+          28.31,
+          37.73,
+          26.65,
+          99.74,
+          12.82
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00400",
+      "name": "Brenda Gutierrez",
+      "phone_number": "+1-657-379-6793",
+      "email": "brenda.gutierrez.400@datacenter-test.org",
+      "address": {
+        "street": "9719 Enterprise Circle",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Distributed Systems",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 194375.66,
+      "is_active": true,
+      "created_at": "2026-02-01T03:27:57+00:00",
+      "tags": [
+        "production",
+        "validated",
+        "archival",
+        "latency-sensitive",
+        "compressed",
+        "cacheable"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 4559.46,
+        "latency_p95_ms": 4.787,
+        "error_rate_pct": 0.0159,
+        "cpu_usage_pct": 83.8,
+        "sample_readings": [
+          71.47,
+          14.93,
+          61.4,
+          99.29,
+          67.71,
+          72.58,
+          97.21,
+          36.33,
+          92.93,
+          21.68,
+          62.64
+        ]
+      }
+    }
+  ]
+}

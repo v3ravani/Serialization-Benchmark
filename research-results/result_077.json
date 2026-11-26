@@ -1,0 +1,272 @@
+{
+  "result_id": "result_077",
+  "batch_id": "batch_077",
+  "dataset": "dataset-research/batches/batch_077.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.400704+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json_gzip",
+    "network_profile": "FAST",
+    "bandwidth_mbps": 1000.0,
+    "network_latency_ms": 1.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4771,
+    "output_wire_size_bytes": 1697,
+    "compression_ratio": 2.8114,
+    "space_savings_pct": 64.43,
+    "t_serialization_ms": 0.2474,
+    "t_decompression_ms": 0.0494,
+    "t_deserialization_ms": 0.0619,
+    "t_simulated_network_ms": 1.01358,
+    "t_total_latency_ms": 1.3723,
+    "throughput_records_per_sec": 3643.52,
+    "throughput_kb_per_sec": 3395.16
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00381",
+      "MOCK-00382",
+      "MOCK-00383",
+      "MOCK-00384",
+      "MOCK-00385"
+    ],
+    "record_names": [
+      "Edward Lopez",
+      "Kimberly Bailey",
+      "Dorothy Kelly",
+      "Sarah Hernandez",
+      "Anna Martinez"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00381",
+      "name": "Edward Lopez",
+      "phone_number": "+61-738-274-7729",
+      "email": "edward.lopez.381@benchmark-lab.internal",
+      "address": {
+        "street": "5919 Oakridge Lane",
+        "city": "Paris",
+        "state": "Ile-de-France",
+        "postal_code": "75001",
+        "country": "France"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Research & Development",
+      "role": "Senior Research Scientist",
+      "salary_usd": 114170.07,
+      "is_active": true,
+      "created_at": "2026-07-04T00:44:26+00:00",
+      "tags": [
+        "json-payload",
+        "archival",
+        "production",
+        "binary-wire",
+        "cacheable",
+        "latency-sensitive"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 1711.39,
+        "latency_p95_ms": 5.365,
+        "error_rate_pct": 0.0362,
+        "cpu_usage_pct": 11.8,
+        "sample_readings": [
+          11.86,
+          28.48,
+          44.17,
+          93.88,
+          28.66,
+          68.55,
+          31.87,
+          66.1,
+          78.2,
+          28.45,
+          68.15,
+          25.56,
+          84.06,
+          25.49,
+          63.14
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00382",
+      "name": "Kimberly Bailey",
+      "phone_number": "+61-247-793-5151",
+      "email": "kimberly.bailey.382@synthetic-research.test",
+      "address": {
+        "street": "6897 Harbor View Drive Suite 368",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "Cloud Systems Group",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 154013.65,
+      "is_active": true,
+      "created_at": "2024-12-08T13:54:41+00:00",
+      "tags": [
+        "production",
+        "binary-wire",
+        "latency-sensitive"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5199.38,
+        "latency_p95_ms": 9.377,
+        "error_rate_pct": 0.0161,
+        "cpu_usage_pct": 64.5,
+        "sample_readings": [
+          27.61,
+          92.74,
+          70.12,
+          83.93,
+          56.85,
+          88.36,
+          49.75,
+          96.37
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00383",
+      "name": "Dorothy Kelly",
+      "phone_number": "+44-327-497-8357",
+      "email": "dorothy.kelly.383@mockenterprise.com",
+      "address": {
+        "street": "2588 Tech Boulevard Suite 148",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Zenith AI Research",
+      "department": "Network Architecture",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 195917.28,
+      "is_active": true,
+      "created_at": "2026-01-14T06:29:19+00:00",
+      "tags": [
+        "cacheable",
+        "binary-wire",
+        "json-payload"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 6760.19,
+        "latency_p95_ms": 2.901,
+        "error_rate_pct": 0.0158,
+        "cpu_usage_pct": 72.9,
+        "sample_readings": [
+          18.83,
+          64.49,
+          40.3,
+          80.4,
+          41.71,
+          21.81,
+          10.39,
+          32.62,
+          95.41,
+          67.47,
+          20.55,
+          61.8,
+          17.55
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00384",
+      "name": "Sarah Hernandez",
+      "phone_number": "+61-333-859-3047",
+      "email": "sarah.hernandez.384@benchmark-lab.internal",
+      "address": {
+        "street": "7370 Algorithm Way Suite 537",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Aether Computing",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 155525.66,
+      "is_active": true,
+      "created_at": "2025-08-07T08:23:13+00:00",
+      "tags": [
+        "high-throughput",
+        "compressed"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 143.33,
+        "latency_p95_ms": 5.984,
+        "error_rate_pct": 0.0449,
+        "cpu_usage_pct": 61.9,
+        "sample_readings": [
+          24.79,
+          17.22,
+          74.45,
+          94.71,
+          98.87,
+          49.66,
+          70.7,
+          22.5
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00385",
+      "name": "Anna Martinez",
+      "phone_number": "+1-845-354-6583",
+      "email": "anna.martinez.385@datacenter-test.org",
+      "address": {
+        "street": "7073 Enterprise Circle Suite 812",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Helios Logistics",
+      "department": "Research & Development",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 89500.3,
+      "is_active": true,
+      "created_at": "2024-06-29T18:00:06+00:00",
+      "tags": [
+        "latency-sensitive",
+        "binary-wire",
+        "cacheable",
+        "production",
+        "validated",
+        "high-throughput"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 8279.35,
+        "latency_p95_ms": 17.118,
+        "error_rate_pct": 0.0109,
+        "cpu_usage_pct": 60.7,
+        "sample_readings": [
+          15.41,
+          84.94,
+          17.82,
+          24.16,
+          39.68,
+          95.6,
+          22.87,
+          92.76,
+          34.71,
+          83.05,
+          47.43
+        ]
+      }
+    }
+  ]
+}

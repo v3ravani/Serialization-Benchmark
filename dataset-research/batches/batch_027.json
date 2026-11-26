@@ -1,0 +1,232 @@
+{
+  "batch_id": "batch_027",
+  "batch_index": 27,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00131",
+      "name": "Carolyn Bennett",
+      "phone_number": "+49-311-848-8313",
+      "email": "carolyn.bennett.131@mockenterprise.com",
+      "address": {
+        "street": "4028 Cyber Plaza Suite 240",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Aether Computing",
+      "department": "Data Infrastructure",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 92464.59,
+      "is_active": true,
+      "created_at": "2025-08-18T21:38:15+00:00",
+      "tags": [
+        "cacheable",
+        "production"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 6744.53,
+        "latency_p95_ms": 11.046,
+        "error_rate_pct": 0.0406,
+        "cpu_usage_pct": 40.2,
+        "sample_readings": [
+          24.35,
+          59.75,
+          49.57,
+          13.55,
+          89.03,
+          96.22,
+          23.37,
+          34.5,
+          71.38,
+          85.0,
+          85.76,
+          36.67,
+          99.36,
+          82.63,
+          17.81
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00132",
+      "name": "Richard Anderson",
+      "phone_number": "+61-585-175-9760",
+      "email": "richard.anderson.132@benchmark-lab.internal",
+      "address": {
+        "street": "9067 Riverside Terrace Suite 923",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Platform Engineering",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 146058.58,
+      "is_active": true,
+      "created_at": "2025-04-01T00:08:48+00:00",
+      "tags": [
+        "cacheable",
+        "validated"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 7866.18,
+        "latency_p95_ms": 9.201,
+        "error_rate_pct": 0.0444,
+        "cpu_usage_pct": 57.6,
+        "sample_readings": [
+          78.76,
+          35.4,
+          55.23,
+          80.48,
+          68.67,
+          36.31,
+          63.07,
+          33.32,
+          64.27,
+          79.56,
+          77.68
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00133",
+      "name": "Michelle Rivera",
+      "phone_number": "+61-462-429-5340",
+      "email": "michelle.rivera.133@example.org",
+      "address": {
+        "street": "2997 Algorithm Way",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Veritas BioTech",
+      "department": "Network Architecture",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 210401.37,
+      "is_active": true,
+      "created_at": "2026-07-08T18:28:56+00:00",
+      "tags": [
+        "compressed",
+        "high-throughput",
+        "binary-wire",
+        "production",
+        "cacheable"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 6512.18,
+        "latency_p95_ms": 18.095,
+        "error_rate_pct": 0.0464,
+        "cpu_usage_pct": 49.2,
+        "sample_readings": [
+          33.87,
+          20.39,
+          99.41,
+          89.59,
+          91.46,
+          71.49,
+          76.55,
+          62.4,
+          12.86,
+          42.41,
+          12.37
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00134",
+      "name": "Daniel Anderson",
+      "phone_number": "+61-377-806-1873",
+      "email": "daniel.anderson.134@datacenter-test.org",
+      "address": {
+        "street": "7204 Riverside Terrace",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Data Infrastructure",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 110712.45,
+      "is_active": true,
+      "created_at": "2025-07-16T04:13:59+00:00",
+      "tags": [
+        "latency-sensitive",
+        "high-throughput",
+        "archival",
+        "json-payload",
+        "experimental"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 1395.03,
+        "latency_p95_ms": 17.226,
+        "error_rate_pct": 0.0306,
+        "cpu_usage_pct": 38.2,
+        "sample_readings": [
+          83.26,
+          14.72,
+          54.13,
+          60.15,
+          87.04,
+          71.63,
+          82.79
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00135",
+      "name": "Janet Wood",
+      "phone_number": "+61-880-915-6057",
+      "email": "janet.wood.135@benchmark-lab.internal",
+      "address": {
+        "street": "4794 Innovation Parkway Suite 409",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 131686.06,
+      "is_active": true,
+      "created_at": "2024-06-11T02:46:04+00:00",
+      "tags": [
+        "production",
+        "json-payload",
+        "cacheable"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 4670.26,
+        "latency_p95_ms": 15.248,
+        "error_rate_pct": 0.0136,
+        "cpu_usage_pct": 15.7,
+        "sample_readings": [
+          15.63,
+          90.64,
+          22.45,
+          55.72,
+          89.0,
+          10.28,
+          97.84,
+          12.76,
+          48.08,
+          62.16,
+          35.05,
+          82.22,
+          90.93,
+          21.28
+        ]
+      }
+    }
+  ]
+}

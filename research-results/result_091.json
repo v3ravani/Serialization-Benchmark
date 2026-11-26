@@ -1,0 +1,268 @@
+{
+  "result_id": "result_091",
+  "batch_id": "batch_091",
+  "dataset": "dataset-research/batches/batch_091.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.524903+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json",
+    "network_profile": "SLOW",
+    "bandwidth_mbps": 10.0,
+    "network_latency_ms": 50.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 5133,
+    "output_wire_size_bytes": 5133,
+    "compression_ratio": 1.0,
+    "space_savings_pct": 0.0,
+    "t_serialization_ms": 0.133,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.0664,
+    "t_simulated_network_ms": 54.1064,
+    "t_total_latency_ms": 54.3058,
+    "throughput_records_per_sec": 92.07,
+    "throughput_kb_per_sec": 92.3
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00451",
+      "MOCK-00452",
+      "MOCK-00453",
+      "MOCK-00454",
+      "MOCK-00455"
+    ],
+    "record_names": [
+      "Patrick Gutierrez",
+      "Kathleen Thompson",
+      "Donald Adams",
+      "Justin Scott",
+      "Shirley Williams"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00451",
+      "name": "Patrick Gutierrez",
+      "phone_number": "+61-455-961-2605",
+      "email": "patrick.gutierrez.451@example.org",
+      "address": {
+        "street": "9354 Research Boulevard",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Core Serialization Team",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 204768.05,
+      "is_active": true,
+      "created_at": "2025-10-13T22:48:38+00:00",
+      "tags": [
+        "archival",
+        "binary-wire",
+        "latency-sensitive",
+        "json-payload"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 7039.34,
+        "latency_p95_ms": 3.022,
+        "error_rate_pct": 0.0321,
+        "cpu_usage_pct": 76.1,
+        "sample_readings": [
+          41.32,
+          89.57,
+          39.65,
+          80.15,
+          99.66,
+          64.7,
+          27.35,
+          47.23,
+          18.86,
+          63.57,
+          40.91,
+          25.78
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00452",
+      "name": "Kathleen Thompson",
+      "phone_number": "+49-793-329-5912",
+      "email": "kathleen.thompson.452@example.org",
+      "address": {
+        "street": "161 Harbor View Drive Suite 654",
+        "city": "Munich",
+        "state": "Bavaria",
+        "postal_code": "80331",
+        "country": "Germany"
+      },
+      "company": "Symphony Analytics",
+      "department": "Data Infrastructure",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 224690.46,
+      "is_active": true,
+      "created_at": "2024-07-19T17:06:12+00:00",
+      "tags": [
+        "json-payload",
+        "production",
+        "validated"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 406.15,
+        "latency_p95_ms": 10.831,
+        "error_rate_pct": 0.0145,
+        "cpu_usage_pct": 61.7,
+        "sample_readings": [
+          43.61,
+          79.16,
+          95.24,
+          11.09,
+          28.33,
+          81.69,
+          14.0,
+          79.41,
+          62.43,
+          80.48
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00453",
+      "name": "Donald Adams",
+      "phone_number": "+44-555-878-2889",
+      "email": "donald.adams.453@mockenterprise.com",
+      "address": {
+        "street": "5786 Riverside Terrace Suite 781",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 198844.37,
+      "is_active": true,
+      "created_at": "2026-09-18T18:29:29+00:00",
+      "tags": [
+        "validated",
+        "cacheable",
+        "production",
+        "archival",
+        "compressed",
+        "latency-sensitive"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 992.17,
+        "latency_p95_ms": 4.942,
+        "error_rate_pct": 0.0173,
+        "cpu_usage_pct": 19.0,
+        "sample_readings": [
+          37.1,
+          14.17,
+          87.24,
+          85.11,
+          27.73
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00454",
+      "name": "Justin Scott",
+      "phone_number": "+1-521-201-3458",
+      "email": "justin.scott.454@example.org",
+      "address": {
+        "street": "1388 Algorithm Way Suite 703",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Network Architecture",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 83710.89,
+      "is_active": true,
+      "created_at": "2025-05-27T13:02:27+00:00",
+      "tags": [
+        "compressed",
+        "high-throughput",
+        "json-payload",
+        "archival",
+        "cacheable"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 4719.32,
+        "latency_p95_ms": 13.375,
+        "error_rate_pct": 0.0147,
+        "cpu_usage_pct": 11.2,
+        "sample_readings": [
+          65.28,
+          38.19,
+          54.53,
+          52.85,
+          12.29,
+          80.13,
+          74.12,
+          91.23,
+          47.03,
+          60.45
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00455",
+      "name": "Shirley Williams",
+      "phone_number": "+61-755-262-7255",
+      "email": "shirley.williams.455@mockenterprise.com",
+      "address": {
+        "street": "7936 Algorithm Way",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Helios Logistics",
+      "department": "Research & Development",
+      "role": "Senior Research Scientist",
+      "salary_usd": 185473.85,
+      "is_active": true,
+      "created_at": "2025-12-05T02:49:03+00:00",
+      "tags": [
+        "latency-sensitive",
+        "experimental",
+        "compressed",
+        "json-payload",
+        "validated"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 3809.81,
+        "latency_p95_ms": 3.061,
+        "error_rate_pct": 0.0357,
+        "cpu_usage_pct": 57.3,
+        "sample_readings": [
+          33.96,
+          90.46,
+          96.76,
+          11.46,
+          70.36,
+          11.19,
+          66.73,
+          25.12,
+          84.04,
+          73.91,
+          83.04
+        ]
+      }
+    }
+  ]
+}

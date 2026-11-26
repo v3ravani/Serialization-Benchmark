@@ -1,0 +1,262 @@
+{
+  "result_id": "result_040",
+  "batch_id": "batch_040",
+  "dataset": "dataset-research/batches/batch_040.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.007130+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json",
+    "network_profile": "VERY_SLOW",
+    "bandwidth_mbps": 1.0,
+    "network_latency_ms": 150.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4562,
+    "output_wire_size_bytes": 4562,
+    "compression_ratio": 1.0,
+    "space_savings_pct": 0.0,
+    "t_serialization_ms": 0.1206,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.0931,
+    "t_simulated_network_ms": 186.496,
+    "t_total_latency_ms": 186.7097,
+    "throughput_records_per_sec": 26.78,
+    "throughput_kb_per_sec": 23.86
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00196",
+      "MOCK-00197",
+      "MOCK-00198",
+      "MOCK-00199",
+      "MOCK-00200"
+    ],
+    "record_names": [
+      "Mary Chavez",
+      "Carolyn Flores",
+      "Ryan Murphy",
+      "Joseph Thompson",
+      "Carol Ortiz"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00196",
+      "name": "Mary Chavez",
+      "phone_number": "+49-822-170-1764",
+      "email": "mary.chavez.196@mockdata.net",
+      "address": {
+        "street": "4691 Market Street Suite 686",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Aether Computing",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 193586.71,
+      "is_active": true,
+      "created_at": "2026-02-27T10:38:05+00:00",
+      "tags": [
+        "cacheable",
+        "latency-sensitive"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 5457.35,
+        "latency_p95_ms": 13.107,
+        "error_rate_pct": 0.0362,
+        "cpu_usage_pct": 27.3,
+        "sample_readings": [
+          46.8,
+          13.62,
+          52.47,
+          63.85,
+          28.43,
+          38.1,
+          92.39,
+          61.84,
+          62.44,
+          19.33,
+          11.55,
+          73.26,
+          17.14,
+          13.82
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00197",
+      "name": "Carolyn Flores",
+      "phone_number": "+1-627-184-9643",
+      "email": "carolyn.flores.197@mockdata.net",
+      "address": {
+        "street": "6043 Research Boulevard Suite 623",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "Research & Development",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 141382.83,
+      "is_active": true,
+      "created_at": "2025-03-26T00:45:39+00:00",
+      "tags": [
+        "high-throughput",
+        "compressed",
+        "validated"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 7796.19,
+        "latency_p95_ms": 15.802,
+        "error_rate_pct": 0.015,
+        "cpu_usage_pct": 82.5,
+        "sample_readings": [
+          49.85,
+          59.08,
+          32.29,
+          18.55,
+          70.74,
+          46.95,
+          97.04,
+          82.68,
+          10.97
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00198",
+      "name": "Ryan Murphy",
+      "phone_number": "+44-374-793-3897",
+      "email": "ryan.murphy.198@benchmark-lab.internal",
+      "address": {
+        "street": "2585 Enterprise Circle Suite 313",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Senior Research Scientist",
+      "salary_usd": 146681.51,
+      "is_active": true,
+      "created_at": "2024-04-29T15:33:48+00:00",
+      "tags": [
+        "validated",
+        "archival",
+        "latency-sensitive",
+        "json-payload",
+        "experimental",
+        "high-throughput"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 8747.59,
+        "latency_p95_ms": 13.106,
+        "error_rate_pct": 0.0099,
+        "cpu_usage_pct": 78.4,
+        "sample_readings": [
+          99.42,
+          91.07,
+          16.74,
+          45.13,
+          75.01,
+          44.63
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00199",
+      "name": "Joseph Thompson",
+      "phone_number": "+49-388-870-4743",
+      "email": "joseph.thompson.199@synthetic-research.test",
+      "address": {
+        "street": "7476 Harbor View Drive Suite 436",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Network Architecture",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 178503.33,
+      "is_active": true,
+      "created_at": "2024-10-21T00:03:59+00:00",
+      "tags": [
+        "high-throughput",
+        "cacheable",
+        "archival"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 6170.64,
+        "latency_p95_ms": 11.237,
+        "error_rate_pct": 0.0467,
+        "cpu_usage_pct": 45.2,
+        "sample_readings": [
+          12.25,
+          99.39,
+          12.86,
+          76.8,
+          49.17,
+          92.6,
+          42.93,
+          35.04,
+          63.24,
+          50.52,
+          37.23,
+          46.52
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00200",
+      "name": "Carol Ortiz",
+      "phone_number": "+1-710-468-6720",
+      "email": "carol.ortiz.200@mockenterprise.com",
+      "address": {
+        "street": "8188 Summit Ridge Road Suite 386",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Distributed Systems",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 118972.96,
+      "is_active": true,
+      "created_at": "2024-02-15T02:39:27+00:00",
+      "tags": [
+        "binary-wire",
+        "cacheable",
+        "experimental",
+        "validated",
+        "archival"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 8518.41,
+        "latency_p95_ms": 3.184,
+        "error_rate_pct": 0.0066,
+        "cpu_usage_pct": 59.1,
+        "sample_readings": [
+          18.59,
+          97.28,
+          25.4,
+          43.08,
+          43.28
+        ]
+      }
+    }
+  ]
+}

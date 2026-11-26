@@ -1,0 +1,250 @@
+{
+  "result_id": "result_028",
+  "batch_id": "batch_028",
+  "dataset": "dataset-research/batches/batch_028.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.907724+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json",
+    "network_profile": "VERY_SLOW",
+    "bandwidth_mbps": 1.0,
+    "network_latency_ms": 150.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4615,
+    "output_wire_size_bytes": 4615,
+    "compression_ratio": 1.0,
+    "space_savings_pct": 0.0,
+    "t_serialization_ms": 0.0982,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.0813,
+    "t_simulated_network_ms": 186.92,
+    "t_total_latency_ms": 187.0995,
+    "throughput_records_per_sec": 26.72,
+    "throughput_kb_per_sec": 24.09
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00136",
+      "MOCK-00137",
+      "MOCK-00138",
+      "MOCK-00139",
+      "MOCK-00140"
+    ],
+    "record_names": [
+      "Aaron Sanchez",
+      "Ashley Howard",
+      "Jerry Flores",
+      "Ruth Sanchez",
+      "Michael Diaz"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00136",
+      "name": "Aaron Sanchez",
+      "phone_number": "+1-885-723-5107",
+      "email": "aaron.sanchez.136@benchmark-lab.internal",
+      "address": {
+        "street": "3731 Enterprise Circle Suite 300",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Symphony Analytics",
+      "department": "Cloud Systems Group",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 128879.78,
+      "is_active": true,
+      "created_at": "2024-08-08T16:46:25+00:00",
+      "tags": [
+        "archival",
+        "high-throughput",
+        "json-payload",
+        "compressed"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 4800.21,
+        "latency_p95_ms": 3.571,
+        "error_rate_pct": 0.0388,
+        "cpu_usage_pct": 55.3,
+        "sample_readings": [
+          59.01,
+          61.53,
+          28.22,
+          29.14,
+          44.29
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00137",
+      "name": "Ashley Howard",
+      "phone_number": "+1-483-638-7450",
+      "email": "ashley.howard.137@example.org",
+      "address": {
+        "street": "9338 Algorithm Way",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 171957.18,
+      "is_active": true,
+      "created_at": "2024-03-30T05:34:02+00:00",
+      "tags": [
+        "archival",
+        "json-payload"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 1893.14,
+        "latency_p95_ms": 17.526,
+        "error_rate_pct": 0.0032,
+        "cpu_usage_pct": 43.7,
+        "sample_readings": [
+          92.07,
+          51.67,
+          53.77,
+          24.91,
+          28.66,
+          59.69,
+          90.56
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00138",
+      "name": "Jerry Flores",
+      "phone_number": "+1-701-157-8066",
+      "email": "jerry.flores.138@mockdata.net",
+      "address": {
+        "street": "5584 Harbor View Drive",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Aether Computing",
+      "department": "Core Serialization Team",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 219286.45,
+      "is_active": true,
+      "created_at": "2026-06-22T19:53:36+00:00",
+      "tags": [
+        "cacheable",
+        "validated",
+        "json-payload"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 8172.34,
+        "latency_p95_ms": 16.343,
+        "error_rate_pct": 0.0107,
+        "cpu_usage_pct": 68.7,
+        "sample_readings": [
+          85.73,
+          14.44,
+          12.25,
+          99.5,
+          65.29,
+          37.71,
+          93.65
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00139",
+      "name": "Ruth Sanchez",
+      "phone_number": "+1-392-435-1665",
+      "email": "ruth.sanchez.139@benchmark-lab.internal",
+      "address": {
+        "street": "5838 Research Boulevard Suite 398",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Aether Computing",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 209605.56,
+      "is_active": true,
+      "created_at": "2025-10-04T00:45:10+00:00",
+      "tags": [
+        "compressed",
+        "production"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 209.8,
+        "latency_p95_ms": 3.966,
+        "error_rate_pct": 0.0228,
+        "cpu_usage_pct": 54.8,
+        "sample_readings": [
+          45.93,
+          20.88,
+          46.75,
+          96.05,
+          75.2,
+          86.64,
+          88.78,
+          13.43
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00140",
+      "name": "Michael Diaz",
+      "phone_number": "+44-570-771-7732",
+      "email": "michael.diaz.140@mockdata.net",
+      "address": {
+        "street": "2294 Algorithm Way",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Cloud Systems Group",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 106972.34,
+      "is_active": true,
+      "created_at": "2024-09-28T12:39:06+00:00",
+      "tags": [
+        "latency-sensitive",
+        "cacheable",
+        "archival"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 8607.86,
+        "latency_p95_ms": 4.901,
+        "error_rate_pct": 0.0461,
+        "cpu_usage_pct": 79.5,
+        "sample_readings": [
+          46.57,
+          97.96,
+          51.99,
+          61.06,
+          43.56,
+          69.44,
+          30.36,
+          65.86,
+          68.3,
+          82.16,
+          64.1,
+          79.33
+        ]
+      }
+    }
+  ]
+}

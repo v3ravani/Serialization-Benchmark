@@ -1,0 +1,274 @@
+{
+  "result_id": "result_006",
+  "batch_id": "batch_006",
+  "dataset": "dataset-research/batches/batch_006.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.722460+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "messagepack",
+    "network_profile": "MODERATE",
+    "bandwidth_mbps": 100.0,
+    "network_latency_ms": 15.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4849,
+    "output_wire_size_bytes": 4597,
+    "compression_ratio": 1.0548,
+    "space_savings_pct": 5.2,
+    "t_serialization_ms": 0.0291,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.0847,
+    "t_simulated_network_ms": 15.36776,
+    "t_total_latency_ms": 15.4816,
+    "throughput_records_per_sec": 322.96,
+    "throughput_kb_per_sec": 305.87
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00026",
+      "MOCK-00027",
+      "MOCK-00028",
+      "MOCK-00029",
+      "MOCK-00030"
+    ],
+    "record_names": [
+      "Ryan Harris",
+      "Larry Ramos",
+      "Amy Watson",
+      "Catherine Ward",
+      "Brenda Martinez"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00026",
+      "name": "Ryan Harris",
+      "phone_number": "+61-498-494-9787",
+      "email": "ryan.harris.026@example.org",
+      "address": {
+        "street": "206 Summit Ridge Road",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Cloud Systems Group",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 118747.43,
+      "is_active": false,
+      "created_at": "2025-10-18T10:18:12+00:00",
+      "tags": [
+        "json-payload",
+        "archival",
+        "experimental",
+        "production",
+        "validated"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 9300.23,
+        "latency_p95_ms": 6.448,
+        "error_rate_pct": 0.0498,
+        "cpu_usage_pct": 52.0,
+        "sample_readings": [
+          25.31,
+          13.93,
+          26.3,
+          44.95,
+          75.54
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00027",
+      "name": "Larry Ramos",
+      "phone_number": "+44-620-151-5730",
+      "email": "larry.ramos.027@mockenterprise.com",
+      "address": {
+        "street": "1204 Summit Ridge Road Suite 398",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Apex Dynamics",
+      "department": "Data Infrastructure",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 170488.14,
+      "is_active": true,
+      "created_at": "2025-10-05T20:36:12+00:00",
+      "tags": [
+        "archival",
+        "experimental",
+        "binary-wire",
+        "cacheable",
+        "compressed",
+        "validated"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 5299.1,
+        "latency_p95_ms": 1.868,
+        "error_rate_pct": 0.0081,
+        "cpu_usage_pct": 44.2,
+        "sample_readings": [
+          27.55,
+          65.65,
+          15.86,
+          73.88,
+          20.89,
+          81.33,
+          18.53,
+          25.94,
+          52.29
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00028",
+      "name": "Amy Watson",
+      "phone_number": "+1-679-869-6060",
+      "email": "amy.watson.028@datacenter-test.org",
+      "address": {
+        "street": "7346 Summit Ridge Road Suite 341",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Helios Logistics",
+      "department": "Network Architecture",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 152949.0,
+      "is_active": false,
+      "created_at": "2024-07-23T14:24:58+00:00",
+      "tags": [
+        "compressed",
+        "binary-wire",
+        "validated",
+        "experimental"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 1252.79,
+        "latency_p95_ms": 9.052,
+        "error_rate_pct": 0.0261,
+        "cpu_usage_pct": 56.7,
+        "sample_readings": [
+          57.26,
+          11.91,
+          46.96,
+          41.94,
+          12.19,
+          36.42,
+          78.94,
+          55.64,
+          69.96,
+          67.68,
+          18.76,
+          59.28,
+          30.88
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00029",
+      "name": "Catherine Ward",
+      "phone_number": "+1-810-334-9915",
+      "email": "catherine.ward.029@mockdata.net",
+      "address": {
+        "street": "5041 Cyber Plaza",
+        "city": "Boston",
+        "state": "MA",
+        "postal_code": "02108",
+        "country": "United States"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 191324.67,
+      "is_active": true,
+      "created_at": "2024-05-14T23:28:34+00:00",
+      "tags": [
+        "cacheable",
+        "latency-sensitive",
+        "high-throughput",
+        "production"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 8931.81,
+        "latency_p95_ms": 3.9,
+        "error_rate_pct": 0.0182,
+        "cpu_usage_pct": 43.4,
+        "sample_readings": [
+          40.3,
+          91.08,
+          98.48,
+          87.24,
+          65.62,
+          28.23,
+          19.03,
+          13.99,
+          29.52,
+          31.82,
+          20.88,
+          14.7,
+          36.9
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00030",
+      "name": "Brenda Martinez",
+      "phone_number": "+44-210-597-3586",
+      "email": "brenda.martinez.030@synthetic-research.test",
+      "address": {
+        "street": "4356 Summit Ridge Road Suite 917",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Apex Dynamics",
+      "department": "Network Architecture",
+      "role": "Senior Research Scientist",
+      "salary_usd": 168701.6,
+      "is_active": true,
+      "created_at": "2025-08-01T06:35:16+00:00",
+      "tags": [
+        "json-payload",
+        "high-throughput",
+        "binary-wire",
+        "production",
+        "latency-sensitive",
+        "validated"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 5222.53,
+        "latency_p95_ms": 6.892,
+        "error_rate_pct": 0.0416,
+        "cpu_usage_pct": 31.7,
+        "sample_readings": [
+          78.49,
+          66.21,
+          83.19,
+          78.18,
+          95.62,
+          94.65,
+          58.42,
+          47.7,
+          11.81,
+          26.99,
+          46.83,
+          48.51
+        ]
+      }
+    }
+  ]
+}

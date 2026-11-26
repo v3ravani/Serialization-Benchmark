@@ -1,0 +1,270 @@
+{
+  "result_id": "result_088",
+  "batch_id": "batch_088",
+  "dataset": "dataset-research/batches/batch_088.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.500727+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json",
+    "network_profile": "VERY_SLOW",
+    "bandwidth_mbps": 1.0,
+    "network_latency_ms": 150.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4654,
+    "output_wire_size_bytes": 4654,
+    "compression_ratio": 1.0,
+    "space_savings_pct": 0.0,
+    "t_serialization_ms": 0.1297,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.0962,
+    "t_simulated_network_ms": 187.232,
+    "t_total_latency_ms": 187.4579,
+    "throughput_records_per_sec": 26.67,
+    "throughput_kb_per_sec": 24.25
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00436",
+      "MOCK-00437",
+      "MOCK-00438",
+      "MOCK-00439",
+      "MOCK-00440"
+    ],
+    "record_names": [
+      "Samantha Campbell",
+      "Barbara Lee",
+      "Sarah Green",
+      "Kimberly Murphy",
+      "Jessica Moore"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00436",
+      "name": "Samantha Campbell",
+      "phone_number": "+61-485-690-9722",
+      "email": "samantha.campbell.436@synthetic-research.test",
+      "address": {
+        "street": "3571 Tech Boulevard Suite 245",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Core Serialization Team",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 173463.2,
+      "is_active": true,
+      "created_at": "2024-10-24T07:19:35+00:00",
+      "tags": [
+        "compressed",
+        "experimental"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 5962.6,
+        "latency_p95_ms": 11.528,
+        "error_rate_pct": 0.0224,
+        "cpu_usage_pct": 75.1,
+        "sample_readings": [
+          60.71,
+          29.57,
+          26.47,
+          55.17,
+          50.96
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00437",
+      "name": "Barbara Lee",
+      "phone_number": "+61-534-562-5097",
+      "email": "barbara.lee.437@mockdata.net",
+      "address": {
+        "street": "9052 Research Boulevard Suite 101",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Zenith AI Research",
+      "department": "Data Infrastructure",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 89473.28,
+      "is_active": true,
+      "created_at": "2026-07-19T03:45:23+00:00",
+      "tags": [
+        "archival",
+        "latency-sensitive",
+        "validated",
+        "experimental",
+        "cacheable"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 9352.3,
+        "latency_p95_ms": 9.79,
+        "error_rate_pct": 0.0068,
+        "cpu_usage_pct": 41.7,
+        "sample_readings": [
+          45.31,
+          10.9,
+          49.41,
+          99.22,
+          62.9,
+          65.96,
+          77.12,
+          65.15,
+          41.83,
+          37.61,
+          59.98,
+          79.89,
+          81.75,
+          84.72
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00438",
+      "name": "Sarah Green",
+      "phone_number": "+49-961-865-1580",
+      "email": "sarah.green.438@mockenterprise.com",
+      "address": {
+        "street": "6087 Research Boulevard",
+        "city": "Munich",
+        "state": "Bavaria",
+        "postal_code": "80331",
+        "country": "Germany"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 134862.82,
+      "is_active": true,
+      "created_at": "2024-08-01T19:21:45+00:00",
+      "tags": [
+        "archival",
+        "high-throughput",
+        "json-payload",
+        "cacheable",
+        "compressed"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 2189.55,
+        "latency_p95_ms": 7.047,
+        "error_rate_pct": 0.0248,
+        "cpu_usage_pct": 15.1,
+        "sample_readings": [
+          35.19,
+          60.85,
+          96.52,
+          16.69,
+          95.22,
+          35.28,
+          33.37
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00439",
+      "name": "Kimberly Murphy",
+      "phone_number": "+49-821-908-7587",
+      "email": "kimberly.murphy.439@benchmark-lab.internal",
+      "address": {
+        "street": "6302 Oakridge Lane Suite 840",
+        "city": "Munich",
+        "state": "Bavaria",
+        "postal_code": "80331",
+        "country": "Germany"
+      },
+      "company": "Symphony Analytics",
+      "department": "Core Serialization Team",
+      "role": "Senior Research Scientist",
+      "salary_usd": 218208.83,
+      "is_active": true,
+      "created_at": "2025-06-03T07:44:00+00:00",
+      "tags": [
+        "validated",
+        "archival",
+        "json-payload",
+        "compressed",
+        "cacheable",
+        "binary-wire"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 9005.65,
+        "latency_p95_ms": 6.108,
+        "error_rate_pct": 0.0311,
+        "cpu_usage_pct": 83.4,
+        "sample_readings": [
+          63.39,
+          45.6,
+          26.97,
+          25.41,
+          16.42,
+          63.98,
+          14.43,
+          12.78,
+          96.41,
+          35.98,
+          75.29,
+          73.38,
+          49.74,
+          39.12,
+          39.43
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00440",
+      "name": "Jessica Moore",
+      "phone_number": "+49-964-938-4532",
+      "email": "jessica.moore.440@mockenterprise.com",
+      "address": {
+        "street": "3531 Algorithm Way",
+        "city": "Munich",
+        "state": "Bavaria",
+        "postal_code": "80331",
+        "country": "Germany"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Distributed Systems",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 87448.16,
+      "is_active": true,
+      "created_at": "2025-09-10T11:42:58+00:00",
+      "tags": [
+        "production",
+        "binary-wire",
+        "json-payload"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 9087.97,
+        "latency_p95_ms": 13.722,
+        "error_rate_pct": 0.0323,
+        "cpu_usage_pct": 17.5,
+        "sample_readings": [
+          68.15,
+          80.41,
+          24.37,
+          35.3,
+          43.21,
+          16.43,
+          89.37,
+          35.1,
+          95.6,
+          97.78,
+          81.96
+        ]
+      }
+    }
+  ]
+}

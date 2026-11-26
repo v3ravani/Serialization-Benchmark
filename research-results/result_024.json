@@ -1,0 +1,266 @@
+{
+  "result_id": "result_024",
+  "batch_id": "batch_024",
+  "dataset": "dataset-research/batches/batch_024.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.874178+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "messagepack",
+    "network_profile": "VERY_SLOW",
+    "bandwidth_mbps": 1.0,
+    "network_latency_ms": 150.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4493,
+    "output_wire_size_bytes": 4237,
+    "compression_ratio": 1.0604,
+    "space_savings_pct": 5.7,
+    "t_serialization_ms": 0.0507,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.1213,
+    "t_simulated_network_ms": 183.896,
+    "t_total_latency_ms": 184.068,
+    "throughput_records_per_sec": 27.16,
+    "throughput_kb_per_sec": 23.84
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00116",
+      "MOCK-00117",
+      "MOCK-00118",
+      "MOCK-00119",
+      "MOCK-00120"
+    ],
+    "record_names": [
+      "Samantha Parker",
+      "Timothy Cooper",
+      "Dennis Anderson",
+      "Charles Robinson",
+      "Jason Nguyen"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00116",
+      "name": "Samantha Parker",
+      "phone_number": "+61-301-306-7192",
+      "email": "samantha.parker.116@benchmark-lab.internal",
+      "address": {
+        "street": "9122 Pine Crest Road",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Research & Development",
+      "role": "Senior Research Scientist",
+      "salary_usd": 153901.21,
+      "is_active": true,
+      "created_at": "2024-07-20T18:46:58+00:00",
+      "tags": [
+        "archival",
+        "latency-sensitive",
+        "experimental",
+        "cacheable"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 7588.74,
+        "latency_p95_ms": 6.096,
+        "error_rate_pct": 0.0109,
+        "cpu_usage_pct": 50.1,
+        "sample_readings": [
+          19.96,
+          74.56,
+          57.87,
+          12.96,
+          67.75,
+          41.97,
+          47.94,
+          81.24,
+          43.96,
+          58.44,
+          63.9,
+          73.65,
+          92.89,
+          27.15,
+          93.68
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00117",
+      "name": "Timothy Cooper",
+      "phone_number": "+1-217-735-2169",
+      "email": "timothy.cooper.117@synthetic-research.test",
+      "address": {
+        "street": "160 Cyber Plaza Suite 519",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Aether Computing",
+      "department": "Cloud Systems Group",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 183564.57,
+      "is_active": true,
+      "created_at": "2024-06-20T10:52:12+00:00",
+      "tags": [
+        "validated",
+        "high-throughput",
+        "archival"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 9453.25,
+        "latency_p95_ms": 15.017,
+        "error_rate_pct": 0.0124,
+        "cpu_usage_pct": 51.2,
+        "sample_readings": [
+          38.54,
+          33.96,
+          99.25,
+          54.75,
+          50.53,
+          76.12
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00118",
+      "name": "Dennis Anderson",
+      "phone_number": "+49-931-857-8848",
+      "email": "dennis.anderson.118@synthetic-research.test",
+      "address": {
+        "street": "7765 Harbor View Drive",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Veritas BioTech",
+      "department": "Cloud Systems Group",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 154234.62,
+      "is_active": true,
+      "created_at": "2024-04-14T10:36:32+00:00",
+      "tags": [
+        "compressed",
+        "validated",
+        "cacheable",
+        "json-payload"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 9088.35,
+        "latency_p95_ms": 1.507,
+        "error_rate_pct": 0.0163,
+        "cpu_usage_pct": 69.2,
+        "sample_readings": [
+          16.94,
+          35.66,
+          22.42,
+          51.86,
+          38.14,
+          31.95,
+          11.79,
+          96.66,
+          86.53,
+          78.2,
+          68.73,
+          58.61,
+          83.42,
+          92.16
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00119",
+      "name": "Charles Robinson",
+      "phone_number": "+61-360-721-6396",
+      "email": "charles.robinson.119@datacenter-test.org",
+      "address": {
+        "street": "7424 Innovation Parkway Suite 151",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Helios Logistics",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 190340.13,
+      "is_active": true,
+      "created_at": "2025-03-09T08:52:21+00:00",
+      "tags": [
+        "experimental",
+        "cacheable",
+        "production"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 5704.91,
+        "latency_p95_ms": 9.745,
+        "error_rate_pct": 0.0382,
+        "cpu_usage_pct": 66.5,
+        "sample_readings": [
+          95.0,
+          88.27,
+          11.62,
+          24.98,
+          30.59,
+          10.41,
+          40.93
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00120",
+      "name": "Jason Nguyen",
+      "phone_number": "+1-891-548-2322",
+      "email": "jason.nguyen.120@datacenter-test.org",
+      "address": {
+        "street": "9135 Enterprise Circle Suite 274",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Pinnacle Networks",
+      "department": "Distributed Systems",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 98615.88,
+      "is_active": false,
+      "created_at": "2024-06-19T08:06:09+00:00",
+      "tags": [
+        "archival",
+        "cacheable",
+        "production",
+        "compressed",
+        "json-payload",
+        "binary-wire"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 8898.93,
+        "latency_p95_ms": 4.995,
+        "error_rate_pct": 0.037,
+        "cpu_usage_pct": 13.8,
+        "sample_readings": [
+          66.04,
+          79.49,
+          87.42,
+          27.5,
+          22.93,
+          31.75,
+          29.34
+        ]
+      }
+    }
+  ]
+}

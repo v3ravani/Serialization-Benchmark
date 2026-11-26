@@ -1,0 +1,214 @@
+{
+  "batch_id": "batch_043",
+  "batch_index": 43,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00211",
+      "name": "Shirley Martinez",
+      "phone_number": "+61-932-145-6039",
+      "email": "shirley.martinez.211@benchmark-lab.internal",
+      "address": {
+        "street": "3561 Beacon Street",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Platform Engineering",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 207408.18,
+      "is_active": true,
+      "created_at": "2026-07-25T18:51:15+00:00",
+      "tags": [
+        "production",
+        "experimental",
+        "archival",
+        "cacheable"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 5233.73,
+        "latency_p95_ms": 12.288,
+        "error_rate_pct": 0.0385,
+        "cpu_usage_pct": 80.5,
+        "sample_readings": [
+          96.75,
+          15.74,
+          18.38,
+          79.53,
+          77.4,
+          91.5,
+          45.24,
+          26.27
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00212",
+      "name": "Matthew Young",
+      "phone_number": "+1-415-539-3940",
+      "email": "matthew.young.212@datacenter-test.org",
+      "address": {
+        "street": "8951 Silicon Avenue Suite 773",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Network Architecture",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 169115.6,
+      "is_active": true,
+      "created_at": "2026-04-18T11:12:59+00:00",
+      "tags": [
+        "latency-sensitive",
+        "cacheable",
+        "binary-wire",
+        "validated",
+        "json-payload"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 2747.09,
+        "latency_p95_ms": 13.0,
+        "error_rate_pct": 0.0369,
+        "cpu_usage_pct": 72.1,
+        "sample_readings": [
+          45.57,
+          42.9,
+          98.32,
+          19.08,
+          64.2
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00213",
+      "name": "Andrew Cooper",
+      "phone_number": "+1-529-922-5047",
+      "email": "andrew.cooper.213@example.org",
+      "address": {
+        "street": "8070 Algorithm Way",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Data Infrastructure",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 159324.44,
+      "is_active": true,
+      "created_at": "2026-05-22T02:45:52+00:00",
+      "tags": [
+        "json-payload",
+        "high-throughput",
+        "archival"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 4710.01,
+        "latency_p95_ms": 5.362,
+        "error_rate_pct": 0.0184,
+        "cpu_usage_pct": 37.4,
+        "sample_readings": [
+          51.79,
+          56.1,
+          15.59,
+          41.01,
+          39.71,
+          23.33,
+          27.24,
+          49.1,
+          42.09
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00214",
+      "name": "George Martinez",
+      "phone_number": "+44-617-891-7775",
+      "email": "george.martinez.214@datacenter-test.org",
+      "address": {
+        "street": "7096 Beacon Street Suite 677",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "High-Performance Computing",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 82522.61,
+      "is_active": false,
+      "created_at": "2026-03-08T14:14:29+00:00",
+      "tags": [
+        "experimental",
+        "cacheable",
+        "validated"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 5277.82,
+        "latency_p95_ms": 13.758,
+        "error_rate_pct": 0.0198,
+        "cpu_usage_pct": 82.3,
+        "sample_readings": [
+          15.11,
+          45.9,
+          52.94,
+          50.33,
+          68.21,
+          44.62,
+          51.39,
+          41.5
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00215",
+      "name": "George Carter",
+      "phone_number": "+1-304-239-2833",
+      "email": "george.carter.215@mockdata.net",
+      "address": {
+        "street": "2926 Algorithm Way Suite 827",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Network Architecture",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 136800.13,
+      "is_active": true,
+      "created_at": "2025-04-01T23:46:56+00:00",
+      "tags": [
+        "binary-wire",
+        "compressed"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 1301.08,
+        "latency_p95_ms": 4.776,
+        "error_rate_pct": 0.0162,
+        "cpu_usage_pct": 12.1,
+        "sample_readings": [
+          90.44,
+          41.2,
+          94.68,
+          97.24,
+          52.98,
+          48.93,
+          87.09,
+          11.68,
+          93.02,
+          11.16
+        ]
+      }
+    }
+  ]
+}

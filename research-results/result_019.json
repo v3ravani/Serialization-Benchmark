@@ -1,0 +1,261 @@
+{
+  "result_id": "result_019",
+  "batch_id": "batch_019",
+  "dataset": "dataset-research/batches/batch_019.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.832665+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json",
+    "network_profile": "SLOW",
+    "bandwidth_mbps": 10.0,
+    "network_latency_ms": 50.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 5012,
+    "output_wire_size_bytes": 5012,
+    "compression_ratio": 1.0,
+    "space_savings_pct": 0.0,
+    "t_serialization_ms": 0.1247,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.088,
+    "t_simulated_network_ms": 54.0096,
+    "t_total_latency_ms": 54.2223,
+    "throughput_records_per_sec": 92.21,
+    "throughput_kb_per_sec": 90.27
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00091",
+      "MOCK-00092",
+      "MOCK-00093",
+      "MOCK-00094",
+      "MOCK-00095"
+    ],
+    "record_names": [
+      "Karen Baker",
+      "Lisa Lee",
+      "George Morales",
+      "Ruth Reyes",
+      "Alexander Adams"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00091",
+      "name": "Karen Baker",
+      "phone_number": "+44-798-101-8178",
+      "email": "karen.baker.091@synthetic-research.test",
+      "address": {
+        "street": "1177 Silicon Avenue Suite 349",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "High-Performance Computing",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 75579.63,
+      "is_active": true,
+      "created_at": "2026-07-11T18:25:56+00:00",
+      "tags": [
+        "binary-wire",
+        "validated",
+        "high-throughput"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 4529.85,
+        "latency_p95_ms": 3.388,
+        "error_rate_pct": 0.0474,
+        "cpu_usage_pct": 12.5,
+        "sample_readings": [
+          56.82,
+          93.91,
+          67.12,
+          58.46,
+          17.21,
+          98.66,
+          64.85,
+          72.43,
+          41.3,
+          28.4,
+          41.68,
+          10.7
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00092",
+      "name": "Lisa Lee",
+      "phone_number": "+61-383-325-7950",
+      "email": "lisa.lee.092@mockenterprise.com",
+      "address": {
+        "street": "9168 Summit Ridge Road",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Aether Computing",
+      "department": "Core Serialization Team",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 199151.38,
+      "is_active": true,
+      "created_at": "2024-04-15T04:50:09+00:00",
+      "tags": [
+        "binary-wire",
+        "json-payload",
+        "validated"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 8570.68,
+        "latency_p95_ms": 7.82,
+        "error_rate_pct": 0.0376,
+        "cpu_usage_pct": 35.4,
+        "sample_readings": [
+          52.34,
+          84.85,
+          27.12,
+          83.68,
+          93.28,
+          51.22,
+          69.84
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00093",
+      "name": "George Morales",
+      "phone_number": "+1-315-259-3975",
+      "email": "george.morales.093@synthetic-research.test",
+      "address": {
+        "street": "938 Oakridge Lane Suite 137",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Core Serialization Team",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 129435.24,
+      "is_active": true,
+      "created_at": "2026-06-30T06:56:56+00:00",
+      "tags": [
+        "cacheable",
+        "high-throughput",
+        "experimental",
+        "json-payload",
+        "archival",
+        "compressed"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 1097.45,
+        "latency_p95_ms": 0.162,
+        "error_rate_pct": 0.0254,
+        "cpu_usage_pct": 28.4,
+        "sample_readings": [
+          89.68,
+          46.5,
+          61.38,
+          49.89,
+          50.01,
+          24.71,
+          89.39,
+          11.06,
+          96.34
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00094",
+      "name": "Ruth Reyes",
+      "phone_number": "+61-979-706-2403",
+      "email": "ruth.reyes.094@example.org",
+      "address": {
+        "street": "3587 Maple Avenue Suite 135",
+        "city": "Stockholm",
+        "state": "Stockholm",
+        "postal_code": "111 20",
+        "country": "Sweden"
+      },
+      "company": "Novus Cloud Infrastructure",
+      "department": "Research & Development",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 86127.2,
+      "is_active": true,
+      "created_at": "2024-12-31T23:21:15+00:00",
+      "tags": [
+        "validated",
+        "archival",
+        "high-throughput",
+        "json-payload"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 7025.43,
+        "latency_p95_ms": 11.011,
+        "error_rate_pct": 0.0467,
+        "cpu_usage_pct": 34.7,
+        "sample_readings": [
+          74.24,
+          79.66,
+          22.13,
+          86.34,
+          93.01,
+          16.8,
+          22.57
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00095",
+      "name": "Alexander Adams",
+      "phone_number": "+61-707-736-4779",
+      "email": "alexander.adams.095@mockdata.net",
+      "address": {
+        "street": "1426 Cyber Plaza",
+        "city": "Sydney",
+        "state": "NSW",
+        "postal_code": "2000",
+        "country": "Australia"
+      },
+      "company": "Apex Dynamics",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 221952.32,
+      "is_active": true,
+      "created_at": "2025-09-21T12:12:37+00:00",
+      "tags": [
+        "experimental",
+        "cacheable"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 4462.64,
+        "latency_p95_ms": 16.343,
+        "error_rate_pct": 0.0026,
+        "cpu_usage_pct": 24.2,
+        "sample_readings": [
+          19.01,
+          38.7,
+          33.88,
+          87.14,
+          34.25,
+          25.94,
+          10.32,
+          67.83,
+          40.98,
+          62.27,
+          28.7
+        ]
+      }
+    }
+  ]
+}

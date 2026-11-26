@@ -1,0 +1,217 @@
+{
+  "batch_id": "batch_033",
+  "batch_index": 33,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00161",
+      "name": "Donald Evans",
+      "phone_number": "+1-771-771-7066",
+      "email": "donald.evans.161@mockenterprise.com",
+      "address": {
+        "street": "7747 Oakridge Lane",
+        "city": "New York",
+        "state": "NY",
+        "postal_code": "10001",
+        "country": "United States"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Data Infrastructure",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 218034.03,
+      "is_active": true,
+      "created_at": "2025-05-08T13:23:57+00:00",
+      "tags": [
+        "compressed",
+        "json-payload",
+        "high-throughput",
+        "archival"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 2627.83,
+        "latency_p95_ms": 14.915,
+        "error_rate_pct": 0.0145,
+        "cpu_usage_pct": 66.2,
+        "sample_readings": [
+          79.07,
+          64.61,
+          55.48,
+          55.42,
+          80.94,
+          70.52,
+          27.62
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00162",
+      "name": "Nicholas Peterson",
+      "phone_number": "+61-352-735-7963",
+      "email": "nicholas.peterson.162@example.org",
+      "address": {
+        "street": "4011 Oakridge Lane",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Distributed Systems",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 213905.48,
+      "is_active": true,
+      "created_at": "2025-07-06T21:46:09+00:00",
+      "tags": [
+        "cacheable",
+        "experimental"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 4685.66,
+        "latency_p95_ms": 0.46,
+        "error_rate_pct": 0.0184,
+        "cpu_usage_pct": 11.5,
+        "sample_readings": [
+          50.97,
+          48.18,
+          10.76,
+          50.42,
+          87.96,
+          84.95,
+          82.27,
+          67.91,
+          46.6,
+          18.98,
+          45.51
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00163",
+      "name": "Angela Martin",
+      "phone_number": "+61-896-393-9708",
+      "email": "angela.martin.163@datacenter-test.org",
+      "address": {
+        "street": "3082 Pine Crest Road Suite 839",
+        "city": "Paris",
+        "state": "Ile-de-France",
+        "postal_code": "75001",
+        "country": "France"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Lead Protocol Engineer",
+      "salary_usd": 101500.58,
+      "is_active": true,
+      "created_at": "2025-08-13T21:07:01+00:00",
+      "tags": [
+        "experimental",
+        "json-payload"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 5048.22,
+        "latency_p95_ms": 6.118,
+        "error_rate_pct": 0.0471,
+        "cpu_usage_pct": 33.8,
+        "sample_readings": [
+          96.96,
+          29.97,
+          34.95,
+          10.78,
+          77.76,
+          52.9,
+          61.05
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00164",
+      "name": "Heather Anderson",
+      "phone_number": "+49-618-675-2427",
+      "email": "heather.anderson.164@mockdata.net",
+      "address": {
+        "street": "8537 Quantum Way",
+        "city": "Berlin",
+        "state": "Berlin",
+        "postal_code": "10115",
+        "country": "Germany"
+      },
+      "company": "Aether Computing",
+      "department": "Core Serialization Team",
+      "role": "Senior Research Scientist",
+      "salary_usd": 157497.54,
+      "is_active": true,
+      "created_at": "2025-10-06T21:53:52+00:00",
+      "tags": [
+        "experimental",
+        "production"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 1243.98,
+        "latency_p95_ms": 17.908,
+        "error_rate_pct": 0.0423,
+        "cpu_usage_pct": 11.6,
+        "sample_readings": [
+          76.5,
+          62.38,
+          69.13,
+          90.72,
+          69.08,
+          88.39,
+          60.64,
+          48.12,
+          91.9,
+          12.41,
+          13.4,
+          55.72,
+          40.57,
+          76.11
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00165",
+      "name": "Richard Harris",
+      "phone_number": "+44-536-774-7193",
+      "email": "richard.harris.165@benchmark-lab.internal",
+      "address": {
+        "street": "6764 Tech Boulevard Suite 202",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Aether Computing",
+      "department": "Data Infrastructure",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 216691.01,
+      "is_active": true,
+      "created_at": "2026-09-26T03:11:02+00:00",
+      "tags": [
+        "high-throughput",
+        "binary-wire",
+        "production",
+        "experimental",
+        "archival",
+        "validated"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 7502.21,
+        "latency_p95_ms": 17.055,
+        "error_rate_pct": 0.04,
+        "cpu_usage_pct": 25.0,
+        "sample_readings": [
+          33.97,
+          37.16,
+          35.06,
+          72.83,
+          98.62
+        ]
+      }
+    }
+  ]
+}

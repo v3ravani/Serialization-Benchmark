@@ -1,0 +1,273 @@
+{
+  "result_id": "result_025",
+  "batch_id": "batch_025",
+  "dataset": "dataset-research/batches/batch_025.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.881938+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json",
+    "network_profile": "FAST",
+    "bandwidth_mbps": 1000.0,
+    "network_latency_ms": 1.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 4196,
+    "output_wire_size_bytes": 4196,
+    "compression_ratio": 1.0,
+    "space_savings_pct": 0.0,
+    "t_serialization_ms": 0.1114,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.0904,
+    "t_simulated_network_ms": 1.03357,
+    "t_total_latency_ms": 1.2354,
+    "throughput_records_per_sec": 4047.27,
+    "throughput_kb_per_sec": 3316.87
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00121",
+      "MOCK-00122",
+      "MOCK-00123",
+      "MOCK-00124",
+      "MOCK-00125"
+    ],
+    "record_names": [
+      "Joseph Lee",
+      "Brandon Gonzalez",
+      "Joshua Perez",
+      "Sarah Gomez",
+      "Samantha Gomez"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00121",
+      "name": "Joseph Lee",
+      "phone_number": "+61-934-111-5878",
+      "email": "joseph.lee.121@synthetic-research.test",
+      "address": {
+        "street": "8226 Beacon Street Suite 626",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Core Serialization Team",
+      "role": "Senior Research Scientist",
+      "salary_usd": 119293.24,
+      "is_active": true,
+      "created_at": "2026-06-09T11:46:55+00:00",
+      "tags": [
+        "json-payload",
+        "experimental",
+        "binary-wire"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 7824.95,
+        "latency_p95_ms": 10.037,
+        "error_rate_pct": 0.0007,
+        "cpu_usage_pct": 39.7,
+        "sample_readings": [
+          67.18,
+          13.02,
+          19.79,
+          91.98,
+          17.75
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00122",
+      "name": "Brandon Gonzalez",
+      "phone_number": "+61-956-588-1648",
+      "email": "brandon.gonzalez.122@synthetic-research.test",
+      "address": {
+        "street": "4996 Oakridge Lane Suite 346",
+        "city": "Tokyo",
+        "state": "Tokyo",
+        "postal_code": "100-0001",
+        "country": "Japan"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Data Infrastructure",
+      "role": "Senior Research Scientist",
+      "salary_usd": 125239.61,
+      "is_active": true,
+      "created_at": "2026-02-13T05:33:22+00:00",
+      "tags": [
+        "high-throughput",
+        "archival",
+        "latency-sensitive"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 7556.25,
+        "latency_p95_ms": 7.083,
+        "error_rate_pct": 0.0295,
+        "cpu_usage_pct": 80.1,
+        "sample_readings": [
+          79.56,
+          11.59,
+          51.76,
+          76.86,
+          61.2,
+          53.36,
+          38.14,
+          37.18,
+          98.83,
+          28.91,
+          45.51,
+          85.94,
+          62.94,
+          39.13,
+          58.23
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00123",
+      "name": "Joshua Perez",
+      "phone_number": "+61-805-488-3331",
+      "email": "joshua.perez.123@datacenter-test.org",
+      "address": {
+        "street": "7718 Cyber Plaza",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 148137.57,
+      "is_active": true,
+      "created_at": "2025-03-30T11:15:13+00:00",
+      "tags": [
+        "validated",
+        "experimental",
+        "archival",
+        "latency-sensitive"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 6056.63,
+        "latency_p95_ms": 10.966,
+        "error_rate_pct": 0.0313,
+        "cpu_usage_pct": 39.0,
+        "sample_readings": [
+          97.59,
+          46.13,
+          44.47,
+          38.26,
+          15.92,
+          37.1,
+          94.3,
+          19.68,
+          39.56,
+          13.13,
+          33.38,
+          84.99
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00124",
+      "name": "Sarah Gomez",
+      "phone_number": "+61-476-478-7992",
+      "email": "sarah.gomez.124@benchmark-lab.internal",
+      "address": {
+        "street": "4355 Oakridge Lane Suite 639",
+        "city": "Paris",
+        "state": "Ile-de-France",
+        "postal_code": "75001",
+        "country": "France"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Distributed Systems",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 117991.43,
+      "is_active": true,
+      "created_at": "2024-08-26T04:50:55+00:00",
+      "tags": [
+        "archival",
+        "compressed",
+        "latency-sensitive",
+        "json-payload"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 4162.95,
+        "latency_p95_ms": 6.037,
+        "error_rate_pct": 0.0267,
+        "cpu_usage_pct": 83.8,
+        "sample_readings": [
+          77.56,
+          29.69,
+          30.49,
+          97.19,
+          86.09,
+          43.21,
+          23.3,
+          61.45,
+          11.19,
+          82.16,
+          87.19,
+          59.31
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00125",
+      "name": "Samantha Gomez",
+      "phone_number": "+61-691-261-8546",
+      "email": "samantha.gomez.125@mockdata.net",
+      "address": {
+        "street": "8206 Innovation Parkway Suite 876",
+        "city": "Singapore",
+        "state": "Central",
+        "postal_code": "018989",
+        "country": "Singapore"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 154954.76,
+      "is_active": true,
+      "created_at": "2026-03-26T19:32:08+00:00",
+      "tags": [
+        "validated",
+        "high-throughput",
+        "production",
+        "binary-wire",
+        "cacheable",
+        "json-payload"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 2005.09,
+        "latency_p95_ms": 0.869,
+        "error_rate_pct": 0.0436,
+        "cpu_usage_pct": 50.8,
+        "sample_readings": [
+          29.58,
+          98.53,
+          13.65,
+          73.02,
+          96.16,
+          83.29,
+          16.09,
+          84.81,
+          12.66,
+          53.23,
+          59.97,
+          84.53
+        ]
+      }
+    }
+  ]
+}

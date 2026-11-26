@@ -1,0 +1,280 @@
+{
+  "result_id": "result_096",
+  "batch_id": "batch_096",
+  "dataset": "dataset-research/batches/batch_096.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:18.565848+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "messagepack",
+    "network_profile": "VERY_SLOW",
+    "bandwidth_mbps": 1.0,
+    "network_latency_ms": 150.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 5052,
+    "output_wire_size_bytes": 4808,
+    "compression_ratio": 1.0507,
+    "space_savings_pct": 4.83,
+    "t_serialization_ms": 0.0471,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.1015,
+    "t_simulated_network_ms": 188.464,
+    "t_total_latency_ms": 188.6126,
+    "throughput_records_per_sec": 26.51,
+    "throughput_kb_per_sec": 26.16
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00476",
+      "MOCK-00477",
+      "MOCK-00478",
+      "MOCK-00479",
+      "MOCK-00480"
+    ],
+    "record_names": [
+      "Patrick Martin",
+      "David Bennett",
+      "Margaret Turner",
+      "Aaron Ward",
+      "Margaret Diaz"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00476",
+      "name": "Patrick Martin",
+      "phone_number": "+44-936-584-3451",
+      "email": "patrick.martin.476@datacenter-test.org",
+      "address": {
+        "street": "9470 Innovation Parkway Suite 421",
+        "city": "Manchester",
+        "state": "Greater Manchester",
+        "postal_code": "M1 1AE",
+        "country": "United Kingdom"
+      },
+      "company": "Quantum Logic Labs",
+      "department": "Network Architecture",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 120872.44,
+      "is_active": true,
+      "created_at": "2026-03-21T06:02:56+00:00",
+      "tags": [
+        "latency-sensitive",
+        "production",
+        "binary-wire",
+        "high-throughput",
+        "cacheable",
+        "experimental"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 9332.49,
+        "latency_p95_ms": 12.234,
+        "error_rate_pct": 0.0032,
+        "cpu_usage_pct": 18.6,
+        "sample_readings": [
+          29.09,
+          81.56,
+          12.87,
+          55.73,
+          58.96,
+          74.23,
+          99.71,
+          19.68,
+          24.34,
+          19.78,
+          84.46,
+          71.26,
+          96.56,
+          83.43,
+          52.52
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00477",
+      "name": "David Bennett",
+      "phone_number": "+1-953-201-3728",
+      "email": "david.bennett.477@mockenterprise.com",
+      "address": {
+        "street": "2159 Silicon Avenue",
+        "city": "Toronto",
+        "state": "ON",
+        "postal_code": "M5H 2N2",
+        "country": "Canada"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Core Serialization Team",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 184907.98,
+      "is_active": true,
+      "created_at": "2024-11-25T01:09:13+00:00",
+      "tags": [
+        "latency-sensitive",
+        "archival",
+        "experimental"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 1479.79,
+        "latency_p95_ms": 12.662,
+        "error_rate_pct": 0.0205,
+        "cpu_usage_pct": 75.6,
+        "sample_readings": [
+          64.37,
+          44.46,
+          14.58,
+          15.34,
+          57.65,
+          85.97
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00478",
+      "name": "Margaret Turner",
+      "phone_number": "+1-665-191-2441",
+      "email": "margaret.turner.478@example.org",
+      "address": {
+        "street": "1360 Market Street",
+        "city": "San Francisco",
+        "state": "CA",
+        "postal_code": "94105",
+        "country": "United States"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Distributed Systems",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 172831.37,
+      "is_active": true,
+      "created_at": "2026-03-01T05:24:33+00:00",
+      "tags": [
+        "latency-sensitive",
+        "archival",
+        "experimental",
+        "binary-wire",
+        "validated",
+        "json-payload"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 340.1,
+        "latency_p95_ms": 11.105,
+        "error_rate_pct": 0.0252,
+        "cpu_usage_pct": 24.1,
+        "sample_readings": [
+          11.76,
+          37.18,
+          10.09,
+          11.78,
+          87.85,
+          46.05,
+          94.91,
+          11.4,
+          82.97
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00479",
+      "name": "Aaron Ward",
+      "phone_number": "+44-318-981-1707",
+      "email": "aaron.ward.479@mockenterprise.com",
+      "address": {
+        "street": "258 Silicon Avenue Suite 907",
+        "city": "London",
+        "state": "Greater London",
+        "postal_code": "EC1A 1BB",
+        "country": "United Kingdom"
+      },
+      "company": "Vortex Digital Solutions",
+      "department": "Cloud Systems Group",
+      "role": "Senior Research Scientist",
+      "salary_usd": 220296.21,
+      "is_active": true,
+      "created_at": "2024-04-07T00:18:10+00:00",
+      "tags": [
+        "high-throughput",
+        "production",
+        "validated",
+        "json-payload",
+        "compressed",
+        "binary-wire"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 7560.58,
+        "latency_p95_ms": 8.631,
+        "error_rate_pct": 0.0147,
+        "cpu_usage_pct": 68.2,
+        "sample_readings": [
+          42.26,
+          40.41,
+          80.83,
+          96.87,
+          53.28,
+          69.07,
+          25.52,
+          71.4,
+          40.66,
+          13.9,
+          34.83,
+          15.59,
+          57.71
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00480",
+      "name": "Margaret Diaz",
+      "phone_number": "+61-296-366-2555",
+      "email": "margaret.diaz.480@synthetic-research.test",
+      "address": {
+        "street": "3016 Tech Boulevard",
+        "city": "Paris",
+        "state": "Ile-de-France",
+        "postal_code": "75001",
+        "country": "France"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Cloud Systems Group",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 138450.39,
+      "is_active": true,
+      "created_at": "2025-07-08T07:29:37+00:00",
+      "tags": [
+        "cacheable",
+        "latency-sensitive",
+        "experimental",
+        "binary-wire",
+        "validated"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 6447.75,
+        "latency_p95_ms": 7.434,
+        "error_rate_pct": 0.0421,
+        "cpu_usage_pct": 46.6,
+        "sample_readings": [
+          67.63,
+          21.86,
+          86.81,
+          25.64,
+          12.02,
+          81.28,
+          60.66,
+          37.91,
+          55.32,
+          16.13,
+          82.43,
+          83.25,
+          25.68,
+          13.5
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "batch_id": "batch_058",
+  "batch_index": 58,
+  "record_count": 5,
+  "records": [
+    {
+      "id": "MOCK-00286",
+      "name": "Jessica Adams",
+      "phone_number": "+61-270-728-3750",
+      "email": "jessica.adams.286@example.org",
+      "address": {
+        "street": "5877 Silicon Avenue Suite 783",
+        "city": "Zurich",
+        "state": "Zurich",
+        "postal_code": "8001",
+        "country": "Switzerland"
+      },
+      "company": "Cipher Core Technologies",
+      "department": "Research & Development",
+      "role": "Systems Performance Analyst",
+      "salary_usd": 214325.09,
+      "is_active": true,
+      "created_at": "2024-06-07T16:05:54+00:00",
+      "tags": [
+        "experimental",
+        "latency-sensitive",
+        "compressed"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 2251.76,
+        "latency_p95_ms": 10.188,
+        "error_rate_pct": 0.0164,
+        "cpu_usage_pct": 20.5,
+        "sample_readings": [
+          36.1,
+          12.96,
+          67.96,
+          21.19,
+          45.66,
+          57.15,
+          25.07,
+          29.63,
+          32.73,
+          94.65
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00287",
+      "name": "Jack Thompson",
+      "phone_number": "+1-399-672-1062",
+      "email": "jack.thompson.287@mockdata.net",
+      "address": {
+        "street": "780 Research Boulevard Suite 750",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "United States"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Cloud Systems Group",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 164777.55,
+      "is_active": true,
+      "created_at": "2024-10-14T08:49:55+00:00",
+      "tags": [
+        "high-throughput",
+        "experimental",
+        "production",
+        "validated",
+        "binary-wire",
+        "archival"
+      ],
+      "notes": "Routine benchmark sample for synthetic validation.",
+      "metrics_payload": {
+        "throughput_qps": 5468.8,
+        "latency_p95_ms": 9.91,
+        "error_rate_pct": 0.0385,
+        "cpu_usage_pct": 83.0,
+        "sample_readings": [
+          54.1,
+          60.04,
+          72.31,
+          97.17,
+          69.96,
+          33.04,
+          84.1,
+          81.47
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00288",
+      "name": "Thomas Clark",
+      "phone_number": "+61-941-441-9037",
+      "email": "thomas.clark.288@benchmark-lab.internal",
+      "address": {
+        "street": "217 Enterprise Circle Suite 364",
+        "city": "Melbourne",
+        "state": "VIC",
+        "postal_code": "3000",
+        "country": "Australia"
+      },
+      "company": "Apex Dynamics",
+      "department": "High-Performance Computing",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 88539.23,
+      "is_active": true,
+      "created_at": "2026-09-26T18:49:28+00:00",
+      "tags": [
+        "production",
+        "json-payload",
+        "experimental",
+        "latency-sensitive",
+        "binary-wire"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 4404.61,
+        "latency_p95_ms": 11.475,
+        "error_rate_pct": 0.0278,
+        "cpu_usage_pct": 70.5,
+        "sample_readings": [
+          92.97,
+          59.31,
+          26.15,
+          30.49,
+          23.1,
+          33.32,
+          37.95
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00289",
+      "name": "Jacob Gonzalez",
+      "phone_number": "+1-778-500-7717",
+      "email": "jacob.gonzalez.289@mockenterprise.com",
+      "address": {
+        "street": "2449 Tech Boulevard Suite 601",
+        "city": "Vancouver",
+        "state": "BC",
+        "postal_code": "V6B 1A1",
+        "country": "Canada"
+      },
+      "company": "Nexus Data Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 201400.23,
+      "is_active": true,
+      "created_at": "2024-06-17T18:30:00+00:00",
+      "tags": [
+        "production",
+        "high-throughput",
+        "latency-sensitive"
+      ],
+      "notes": "High throughput serialization record tested across JSON, Gzip-JSON, and MessagePack formats for protocol comparison under varying bandwidth profiles.",
+      "metrics_payload": {
+        "throughput_qps": 6566.92,
+        "latency_p95_ms": 13.73,
+        "error_rate_pct": 0.0035,
+        "cpu_usage_pct": 63.8,
+        "sample_readings": [
+          78.28,
+          81.04,
+          47.97,
+          82.67,
+          86.73,
+          53.95
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00290",
+      "name": "Rachel Sanchez",
+      "phone_number": "+49-268-147-6688",
+      "email": "rachel.sanchez.290@example.org",
+      "address": {
+        "street": "4602 Harbor View Drive Suite 307",
+        "city": "Munich",
+        "state": "Bavaria",
+        "postal_code": "80331",
+        "country": "Germany"
+      },
+      "company": "Veritas BioTech",
+      "department": "Research & Development",
+      "role": "Senior Research Scientist",
+      "salary_usd": 192609.05,
+      "is_active": true,
+      "created_at": "2025-02-16T22:10:00+00:00",
+      "tags": [
+        "json-payload",
+        "archival"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 7396.62,
+        "latency_p95_ms": 18.408,
+        "error_rate_pct": 0.0116,
+        "cpu_usage_pct": 34.4,
+        "sample_readings": [
+          56.97,
+          68.33,
+          89.8,
+          68.19,
+          57.13
+        ]
+      }
+    }
+  ]
+}

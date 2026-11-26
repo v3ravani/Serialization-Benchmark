@@ -1,0 +1,270 @@
+{
+  "result_id": "result_031",
+  "batch_id": "batch_031",
+  "dataset": "dataset-research/batches/batch_031.json",
+  "api_used": "POST /api/research/benchmark-batch",
+  "timestamp": "2026-11-26T19:24:17.932165+00:00",
+  "status": "success",
+  "test_conditions": {
+    "format": "json",
+    "network_profile": "SLOW",
+    "bandwidth_mbps": 10.0,
+    "network_latency_ms": 50.0,
+    "record_count": 5
+  },
+  "metrics": {
+    "input_raw_size_bytes": 6262,
+    "output_wire_size_bytes": 6262,
+    "compression_ratio": 1.0,
+    "space_savings_pct": 0.0,
+    "t_serialization_ms": 0.1223,
+    "t_decompression_ms": 0.0,
+    "t_deserialization_ms": 0.0889,
+    "t_simulated_network_ms": 55.0096,
+    "t_total_latency_ms": 55.2208,
+    "throughput_records_per_sec": 90.55,
+    "throughput_kb_per_sec": 110.74
+  },
+  "data_summary": {
+    "records_count": 5,
+    "record_ids": [
+      "MOCK-00151",
+      "MOCK-00152",
+      "MOCK-00153",
+      "MOCK-00154",
+      "MOCK-00155"
+    ],
+    "record_names": [
+      "Stephen Taylor",
+      "Brenda Cooper",
+      "Timothy Wright",
+      "Nancy Mitchell",
+      "Edward Cooper"
+    ]
+  },
+  "raw_records": [
+    {
+      "id": "MOCK-00151",
+      "name": "Stephen Taylor",
+      "phone_number": "+1-726-620-7096",
+      "email": "stephen.taylor.151@datacenter-test.org",
+      "address": {
+        "street": "9846 Summit Ridge Road Suite 822",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Symphony Analytics",
+      "department": "Cloud Systems Group",
+      "role": "Backend Systems Engineer",
+      "salary_usd": 121943.15,
+      "is_active": true,
+      "created_at": "2025-06-24T17:54:23+00:00",
+      "tags": [
+        "production",
+        "validated",
+        "cacheable",
+        "experimental",
+        "binary-wire"
+      ],
+      "notes": "Extended research payload containing dense diagnostic telemetry. This record assesses serialization latency (T_ser), wire size compression factor, decompression time (T_decomp), and server-side deserialization overhead (T_deser) under network simulation conditions.",
+      "metrics_payload": {
+        "throughput_qps": 9330.62,
+        "latency_p95_ms": 15.848,
+        "error_rate_pct": 0.03,
+        "cpu_usage_pct": 55.4,
+        "sample_readings": [
+          20.34,
+          94.55,
+          32.55,
+          89.67,
+          39.91,
+          65.71,
+          14.58,
+          52.29,
+          44.59,
+          64.5,
+          42.81,
+          18.91
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00152",
+      "name": "Brenda Cooper",
+      "phone_number": "+1-932-631-3359",
+      "email": "brenda.cooper.152@mockenterprise.com",
+      "address": {
+        "street": "1030 Harbor View Drive",
+        "city": "Seattle",
+        "state": "WA",
+        "postal_code": "98101",
+        "country": "United States"
+      },
+      "company": "Optima Edge Systems",
+      "department": "Quality Assurance & Telemetry",
+      "role": "Data Telemetry Specialist",
+      "salary_usd": 110548.33,
+      "is_active": true,
+      "created_at": "2026-01-27T00:40:15+00:00",
+      "tags": [
+        "experimental",
+        "json-payload",
+        "cacheable",
+        "archival",
+        "production",
+        "validated"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 3104.99,
+        "latency_p95_ms": 2.876,
+        "error_rate_pct": 0.0228,
+        "cpu_usage_pct": 83.7,
+        "sample_readings": [
+          89.44,
+          59.01,
+          10.48,
+          91.52,
+          57.42,
+          89.85,
+          13.34,
+          24.09,
+          60.46,
+          36.87
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00153",
+      "name": "Timothy Wright",
+      "phone_number": "+61-769-848-2683",
+      "email": "timothy.wright.153@synthetic-research.test",
+      "address": {
+        "street": "6335 Silicon Avenue",
+        "city": "Amsterdam",
+        "state": "North Holland",
+        "postal_code": "1012 JS",
+        "country": "Netherlands"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Distributed Systems",
+      "role": "Staff Benchmark Engineer",
+      "salary_usd": 98510.53,
+      "is_active": true,
+      "created_at": "2025-11-19T00:39:06+00:00",
+      "tags": [
+        "high-throughput",
+        "cacheable"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 603.07,
+        "latency_p95_ms": 9.034,
+        "error_rate_pct": 0.0264,
+        "cpu_usage_pct": 50.2,
+        "sample_readings": [
+          77.64,
+          34.91,
+          35.81,
+          80.86,
+          77.56,
+          59.54,
+          28.16,
+          32.0,
+          91.25
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00154",
+      "name": "Nancy Mitchell",
+      "phone_number": "+61-499-822-2888",
+      "email": "nancy.mitchell.154@mockenterprise.com",
+      "address": {
+        "street": "8675 Market Street Suite 933",
+        "city": "Paris",
+        "state": "Ile-de-France",
+        "postal_code": "75001",
+        "country": "France"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Data Infrastructure",
+      "role": "Distributed Systems Architect",
+      "salary_usd": 96589.65,
+      "is_active": true,
+      "created_at": "2025-07-07T15:02:37+00:00",
+      "tags": [
+        "binary-wire",
+        "archival",
+        "cacheable",
+        "validated",
+        "compressed",
+        "production"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 7524.15,
+        "latency_p95_ms": 7.497,
+        "error_rate_pct": 0.0029,
+        "cpu_usage_pct": 42.9,
+        "sample_readings": [
+          30.0,
+          31.88,
+          80.84,
+          80.71,
+          64.92,
+          87.08
+        ]
+      }
+    },
+    {
+      "id": "MOCK-00155",
+      "name": "Edward Cooper",
+      "phone_number": "+1-653-987-4544",
+      "email": "edward.cooper.155@mockdata.net",
+      "address": {
+        "street": "2296 Silicon Avenue Suite 397",
+        "city": "Chicago",
+        "state": "IL",
+        "postal_code": "60601",
+        "country": "United States"
+      },
+      "company": "Aegis Software Systems",
+      "department": "Cloud Systems Group",
+      "role": "Infrastructure Software Specialist",
+      "salary_usd": 187557.99,
+      "is_active": true,
+      "created_at": "2025-03-04T23:57:30+00:00",
+      "tags": [
+        "archival",
+        "high-throughput",
+        "json-payload",
+        "experimental"
+      ],
+      "notes": "Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry Diagnostic verification entry End of diagnostic report.",
+      "metrics_payload": {
+        "throughput_qps": 7005.61,
+        "latency_p95_ms": 5.977,
+        "error_rate_pct": 0.0201,
+        "cpu_usage_pct": 40.6,
+        "sample_readings": [
+          52.39,
+          39.8,
+          36.26,
+          70.69,
+          37.62,
+          39.14,
+          99.57,
+          73.85,
+          95.04,
+          51.74,
+          93.98,
+          99.1,
+          10.03
+        ]
+      }
+    }
+  ]
+}
