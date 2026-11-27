@@ -33,7 +33,7 @@ def _read_raw_history(target_file: Path) -> List[Dict[str, Any]]:
     if not target_file.exists():
         return []
     try:
-        with open(target_file, "r", encoding="utf-8") as f:
+        with open(target_file, "r", encoding="utf-8-sig") as f:
             content = f.read().strip()
             if not content:
                 return []

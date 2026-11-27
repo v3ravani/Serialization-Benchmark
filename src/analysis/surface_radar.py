@@ -116,7 +116,7 @@ def generate_radar_metrics(payload_kb: float = 250.0, bandwidth_mbps: float = 50
     res_m = compute_e2e(payload_kb, bandwidth_mbps, rtt_ms, "messagepack")
 
     # 1. Serialization Speed (Normalized vs max time)
-    max_ser = max(res_j["t_ser_ms"], res_g["t_ser_ms"], res_m["t_ser_ms"])
+    max_ser = max(res_j["t_ser_ms"], res_g["t_ser_ms"], res_m["t_ser_ms"], 1e-6)
     ser_scores = {
         "json": round((1.0 - (res_j["t_ser_ms"] / (max_ser * 1.2))) * 100.0, 1),
         "json_gzip": round((1.0 - (res_g["t_ser_ms"] / (max_ser * 1.2))) * 100.0, 1),
@@ -124,7 +124,7 @@ def generate_radar_metrics(payload_kb: float = 250.0, bandwidth_mbps: float = 50
     }
 
     # 2. Deserialization Speed
-    max_deser = max(res_j["t_deser_ms"], res_g["t_deser_ms"], res_m["t_deser_ms"])
+    max_deser = max(res_j["t_deser_ms"], res_g["t_deser_ms"], res_m["t_deser_ms"], 1e-6)
     deser_scores = {
         "json": round((1.0 - (res_j["t_deser_ms"] / (max_deser * 1.2))) * 100.0, 1),
         "json_gzip": round((1.0 - (res_g["t_deser_ms"] / (max_deser * 1.2))) * 100.0, 1),
