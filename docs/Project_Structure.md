@@ -79,6 +79,7 @@ SerialBench/
 │   │   ├── breakeven.py             # Closed-form break-even bandwidth & payload engine
 │   │   ├── comparison.py            # Format pairwise comparative metrics
 │   │   ├── decision_model.py        # 3-Zone Framework and performance regime classifier
+│   │   ├── empirical_probe.py       # Real-time empirical serialization probe with caching
 │   │   ├── energy_model.py          # Device CPU wattage & RF radio battery drain model
 │   │   ├── latex_report.py          # IEEEtran-compliant LaTeX manuscript compiler
 │   │   ├── pdf_report.py            # ReportLab multi-page publication PDF generator
@@ -90,13 +91,14 @@ SerialBench/
 │   ├── api/                         # REST API layer (FastAPI & HTTPX)
 │   │   ├── __init__.py
 │   │   ├── client.py                # Asynchronous HTTP client for benchmark dispatch
-│   │   ├── routes.py                # Router implementing 33 REST endpoints
+│   │   ├── routes.py                # Router implementing 36 REST endpoints
 │   │   └── server.py                # FastAPI app, Swagger template, lifespan, and server class
 │   │
 │   ├── benchmark/                   # Benchmark execution engine
 │   │   ├── __init__.py
 │   │   ├── experiment.py            # Experiment matrix builder and cell definition
 │   │   ├── history.py               # Thread-safe atomic persistence for history
+│   │   ├── research.py              # Isolated 5-record batch research benchmark engine
 │   │   ├── result_writer.py         # Atomic streaming CSV/JSONL result persistence
 │   │   ├── runner.py                # Central orchestrator with ThreadPoolExecutor
 │   │   └── timer.py                 # High-resolution monotonic hardware clock timer

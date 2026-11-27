@@ -28,7 +28,7 @@ flowchart TD
         Z["Target Payload Size<br/>(10 KB, 500 KB, 5000 KB)"]
         E["Data Redundancy / Entropy<br/>(Low, Medium, High)"]
         B["Network Bandwidth<br/>(1000, 100, 10, 1 Mbps)"]
-        L["Network Round-Trip Latency<br/>(1, 15, 50, 150 ms)"]
+        L["One-Way Network Latency<br/>(1, 15, 50, 150 ms)"]
     end
 
     subgraph Benchmark_Harness ["Experimental Execution Harness"]
@@ -70,11 +70,11 @@ flowchart TD
    - Small ($10\text{ KB}$), Medium ($500\text{ KB}$), Large ($5000\text{ KB}$).
 4. **Redundancy Level ($\mathcal{E}$)**:
    - Low (vocabulary pool $= 500$ tokens), Medium (pool $= 50$), High (pool $= 5$).
-5. **Network Profile ($\mathcal{N}$)**:
-   - `FAST`: $1000.0\text{ Mbps}$, $1.0\text{ ms RTT}$.
-   - `MODERATE`: $100.0\text{ Mbps}$, $15.0\text{ ms RTT}$.
-   - `SLOW`: $10.0\text{ Mbps}$, $50.0\text{ ms RTT}$.
-   - `VERY_SLOW`: $1.0\text{ Mbps}$, $150.0\text{ ms RTT}$.
+5. **Network Profile ($\mathcal{N}$)** *(one-way latency $\equiv \text{RTT}/2$)*:
+   - `FAST`: $1000.0\text{ Mbps}$, $1.0\text{ ms}$ one-way latency ($2.0\text{ ms RTT}$).
+   - `MODERATE`: $100.0\text{ Mbps}$, $15.0\text{ ms}$ one-way latency ($30.0\text{ ms RTT}$).
+   - `SLOW`: $10.0\text{ Mbps}$, $50.0\text{ ms}$ one-way latency ($100.0\text{ ms RTT}$).
+   - `VERY_SLOW`: $1.0\text{ Mbps}$, $150.0\text{ ms}$ one-way latency ($300.0\text{ ms RTT}$).
 
 ### 3.2 Dependent Variables
 - **$T_{ser}$**: Serialization CPU time (ms).

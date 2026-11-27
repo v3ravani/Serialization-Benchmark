@@ -56,6 +56,10 @@ When dispatching binary or encoded payloads to transport endpoints (such as `POS
 │   ├── GET    /api/reports/pdf
 │   ├── GET    /api/reports/latex
 │   └── GET    /api/reports/latex/zip
+├── Research & Batch Testing
+│   ├── POST   /api/research/benchmark-batch
+│   ├── GET    /api/research/results
+│   └── GET    /api/research/results/{result_id}
 └── History Persistence
     ├── GET    /api/history
     ├── POST   /api/history
@@ -102,13 +106,14 @@ Receives a raw binary payload, deserializes it using the serializer specified in
 - **Response**: `200 OK`
   ```json
   {
-    "status": "received",
+    "status": "ok",
     "format": "messagepack",
-    "payload_size_bytes": 7820,
-    "t_deser_ms": 0.215,
+    "run_index": 0,
+    "payload_bytes": 7820,
     "t_decomp_ms": 0.0,
-    "server_timestamp_ns": 1793382555200000000,
-    "valid": true
+    "t_deser_ms": 0.215,
+    "server_ts_ns": 1793382555200000000,
+    "data_keys": 42
   }
   ```
 - **Error Responses**:
@@ -120,26 +125,20 @@ Receives a raw binary payload, deserializes it using the serializer specified in
 ### 3.3 Configuration & Workload Catalog
 
 #### `GET /api/options`
-Returns available workloads, formats, network profiles, and default repetition parameters.
+Returns available curated workloads, formats, and network profiles.
 
 - **Response**: `200 OK`
   ```json
   {
-    "workloads": ["flat_small_low", "flat_medium_high", "nested_small_low"],
+    "status": "ok",
+    "workloads": ["flat_small_low", "flat_medium_high", "flat_large_medium"],
     "formats": ["json", "json_gzip", "messagepack"],
-    "profiles": {
-      "FAST": {"bandwidth_mbps": 1000.0, "latency_ms": 1.0},
-      "MODERATE": {"bandwidth_mbps": 100.0, "latency_ms": 15.0},
-      "SLOW": {"bandwidth_mbps": 10.0, "latency_ms": 50.0},
-      "VERY_SLOW": {"bandwidth_mbps": 1.0, "latency_ms": 150.0}
-    },
-    "default_repetitions": 10,
-    "default_warmup": 2
+    "profiles": ["FAST", "MODERATE", "SLOW"]
   }
   ```
 
 #### `GET /api/workloads`
-Returns the complete metadata catalog for all 30 canonical workloads.
+Returns the metadata catalog and sample preview for the 10 curated workloads.
 
 #### `GET /api/workloads/{workload_name}/dataset`
 Generates and returns an interactive JSON preview of the synthesized workload dataset.
@@ -147,15 +146,20 @@ Generates and returns an interactive JSON preview of the synthesized workload da
 - **Response**: `200 OK` (JSON representation of the dataset).
 
 #### `POST /api/workloads/upload`
-Uploads a user-supplied custom JSON dataset file to the benchmark environment.
-- **Request**: Multipart Form Data (`file`: `.json` file).
+Uploads a user-supplied custom JSON dataset file (multipart form `file` or raw JSON body) to the benchmark environment.
 - **Response**: `200 OK`
   ```json
   {
-    "status": "success",
-    "workload_name": "custom_ecommerce_order",
-    "size_bytes": 1048576,
-    "size_kb": 1024.0
+    "status": "ok",
+    "message": "Custom workload 'custom_ecommerce_order' successfully registered.",
+    "workload": {
+      "name": "custom_ecommerce_order",
+      "filename": "ecommerce_order.json",
+      "structure": "nested",
+      "target_size_kb": 1024.0,
+      "size_label": "1024.0 KB",
+      "item_count": 500
+    }
   }
   ```
 
@@ -177,22 +181,22 @@ Launches an asynchronous benchmark execution session across the selected matrix.
     "profiles": ["SLOW"],
     "repetitions": 3,
     "warmup_runs": 1,
-    "concurrency": 4
+    "workers": 4,
+    "quick": false,
+    "generate_reports": true
   }
   ```
-- **Response**: `202 Accepted`
+- **Response**: `200 OK`
   ```json
   {
     "status": "started",
-    "experiment_id": "exp_20261031_162915_a8f9",
-    "total_cells": 3,
-    "total_runs": 9
+    "message": "Benchmark execution started in background."
   }
   ```
 
 #### `POST /api/benchmark/stop`
 Signals the active benchmark execution loop to abort immediately.
-- **Response**: `200 OK` `{"status": "stopping", "message": "Abort flag set"}`
+- **Response**: `200 OK` `{"status": "stopping", "message": "Cancellation requested."}`
 
 #### `GET /api/benchmark/status`
 Returns real-time execution progress, current cell, percent completion, and ETA.
@@ -200,13 +204,12 @@ Returns real-time execution progress, current cell, percent completion, and ETA.
   ```json
   {
     "status": "running",
-    "experiment_id": "exp_20261031_162915_a8f9",
+    "progress_pct": 66.7,
     "current_cell": 2,
     "total_cells": 3,
-    "percent_complete": 66.7,
     "elapsed_sec": 0.18,
     "eta_sec": 0.09,
-    "current_description": "[2/3] flat_small_low | json | SLOW"
+    "description": "[2/3] flat_small_low | json | SLOW"
   }
   ```
 
@@ -234,61 +237,60 @@ Downloads the specified table as a CSV attachment.
 - **Query Parameter**: `format` (`csv` or `md`).
 
 #### `GET /api/results/export`
-Downloads all raw MetricRecord rows as a single consolidated CSV file.
+Packages and streams all tables, plots, raw CSVs, and `summary.json` as a ZIP archive.
 
 ---
 
 ### 3.6 Analytical Models & Calculators
 
 #### `GET /api/decision/calculate`
-Computes the 3-Zone Decision and break-even crossover speed for arbitrary parameters.
+Computes the 3-Zone Decision and break-even crossover speed using live empirical serialization measurements.
 - **Query Parameters**:
-  - `payload_kb`: float (e.g., `500.0`)
-  - `bandwidth_mbps`: float (e.g., `10.0`)
-  - `redundancy`: `low` | `medium` | `high` (default: `medium`)
+  - `payload_kb`: float (10 - 10000, default: `250.0`)
+  - `bandwidth_mbps`: float (1 - 1000, default: `50.0`)
+  - `rtt_ms`: float (0.1 - 500, default: `15.0`)
+  - `structure`: `nested` | `flat` | `text` | `numeric` (default: `nested`)
 - **Response**: `200 OK`
   ```json
   {
-    "breakeven_bandwidth_mbps": 48.25,
-    "json_vs_msgpack": {
-      "zone": "SWITCH",
-      "regime": "NETWORK_BOUND",
-      "relative_gain_pct": 24.8,
-      "recommendation": "SWITCH to MessagePack"
-    },
-    "json_vs_gzip": {
-      "zone": "SWITCH",
-      "regime": "NETWORK_BOUND",
-      "relative_gain_pct": 38.5,
-      "recommendation": "SWITCH to JSON + Gzip"
-    }
+    "status": "ok",
+    "zone": "ZONE_3",
+    "regime": "NETWORK_BOUND",
+    "recommended_format": "json_gzip",
+    "best_gain_pct": 38.5,
+    "formats": {"json": {}, "json_gzip": {}, "messagepack": {}},
+    "breakeven": {"bbe_json_vs_mp_mbps": 48.25, "bbe_json_vs_gzip_mbps": 120.4}
   }
   ```
 
 #### `GET /api/decision/surface`
-Generates a 2D mesh grid across payload sizes ($10 - 5000\text{ KB}$) and bandwidths ($1 - 1000\text{ Mbps}$) for 3D decision manifold rendering.
+Generates a 2D mesh grid across payload sizes ($10 - 5000\text{ KB}$) and bandwidths ($1 - 250\text{ Mbps}$) for 3D decision manifold rendering.
 
 #### `GET /api/decision/radar`
-Returns 5-axis normalized scores (Compression, Encode Speed, Decode Speed, Memory, Battery) comparing JSON, JSON + Gzip, and MessagePack.
+Returns 5-axis normalized scores (Serialization Speed, Deserialization Speed, Wire Compression, Memory Efficiency, Battery Efficiency) comparing JSON, JSON + Gzip, and MessagePack.
 
 #### `GET /api/energy/calculate`
 Calculates electrical energy (Joules) and battery depletion percentage.
 - **Query Parameters**:
+  - `payload_kb`: float (1 - 10000, default: `250.0`)
+  - `bandwidth_mbps`: float (0.1 - 1000, default: `50.0`)
   - `device_profile`: `mobile_arm` | `iot_sensor` | `edge_x86`
   - `radio_profile`: `5g` | `4g_lte` | `wifi`
-  - `requests_count`: int (default: 100000)
-  - `payload_bytes`: int
-  - `bandwidth_mbps`: float
+  - `requests_count`: int (default: `100000`)
+  - `structure`: `flat` | `nested` | `text_heavy` | `numeric`
 - **Response**: `200 OK`
   ```json
   {
-    "device": "Mobile Smartphone (ARM Cortex-A55 / A78)",
-    "radio": "5G NR Mobile Network",
-    "requests": 100000,
-    "formats": {
-      "json": {"total_joules": 28.5, "battery_drain_pct": 0.051},
-      "json_gzip": {"total_joules": 18.2, "battery_drain_pct": 0.033},
-      "messagepack": {"total_joules": 22.1, "battery_drain_pct": 0.040}
+    "status": "ok",
+    "results": {
+      "device_profile": {"name": "Mobile Smartphone (ARM Cortex-A55 / A78)"},
+      "radio_profile": {"name": "5G NR Mobile Network"},
+      "requests_count": 100000,
+      "formats": {
+        "json": {"total_energy_joules_batch": 28.5, "battery_drain_pct": 0.051},
+        "json_gzip": {"total_energy_joules_batch": 18.2, "battery_drain_pct": 0.033},
+        "messagepack": {"total_energy_joules_batch": 22.1, "battery_drain_pct": 0.040}
+      }
     }
   }
   ```
@@ -330,6 +332,19 @@ Deletes a specific history record.
 
 #### `DELETE /api/history`
 Clears the entire history database.
+
+---
+
+### 3.9 Research & Batch Testing
+
+#### `POST /api/research/benchmark-batch`
+Accepts a batch of exactly 5 records, measures serialization, decompression, deserialization, and simulated network latency, and persists the structured result to `research-results/`.
+
+#### `GET /api/research/results`
+Lists saved research benchmark results from `research-results/` (optional `limit` query parameter).
+
+#### `GET /api/research/results/{result_id}`
+Retrieves the complete JSON result for a specific saved `result_id` (e.g., `result_001`).
 
 ---
 
