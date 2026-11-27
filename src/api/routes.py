@@ -18,6 +18,7 @@ The server measures deserialization time (T_deser) and decompression time
 
 import logging
 import time
+from pathlib import Path as _SysPath
 from typing import Any, Dict, List, Optional, Union
 
 from fastapi import APIRouter, Header, HTTPException, Request, Response, Path, Query, Body
@@ -29,6 +30,7 @@ from src.benchmark.timer import PrecisionTimer
 logger = logging.getLogger(__name__)
 router = APIRouter()
 _timer = PrecisionTimer()
+_PROJECT_ROOT = _SysPath(__file__).resolve().parent.parent.parent
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -411,11 +413,10 @@ def _run_benchmark_worker(req: BenchmarkRunRequest) -> None:
 
         all_valid_workloads = list_workload_names()
         all_valid_formats = list_serializers()
-        # Strictly exclude VERY_SLOW per user request
-        all_valid_profiles = [p for p in list_profiles() if p.upper() != "VERY_SLOW"]
+        all_valid_profiles = list_profiles()
 
         raw_w = req.workloads or [CANONICAL_10_WORKLOADS[0]]
-        w_names = [w for w in raw_w if w in all_valid_workloads and w in CANONICAL_10_WORKLOADS]
+        w_names = [w for w in raw_w if w in all_valid_workloads]
         if not w_names:
             w_names = [CANONICAL_10_WORKLOADS[0]]
 
@@ -749,12 +750,18 @@ async def list_available_tables() -> dict:
         # Also check records.csv
         records_csv = tables_dir / "records.csv"
         if records_csv.exists():
+            try:
+                with records_csv.open(mode="r", encoding="utf-8") as f:
+                    rec_rows = list(csv.reader(f))
+                    rec_row_count = max(0, len(rec_rows) - 1)
+            except Exception:
+                rec_row_count = 0
             tables.append({
                 "id": "records",
                 "stem": "records",
                 "title": "Raw Measured Metric Records (All Runs)",
                 "filename": "records.csv",
-                "row_count": 0,
+                "row_count": rec_row_count,
                 "download_url": "/api/tables/download/records",
                 "view_url": "/api/tables/view/records",
             })
@@ -927,48 +934,37 @@ async def calculate_decision(
     Calculate live decision framework recommendation and break-even points
     based on interactive payload size and bandwidth parameters.
     """
+    from src.analysis.empirical_probe import measure_empirical_profile
+
     payload_kb = max(10.0, min(10000.0, float(payload_kb)))
     bandwidth_mbps = max(1.0, min(1000.0, float(bandwidth_mbps)))
     rtt_ms = max(0.1, min(500.0, float(rtt_ms)))
 
-    payload_bytes = int(payload_kb * 1024)
+    probe = measure_empirical_profile(payload_kb=payload_kb, structure=structure)
+    payload_bytes = probe["s_json"]
     bw_bps = bandwidth_mbps * 1e6
 
-    # Structure-aware scaling factors based on empirical benchmark measurements
-    s_json = payload_bytes
+    s_json = probe["s_json"]
+    s_mp = probe["s_mp"]
+    s_gzip = probe["s_gzip"]
 
-    if structure == "numeric":
-        mp_factor = 0.55   # Numeric arrays pack tightly in msgpack
-        gzip_factor = 0.45
-    elif structure == "text":
-        mp_factor = 0.88   # Text strings pack similarly to json
-        gzip_factor = 0.22 # Text has high redundancy
-    elif structure == "flat":
-        mp_factor = 0.82
-        gzip_factor = 0.38
-    else:  # nested
-        mp_factor = 0.78
-        gzip_factor = 0.32
+    # Empirical CPU processing times (ms) measured on actual serializers
+    t_ser_j = probe["t_ser_j"]
+    t_deser_j = probe["t_deser_j"]
 
-    s_mp = max(1, int(s_json * mp_factor))
-    s_gzip = max(1, int(s_json * gzip_factor))
-
-    # Empirical CPU processing times (ms)
-    t_ser_j = 0.15 + (payload_kb * 0.0022)
-    t_deser_j = 0.20 + (payload_kb * 0.0028)
-
-    t_ser_mp = 0.22 + (payload_kb * 0.0025)
-    t_deser_mp = 0.28 + (payload_kb * 0.0031)
+    t_ser_mp = probe["t_ser_mp"]
+    t_deser_mp = probe["t_deser_mp"]
 
     t_ser_g = t_ser_j
-    t_comp_g = 0.80 + (payload_kb * 0.0120)
-    t_decomp_g = 0.25 + (payload_kb * 0.0040)
+    t_comp_g = probe["t_comp_g"]
+    t_decomp_g = probe["t_decomp_g"]
     t_deser_g = t_deser_j
 
-    # Network transmission time T_net = RTT + (Size_bits / Bandwidth_bps * 1000)
-    t_net_j = rtt_ms + ((s_json * 8.0) / bw_bps * 1000.0)
-    t_net_g = rtt_ms + ((s_gzip * 8.0) / bw_bps * 1000.0)
-    t_net_mp = rtt_ms + ((s_mp * 8.0) / bw_bps * 1000.0)
+    # Network transmission time T_net = (RTT / 2) + (Size_bits / Bandwidth_bps * 1000)
+    one_way_ms = rtt_ms / 2.0
+    t_net_j = one_way_ms + ((s_json * 8.0) / bw_bps * 1000.0)
+    t_net_g = one_way_ms + ((s_gzip * 8.0) / bw_bps * 1000.0)
+    t_net_mp = one_way_ms + ((s_mp * 8.0) / bw_bps * 1000.0)
 
     # Total End-to-End Latencies
     t_e2e_json = t_ser_j + t_net_j + t_deser_j
@@ -1247,11 +1243,13 @@ async def generate_reports_endpoint() -> dict:
 
     # 4. If still no records, run a fast matrix to create real empirical records
     if not records:
-        from src.benchmark.experiment import quick_config
+        from src.benchmark.experiment import quick_config, build_matrix
         from src.benchmark.runner import BenchmarkRunner
-        runner = BenchmarkRunner(quick_config())
-        res = runner.run_all()
-        records = [MetricRecord(**{k: r[k] for k in MetricRecord.__dataclass_fields__ if k in r}) for r in res.records]
+        cfg = quick_config()
+        matrix = build_matrix(cfg)
+        runner = BenchmarkRunner(cfg)
+        runner.run_experiment(matrix)
+        records = runner._collector.get_all()
 
     plots_paths = generate_all_plots(records, output_dir="plots")
     tables_paths = generate_all_tables(records, output_dir="results/tables")

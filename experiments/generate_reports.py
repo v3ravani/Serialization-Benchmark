@@ -83,11 +83,15 @@ def _load_records_from_jsonl(path: Path) -> list[MetricRecord]:
     return records
 
 
-def _load_records_from_csv(path: Path) -> list[dict]:
-    """Load records as dicts from a CSV file."""
+def _load_records_from_csv(path: Path) -> list[MetricRecord]:
+    """Load MetricRecord instances from a CSV file."""
     import pandas as pd
     df = pd.read_csv(path)
-    return df.to_dict(orient="records")
+    records = []
+    for row in df.to_dict(orient="records"):
+        filtered = {k: row[k] for k in MetricRecord.__dataclass_fields__ if k in row and not pd.isna(row[k])}
+        records.append(MetricRecord(**filtered))
+    return records
 
 
 def main() -> int:

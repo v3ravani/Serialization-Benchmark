@@ -157,9 +157,9 @@ class BenchmarkRunner:
         self._progress_callback = progress_callback
         self._abort_checker = abort_checker
 
-        # Dataset cache keyed by (structure, target_size_kb, redundancy, seed)
+        # Dataset cache keyed by (workload_name, structure, target_size_kb, redundancy, seed)
         # Guarantees all 3 formats benchmark against the identical dataset in memory
-        self._dataset_cache: Dict[Tuple[str, float, str, int], Tuple[Any, int, int]] = {}
+        self._dataset_cache: Dict[Tuple[str, str, float, str, int], Tuple[Any, int, int]] = {}
         self._cache_lock = threading.Lock()
         self._summary_lock = threading.Lock()
         self._collector_lock = threading.Lock()
@@ -183,7 +183,7 @@ class BenchmarkRunner:
         """
         workload = cell.workload
         run_seed = workload.seed + run_index
-        cache_key = (workload.structure, workload.target_size_kb, workload.redundancy, run_seed)
+        cache_key = (workload.name, workload.structure, workload.target_size_kb, workload.redundancy, run_seed)
 
         with self._cache_lock:
             cached = self._dataset_cache.get(cache_key)
@@ -338,15 +338,15 @@ class BenchmarkRunner:
         # Temporarily override repetitions / warmup for single run
         orig_reps   = self.config.repetitions
         orig_warmup = self.config.warmup_runs
-        self.config.__dict__["repetitions"]  = repetitions
-        self.config.__dict__["warmup_runs"]  = warmup_runs
+        self.config.repetitions  = repetitions
+        self.config.warmup_runs  = warmup_runs
 
         dummy_summary = RunSummary(experiment_id=self.config.experiment_id)
         records = self._run_cell(cell, dummy_summary)
 
         # Restore config fields
-        self.config.__dict__["repetitions"]  = orig_reps
-        self.config.__dict__["warmup_runs"]  = orig_warmup
+        self.config.repetitions  = orig_reps
+        self.config.warmup_runs  = orig_warmup
         return records
 
     # ── Internal: cell-level loop ─────────────────────────────────────────────

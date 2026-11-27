@@ -128,28 +128,25 @@ def compare_battery_and_energy(
     structure: str = "nested",
 ) -> Dict[str, Any]:
     """
-    Compare physical energy consumption across JSON, JSON+GZIP, and MessagePack.
+    Compare physical energy consumption across JSON, JSON+GZIP, and MessagePack
+    using real empirical serialization measurements for the requested structure.
     """
-    # Baseline estimation models based on benchmark statistics
-    # Payload sizes
-    raw_bytes = int(payload_kb * 1024)
-    # MessagePack achieves ~65-72% of JSON size
-    mp_bytes = int(raw_bytes * 0.68)
-    # GZIP achieves ~20-35% of JSON size on structured data
-    gzip_bytes = int(raw_bytes * 0.28)
+    from src.analysis.empirical_probe import measure_empirical_profile
 
-    # Scaling empirical CPU times based on payload KB
-    # JSON: ~0.0035 ms per KB
-    json_t_ser = max(0.2, payload_kb * 0.0035)
-    json_t_deser = max(0.25, payload_kb * 0.0042)
+    probe = measure_empirical_profile(payload_kb=payload_kb, structure=structure)
 
-    # MessagePack: ~0.0022 ms per KB
-    mp_t_ser = max(0.15, payload_kb * 0.0022)
-    mp_t_deser = max(0.18, payload_kb * 0.0026)
+    raw_bytes = probe["s_json"]
+    mp_bytes = probe["s_mp"]
+    gzip_bytes = probe["s_gzip"]
 
-    # GZIP: includes compression overhead (~0.025 ms per KB)
-    gzip_t_ser = max(0.8, payload_kb * 0.028)
-    gzip_t_deser = max(0.5, payload_kb * 0.012)
+    json_t_ser = probe["t_ser_j"]
+    json_t_deser = probe["t_deser_j"]
+
+    mp_t_ser = probe["t_ser_mp"]
+    mp_t_deser = probe["t_deser_mp"]
+
+    gzip_t_ser = probe["t_ser_j"] + probe["t_comp_g"]
+    gzip_t_deser = probe["t_decomp_g"] + probe["t_deser_j"]
 
     json_energy = calculate_format_energy(
         "json", raw_bytes, json_t_ser, json_t_deser, bandwidth_mbps,

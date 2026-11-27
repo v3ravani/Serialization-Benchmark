@@ -103,6 +103,12 @@ def _parse_args() -> argparse.Namespace:
         action="store_true",
         help="Run statistical analysis on results after experiment completes",
     )
+    parser.add_argument(
+        "--dataset",
+        default=None,
+        metavar="PATH",
+        help="Path to a custom JSON dataset file to benchmark across all formats and profiles",
+    )
     return parser.parse_args()
 
 
@@ -197,9 +203,39 @@ def main() -> int:
             return 1
         config = load_experiment_config(config_path)
         if args.reps is not None:
-            config.__dict__["repetitions"] = args.reps
+            config.repetitions = args.reps
         if args.warmup is not None:
-            config.__dict__["warmup_runs"] = args.warmup
+            config.warmup_runs = args.warmup
+
+    if args.dataset:
+        dataset_path = Path(args.dataset)
+        if not dataset_path.exists():
+            print(f"ERROR: Dataset file not found: {dataset_path}", file=sys.stderr)
+            return 1
+        with dataset_path.open("r", encoding="utf-8") as fh:
+            custom_data = json.load(fh)
+        from src.data.workloads import Workload, RedundancyLevel, register_custom_workload
+        raw_bytes = len(json.dumps(custom_data).encode("utf-8"))
+        structure = (
+            "nested"
+            if (isinstance(custom_data, dict) and any(isinstance(v, (dict, list)) for v in custom_data.values()))
+            or (isinstance(custom_data, list) and len(custom_data) > 0 and isinstance(custom_data[0], (dict, list)))
+            else "flat"
+        )
+        clean_name = "custom_" + "".join(c if c.isalnum() else "_" for c in dataset_path.stem).strip("_")
+        if not clean_name or clean_name == "custom_":
+            clean_name = "custom_cli_dataset"
+        wl = Workload(
+            name=clean_name,
+            structure=structure,
+            target_size_kb=round(raw_bytes / 1024.0, 2),
+            redundancy=RedundancyLevel.MEDIUM,
+            seed=101,
+            description=f"CLI custom dataset: {dataset_path.name}",
+        )
+        register_custom_workload(wl, data=custom_data)
+        config.workload_names = [clean_name]
+        logger.info("Registered custom CLI dataset %r (%.2f KB, %s)", clean_name, wl.target_size_kb, structure)
 
     # -- Build matrix ----------------------------------------------------------
     matrix = build_matrix(config)

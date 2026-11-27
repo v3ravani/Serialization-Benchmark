@@ -526,7 +526,7 @@ def create_app() -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
         allow_headers=["*"],
     )
 
@@ -538,29 +538,31 @@ def create_app() -> FastAPI:
     from fastapi.staticfiles import StaticFiles
     from fastapi.responses import RedirectResponse, HTMLResponse
 
-    dashboard_dir = Path("dashboard")
+    project_root = Path(__file__).resolve().parent.parent.parent
+
+    dashboard_dir = project_root / "dashboard"
     dashboard_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/dashboard", StaticFiles(directory=str(dashboard_dir), html=True), name="dashboard")
 
-    assets_dir = Path("dashboard/assets")
+    assets_dir = dashboard_dir / "assets"
     assets_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
 
-    plots_dir = Path("plots")
+    plots_dir = project_root / "plots"
     plots_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/plots", StaticFiles(directory=str(plots_dir)), name="plots")
 
-    results_dir = Path("results")
+    results_dir = project_root / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
     app.mount("/results", StaticFiles(directory=str(results_dir)), name="results")
 
     @app.get("/favicon.ico", include_in_schema=False)
     async def favicon():
         from fastapi.responses import FileResponse
-        fav = Path("dashboard/assets/favicon.png")
+        fav = assets_dir / "favicon.png"
         if fav.exists():
             return FileResponse(str(fav), media_type="image/png")
-        return FileResponse("dashboard/assets/logo.png", media_type="image/png")
+        return FileResponse(str(assets_dir / "logo.png"), media_type="image/png")
 
     @app.get("/", include_in_schema=False)
     async def redirect_to_dashboard():
@@ -569,12 +571,12 @@ def create_app() -> FastAPI:
     @app.get("/style.css", include_in_schema=False)
     async def serve_root_style():
         from fastapi.responses import FileResponse
-        return FileResponse("dashboard/style.css", media_type="text/css")
+        return FileResponse(str(dashboard_dir / "style.css"), media_type="text/css")
 
     @app.get("/docs", include_in_schema=False)
     async def custom_swagger_docs():
         from fastapi.responses import FileResponse
-        docs_file = Path("dashboard/docs.html")
+        docs_file = dashboard_dir / "docs.html"
         if docs_file.exists():
             return FileResponse(str(docs_file), media_type="text/html")
         return HTMLResponse(content=SWAGGER_DOCS_HTML)

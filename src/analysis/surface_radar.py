@@ -13,29 +13,27 @@ import math
 from typing import Any, Dict, List, Optional
 
 
-def compute_e2e(payload_kb: float, bw_mbps: float, rtt_ms: float, format_name: str) -> Dict[str, float]:
+def compute_e2e(payload_kb: float, bw_mbps: float, rtt_ms: float, format_name: str, structure: str = "nested") -> Dict[str, float]:
     """
-    Compute end-to-end latency components for a specific format.
+    Compute end-to-end latency components for a specific format using empirical measurements.
     """
-    raw_bytes = payload_kb * 1024.0
+    from src.analysis.empirical_probe import measure_empirical_profile
+
+    probe = measure_empirical_profile(payload_kb=payload_kb, structure=structure)
     bw_bps = max(bw_mbps, 0.1) * 1_000_000.0
 
-    if format_name == "json":
-        wire_bytes = raw_bytes
-        t_ser = max(0.2, payload_kb * 0.0035)
-        t_deser = max(0.25, payload_kb * 0.0042)
-    elif format_name == "messagepack":
-        wire_bytes = raw_bytes * 0.68
-        t_ser = max(0.15, payload_kb * 0.0022)
-        t_deser = max(0.18, payload_kb * 0.0026)
+    if format_name == "messagepack":
+        wire_bytes = float(probe["s_mp"])
+        t_ser = probe["t_ser_mp"]
+        t_deser = probe["t_deser_mp"]
     elif format_name == "json_gzip":
-        wire_bytes = raw_bytes * 0.28
-        t_ser = max(0.8, payload_kb * 0.028)
-        t_deser = max(0.5, payload_kb * 0.012)
+        wire_bytes = float(probe["s_gzip"])
+        t_ser = probe["t_ser_j"] + probe["t_comp_g"]
+        t_deser = probe["t_decomp_g"] + probe["t_deser_j"]
     else:
-        wire_bytes = raw_bytes
-        t_ser = max(0.2, payload_kb * 0.0035)
-        t_deser = max(0.25, payload_kb * 0.0042)
+        wire_bytes = float(probe["s_json"])
+        t_ser = probe["t_ser_j"]
+        t_deser = probe["t_deser_j"]
 
     t_tx_ms = (wire_bytes * 8.0 / bw_bps) * 1000.0
     t_net_ms = (rtt_ms / 2.0) + t_tx_ms
@@ -133,26 +131,42 @@ def generate_radar_metrics(payload_kb: float = 250.0, bandwidth_mbps: float = 50
         "messagepack": round((1.0 - (res_m["t_deser_ms"] / (max_deser * 1.2))) * 100.0, 1),
     }
 
-    # 3. Compression / Wire Efficiency (100 = maximum reduction)
-    raw_size = res_j["wire_bytes"]
+    # 3. Compression / Wire Efficiency (0-100 based on actual wire size vs raw JSON)
+    raw_size = max(1.0, res_j["wire_bytes"])
     comp_scores = {
-        "json": 30.0,
-        "json_gzip": 95.0,
-        "messagepack": 68.0,
+        "json": round(max(10.0, 100.0 * (1.0 - (res_j["wire_bytes"] / (raw_size * 1.15)))), 1),
+        "json_gzip": round(min(100.0, max(10.0, 100.0 * (1.0 - (res_g["wire_bytes"] / (raw_size * 1.15))))), 1),
+        "messagepack": round(min(100.0, max(10.0, 100.0 * (1.0 - (res_m["wire_bytes"] / (raw_size * 1.15))))), 1),
     }
 
-    # 4. Memory Footprint Efficiency (100 = lowest peak RAM)
+    # 4. Memory Footprint Efficiency (measured via tracemalloc on representative sample)
+    from src.data.generator import generate
+    from src.metrics.memory_profile import compare_formats_memory
+    sample_mem_data = generate("nested", min(payload_kb, 50.0), "medium", 42)
+    mem_cmp = compare_formats_memory(sample_mem_data)["formats"]
+    max_heap = max(
+        mem_cmp["json"]["total_peak_heap_kb"],
+        mem_cmp["json_gzip"]["total_peak_heap_kb"],
+        mem_cmp["messagepack"]["total_peak_heap_kb"],
+        1.0,
+    )
     mem_scores = {
-        "json": 75.0,
-        "json_gzip": 40.0,  # GZIP buffer allocations
-        "messagepack": 92.0,  # Compact binary, zero string tokens
+        fmt: round(max(10.0, (1.0 - (mem_cmp[fmt]["total_peak_heap_kb"] / (max_heap * 1.25))) * 100.0), 1)
+        for fmt in ("json", "json_gzip", "messagepack")
     }
 
-    # 5. Battery / Energy Efficiency
+    # 5. Battery / Energy Efficiency (computed from physical energy model)
+    from src.analysis.energy_model import compare_battery_and_energy
+    energy_cmp = compare_battery_and_energy(payload_kb=payload_kb, bandwidth_mbps=bandwidth_mbps)["formats"]
+    max_energy = max(
+        energy_cmp["json"]["total_energy_joules_batch"],
+        energy_cmp["json_gzip"]["total_energy_joules_batch"],
+        energy_cmp["messagepack"]["total_energy_joules_batch"],
+        1e-9,
+    )
     energy_scores = {
-        "json": 60.0,
-        "json_gzip": 72.0 if bandwidth_mbps < 30.0 else 55.0,
-        "messagepack": 90.0,
+        fmt: round(max(10.0, (1.0 - (energy_cmp[fmt]["total_energy_joules_batch"] / (max_energy * 1.25))) * 100.0), 1)
+        for fmt in ("json", "json_gzip", "messagepack")
     }
 
     return {

@@ -225,9 +225,9 @@ def main() -> int:
         from src.benchmark.result_writer import ResultWriter
 
         class _NoOpWriter:
-            def write_csv(self, *a, **kw): return Path("/dev/null")
-            def write_json(self, *a, **kw): return Path("/dev/null")
-            def write_run_summary(self, *a, **kw): return Path("/dev/null")
+            def write_csv(self, *a, **kw): return Path("noop.csv")
+            def write_json(self, *a, **kw): return Path("noop.jsonl")
+            def write_run_summary(self, *a, **kw): return Path("noop_summary.json")
 
         writer = _NoOpWriter()
     else:

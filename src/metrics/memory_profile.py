@@ -42,34 +42,37 @@ def profile_format_memory(format_name: str, data: Any, warmup_runs: int = 1, mea
     gc.collect()
     rss_before_bytes = process.memory_info().rss
 
-    # Profile Serialization Heap
-    tracemalloc.start()
-    ser_payloads = []
+    # Profile Serialization Heap (per-iteration peak without retaining all runs in a list)
+    ser_peaks: List[int] = []
+    payload = b""
     for _ in range(measured_runs):
-        ser_payloads.append(serializer.serialize(data))
-    ser_current_bytes, ser_peak_bytes = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
+        gc.collect()
+        tracemalloc.start()
+        payload = serializer.serialize(data)
+        _, peak_b = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+        ser_peaks.append(peak_b)
 
-    payload = ser_payloads[0]
     payload_size_bytes = len(payload)
-    del ser_payloads
     gc.collect()
 
-    # Profile Deserialization Heap
-    tracemalloc.start()
-    deser_objects = []
+    # Profile Deserialization Heap (per-iteration peak)
+    deser_peaks: List[int] = []
     for _ in range(measured_runs):
-        deser_objects.append(serializer.deserialize(payload))
-    deser_current_bytes, deser_peak_bytes = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
+        gc.collect()
+        tracemalloc.start()
+        reconstructed = serializer.deserialize(payload)
+        _, peak_b = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+        deser_peaks.append(peak_b)
+        del reconstructed
 
-    del deser_objects
     gc.collect()
     rss_after_bytes = process.memory_info().rss
 
-    # Normalize per iteration
-    ser_peak_kb = round(ser_peak_bytes / 1024.0 / measured_runs, 2)
-    deser_peak_kb = round(deser_peak_bytes / 1024.0 / measured_runs, 2)
+    # Average per-iteration peak heap in KB
+    ser_peak_kb = round((sum(ser_peaks) / len(ser_peaks)) / 1024.0, 2) if ser_peaks else 0.0
+    deser_peak_kb = round((sum(deser_peaks) / len(deser_peaks)) / 1024.0, 2) if deser_peaks else 0.0
     total_peak_kb = round(max(ser_peak_kb, deser_peak_kb), 2)
     rss_mb = round(rss_after_bytes / (1024.0 * 1024.0), 2)
 

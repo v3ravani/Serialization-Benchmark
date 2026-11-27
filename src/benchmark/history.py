@@ -17,7 +17,8 @@ import uuid
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_HISTORY_DIR = Path("data/history")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+DEFAULT_HISTORY_DIR = PROJECT_ROOT / "data" / "history"
 DEFAULT_HISTORY_FILE = DEFAULT_HISTORY_DIR / "benchmark_history.json"
 _history_lock = threading.RLock()
 
