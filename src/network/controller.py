@@ -216,6 +216,9 @@ class NetworkController:
             return payload
 
         profile = self._active_profile
+        bucket = self._bucket
+        if profile is None or bucket is None:
+            return payload
         n_bytes = len(payload)
 
         # 1. Inject latency (one-way propagation delay)
@@ -223,7 +226,7 @@ class NetworkController:
         time.sleep(latency_sleep)
 
         # 2. Token-bucket throttle
-        throttle_sleep = self._bucket.consume(n_bytes)
+        throttle_sleep = bucket.consume(n_bytes)
 
         # Record overhead
         with self._lock:
@@ -323,7 +326,7 @@ class NetworkController:
         :param tolerance_factor:  Allowed multiple above theoretical time.
         :return: Verification result dictionary.
         """
-        if not self.is_active:
+        if not self.is_active or self._active_profile is None:
             raise RuntimeError("No active profile — call apply_profile() first.")
 
         profile = self._active_profile

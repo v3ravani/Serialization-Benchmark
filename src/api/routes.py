@@ -116,7 +116,8 @@ async def receive_data(
             payload_bytes = gzip.compress(b'{"status":"ok","message":"benchmark test payload","test":true}')
         elif fmt == "messagepack":
             import msgpack
-            payload_bytes = msgpack.packb({"status": "ok", "message": "benchmark test payload", "test": True})
+            packed_default = msgpack.packb({"status": "ok", "message": "benchmark test payload", "test": True})
+            payload_bytes = packed_default if isinstance(packed_default, bytes) else b""
     elif fmt == "json_gzip" and not payload_bytes.startswith(b"\x1f\x8b"):
         # Gracefully handle raw JSON text sent from browser playground by gzipping it
         import gzip
@@ -130,7 +131,9 @@ async def receive_data(
             import msgpack
             try:
                 parsed = _json.loads(payload_bytes.decode("utf-8"))
-                payload_bytes = msgpack.packb(parsed)
+                packed_parsed = msgpack.packb(parsed)
+                if isinstance(packed_parsed, bytes):
+                    payload_bytes = packed_parsed
             except Exception:
                 pass
 
@@ -1096,7 +1099,7 @@ async def list_plots_endpoint():
     """List all 10 publication charts with metadata, paths, and existence status."""
     from pathlib import Path
 
-    plots_metadata = [
+    plots_metadata: List[Dict[str, Any]] = [
         {
             "id": "chart1",
             "file": "plots/payload/chart1_payload_vs_original.png",
@@ -1370,12 +1373,13 @@ async def get_memory_profile(
     from src.data.generator import generate
     from src.metrics.memory_profile import compare_formats_memory
 
-    custom_data = get_custom_workload_data(workload_name)
+    w_name_safe = workload_name or "flat_medium_medium"
+    custom_data = get_custom_workload_data(w_name_safe)
     if custom_data is not None:
         data = custom_data
     else:
         try:
-            w = get_workload(workload_name)
+            w = get_workload(w_name_safe)
             target_kb = payload_kb if payload_kb is not None else min(w.target_size_kb, 500.0)
             data = generate(w.structure, target_kb, w.redundancy, w.seed)
         except Exception:
@@ -1384,7 +1388,7 @@ async def get_memory_profile(
     profile_results = compare_formats_memory(data)
     return {
         "status": "ok",
-        "workload_name": workload_name,
+        "workload_name": w_name_safe,
         "results": profile_results,
     }
 
@@ -1402,12 +1406,13 @@ async def export_memory_profile_csv(
     from src.data.generator import generate
     from src.metrics.memory_profile import compare_formats_memory, generate_memory_csv_text, export_memory_table_csv
 
-    custom_data = get_custom_workload_data(workload_name)
+    w_name_safe = workload_name or "flat_medium_medium"
+    custom_data = get_custom_workload_data(w_name_safe)
     if custom_data is not None:
         data = custom_data
     else:
         try:
-            w = get_workload(workload_name)
+            w = get_workload(w_name_safe)
             target_kb = payload_kb if payload_kb is not None else min(w.target_size_kb, 500.0)
             data = generate(w.structure, target_kb, w.redundancy, w.seed)
         except Exception:
@@ -1547,7 +1552,7 @@ async def upload_custom_workload(request: Request) -> dict:
         if "multipart/form-data" in content_type:
             form = await request.form()
             file_item = form.get("file")
-            if not file_item:
+            if not file_item or isinstance(file_item, str):
                 raise HTTPException(status_code=400, detail="No file field provided in multipart form.")
             content = await file_item.read()
             filename = getattr(file_item, "filename", filename) or filename

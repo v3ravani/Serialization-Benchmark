@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple, Union
+from typing import Dict, List, Optional, Sequence, Tuple, Union, cast
 
 import matplotlib
 matplotlib.use("Agg")  # Non-interactive headless backend
@@ -93,7 +93,7 @@ def _records_to_df(records: Sequence[Union[MetricRecord, dict]]) -> pd.DataFrame
     ]
     for col in numeric_cols:
         if col in df.columns:
-            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0.0)
+            df[col] = pd.Series(pd.to_numeric(df[col], errors="coerce"), index=df.index).fillna(0.0)
     return df
 
 
@@ -163,7 +163,7 @@ class PlotGenerator:
 
         for fmt in formats:
             sub = df_sorted[df_sorted["format_name"] == fmt]
-            grp = sub.groupby("orig_kb")["payload_kb"].mean().reset_index().sort_values("orig_kb")
+            grp = cast(pd.DataFrame, sub.groupby("orig_kb", as_index=False)["payload_kb"].mean()).sort_values("orig_kb")
             color = FORMAT_COLORS.get(fmt, "#64748b")
             marker = FORMAT_MARKERS.get(fmt, "o")
             label = FORMAT_LABELS.get(fmt, fmt)
@@ -207,7 +207,7 @@ class PlotGenerator:
 
         for fmt in formats:
             sub = df_sorted[df_sorted["format_name"] == fmt]
-            grp = sub.groupby("payload_kb")[["t_ser_ms", "t_deser_ms"]].mean().reset_index().sort_values("payload_kb")
+            grp = cast(pd.DataFrame, sub.groupby("payload_kb", as_index=False)[["t_ser_ms", "t_deser_ms"]].mean()).sort_values("payload_kb")
             color = FORMAT_COLORS.get(fmt, "#64748b")
             marker = FORMAT_MARKERS.get(fmt, "o")
             label = FORMAT_LABELS.get(fmt, fmt)
@@ -253,7 +253,7 @@ class PlotGenerator:
 
         for fmt in formats:
             sub = df_sorted[df_sorted["format_name"] == fmt]
-            grp = sub.groupby("payload_kb")["t_e2e_ms"].mean().reset_index().sort_values("payload_kb")
+            grp = cast(pd.DataFrame, sub.groupby("payload_kb", as_index=False)["t_e2e_ms"].mean()).sort_values("payload_kb")
             color = FORMAT_COLORS.get(fmt, "#64748b")
             marker = FORMAT_MARKERS.get(fmt, "o")
             label = FORMAT_LABELS.get(fmt, fmt)
@@ -292,7 +292,7 @@ class PlotGenerator:
 
         for fmt in formats:
             sub = df_sorted[df_sorted["format_name"] == fmt]
-            grp = sub.groupby("bw_mbps")["t_e2e_ms"].mean().reset_index().sort_values("bw_mbps")
+            grp = cast(pd.DataFrame, sub.groupby("bw_mbps", as_index=False)["t_e2e_ms"].mean()).sort_values("bw_mbps")
             color = FORMAT_COLORS.get(fmt, "#64748b")
             marker = FORMAT_MARKERS.get(fmt, "o")
             label = FORMAT_LABELS.get(fmt, fmt)
@@ -331,7 +331,7 @@ class PlotGenerator:
 
         for fmt in formats:
             sub = df_sorted[df_sorted["format_name"] == fmt]
-            grp = sub.groupby("latency_ms")["t_e2e_ms"].mean().reset_index().sort_values("latency_ms")
+            grp = cast(pd.DataFrame, sub.groupby("latency_ms", as_index=False)["t_e2e_ms"].mean()).sort_values("latency_ms")
             color = FORMAT_COLORS.get(fmt, "#64748b")
             marker = FORMAT_MARKERS.get(fmt, "o")
             label = FORMAT_LABELS.get(fmt, fmt)
@@ -371,7 +371,7 @@ class PlotGenerator:
 
         for fmt in formats:
             sub = df_sorted[df_sorted["format_name"] == fmt]
-            grp = sub.groupby("payload_kb")[["cpu_pct", "memory_mb_delta"]].mean().reset_index().sort_values("payload_kb")
+            grp = cast(pd.DataFrame, sub.groupby("payload_kb", as_index=False)[["cpu_pct", "memory_mb_delta"]].mean()).sort_values("payload_kb")
             color = FORMAT_COLORS.get(fmt, "#64748b")
             marker = FORMAT_MARKERS.get(fmt, "o")
             label = FORMAT_LABELS.get(fmt, fmt)
@@ -420,7 +420,7 @@ class PlotGenerator:
             plt.close(fig)
             return out_path
 
-        json_agg = json_sub.groupby(["workload_name", "network_profile"])[["t_net_ms", "t_ser_ms", "t_deser_ms"]].mean().reset_index()
+        json_agg = cast(pd.DataFrame, json_sub.groupby(["workload_name", "network_profile"], as_index=False)[["t_net_ms", "t_ser_ms", "t_deser_ms"]].mean())
         json_agg["t_proc_json"] = json_agg["t_ser_ms"] + json_agg["t_deser_ms"]
         json_agg = json_agg.rename(columns={"t_net_ms": "t_net_json"})
 
@@ -429,7 +429,7 @@ class PlotGenerator:
 
         for fmt in alt_formats:
             fmt_sub = df[df["format_name"] == fmt]
-            fmt_agg = fmt_sub.groupby(["workload_name", "network_profile"])[["t_net_ms", "t_ser_ms", "t_deser_ms"]].mean().reset_index()
+            fmt_agg = cast(pd.DataFrame, fmt_sub.groupby(["workload_name", "network_profile"], as_index=False)[["t_net_ms", "t_ser_ms", "t_deser_ms"]].mean())
             fmt_agg["t_proc_fmt"] = fmt_agg["t_ser_ms"] + fmt_agg["t_deser_ms"]
 
             merged = pd.merge(fmt_agg, json_agg[["workload_name", "network_profile", "t_net_json", "t_proc_json"]],
@@ -487,12 +487,12 @@ class PlotGenerator:
             plt.close(fig)
             return out_path
 
-        json_agg = json_sub.groupby("target_size_kb")["t_e2e_ms"].mean().reset_index().rename(columns={"t_e2e_ms": "t_json"})
+        json_agg = cast(pd.DataFrame, json_sub.groupby("target_size_kb", as_index=False)["t_e2e_ms"].mean()).rename(columns={"t_e2e_ms": "t_json"})
         alt_formats = [f for f in df["format_name"].unique() if f != "json"]
 
         for fmt in alt_formats:
             fmt_sub = df[df["format_name"] == fmt]
-            fmt_agg = fmt_sub.groupby("target_size_kb")["t_e2e_ms"].mean().reset_index()
+            fmt_agg = cast(pd.DataFrame, fmt_sub.groupby("target_size_kb", as_index=False)["t_e2e_ms"].mean())
             merged = pd.merge(fmt_agg, json_agg, on="target_size_kb")
             merged["gain_pct"] = (merged["t_json"] - merged["t_e2e_ms"]) / merged["t_json"] * 100.0
             merged = merged.sort_values("target_size_kb")

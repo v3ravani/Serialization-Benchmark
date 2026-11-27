@@ -471,7 +471,7 @@ class TestBreakEvenGzipVsMp:
         result  = compute_breakeven_gzip_vs_mp(records)
         assert result.is_valid, f"Expected valid B_BE, got: {result.note}"
         assert result.size_diff_bytes == pytest.approx(300.0, abs=1.0)
-        assert result.bandwidth_be_bps > 0
+        assert result.bandwidth_be_bps is not None and result.bandwidth_be_bps > 0
 
 
     def test_missing_format_is_invalid(self):

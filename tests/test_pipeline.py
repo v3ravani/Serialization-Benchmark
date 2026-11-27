@@ -646,8 +646,9 @@ class TestBenchmarkClientTransfer:
             client = BenchmarkClient.__new__(BenchmarkClient)
             client.base_url = "http://test"
             client.timeout_sec = 10.0
+            from src.benchmark.timer import PrecisionTimer
             client._client = http_client
-            client._timer = None
+            client._timer = PrecisionTimer()
 
             result = await client.send_payload(sample_data, serializer, run_index=1)
 
@@ -965,6 +966,7 @@ class TestResultWriter:
                 reader = _csv.DictReader(fh)
                 rows   = list(reader)
             assert len(rows) == 2
+            assert reader.fieldnames is not None
             assert "format_name" in reader.fieldnames
             assert "t_e2e_ms"    in reader.fieldnames
 

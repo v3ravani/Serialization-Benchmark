@@ -87,7 +87,8 @@ class TestPlotGenerator:
         out_dir = tmp_path / "plots_cat"
         generator = PlotGenerator(output_dir=out_dir)
 
-        p1 = generator.plot_payload_vs_original(generator._records_to_df(sample_metric_records) if hasattr(generator, '_records_to_df') else None or __import__('src.analysis.plots', fromlist=['_records_to_df'])._records_to_df(sample_metric_records))
+        from src.analysis.plots import _records_to_df
+        p1 = generator.plot_payload_vs_original(_records_to_df(sample_metric_records))
         assert "payload" in str(p1.parent)
 
         p2 = generator.plot_e2e_latency_vs_payload(__import__('src.analysis.plots', fromlist=['_records_to_df'])._records_to_df(sample_metric_records))

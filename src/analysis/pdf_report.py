@@ -17,7 +17,7 @@ import io
 import os
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
@@ -46,7 +46,7 @@ class NumberedCanvas(canvas.Canvas):
 
     def showPage(self):
         self._saved_page_states.append(dict(self.__dict__))
-        self._startPage()
+        self._startPage()  # type: ignore[attr-defined]
 
     def save(self):
         num_pages = len(self._saved_page_states)
@@ -60,9 +60,10 @@ class NumberedCanvas(canvas.Canvas):
         self.saveState()
         self.setFont("Helvetica", 8)
         self.setFillColor(colors.HexColor("#64748b"))
+        page_num = getattr(self, "_pageNumber", 1)
 
         # Header (pages > 1)
-        if self._pageNumber > 1:
+        if page_num > 1:
             self.drawString(
                 36, 11 * inch - 28,
                 "Serialization Benchmark Study: JSON vs JSON+GZIP vs MessagePack"
@@ -80,7 +81,7 @@ class NumberedCanvas(canvas.Canvas):
             36, 24,
             "Built by Prithvi Kharje & Viraj Ravani"
         )
-        page_str = f"Page {self._pageNumber} of {page_count}"
+        page_str = f"Page {page_num} of {page_count}"
         self.drawRightString(8.5 * inch - 36, 24, page_str)
         self.restoreState()
 
@@ -96,7 +97,7 @@ def _load_csv_rows(csv_path: Path) -> List[List[str]]:
 
 def _build_table_flowable(
     rows: List[List[str]],
-    col_widths: Optional[List[float]] = None,
+    col_widths: Optional[Sequence[float]] = None,
     styles: Optional[Dict[str, ParagraphStyle]] = None,
 ) -> Table:
     """Format CSV rows into a styled ReportLab Table."""

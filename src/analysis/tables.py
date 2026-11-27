@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Union
+from typing import Any, Dict, List, Optional, Sequence, Union, cast
 
 import pandas as pd
 
@@ -72,14 +72,15 @@ class TableGenerator:
                          "Original Bytes": 0, "Formats Tested": "None", "Profiles Tested": "None", "Runs": 0})
         else:
             for w_name, grp in df.groupby("workload_name"):
-                target_kb = grp["target_size_kb"].iloc[0] if "target_size_kb" in grp else 0
-                orig_bytes = int(grp["original_size_bytes"].mean()) if "original_size_bytes" in grp else 0
+                w_name_str = str(w_name)
+                target_kb = float(cast(Any, grp["target_size_kb"].iloc[0])) if "target_size_kb" in grp else 0.0
+                orig_bytes = int(float(cast(Any, grp["original_size_bytes"].mean()))) if "original_size_bytes" in grp else 0
                 fmts = ", ".join(sorted(grp["format_name"].unique()))
                 profs = ", ".join(sorted(grp["network_profile"].unique()))
-                struct = w_name.split("_")[0] if "_" in w_name else "general"
+                struct = w_name_str.split("_")[0] if "_" in w_name_str else "general"
 
                 rows.append({
-                    "Workload": w_name,
+                    "Workload": w_name_str,
                     "Structure": struct,
                     "Target Size": f"{target_kb:.1f} KB",
                     "Original Bytes": orig_bytes,
@@ -134,9 +135,10 @@ class TableGenerator:
         rows = []
 
         if not df.empty and "format_name" in df.columns:
-            for (fmt, prof), grp in df.groupby(["format_name", "network_profile"]):
-                mean_payload = int(grp["payload_size_bytes"].mean())
-                orig_size    = int(grp["original_size_bytes"].mean()) if "original_size_bytes" in grp else mean_payload
+            for key, grp in df.groupby(["format_name", "network_profile"]):
+                fmt, prof = key  # type: ignore[misc]
+                mean_payload = int(float(cast(Any, grp["payload_size_bytes"].mean())))
+                orig_size    = int(float(cast(Any, grp["original_size_bytes"].mean()))) if "original_size_bytes" in grp else mean_payload
                 red_pct      = grp["payload_reduction_pct"].mean() if "payload_reduction_pct" in grp else 0.0
                 t_net_mean   = grp["t_net_ms"].mean()
                 t_net_p95    = grp["t_net_ms"].quantile(0.95)
@@ -196,7 +198,8 @@ class TableGenerator:
         rows = []
 
         if not df.empty and "workload_name" in df.columns and "network_profile" in df.columns:
-            for (w_name, prof), grp in df.groupby(["workload_name", "network_profile"]):
+            for key, grp in df.groupby(["workload_name", "network_profile"]):
+                w_name, prof = key  # type: ignore[misc]
                 row = {
                     "Workload": w_name,
                     "Profile": prof,
@@ -204,8 +207,8 @@ class TableGenerator:
                 for fmt in ["json", "json_gzip", "messagepack"]:
                     sub = grp[grp["format_name"] == fmt]
                     if not sub.empty:
-                        row[f"{fmt} E2E (ms)"] = round(sub["t_e2e_ms"].mean(), 3)
-                        row[f"{fmt} Size (B)"] = int(sub["payload_size_bytes"].mean())
+                        row[f"{fmt} E2E (ms)"] = round(float(cast(Any, sub["t_e2e_ms"].mean())), 3)
+                        row[f"{fmt} Size (B)"] = int(float(cast(Any, sub["payload_size_bytes"].mean())))
                     else:
                         row[f"{fmt} E2E (ms)"] = "-"
                         row[f"{fmt} Size (B)"] = "-"
@@ -251,7 +254,7 @@ class TableGenerator:
                         "Format A": f1,
                         "Format B": f2,
                         "Break-Even Valid": be.is_valid,
-                        "B_BE (Mbps)": round(be.bandwidth_be_mbps, 4) if be.is_valid else "N/A",
+                        "B_BE (Mbps)": round(be.bandwidth_be_mbps, 4) if (be.is_valid and be.bandwidth_be_mbps is not None) else "N/A",
                         "Formula Applied": be.formula_used,
                         "Interpretation": be.note,
                     })

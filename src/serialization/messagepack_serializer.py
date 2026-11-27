@@ -23,7 +23,10 @@ class MessagePackSerializer(BaseSerializer):
         """
         if data is None:
             raise ValueError("Cannot serialize None")
-        return msgpack.packb(data, use_bin_type=True)
+        packed = msgpack.packb(data, use_bin_type=True)
+        if not isinstance(packed, bytes):
+            raise ValueError("MessagePack serialization did not return bytes")
+        return packed
 
     def deserialize(self, payload: bytes) -> Union[Dict[str, Any], list]:
         """

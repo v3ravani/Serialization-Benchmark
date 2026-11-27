@@ -13,7 +13,7 @@ import math
 from typing import Any, Dict, List, Optional
 
 
-def compute_e2e(payload_kb: float, bw_mbps: float, rtt_ms: float, format_name: str, structure: str = "nested") -> Dict[str, float]:
+def compute_e2e(payload_kb: float, bw_mbps: float, rtt_ms: float, format_name: str, structure: str = "nested") -> Dict[str, Any]:
     """
     Compute end-to-end latency components for a specific format using empirical measurements.
     """
