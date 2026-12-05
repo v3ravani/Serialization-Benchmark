@@ -450,7 +450,7 @@ def generate_schematics():
     flow = [
         ("100 Datasets\n(500 Records)", 0.02, 0.58),
         ("Workload\nPreparation", 0.21, 0.58),
-        ("5,538 Physical\nExecutions (+600 HTTP)", 0.40, 0.58),
+        ("6,168 Physical\nExecutions (+600 HTTP)", 0.40, 0.58),
         ("Schema & HTTP\nValidation", 0.59, 0.58),
         ("20,400 Modelled\nEvaluations", 0.78, 0.58),
         ("Wilcoxon & Effect\nSizes (Timing)", 0.65, 0.16),
