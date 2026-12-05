@@ -1,6 +1,6 @@
 # Research Experimentation Outputs
 
-This directory contains all genuine experimental data, statistical analyses, publication-quality 300 DPI figures, tables, schematics, and network diagrams generated from the **Sterilization-Benchmark** serialization study across all **100 datasets** (`dataset-research/batches/batch_001.json` through `batch_100.json`).
+This directory contains all genuine experimental data, statistical analyses, publication-quality 300 DPI figures, tables, schematics, and network diagrams generated from the **Serialization-Benchmark** serialization study across all **100 datasets** (`dataset-research/batches/batch_001.json` through `batch_100.json`).
 
 > **Note:** Existing `research-results/` and `dataset-research/` directories were preserved untouched.
 

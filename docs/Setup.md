@@ -35,7 +35,7 @@ The repository is organized into three top-level folders: `code/` (application, 
 Open a terminal (PowerShell, Command Prompt, or bash) and navigate into the `code/` directory:
 
 ```bash
-cd /path/to/Sterilization-Benchmark/code
+cd /path/to/Serialization-Benchmark/code
 ```
 
 ### Step 2: Create and Activate an Isolated Virtual Environment

@@ -18,15 +18,15 @@ An empirical benchmarking harness and interactive web dashboard evaluating JSON,
 
 #### Option A: Clone with Git
 ```bash
-git clone https://github.com/v3ravani/Sterilization-Benchmark.git
-cd Sterilization-Benchmark/code
+git clone https://github.com/v3ravani/Serialization-Benchmark.git
+cd Serialization-Benchmark/code
 ```
 
 #### Option B: Import as ZIP in Your IDE
 1. On GitHub, click **Code** &rarr; **Download ZIP** (or download the ZIP file).
 2. Extract the archive into a folder of your choice.
 3. Open your IDE (e.g., VS Code, PyCharm, or Cursor).
-4. Select **File &rarr; Open Folder...** and select the extracted `Sterilization-Benchmark` directory.
+4. Select **File &rarr; Open Folder...** and select the extracted `Serialization-Benchmark` directory.
 5. Open an integrated terminal in your IDE at the project root.
 
 ---
