@@ -22,56 +22,68 @@
 \BIBdecl
 
 \bibitem{rfc8259}
-T.~Bray, ``The {JavaScript} object notation ({JSON}) data interchange format,''
-  Internet Engineering Task Force (IETF), RFC 8259, Dec. 2017.
+T.~Bray, ``\href{https://www.rfc-editor.org/info/rfc8259}{The {JavaScript}
+  Object Notation ({JSON}) Data Interchange Format},'' Internet Engineering
+  Task Force (IETF), RFC 8259, Dec. 2017.
 
 \bibitem{rfc1952}
-L.~P. Deutsch, ``{GZIP} file format specification version 4.3,'' Internet
-  Engineering Task Force (IETF), RFC 1952, May 1996.
+L.~P. Deutsch, ``\href{https://www.rfc-editor.org/info/rfc1952}{{GZIP} File
+  Format Specification Version 4.3},'' Internet Engineering Task Force (IETF),
+  RFC 1952, May 1996.
 
 \bibitem{furuhashi_msgpack}
-S.~Furuhashi, ``{MessagePack}: It's like {JSON}, but fast and small,''
-  \url{https://msgpack.org/}, 2013, binary serialization format specification.
+S.~Furuhashi, ``\href{https://msgpack.org/}{{MessagePack}: It's like {JSON},
+  but fast and small},'' \url{https://msgpack.org/}, 2013, binary serialization
+  format specification.
 
 \bibitem{sumaray2012comparison}
-A.~Sumaray and S.~K. Makki, ``A comparison of data serialization formats for
-  optimal efficiency on a mobile platform,'' in \emph{Proceedings of the 6th
-  International Conference on Ubiquitous Information Management and
-  Communication (ICUIMC '12)}.\hskip 1em plus 0.5em minus 0.4em\relax ACM,
-  2012, pp. 1--6.
+A.~Sumaray and S.~K. Makki, ``\href{https://doi.org/10.1145/2184751.2184810}{A
+  comparison of data serialization formats for optimal efficiency on a mobile
+  platform},'' in \emph{Proceedings of the 6th International Conference on
+  Ubiquitous Information Management and Communication (ICUIMC '12)}.\hskip 1em
+  plus 0.5em minus 0.4em\relax ACM, 2012, pp. 1--6.
 
 \bibitem{maeda2012performance}
-K.~Maeda, ``Performance evaluation of object serialization libraries in {XML},
-  {JSON} and binary formats,'' in \emph{2012 Second International Conference on
-  Digital Information and Communication Technology and its Applications
+K.~Maeda, ``\href{https://doi.org/10.1109/DICTAP.2012.6215346}{Performance
+  evaluation of object serialization libraries in {XML}, {JSON} and binary
+  formats},'' in \emph{2012 Second International Conference on Digital
+  Information and Communication Technology and its Applications
   (DICTAP)}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, 2012, pp. 177--182.
 
 \bibitem{proos2020performance}
-D.~P. Proos and N.~Carlsson, ``Performance comparison of messaging protocols
-  and serialization formats for digital twins in {IoV},'' in \emph{2020 IFIP
-  Networking Conference (Networking)}.\hskip 1em plus 0.5em minus 0.4em\relax
-  IEEE, 2020, pp. 10--18.
+D.~P. Proos and N.~Carlsson,
+  ``\href{https://ieeexplore.ieee.org/document/9142981}{Performance Comparison
+  of Messaging Protocols and Serialization Formats for Digital Twins in
+  {IoV}},'' in \emph{2020 IFIP Networking Conference (Networking)}.\hskip 1em
+  plus 0.5em minus 0.4em\relax IEEE, 2020, pp. 10--18.
 
 \bibitem{viotti2022survey}
-J.~C. Viotti and M.~Kinderkhedia, ``A survey of {JSON}-compatible binary
-  serialization specifications,'' \emph{arXiv preprint arXiv:2201.02089}, 2022.
+J.~C. Viotti and M.~Kinderkhedia, ``\href{https://arxiv.org/abs/2201.02089}{A
+  Survey of {JSON}-compatible Binary Serialization Specifications},''
+  \emph{arXiv preprint arXiv:2201.02089}, 2022.
 
 \bibitem{langdale2019parsing}
-G.~Langdale and D.~Lemire, ``Parsing gigabytes of {JSON} per second,''
-  \emph{The VLDB Journal}, vol.~28, no.~6, pp. 941--960, 2019.
+G.~Langdale and D.~Lemire,
+  ``\href{https://doi.org/10.1007/s00778-019-00578-5}{Parsing gigabytes of
+  {JSON} per second},'' \emph{The VLDB Journal}, vol.~28, no.~6, pp. 941--960,
+  2019.
 
 \bibitem{rfc1951}
-L.~P. Deutsch, ``{DEFLATE} compressed data format specification version 1.3,''
-  Internet Engineering Task Force (IETF), RFC 1951, May 1996.
+L.~P. Deutsch, ``\href{https://www.rfc-editor.org/info/rfc1951}{{DEFLATE}
+  Compressed Data Format Specification Version 1.3},'' Internet Engineering
+  Task Force (IETF), RFC 1951, May 1996.
 
 \bibitem{georges2007statistically}
-A.~Georges, D.~Buytaert, and L.~Eeckhout, ``Statistically rigorous {Java}
-  performance evaluation,'' in \emph{Proceedings of the 22nd Annual ACM SIGPLAN
-  Conference on Object-Oriented Programming Systems, Languages and Applications
-  (OOPSLA '07)}.\hskip 1em plus 0.5em minus 0.4em\relax ACM, 2007, pp. 57--76.
+A.~Georges, D.~Buytaert, and L.~Eeckhout,
+  ``\href{https://doi.org/10.1145/1297027.1297033}{Statistically rigorous
+  {Java} performance evaluation},'' in \emph{Proceedings of the 22nd Annual ACM
+  SIGPLAN Conference on Object-Oriented Programming Systems, Languages and
+  Applications (OOPSLA '07)}.\hskip 1em plus 0.5em minus 0.4em\relax ACM, 2007,
+  pp. 57--76.
 
 \bibitem{wilcoxon1945individual}
-F.~Wilcoxon, ``Individual comparisons by ranking methods,'' \emph{Biometrics
-  Bulletin}, vol.~1, no.~6, pp. 80--83, 1945.
+F.~Wilcoxon, ``\href{https://doi.org/10.2307/3001968}{Individual Comparisons by
+  Ranking Methods},'' \emph{Biometrics Bulletin}, vol.~1, no.~6, pp. 80--83,
+  1945.
 
 \end{thebibliography}

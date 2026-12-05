@@ -30,31 +30,31 @@
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Overall benchmarking framework architecture showing implemented data, serialization, network emulation, HTTP server, and analysis stages.}}{2}{figure.1}\protected@file@percent }
 \newlabel{fig:arch}{{1}{2}{Overall benchmarking framework architecture showing implemented data, serialization, network emulation, HTTP server, and analysis stages}{figure.1}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {III}Proposed Benchmarking Framework}{2}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {IV}Experimental Methodology}{2}{section.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Dataset Description}{2}{subsection.4.1}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Dataset Characteristics Across Size Tertiles ($n = 100$ Datasets)}}{3}{table.2}\protected@file@percent }
 \newlabel{tab:datasets}{{II}{3}{Dataset Characteristics Across Size Tertiles ($n = 100$ Datasets)}{table.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Experimental Methodology}{3}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Dataset Description}{3}{subsection.4.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Workload Generation and Experimental Setup}{3}{subsection.4.2}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Experimental Configuration and Environment Parameters}}{3}{table.3}\protected@file@percent }
 \newlabel{tab:setup}{{III}{3}{Experimental Configuration and Environment Parameters}{table.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Network Conditions and Mathematical Model}{3}{subsection.4.3}\protected@file@percent }
 \newlabel{eq:tnet}{{1}{3}{Network Conditions and Mathematical Model}{equation.1}{}}
 \newlabel{eq:e2e}{{2}{3}{Network Conditions and Mathematical Model}{equation.2}{}}
-\newlabel{eq:breakeven}{{4}{3}{Network Conditions and Mathematical Model}{equation.4}{}}
 \citation{georges2007statistically}
 \citation{wilcoxon1945individual}
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Experimental data flow distinguishing 1,929 physical executions (1,500 Exp~A + 420 Exp~B + 9 Exp~C) from 7,680 modelled network evaluations.}}{4}{figure.2}\protected@file@percent }
 \newlabel{fig:workflow}{{2}{4}{Experimental data flow distinguishing 1,929 physical executions (1,500 Exp~A + 420 Exp~B + 9 Exp~C) from 7,680 modelled network evaluations}{figure.2}{}}
+\newlabel{eq:breakeven}{{4}{4}{Network Conditions and Mathematical Model}{equation.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Statistical Methodology and Workflow}{4}{subsection.4.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {V}Experimental Results and Analysis}{4}{section.5}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Serialized wire payload size vs.\ workload size (5 to 2,000 records, log-log scale).}}{4}{figure.3}\protected@file@percent }
 \newlabel{fig:payload}{{3}{4}{Serialized wire payload size vs.\ workload size (5 to 2,000 records, log-log scale)}{figure.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Per-dataset payload reduction relative to JSON across 100 datasets (left: mean $\pm $ SD; right: reduction vs.\ original dataset size).}}{4}{figure.4}\protected@file@percent }
-\newlabel{fig:compression}{{4}{4}{Per-dataset payload reduction relative to JSON across 100 datasets (left: mean $\pm $ SD; right: reduction vs.\ original dataset size)}{figure.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {V}Experimental Results and Analysis}{4}{section.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Payload Size and Compression Efficiency}{4}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Serialization and Deserialization Performance}{4}{subsection.5.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Per-dataset payload reduction relative to JSON across 100 datasets (left: mean $\pm $ SD; right: reduction vs.\ original dataset size).}}{5}{figure.4}\protected@file@percent }
+\newlabel{fig:compression}{{4}{5}{Per-dataset payload reduction relative to JSON across 100 datasets (left: mean $\pm $ SD; right: reduction vs.\ original dataset size)}{figure.4}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Serialization time ($T_s + T_c$) across workload scaling tiers (left) and distribution across 100 datasets (right).}}{5}{figure.5}\protected@file@percent }
 \newlabel{fig:serdeser}{{5}{5}{Serialization time ($T_s + T_c$) across workload scaling tiers (left) and distribution across 100 datasets (right)}{figure.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Serialization and Deserialization Performance}{5}{subsection.5.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Network and Modelled End-to-End Latency Performance}{5}{subsection.5.3}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Modelled one-way end-to-end latency breakdown ($T_s+T_c$, $T_t$, $T_{dc}+T_d$) across all four network profiles ($n = 100$ datasets).}}{5}{figure.6}\protected@file@percent }
 \newlabel{fig:e2e}{{6}{5}{Modelled one-way end-to-end latency breakdown ($T_s+T_c$, $T_t$, $T_{dc}+T_d$) across all four network profiles ($n = 100$ datasets)}{figure.6}{}}
@@ -64,16 +64,16 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-E}}Multi-Dimensional Heatmap, Analytic Break-Even, and Pareto Analysis}{6}{subsection.5.5}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Modelled format-selection heatmap across 7 workload tiers and 4 network profiles (20 repetitions per cell; $T_7$ uses GC-disabled medians, with $T_7$ MODERATE marked undetermined due to GZIP-JSON timing noise).}}{6}{figure.7}\protected@file@percent }
 \newlabel{fig:heatmap}{{7}{6}{Modelled format-selection heatmap across 7 workload tiers and 4 network profiles (20 repetitions per cell; $T_7$ uses GC-disabled medians, with $T_7$ MODERATE marked undetermined due to GZIP-JSON timing noise)}{figure.7}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {VI}Discussion}{6}{section.6}\protected@file@percent }
 \citation{maeda2012performance}
 \citation{proos2020performance}
-\citation{langdale2019parsing}
 \@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Context-Aware Format-Selection Matrix (Sources Separated)}}{7}{table.5}\protected@file@percent }
 \newlabel{tab:decision}{{V}{7}{Context-Aware Format-Selection Matrix (Sources Separated)}{table.5}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Analytic bandwidth crossover curves computed from measured CPU times for Small ($T_1$, 4.3~KiB) and Large ($T_6$, 458.6~KiB) workloads.}}{7}{figure.8}\protected@file@percent }
 \newlabel{fig:breakeven}{{8}{7}{Analytic bandwidth crossover curves computed from measured CPU times for Small ($T_1$, 4.3~KiB) and Large ($T_6$, 458.6~KiB) workloads}{figure.8}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Pareto trade-off between wire payload size and modelled one-way E2E latency across 100 datasets (stars denote 100-dataset means).}}{7}{figure.9}\protected@file@percent }
 \newlabel{fig:pareto}{{9}{7}{Pareto trade-off between wire payload size and modelled one-way E2E latency across 100 datasets (stars denote 100-dataset means)}{figure.9}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Discussion}{7}{section.6}\protected@file@percent }
+\citation{langdale2019parsing}
 \bibstyle{IEEEtran}
 \bibdata{references}
 \bibcite{rfc8259}{1}

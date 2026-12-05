@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.25)  5 DEC 2026 21:45
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.25)  5 DEC 2026 22:05
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -364,6 +364,7 @@ File: puenc.def 2025-07-12 v7.01o Hyperref: PDF Unicode definition (HO)
 Now handling font encoding PU ...
 ... no UTF-8 mapping file for font encoding PU
 )
+Package hyperref Info: Option `colorlinks' set `true' on input line 4066.
 Package hyperref Info: Hyper figures OFF on input line 4195.
 Package hyperref Info: Link nesting OFF on input line 4200.
 Package hyperref Info: Hyper index ON on input line 4203.
@@ -390,7 +391,7 @@ Package hyperref Info: Hyper figures OFF on input line 6078.
 Package hyperref Info: Link nesting OFF on input line 6083.
 Package hyperref Info: Hyper index ON on input line 6086.
 Package hyperref Info: backreferencing OFF on input line 6093.
-Package hyperref Info: Link coloring OFF on input line 6098.
+Package hyperref Info: Link coloring ON on input line 6096.
 Package hyperref Info: Link coloring with OCG OFF on input line 6103.
 Package hyperref Info: PDF/A mode OFF on input line 6108.
 \Hy@abspage=\count314
@@ -424,24 +425,24 @@ File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
 ) (main.aux)
 \openout1 = `main.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 42.
-LaTeX Font Info:    ... okay on input line 42.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 42.
-LaTeX Font Info:    ... okay on input line 42.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 42.
-LaTeX Font Info:    ... okay on input line 42.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 42.
-LaTeX Font Info:    ... okay on input line 42.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 42.
-LaTeX Font Info:    ... okay on input line 42.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 42.
-LaTeX Font Info:    ... okay on input line 42.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 42.
-LaTeX Font Info:    ... okay on input line 42.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 42.
-LaTeX Font Info:    ... okay on input line 42.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 42.
-LaTeX Font Info:    ... okay on input line 42.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 43.
+LaTeX Font Info:    ... okay on input line 43.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 43.
+LaTeX Font Info:    ... okay on input line 43.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 43.
+LaTeX Font Info:    ... okay on input line 43.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 43.
+LaTeX Font Info:    ... okay on input line 43.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 43.
+LaTeX Font Info:    ... okay on input line 43.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 43.
+LaTeX Font Info:    ... okay on input line 43.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 43.
+LaTeX Font Info:    ... okay on input line 43.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 43.
+LaTeX Font Info:    ... okay on input line 43.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 43.
+LaTeX Font Info:    ... okay on input line 43.
 
 -- Lines per column: 56 (exact).
 
@@ -470,26 +471,26 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 fg
 File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
 ))
-Package hyperref Info: Link coloring OFF on input line 42.
+Package hyperref Info: Link coloring ON on input line 43.
  (main.out) (main.out)
 \@outlinefile=\write3
 \openout3 = `main.out'.
 
-LaTeX Font Info:    Calculating math sizes for size <11> on input line 54.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 54.
+LaTeX Font Info:    Calculating math sizes for size <11> on input line 60.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 60.
 
 
 (C:\Users\ravan\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 54.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 60.
 
 
 (C:\Users\ravan\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 5
-4.
+LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 6
+0.
 
 (C:\Users\ravan\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\ot1pcr.fd
 File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
@@ -499,135 +500,138 @@ van/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc}
 
 
 ]
-<figures/fig1_architecture.png, id=124, 630.4353pt x 264.0264pt>
+<figures/fig1_architecture.png, id=123, 630.4353pt x 264.0264pt>
 File: figures/fig1_architecture.png Graphic file (type png)
 <use figures/fig1_architecture.png>
-Package pdftex.def Info: figures/fig1_architecture.png  used on input line 132.
+Package pdftex.def Info: figures/fig1_architecture.png  used on input line 138.
 
 (pdftex.def)             Requested size: 252.0pt x 105.53616pt.
 
-Underfull \hbox (badness 10000) in paragraph at lines 143--144
+Underfull \hbox (badness 10000) in paragraph at lines 149--150
 []\OT1/ptm/m/n/10 All ex-per-i-ments use 100 syn-thetic JSON datasets
  []
 
 
-Underfull \hbox (badness 2426) in paragraph at lines 143--144
+Underfull \hbox (badness 2426) in paragraph at lines 149--150
 \OT1/ptm/m/n/10 (\OT1/pcr/m/n/10 batch_001.json\OT1/ptm/m/n/10 --\OT1/pcr/m/n/1
 0 batch_100.json\OT1/ptm/m/n/10 ) gen-er-ated with
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 143--144
+Underfull \hbox (badness 10000) in paragraph at lines 149--150
 \OT1/pcr/m/n/10 email\OT1/ptm/m/n/10 , nested \OT1/pcr/m/n/10 address\OT1/ptm/m
 /n/10 , \OT1/pcr/m/n/10 company\OT1/ptm/m/n/10 , \OT1/pcr/m/n/10 department\OT1
 /ptm/m/n/10 ,
  []
 
 
-Underfull \hbox (badness 1629) in paragraph at lines 143--144
+Underfull \hbox (badness 1629) in paragraph at lines 149--150
 \OT1/ptm/m/n/10 variable-length \OT1/pcr/m/n/10 notes\OT1/ptm/m/n/10 , and nest
 ed \OT1/pcr/m/n/10 metrics_payload
  []
 
-[2 <./figures/fig1_architecture.png>]
-Underfull \hbox (badness 5446) in paragraph at lines 168--169
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [2 <./figures/fig1_architecture.png>]
+Underfull \hbox (badness 5446) in paragraph at lines 174--175
 []\OT1/ptm/b/n/10 Experiment C (Re-source Pro-fil-ing): \OT1/ptm/m/n/10 Peak he
 ap
  []
 
 
-Underfull \hbox (badness 1661) in paragraph at lines 203--204
+Underfull \hbox (badness 1661) in paragraph at lines 209--210
 []\OT1/ptm/m/n/10 Correspondingly, one-way mod-elled end-to-end la-tency
  []
 
 [3]
-<figures/fig2_workflow.png, id=161, 630.4353pt x 280.6485pt>
+<figures/fig2_workflow.png, id=160, 630.4353pt x 280.6485pt>
 File: figures/fig2_workflow.png Graphic file (type png)
 <use figures/fig2_workflow.png>
-Package pdftex.def Info: figures/fig2_workflow.png  used on input line 226.
+Package pdftex.def Info: figures/fig2_workflow.png  used on input line 232.
 (pdftex.def)             Requested size: 252.0pt x 112.18033pt.
 
-Underfull \vbox (badness 2245) has occurred while \output is active []
+Underfull \vbox (badness 1735) has occurred while \output is active []
 
-<figures/fig3_payload_size.png, id=164, 570.933pt x 354.123pt>
+<figures/fig3_payload_size.png, id=163, 570.933pt x 354.123pt>
 File: figures/fig3_payload_size.png Graphic file (type png)
 <use figures/fig3_payload_size.png>
-Package pdftex.def Info: figures/fig3_payload_size.png  used on input line 241.
+Package pdftex.def Info: figures/fig3_payload_size.png  used on input line 247.
 
 (pdftex.def)             Requested size: 252.0pt x 156.3063pt.
-<figures/fig5_compression.png, id=165, 823.878pt x 325.215pt>
+<figures/fig5_compression.png, id=164, 823.878pt x 325.215pt>
 File: figures/fig5_compression.png Graphic file (type png)
 <use figures/fig5_compression.png>
-Package pdftex.def Info: figures/fig5_compression.png  used on input line 248.
+Package pdftex.def Info: figures/fig5_compression.png  used on input line 254.
 (pdftex.def)             Requested size: 252.0pt x 99.4708pt.
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [4 <./figures/fig2_workflow.png> <./figures/fig3_payload_size.png> <./figures/
-fig5_compression.png>]
-<figures/fig4_ser_deser.png, id=180, 860.013pt x 339.669pt>
+ [4 <./figures/fig2_workflow.png> <./figures/fig3_payload_size.png>]
+<figures/fig4_ser_deser.png, id=178, 860.013pt x 339.669pt>
 File: figures/fig4_ser_deser.png Graphic file (type png)
 <use figures/fig4_ser_deser.png>
-Package pdftex.def Info: figures/fig4_ser_deser.png  used on input line 258.
+Package pdftex.def Info: figures/fig4_ser_deser.png  used on input line 264.
 (pdftex.def)             Requested size: 252.0pt x 99.5277pt.
-<figures/fig6_e2e_network.png, id=183, 896.148pt x 654.0435pt>
+<figures/fig6_e2e_network.png, id=181, 896.148pt x 654.0435pt>
 File: figures/fig6_e2e_network.png Graphic file (type png)
 <use figures/fig6_e2e_network.png>
-Package pdftex.def Info: figures/fig6_e2e_network.png  used on input line 306.
+Package pdftex.def Info: figures/fig6_e2e_network.png  used on input line 312.
 (pdftex.def)             Requested size: 252.0pt x 183.91934pt.
 
-Underfull \hbox (badness 5446) in paragraph at lines 312--313
+Underfull \hbox (badness 5446) in paragraph at lines 318--319
 []\OT1/ptm/m/n/10 Experiment C (\OT1/ptm/m/it/10 Tier-5\OT1/ptm/m/n/10 , \OT1/p
 tm/m/it/10 Tier-125\OT1/ptm/m/n/10 , \OT1/ptm/m/it/10 Tier-500\OT1/ptm/m/n/10 )
  mea-sured
  []
 
 
-Underfull \hbox (badness 4819) in paragraph at lines 312--313
+Underfull \hbox (badness 4819) in paragraph at lines 318--319
 \OT1/ptm/m/n/10 tight-loop wall-clock roundtrip time and Python peak
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 312--313
+Underfull \hbox (badness 10000) in paragraph at lines 318--319
 \OT1/ptm/m/n/10 heap al-lo-ca-tion (\OT1/pcr/m/n/10 tracemalloc\OT1/ptm/m/n/10 
 ). Note that OS
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 312--313
+Underfull \hbox (badness 10000) in paragraph at lines 318--319
 \OT1/pcr/m/n/10 psutil.cpu_times() \OT1/ptm/m/n/10 val-ues were quan-tized by
  []
 
 
-Underfull \hbox (badness 1881) in paragraph at lines 312--313
+Underfull \hbox (badness 1881) in paragraph at lines 318--319
 \OT1/ptm/m/n/10 tick to-tals di-vided by the loop count at \OT1/ptm/m/it/10 Tie
 r-500 \OT1/ptm/m/n/10 and
  []
 
-[5 <./figures/fig4_ser_deser.png> <./figures/fig6_e2e_network.png>]
+[5 <./figures/fig5_compression.png> <./figures/fig4_ser_deser.png> <./figures/f
+ig6_e2e_network.png>]
 <figures/fig7_heatmap.png, id=195, 715.473pt x 455.301pt>
 File: figures/fig7_heatmap.png Graphic file (type png)
 <use figures/fig7_heatmap.png>
-Package pdftex.def Info: figures/fig7_heatmap.png  used on input line 321.
+Package pdftex.def Info: figures/fig7_heatmap.png  used on input line 327.
 (pdftex.def)             Requested size: 252.0pt x 160.35814pt.
 <figures/fig9_breakeven.png, id=201, 934.4511pt x 368.577pt>
 File: figures/fig9_breakeven.png Graphic file (type png)
 <use figures/fig9_breakeven.png>
-Package pdftex.def Info: figures/fig9_breakeven.png  used on input line 330.
+Package pdftex.def Info: figures/fig9_breakeven.png  used on input line 336.
 (pdftex.def)             Requested size: 252.0pt x 99.39339pt.
 <figures/fig8_pareto.png, id=202, 751.608pt x 590.205pt>
 File: figures/fig8_pareto.png Graphic file (type png)
 <use figures/fig8_pareto.png>
-Package pdftex.def Info: figures/fig8_pareto.png  used on input line 337.
+Package pdftex.def Info: figures/fig8_pareto.png  used on input line 343.
 (pdftex.def)             Requested size: 252.0pt x 197.88425pt.
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
  [6 <./figures/fig7_heatmap.png>]
-Underfull \hbox (badness 1460) in paragraph at lines 381--382
+Underfull \hbox (badness 1460) in paragraph at lines 387--388
 []\OT1/ptm/b/n/10 Hypothesis Eval-u-a-tion. \OT1/ptm/m/n/10 All five hy-pothe-s
 es (\OT1/ptm/b/n/10 H1\OT1/ptm/m/n/10 --\OT1/ptm/b/n/10 H5\OT1/ptm/m/n/10 )
  []
 
 
-Underfull \hbox (badness 2035) in paragraph at lines 383--384
+Underfull \hbox (badness 2035) in paragraph at lines 389--390
 \OT1/ptm/m/n/10 low CPU and se-ri-al-iza-tion la-tency, whereas bandwidth-
  []
 
@@ -643,6 +647,10 @@ Before submitting the final camera ready copy, remember to:
  uses only Type 1 fonts and that every step in the generation
  process uses the appropriate paper size.
 
+
+Overfull \vbox (0.5649pt too high) has occurred while \output is active []
+
+
 [8] (main.aux)
  ***********
 LaTeX2e <2025-11-01>
@@ -652,10 +660,10 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: 840C722605FCEE7CBF90800FC3D43405;4079.
  ) 
 Here is how much of TeX's memory you used:
- 11562 strings out of 467871
- 182473 string characters out of 5418375
- 621626 words of memory out of 5000000
- 40225 multiletter control sequences out of 15000+600000
+ 11566 strings out of 467871
+ 182547 string characters out of 5418375
+ 622889 words of memory out of 5000000
+ 40229 multiletter control sequences out of 15000+600000
  677080 words of font info for 140 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  75i,12n,79p,1528b,527s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -682,9 +690,9 @@ ta/Local/Programs/MiKTeX/fonts/type1/urw/times/utmb8a.pfb><C:/Users/ravan/AppDa
 ta/Local/Programs/MiKTeX/fonts/type1/urw/times/utmbi8a.pfb><C:/Users/ravan/AppD
 ata/Local/Programs/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/Users/ravan/AppD
 ata/Local/Programs/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (8 pages, 2801498 bytes).
+Output written on main.pdf (8 pages, 2805830 bytes).
 PDF statistics:
- 336 PDF objects out of 1000 (max. 8388607)
+ 354 PDF objects out of 1000 (max. 8388607)
  57 named destinations out of 1000 (max. 500000)
  198 words of extra memory for PDF output out of 10000 (max. 10000000)
 
