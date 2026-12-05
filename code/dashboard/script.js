@@ -32,8 +32,11 @@ let currentMarkdownContent = '';
 
 const FORMAT_CONFIGS = {
   json: { label: 'JSON (Baseline)', color: '#2563eb' },
+  json_orjson: { label: 'orjson (Fast JSON)', color: '#0284c7' },
   json_gzip: { label: 'JSON + GZIP', color: '#059669' },
-  messagepack: { label: 'MessagePack', color: '#d97706' }
+  json_zstd: { label: 'JSON + Zstd', color: '#7c3aed' },
+  messagepack: { label: 'MessagePack', color: '#d97706' },
+  messagepack_gzip: { label: 'MessagePack + GZIP', color: '#db2777' }
 };
 
 const TABLE_DISPLAY_NAMES = {
@@ -716,10 +719,22 @@ function parseBenchmarkLogToDagStep(rawLine, index, totalCount, isRunning, isLas
     lane = 1;
     actor = 'Worker · ' + timeStr;
 
-    if (text.toLowerCase().includes('messagepack')) {
+    if (text.toLowerCase().includes('messagepack_gzip')) {
+      tag = 'fmt/mp+gzip';
+      tagClass = 'tag-orange';
+      actor = 'Worker #4 · ' + timeStr;
+    } else if (text.toLowerCase().includes('messagepack')) {
       tag = 'fmt/msgpack';
       tagClass = 'tag-orange';
       actor = 'Worker #1 · ' + timeStr;
+    } else if (text.toLowerCase().includes('json_zstd')) {
+      tag = 'fmt/zstd';
+      tagClass = 'tag-teal';
+      actor = 'Worker #5 · ' + timeStr;
+    } else if (text.toLowerCase().includes('json_orjson')) {
+      tag = 'fmt/orjson';
+      tagClass = 'tag-blue';
+      actor = 'Worker #6 · ' + timeStr;
     } else if (text.toLowerCase().includes('json_gzip')) {
       tag = 'fmt/gzip';
       tagClass = 'tag-teal';
@@ -1359,7 +1374,7 @@ function renderTableDOM(headers, rows) {
 
       if (cell === 'SWITCH' || cell === 'Yes' || cell === 'True') {
         highlightClass = 'class="highlight-good"';
-      } else if (cell === 'json' || cell === 'messagepack' || cell === 'json_gzip') {
+      } else if (FORMAT_CONFIGS[cell]) {
         highlightClass = 'class="highlight-rec"';
       }
 
@@ -2357,7 +2372,7 @@ function recordBenchmarkSuiteHistory(latestData, runInputs) {
   const expId = latestData.summary.experiment_id || `exp_${Date.now()}`;
   const inputs = runInputs || {
     workloads: ['flat_small_low'],
-    formats: ['json', 'json_gzip', 'messagepack'],
+    formats: ['json', 'json_orjson', 'json_gzip', 'json_zstd', 'messagepack', 'messagepack_gzip'],
     profile: 'SLOW',
     repetitions: 3,
     warmup_runs: 1,
@@ -2392,7 +2407,7 @@ function recordBenchmarkSuiteHistory(latestData, runInputs) {
     inputs: {
       workload: wlName,
       workloads: inputs.workloads || [wlName],
-      formats: inputs.formats || ['json', 'json_gzip', 'messagepack'],
+      formats: inputs.formats || ['json', 'json_orjson', 'json_gzip', 'json_zstd', 'messagepack', 'messagepack_gzip'],
       profile: inputs.profile || 'SLOW',
       repetitions: inputs.repetitions || 3,
       warmup_runs: inputs.warmup_runs || 1,
@@ -4036,14 +4051,15 @@ function renderMemoryProfile(data) {
     memoryChartInstance.destroy();
   }
 
+  const memFmtKeys = Object.keys(data.formats);
   memoryChartInstance = new Chart(canvas, {
     type: 'bar',
     data: {
-      labels: ['JSON (Baseline)', 'JSON + GZIP', 'MessagePack (Binary)'],
+      labels: memFmtKeys.map(k => FORMAT_CONFIGS[k]?.label || k),
       datasets: [
         {
           label: 'Serialization Peak Heap (KB)',
-          data: [jsonFmt.ser_peak_heap_kb || 0, gzipFmt.ser_peak_heap_kb || 0, mpFmt.ser_peak_heap_kb || 0],
+          data: memFmtKeys.map(k => (data.formats[k] && data.formats[k].ser_peak_heap_kb) || 0),
           backgroundColor: '#94a3b8',
           borderColor: '#64748b',
           borderWidth: 1,
@@ -4051,7 +4067,7 @@ function renderMemoryProfile(data) {
         },
         {
           label: 'Deserialization Peak Heap (KB)',
-          data: [jsonFmt.deser_peak_heap_kb || 0, gzipFmt.deser_peak_heap_kb || 0, mpFmt.deser_peak_heap_kb || 0],
+          data: memFmtKeys.map(k => (data.formats[k] && data.formats[k].deser_peak_heap_kb) || 0),
           backgroundColor: '#2563eb',
           borderColor: '#1d4ed8',
           borderWidth: 1,
@@ -4129,11 +4145,11 @@ function renderEnergyModelResults(res) {
   const container = document.getElementById('energy-cards-grid');
   if (!container) return;
 
-  const fmtConfigs = [
-    { key: 'json', label: 'JSON (Baseline)', color: '#2563eb' },
-    { key: 'json_gzip', label: 'JSON + GZIP', color: '#059669' },
-    { key: 'messagepack', label: 'MessagePack', color: '#d97706' },
-  ];
+  const fmtConfigs = Object.keys(FORMAT_CONFIGS).map(k => ({
+    key: k,
+    label: FORMAT_CONFIGS[k].label,
+    color: FORMAT_CONFIGS[k].color
+  }));
 
   const bestKey = res.comparison ? res.comparison.best_format : 'messagepack';
   let html = '';

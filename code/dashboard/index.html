@@ -202,7 +202,7 @@
               <label class="form-label">
                 <span>Serialization Formats</span>
                 <button type="button" class="info-help-btn" data-info-title="Serialization Formats"
-                  data-info-text="Data interchange formats evaluated in this suite: standard JSON (textual baseline), JSON + GZIP (compression-optimized stream), and MessagePack (compact binary encoding with typed markers)."
+                  data-info-text="Data interchange formats evaluated in this suite: standard JSON (stdlib), orjson (Rust/SIMD fast JSON), JSON + GZIP, JSON + Zstd, MessagePack (binary), and MessagePack + GZIP."
                   aria-label="Learn about Serialization Formats">?</button>
               </label>
               <div class="checkbox-group" id="formats-group">
@@ -212,14 +212,29 @@
                   <span class="checkbox-text">JSON (Baseline)</span>
                 </label>
                 <label class="checkbox-label">
+                  <input type="checkbox" name="format" value="json_orjson" checked id="chk-orjson">
+                  <span class="checkbox-custom"></span>
+                  <span class="checkbox-text">orjson (Fast JSON)</span>
+                </label>
+                <label class="checkbox-label">
                   <input type="checkbox" name="format" value="json_gzip" checked id="chk-gzip">
                   <span class="checkbox-custom"></span>
                   <span class="checkbox-text">JSON + GZIP</span>
                 </label>
                 <label class="checkbox-label">
+                  <input type="checkbox" name="format" value="json_zstd" checked id="chk-zstd">
+                  <span class="checkbox-custom"></span>
+                  <span class="checkbox-text">JSON + Zstd</span>
+                </label>
+                <label class="checkbox-label">
                   <input type="checkbox" name="format" value="messagepack" checked id="chk-mp">
                   <span class="checkbox-custom"></span>
                   <span class="checkbox-text">MessagePack (Binary)</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" name="format" value="messagepack_gzip" checked id="chk-mpgzip">
+                  <span class="checkbox-custom"></span>
+                  <span class="checkbox-text">MessagePack + GZIP</span>
                 </label>
               </div>
             </div>
