@@ -1,6 +1,8 @@
 # Serialization-Benchmark
 
-**Serialization-Benchmark** is a reproducible benchmarking harness, statistical analysis pipeline, and interactive FastAPI web dashboard for evaluating **JSON**, **GZIP-compressed JSON (GZIP-JSON)**, and **MessagePack** across varying workload sizes, dataset structures, and network conditions.
+*A Context-Aware Benchmark of JSON, Compressed JSON, and MessagePack Serialization Under Varying Workload and Network Conditions*
+
+**Serialization-Benchmark** is a reproducible benchmarking harness, statistical analysis pipeline, and interactive FastAPI web dashboard for evaluating **JSON (stdlib)**, **`orjson`**, **GZIP-compressed JSON (GZIP-JSON)**, **Zstandard-compressed JSON (Zstd-JSON)**, **MessagePack**, and **MessagePack+GZIP** across varying workload sizes, dataset structures, and network conditions.
 
 Asking which serialization format is "fastest" in isolation is misleading: smaller wire payloads do not guarantee lower end-to-end latency if compression and decompression CPU overhead outweighs network transfer savings. This project quantifies those trade-offs across CPU encoding/decoding cost, wire payload size, heap memory consumption, modelled one-way end-to-end latency, and analytic break-even bandwidth thresholds.
 
