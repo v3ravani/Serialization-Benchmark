@@ -1,0 +1,38 @@
+{
+  "total_datasets": 100,
+  "total_records": 500,
+  "unique_record_ids": 500,
+  "duplicate_record_ids": 0,
+  "schema_errors": 0,
+  "null_values_found": 0,
+  "all_datasets_passed_quality": true,
+  "raw_size_bytes_stats": {
+    "total_bytes": 469698,
+    "total_kb": 458.69,
+    "mean": 4696.98,
+    "median": 4617.5,
+    "std": 460.31,
+    "min": 3842,
+    "max": 6262,
+    "tertile_p33": 4465,
+    "tertile_p66": 4815
+  },
+  "avg_record_size_bytes": 939.4,
+  "shannon_entropy_bpb_stats": {
+    "mean": 5.1553,
+    "median": 5.1634,
+    "std": 0.0433,
+    "min": 4.9871,
+    "max": 5.2231
+  },
+  "leaf_values_per_dataset_stats": {
+    "mean": 169.91,
+    "min": 153,
+    "max": 191
+  },
+  "tier_counts": {
+    "Small": 34,
+    "Medium": 33,
+    "Large": 33
+  }
+}

@@ -1,0 +1,71 @@
+# Research Experimentation Outputs
+
+This directory contains all genuine experimental data, statistical analyses, publication-quality 300 DPI figures, tables, schematics, and network diagrams generated from the **Sterilization-Benchmark** serialization study across all **100 datasets** (`dataset-research/batches/batch_001.json` through `batch_100.json`).
+
+> **Note:** Existing `research-results/` and `dataset-research/` directories were preserved untouched.
+
+---
+
+## Directory Structure
+
+- **`dataset_analysis/`**
+  - `all_100_datasets_profile.csv`: Per-dataset structural, size, nesting depth, data type, Shannon entropy, and data quality profile across all 100 datasets (500 total records).
+  - `dataset_summary_statistics.json`: Aggregate summary statistics and quality verification results.
+- **`experimental_results/`**
+  - `exp_a_100_datasets_all_runs.csv`: All 6,000 individual experimental runs (`100 datasets × 3 formats × 4 network profiles × 5 repetitions`).
+  - `exp_a_100_datasets_cell_means.csv`: Aggregated cell means, medians, and standard deviations for all 1,200 `(dataset, format, network)` cells.
+  - `exp_a_http_api_verification.csv`: 300 real FastAPI `POST /data` HTTP ingestion verification results across all 100 datasets × 3 formats.
+  - `exp_b_workload_scaling.csv`: 84 workload scaling combinations across 7 tiers (`5` to `2,000` records; `4.59 KB` to `1,834.76 KB`).
+  - `exp_c_resource_profiling.csv`: CPU utilization (`psutil`) and Python peak heap allocation (`tracemalloc`) across Small, Medium, and Large tiers.
+  - `environment_parameters.json`, `execution_summary.json`, `experiment_execution.log`: Complete hardware/software environment metadata and execution logs.
+- **`statistical_reports/`**
+  - `descriptive_statistics_100_datasets.csv`: Mean, median (P50), P95, SD, min, max, 95% CI, and IQR outlier counts per format and network profile.
+  - `hypothesis_tests_paired_100_datasets.csv`: Paired Student's $t$-test, Wilcoxon signed-rank test, Shapiro-Wilk normality $p$-values, and Cohen's $d$ effect sizes across all 100 paired datasets.
+  - `breakeven_bandwidth_analysis.csv`: Empirical break-even bandwidths ($B_{BE}$ in Mbps) across workload scaling tiers.
+- **`tables/`**
+  - `table_01_dataset_characteristics.{csv,md}`: Dataset characteristics across size tertiles and overall catalog.
+  - `table_02_experimental_variables.{csv,md}`: Experimental variables and network profile parameters.
+  - `table_03_experimental_matrix.{csv,md}`: Total experimental run matrix (6,729 total measured runs/checks).
+  - `table_04_benchmark_summary_100_datasets.{csv,md}`: Summary benchmark results with 95% CIs across all 100 datasets.
+  - `table_05_breakeven_analysis.{csv,md}`: Break-even bandwidth thresholds across scaling tiers.
+  - `table_06_100_dataset_winner_tally.{csv,md}`: Win counts and 3-Zone Decision Framework classifications across all 100 datasets.
+  - `table_07_decision_matrix_scaling.{csv,md}`: Context-aware optimal format selection matrix across workload sizes and network profiles.
+- **`graphs_and_charts/`** (300 DPI PNGs)
+  - `fig_05_dataset_size_distribution.png`
+  - `fig_06_payload_size_vs_workload.png`
+  - `fig_07_serialization_latency.png`
+  - `fig_08_deserialization_latency.png`
+  - `fig_09_compression_ratio_and_reduction.png`
+  - `fig_10_transfer_time_vs_bandwidth.png`
+  - `fig_11_end_to_end_latency_by_network.png`
+  - `fig_12_cpu_and_memory_usage.png`
+  - `fig_13_pareto_payload_vs_latency.png`
+  - `fig_14_format_selection_heatmap.png`
+  - `fig_15_breakeven_crossover_analysis.png`
+- **`schematics_and_diagrams/`** (300 DPI PNGs)
+  - `fig_01_research_problem_pipeline.png`
+  - `fig_02_benchmark_framework_architecture.png`
+  - `fig_03_experimental_dataflow.png`
+  - `fig_04_end_to_end_timing_model.png`
+- **`maps_and_network_diagrams/`** (300 DPI PNG)
+  - `network_profiles_topology_and_parameter_map.png`
+- **`illustrations_and_images/`** (300 DPI PNG)
+  - `wire_payload_byte_structure_comparison.png`
+
+---
+
+## Reproducibility
+
+```powershell
+# 1. Dataset Analysis (100 datasets)
+.\venv\Scripts\python scripts/analyze_datasets.py
+
+# 2. Full Experimental Matrix (Exp A, B, C)
+.\venv\Scripts\python scripts/run_full_experiments.py
+
+# 3. Statistical Analysis, Hypothesis Tests & Break-Even Modeling
+.\venv\Scripts\python scripts/run_statistical_analysis.py
+
+# 4. Generate All 300 DPI Visuals
+.\venv\Scripts\python scripts/generate_research_visuals.py
+```

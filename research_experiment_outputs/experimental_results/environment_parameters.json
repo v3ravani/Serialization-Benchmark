@@ -1,0 +1,46 @@
+{
+  "timestamp_utc": "2026-12-05T09:09:38.997916+00:00",
+  "os": "Windows-10-10.0.19045-SP0",
+  "python_version": "3.13.7",
+  "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "cpu_cores": 4,
+  "ram_total_gb": 7.65,
+  "packages": {
+    "fastapi": "0.143.0",
+    "msgpack": "1.2.3",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "pandas": "3.0.6",
+    "matplotlib": "3.11.2",
+    "psutil": "7.2.2"
+  },
+  "repetitions": 5,
+  "warmup_runs": 1,
+  "formats": [
+    "json",
+    "json_gzip",
+    "messagepack"
+  ],
+  "network_profiles": {
+    "FAST": {
+      "bandwidth_mbps": 1000.0,
+      "latency_ms": 1.0,
+      "description": "Gigabit LAN / local loopback \u2014 effectively unconstrained"
+    },
+    "MODERATE": {
+      "bandwidth_mbps": 100.0,
+      "latency_ms": 15.0,
+      "description": "Fast broadband / data-centre internal network"
+    },
+    "SLOW": {
+      "bandwidth_mbps": 10.0,
+      "latency_ms": 50.0,
+      "description": "Slow broadband / 4G mobile network"
+    },
+    "VERY_SLOW": {
+      "bandwidth_mbps": 1.0,
+      "latency_ms": 150.0,
+      "description": "Restricted mobile / 3G / high-latency remote connection"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+workload_tier,record_count,raw_kb,format,wire_bytes,ser_peak_heap_kb,deser_peak_heap_kb,max_peak_heap_kb,process_rss_mb,cpu_loops,cpu_time_per_roundtrip_ms,wall_time_per_roundtrip_ms,cpu_utilization_pct
+Small (5 records),5,4.26,json,4366,9.13,19.53,19.53,126.4,200,0.1562,0.1543,100.0
+Small (5 records),5,4.26,json_gzip,1561,303.0,77.37,303.0,126.41,200,0.3125,0.291,100.0
+Small (5 records),5,4.26,messagepack,4116,260.58,13.25,260.58,128.24,200,0.0,0.0696,0.0
+Medium (125 records),125,113.04,json,115751,226.68,443.3,443.3,128.23,30,3.125,3.3823,92.39
+Medium (125 records),125,113.04,json_gzip,18681,520.55,556.48,556.48,128.23,30,6.25,6.1565,100.0
+Medium (125 records),125,113.04,messagepack,109445,363.44,323.93,363.44,128.23,30,1.0417,3.5351,29.47
+Large (500 records),500,458.59,json,469599,917.79,1777.84,1777.84,130.23,10,15.625,17.7662,87.95
+Large (500 records),500,458.59,json_gzip,69541,1275.74,2236.57,2236.57,130.62,10,20.3125,20.1442,100.0
+Large (500 records),500,458.59,messagepack,444335,946.49,1299.14,1299.14,130.49,10,4.6875,3.6758,100.0

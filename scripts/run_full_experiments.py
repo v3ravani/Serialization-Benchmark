@@ -1,0 +1,481 @@
+"""
+Master Experimental Runner for Serialization Benchmark Research.
+
+Executes:
+  - Experiment A: Full 100-dataset matrix (100 datasets x 3 formats x 4 networks x 5 repetitions = 6,000 runs)
+                  plus HTTP /data API verification across all 100 datasets x 3 formats (300 API calls).
+  - Experiment B: Workload Size Scaling (7 tiers from 5 to 2000 records x 3 formats x 4 networks x 5 repetitions).
+  - Experiment C: CPU & Memory Resource Profiling (tracemalloc peak heap + psutil CPU time) across Small/Medium/Large tiers.
+
+Outputs all raw measurements, aggregated CSVs, and execution logs to:
+  research_experiment_outputs/experimental_results/
+"""
+
+import csv
+import datetime
+import gc
+import gzip
+import json
+import logging
+import os
+from pathlib import Path
+import platform
+import statistics
+import sys
+import time
+import tracemalloc
+
+import msgpack
+import psutil
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from fastapi.testclient import TestClient
+from src.api.server import app
+from src.network.profiles import PROFILES, PROFILE_ORDER
+from src.serialization import get_serializer
+
+BATCHES_DIR = PROJECT_ROOT / "dataset-research" / "batches"
+OUT_EXP = PROJECT_ROOT / "research_experiment_outputs" / "experimental_results"
+
+FORMATS = ["json", "json_gzip", "messagepack"]
+NETWORK_NAMES = ["FAST", "MODERATE", "SLOW", "VERY_SLOW"]
+REPETITIONS = 5
+WARMUP_RUNS = 1
+
+
+def setup_logger(log_path: Path) -> logging.Logger:
+    logger = logging.getLogger("research_experiments")
+    logger.setLevel(logging.INFO)
+    logger.handlers.clear()
+    fh = logging.FileHandler(log_path, mode="w", encoding="utf-8")
+    sh = logging.StreamHandler(sys.stdout)
+    fmt = logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
+    fh.setFormatter(fmt)
+    sh.setFormatter(fmt)
+    logger.addHandler(fh)
+    logger.addHandler(sh)
+    return logger
+
+
+def measure_format_once(fmt: str, data: list, serializer) -> dict:
+    """
+    Measure one repetition of serialization + deserialization,
+    splitting T_s, T_c, T_dc, T_d accurately.
+    """
+    if fmt == "json":
+        t0 = time.perf_counter_ns()
+        wire_bytes = serializer.serialize(data)
+        t_s_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
+        t_c_ms = 0.0
+
+        t0 = time.perf_counter_ns()
+        decoded = serializer.deserialize(wire_bytes)
+        t_d_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
+        t_dc_ms = 0.0
+
+    elif fmt == "json_gzip":
+        # Split T_s (JSON encode) and T_c (GZIP compress)
+        t0 = time.perf_counter_ns()
+        json_bytes = json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        t_s_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
+
+        t0 = time.perf_counter_ns()
+        wire_bytes = gzip.compress(json_bytes, compresslevel=6)
+        t_c_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
+
+        # Split T_dc (GZIP decompress) and T_d (JSON decode)
+        t0 = time.perf_counter_ns()
+        decomp_bytes = gzip.decompress(wire_bytes)
+        t_dc_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
+
+        t0 = time.perf_counter_ns()
+        decoded = json.loads(decomp_bytes.decode("utf-8"))
+        t_d_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
+
+    elif fmt == "messagepack":
+        t0 = time.perf_counter_ns()
+        wire_bytes = serializer.serialize(data)
+        t_s_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
+        t_c_ms = 0.0
+
+        t0 = time.perf_counter_ns()
+        decoded = serializer.deserialize(wire_bytes)
+        t_d_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
+        t_dc_ms = 0.0
+    else:
+        raise ValueError(f"Unsupported format: {fmt}")
+
+    ok = isinstance(decoded, list) and len(decoded) == len(data)
+    return {
+        "wire_bytes": len(wire_bytes),
+        "wire_payload": wire_bytes,
+        "t_s_ms": t_s_ms,
+        "t_c_ms": t_c_ms,
+        "t_dc_ms": t_dc_ms,
+        "t_d_ms": t_d_ms,
+        "verified": ok,
+    }
+
+
+def run_experiments():
+    OUT_EXP.mkdir(parents=True, exist_ok=True)
+    logger = setup_logger(OUT_EXP / "experiment_execution.log")
+
+    t_global_start = time.time()
+    logger.info("=== Starting Research Experiments (PDF Methodology) ===")
+
+    # Record environment metadata
+    env_info = {
+        "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "os": platform.platform(),
+        "python_version": sys.version.split()[0],
+        "cpu": platform.processor(),
+        "cpu_cores": os.cpu_count(),
+        "ram_total_gb": round(psutil.virtual_memory().total / (1024 ** 3), 2),
+        "packages": {
+            "fastapi": __import__("fastapi").__version__,
+            "msgpack": msgpack.__version__,
+            "numpy": __import__("numpy").__version__,
+            "scipy": __import__("scipy").__version__,
+            "pandas": __import__("pandas").__version__,
+            "matplotlib": __import__("matplotlib").__version__,
+            "psutil": psutil.__version__,
+        },
+        "repetitions": REPETITIONS,
+        "warmup_runs": WARMUP_RUNS,
+        "formats": FORMATS,
+        "network_profiles": {
+            name: {
+                "bandwidth_mbps": PROFILES[name].bandwidth_mbps,
+                "latency_ms": PROFILES[name].latency_ms,
+                "description": PROFILES[name].description,
+            }
+            for name in NETWORK_NAMES
+        },
+    }
+    with open(OUT_EXP / "environment_parameters.json", "w", encoding="utf-8") as f:
+        json.dump(env_info, f, indent=2)
+
+    # Load all 100 datasets
+    batch_files = sorted(BATCHES_DIR.glob("batch_*.json"))
+    assert len(batch_files) == 100, f"Expected 100 datasets, found {len(batch_files)}"
+    datasets = []
+    for bf in batch_files:
+        with open(bf, "r", encoding="utf-8") as f:
+            content = json.load(f)
+        datasets.append((content["batch_id"], content["records"]))
+
+    serializers = {fmt: get_serializer(fmt) for fmt in FORMATS}
+    client = TestClient(app)
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # EXPERIMENT A: Full 100-Dataset Benchmark Matrix (6,000 runs) + 300 HTTP API checks
+    # ─────────────────────────────────────────────────────────────────────────
+    logger.info("[Exp A] Running 100 datasets x 3 formats x 4 networks x 5 repetitions (6,000 runs) + 300 HTTP /data verifications...")
+    exp_a_raw_rows = []
+    exp_a_cell_rows = []
+    api_verify_rows = []
+    errors = []
+
+    for ds_idx, (ds_id, records) in enumerate(datasets, start=1):
+        raw_json_bytes = len(json.dumps(records, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+
+        for fmt in FORMATS:
+            ser = serializers[fmt]
+
+            # Warmup
+            for _ in range(WARMUP_RUNS):
+                _ = measure_format_once(fmt, records, ser)
+
+            # Repetitions
+            rep_measurements = []
+            last_wire_payload = b""
+            for rep in range(1, REPETITIONS + 1):
+                try:
+                    m = measure_format_once(fmt, records, ser)
+                    last_wire_payload = m.pop("wire_payload")
+                    if not m["verified"]:
+                        errors.append(f"Verification failed: {ds_id}, {fmt}, rep={rep}")
+                    rep_measurements.append(m)
+                except Exception as e:
+                    errors.append(f"Error in {ds_id}, {fmt}, rep={rep}: {e}")
+
+            # Verify HTTP POST /data ingestion once per (dataset, format)
+            try:
+                t_http_0 = time.perf_counter_ns()
+                resp = client.post(
+                    "/data",
+                    headers={
+                        "X-Serializer-Format": fmt,
+                        "X-Run-Index": str(ds_idx),
+                        "Content-Type": "application/octet-stream",
+                    },
+                    content=last_wire_payload,
+                )
+                t_http_ms = (time.perf_counter_ns() - t_http_0) / 1_000_000.0
+                resp_json = resp.json()
+                api_verify_rows.append({
+                    "dataset_id": ds_id,
+                    "format": fmt,
+                    "http_status": resp.status_code,
+                    "server_status": resp_json.get("status"),
+                    "payload_bytes": resp_json.get("payload_bytes"),
+                    "server_t_decomp_ms": resp_json.get("t_decomp_ms"),
+                    "server_t_deser_ms": resp_json.get("t_deser_ms"),
+                    "http_roundtrip_ms": round(t_http_ms, 4),
+                    "data_keys": resp_json.get("data_keys"),
+                })
+                if resp.status_code != 200 or resp_json.get("status") != "ok":
+                    errors.append(f"API /data error for {ds_id}/{fmt}: {resp.text}")
+            except Exception as e:
+                errors.append(f"API /data exception for {ds_id}/{fmt}: {e}")
+
+            wire_bytes = rep_measurements[0]["wire_bytes"]
+            cr = wire_bytes / raw_json_bytes
+            reduction_pct = ((raw_json_bytes - wire_bytes) / raw_json_bytes) * 100.0
+
+            # Cross with all 4 network profiles
+            for net_name in NETWORK_NAMES:
+                prof = PROFILES[net_name]
+                t_t_ms = prof.theoretical_transfer_time_sec(wire_bytes) * 1000.0
+
+                e2e_list = []
+                ser_total_list = []
+                deser_total_list = []
+
+                for rep_idx, m in enumerate(rep_measurements, start=1):
+                    t_ser_total = m["t_s_ms"] + m["t_c_ms"]
+                    t_deser_total = m["t_dc_ms"] + m["t_d_ms"]
+                    t_e2e = t_ser_total + t_t_ms + t_deser_total
+                    throughput_kbs = (raw_json_bytes / 1024.0) / (t_e2e / 1000.0) if t_e2e > 0 else 0.0
+
+                    e2e_list.append(t_e2e)
+                    ser_total_list.append(t_ser_total)
+                    deser_total_list.append(t_deser_total)
+
+                    exp_a_raw_rows.append({
+                        "dataset_id": ds_id,
+                        "format": fmt,
+                        "network_profile": net_name,
+                        "repetition": rep_idx,
+                        "raw_bytes": raw_json_bytes,
+                        "wire_bytes": wire_bytes,
+                        "compression_ratio": round(cr, 6),
+                        "reduction_pct": round(reduction_pct, 4),
+                        "t_s_ms": round(m["t_s_ms"], 6),
+                        "t_c_ms": round(m["t_c_ms"], 6),
+                        "t_t_ms": round(t_t_ms, 6),
+                        "t_dc_ms": round(m["t_dc_ms"], 6),
+                        "t_d_ms": round(m["t_d_ms"], 6),
+                        "t_ser_total_ms": round(t_ser_total, 6),
+                        "t_deser_total_ms": round(t_deser_total, 6),
+                        "t_e2e_ms": round(t_e2e, 6),
+                        "throughput_kb_s": round(throughput_kbs, 4),
+                    })
+
+                exp_a_cell_rows.append({
+                    "dataset_id": ds_id,
+                    "format": fmt,
+                    "network_profile": net_name,
+                    "bandwidth_mbps": prof.bandwidth_mbps,
+                    "network_latency_ms": prof.latency_ms,
+                    "raw_bytes": raw_json_bytes,
+                    "wire_bytes": wire_bytes,
+                    "compression_ratio": round(cr, 6),
+                    "reduction_pct": round(reduction_pct, 4),
+                    "mean_t_s_ms": round(statistics.mean(m["t_s_ms"] for m in rep_measurements), 6),
+                    "mean_t_c_ms": round(statistics.mean(m["t_c_ms"] for m in rep_measurements), 6),
+                    "t_t_ms": round(t_t_ms, 6),
+                    "mean_t_dc_ms": round(statistics.mean(m["t_dc_ms"] for m in rep_measurements), 6),
+                    "mean_t_d_ms": round(statistics.mean(m["t_d_ms"] for m in rep_measurements), 6),
+                    "mean_t_ser_total_ms": round(statistics.mean(ser_total_list), 6),
+                    "mean_t_deser_total_ms": round(statistics.mean(deser_total_list), 6),
+                    "mean_t_e2e_ms": round(statistics.mean(e2e_list), 6),
+                    "median_t_e2e_ms": round(statistics.median(e2e_list), 6),
+                    "std_t_e2e_ms": round(statistics.stdev(e2e_list), 6) if len(e2e_list) > 1 else 0.0,
+                    "mean_throughput_kb_s": round((raw_json_bytes / 1024.0) / (statistics.mean(e2e_list) / 1000.0), 4),
+                })
+
+        if ds_idx % 25 == 0:
+            logger.info(f"  [Exp A] Processed {ds_idx}/100 datasets...")
+
+    # Write Experiment A CSVs
+    def write_csv(path: Path, rows: list):
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(rows)
+
+    write_csv(OUT_EXP / "exp_a_100_datasets_all_runs.csv", exp_a_raw_rows)
+    write_csv(OUT_EXP / "exp_a_100_datasets_cell_means.csv", exp_a_cell_rows)
+    write_csv(OUT_EXP / "exp_a_http_api_verification.csv", api_verify_rows)
+    logger.info(f"[Exp A] Complete: {len(exp_a_raw_rows)} raw runs, {len(exp_a_cell_rows)} cells, {len(api_verify_rows)} HTTP API checks.")
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # EXPERIMENT B: Workload Size Scaling (5 to 2000 records)
+    # ─────────────────────────────────────────────────────────────────────────
+    logger.info("[Exp B] Running Workload Size Scaling across 7 tiers (5 to 2,000 records)...")
+    all_500_records = [rec for _, recs in datasets for rec in recs]
+    scaling_tiers = [
+        ("T1_5rec", all_500_records[:5]),
+        ("T2_25rec", all_500_records[:25]),
+        ("T3_50rec", all_500_records[:50]),
+        ("T4_125rec", all_500_records[:125]),
+        ("T5_250rec", all_500_records[:250]),
+        ("T6_500rec", all_500_records[:500]),
+        ("T7_2000rec", all_500_records * 4),
+    ]
+
+    exp_b_rows = []
+    EXP_B_WARMUP = 3
+    EXP_B_REPS = 20
+    for tier_name, tier_records in scaling_tiers:
+        raw_bytes = len(json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+        for fmt in FORMATS:
+            ser = serializers[fmt]
+            for _ in range(EXP_B_WARMUP):
+                _ = measure_format_once(fmt, tier_records, ser)
+
+            reps = []
+            for _ in range(EXP_B_REPS):
+                m = measure_format_once(fmt, tier_records, ser)
+                m.pop("wire_payload")
+                reps.append(m)
+
+            wire_bytes = reps[0]["wire_bytes"]
+            cr = wire_bytes / raw_bytes
+            red_pct = ((raw_bytes - wire_bytes) / raw_bytes) * 100.0
+            mean_ts = statistics.mean(r["t_s_ms"] for r in reps)
+            mean_tc = statistics.mean(r["t_c_ms"] for r in reps)
+            mean_tdc = statistics.mean(r["t_dc_ms"] for r in reps)
+            mean_td = statistics.mean(r["t_d_ms"] for r in reps)
+
+            for net_name in NETWORK_NAMES:
+                prof = PROFILES[net_name]
+                t_t_ms = prof.theoretical_transfer_time_sec(wire_bytes) * 1000.0
+                e2e_vals = [r["t_s_ms"] + r["t_c_ms"] + t_t_ms + r["t_dc_ms"] + r["t_d_ms"] for r in reps]
+                mean_e2e = statistics.mean(e2e_vals)
+                exp_b_rows.append({
+                    "tier": tier_name,
+                    "record_count": len(tier_records),
+                    "format": fmt,
+                    "network_profile": net_name,
+                    "bandwidth_mbps": prof.bandwidth_mbps,
+                    "network_latency_ms": prof.latency_ms,
+                    "raw_bytes": raw_bytes,
+                    "raw_kb": round(raw_bytes / 1024.0, 2),
+                    "wire_bytes": wire_bytes,
+                    "wire_kb": round(wire_bytes / 1024.0, 2),
+                    "compression_ratio": round(cr, 6),
+                    "reduction_pct": round(red_pct, 4),
+                    "mean_t_s_ms": round(mean_ts, 6),
+                    "mean_t_c_ms": round(mean_tc, 6),
+                    "mean_t_ser_total_ms": round(mean_ts + mean_tc, 6),
+                    "t_t_ms": round(t_t_ms, 6),
+                    "mean_t_dc_ms": round(mean_tdc, 6),
+                    "mean_t_d_ms": round(mean_td, 6),
+                    "mean_t_deser_total_ms": round(mean_tdc + mean_td, 6),
+                    "mean_t_e2e_ms": round(mean_e2e, 6),
+                    "std_t_e2e_ms": round(statistics.stdev(e2e_vals), 6),
+                    "throughput_kb_s": round((raw_bytes / 1024.0) / (mean_e2e / 1000.0), 4),
+                    "throughput_records_s": round(len(tier_records) / (mean_e2e / 1000.0), 2),
+                })
+
+    write_csv(OUT_EXP / "exp_b_workload_scaling.csv", exp_b_rows)
+    logger.info(f"[Exp B] Complete: {len(exp_b_rows)} scaling combinations recorded.")
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # EXPERIMENT C: CPU & Memory Resource Profiling (RQ6)
+    # ─────────────────────────────────────────────────────────────────────────
+    logger.info("[Exp C] Running CPU Time & Peak Heap Memory Profiling across Small/Medium/Large tiers...")
+    resource_tiers = [
+        ("Small (5 records)", all_500_records[:5], 200),
+        ("Medium (125 records)", all_500_records[:125], 30),
+        ("Large (500 records)", all_500_records[:500], 10),
+    ]
+    proc = psutil.Process(os.getpid())
+    exp_c_rows = []
+
+    for tier_label, tier_data, cpu_loops in resource_tiers:
+        raw_bytes = len(json.dumps(tier_data, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+        for fmt in FORMATS:
+            ser = serializers[fmt]
+
+            # Warmup
+            p = ser.serialize(tier_data)
+            _ = ser.deserialize(p)
+
+            # 1. Peak Heap via tracemalloc
+            gc.collect()
+            tracemalloc.start()
+            wire_p = ser.serialize(tier_data)
+            _, ser_peak_b = tracemalloc.get_traced_memory()
+            tracemalloc.stop()
+
+            gc.collect()
+            tracemalloc.start()
+            dec_obj = ser.deserialize(wire_p)
+            _, deser_peak_b = tracemalloc.get_traced_memory()
+            tracemalloc.stop()
+            del dec_obj
+
+            # 2. CPU time (user + sys) over cpu_loops iterations
+            gc.collect()
+            rss_before = proc.memory_info().rss
+            ct_start = proc.cpu_times()
+            wall_start = time.perf_counter_ns()
+            for _ in range(cpu_loops):
+                w = ser.serialize(tier_data)
+                _ = ser.deserialize(w)
+            wall_ms = (time.perf_counter_ns() - wall_start) / 1_000_000.0
+            ct_end = proc.cpu_times()
+            rss_after = proc.memory_info().rss
+
+            cpu_total_ms = ((ct_end.user + ct_end.system) - (ct_start.user + ct_start.system)) * 1000.0
+            cpu_per_op_ms = cpu_total_ms / cpu_loops
+            wall_per_op_ms = wall_ms / cpu_loops
+            cpu_util_pct = min(100.0, (cpu_total_ms / wall_ms) * 100.0) if wall_ms > 0 else 0.0
+
+            exp_c_rows.append({
+                "workload_tier": tier_label,
+                "record_count": len(tier_data),
+                "raw_kb": round(raw_bytes / 1024.0, 2),
+                "format": fmt,
+                "wire_bytes": len(wire_p),
+                "ser_peak_heap_kb": round(ser_peak_b / 1024.0, 2),
+                "deser_peak_heap_kb": round(deser_peak_b / 1024.0, 2),
+                "max_peak_heap_kb": round(max(ser_peak_b, deser_peak_b) / 1024.0, 2),
+                "process_rss_mb": round(rss_after / (1024 * 1024), 2),
+                "cpu_loops": cpu_loops,
+                "cpu_time_per_roundtrip_ms": round(cpu_per_op_ms, 4),
+                "wall_time_per_roundtrip_ms": round(wall_per_op_ms, 4),
+                "cpu_utilization_pct": round(cpu_util_pct, 2),
+            })
+
+    write_csv(OUT_EXP / "exp_c_resource_profiling.csv", exp_c_rows)
+    logger.info(f"[Exp C] Complete: {len(exp_c_rows)} resource profiles recorded.")
+
+    elapsed_total = time.time() - t_global_start
+    exec_summary = {
+        "completed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "total_duration_seconds": round(elapsed_total, 2),
+        "datasets_processed": len(datasets),
+        "exp_a_total_runs": len(exp_a_raw_rows),
+        "exp_a_cell_summaries": len(exp_a_cell_rows),
+        "exp_a_http_api_checks": len(api_verify_rows),
+        "exp_b_scaling_cells": len(exp_b_rows),
+        "exp_c_resource_profiles": len(exp_c_rows),
+        "errors_count": len(errors),
+        "errors": errors,
+    }
+    with open(OUT_EXP / "execution_summary.json", "w", encoding="utf-8") as f:
+        json.dump(exec_summary, f, indent=2)
+
+    logger.info(f"=== All Experiments Complete in {elapsed_total:.2f}s | Errors: {len(errors)} ===")
+
+
+if __name__ == "__main__":
+    run_experiments()

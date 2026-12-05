@@ -1,0 +1,12 @@
+{
+  "completed_at_utc": "2026-12-05T09:09:54.058708+00:00",
+  "total_duration_seconds": 15.06,
+  "datasets_processed": 100,
+  "exp_a_total_runs": 6000,
+  "exp_a_cell_summaries": 1200,
+  "exp_a_http_api_checks": 300,
+  "exp_b_scaling_cells": 84,
+  "exp_c_resource_profiles": 9,
+  "errors_count": 0,
+  "errors": []
+}
