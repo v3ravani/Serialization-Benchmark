@@ -289,7 +289,7 @@ Experiment~C (\textit{Tier-5}, \textit{Tier-125}, \textit{Tier-500}) measured ti
 At \textit{Tier-5} (4.26~KiB), wall-clock roundtrip times were 0.0696~ms (MessagePack), 0.1543~ms (JSON), and 0.2910~ms (GZIP-JSON); however, MessagePack's traced serialization peak heap (260.58~KiB vs.\ 19.53~KiB JSON, while deserialization heap was only 13.25~KiB) reflects a per-call 256~KiB \texttt{Packer} buffer preallocation in \texttt{msgpack.packb()} on a 4.26~KiB payload and is not representative of asymptotic memory use. At \textit{Tier-125} (113.04~KiB), MessagePack's serialization peak heap (363.44~KiB vs.\ 226.68~KiB JSON) is still inflated by this per-call 256~KiB buffer artifact, though its overall max peak heap (363.44~KiB) remains below JSON (443.30~KiB deserialization peak) and GZIP-JSON (556.48~KiB). At \textit{Tier-500} (458.59~KiB), where payload buffers dominate, MessagePack exhibited the lowest peak Python heap (1,299.14~KiB) compared with JSON (1,777.84~KiB) and GZIP-JSON (2,236.57~KiB), alongside the fastest \textit{Tier-500} wall-clock roundtrip (3.68~ms vs.\ 17.77~ms JSON).
 
 \subsection{Multi-Dimensional Heatmap, Analytic Break-Even, and Pareto Analysis}
-Figure~\ref{fig:heatmap} maps the modelled winning format across all 28 combinations of workload tier and network profile. Under FAST (1000~Mbps), MessagePack wins every tier ($-10.6\%$ to $-50.6\%$ for 5--500 unique records, and $-45.1\%$ at 2,000 tiled records). Under MODERATE (100~Mbps), $T_1$ (5 records) is a $1.1\,\mu\text{s}$ tie, $T_2$--$T_6$ (25--500 records) favor GZIP-JSON ($-5.4\%$ to $-27.3\%$), while $T_7$ (2,000 tiled records, using GC-disabled medians) shows MessagePack at $-17.25\%$ (178.45 vs.\ 215.66~ms JSON and 269.92~ms GZIP-JSON). However, this $T_7$ MODERATE result is \textbf{undetermined}: although the modelled MODERATE 95\% bootstrap CIs do not overlap (MessagePack [177.45, 181.62]~ms vs.\ GZIP-JSON [184.06, 372.41]~ms), the raw $T_7$ GZIP-JSON repetitions show five fast runs (103.20--131.70~ms, consistent with $4\times T_6 \approx 126.36$~ms) alongside severe noise-inflated spikes up to 841.78~ms (median 233.11~ms, IQR 232.44~ms), preventing a reliable winner determination. Under SLOW and VERY\_SLOW, GZIP-JSON wins every tier, reaching $-81.20\%$ at 500 unique records ($-83.16\%$ at 2,000 tiled records) on VERY\_SLOW.
+Figure~\ref{fig:heatmap} maps the modelled winning format across all 28 combinations of workload tier and network profile. Under FAST (1000~Mbps), MessagePack wins every tier ($-10.6\%$ to $-50.6\%$ for 5--500 unique records, and $-45.1\%$ at 2,000 tiled records). Under MODERATE (100~Mbps), $T_1$ (5 records) is a $1.1\,\mu\text{s}$ tie, $T_2$--$T_6$ (25--500 records) favor GZIP-JSON ($-5.4\%$ to $-27.3\%$), while $T_7$ (2,000 tiled records, using GC-disabled medians) shows MessagePack at $-17.25\%$ (178.45 vs.\ 215.66~ms JSON and 269.92~ms GZIP-JSON). However, this $T_7$ MODERATE result is \textbf{undetermined}: although the independent modelled MODERATE 95\% bootstrap CIs do not overlap (MessagePack [177.45, 181.62]~ms vs.\ GZIP-JSON [184.06, 372.41]~ms), a paired bootstrap across the 20 matched repetitions yields a median difference (GZIP-JSON minus MessagePack) 95\% CI of $[-13.97, 188.40]$~ms that crosses zero, with GZIP-JSON faster on 7/20 runs (five fast runs at 103.20--131.70~ms, consistent with $4\times T_6 \approx 126.36$~ms) alongside severe noise-inflated spikes up to 841.78~ms (median 233.11~ms, IQR 232.44~ms), preventing a reliable winner determination. Under SLOW and VERY\_SLOW, GZIP-JSON wins every tier, reaching $-81.20\%$ at 500 unique records ($-83.16\%$ at 2,000 tiled records) on VERY\_SLOW.
 
 \begin{figure}[t]
 \centering
@@ -314,12 +314,12 @@ Using Eq.~(\ref{eq:breakeven}), analytic break-even bandwidths computed from mea
 \label{fig:pareto}
 \end{figure}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{Context-Aware Format-Selection Matrix (Sources Separated)}
 \label{tab:decision}
-\resizebox{\columnwidth}{!}{
-\setlength{\tabcolsep}{3.2pt}
+\small
+\setlength{\tabcolsep}{6pt}
 \begin{tabular}{@{}llll@{}}
 \toprule
 \textbf{Workload (Source)} & \textbf{Network} & \textbf{Preferred} & \textbf{Measured Gain vs.\ JSON} \\
@@ -339,8 +339,8 @@ Using Eq.~(\ref{eq:breakeven}), analytic break-even bandwidths computed from mea
 2,000 rec (Exp B $T_7$, tiled) & FAST / MOD & MP / Undet. & $-45.1\%$ (FAST); $-17.3\%$ (MOD, undet.) \\
 2,000 rec (Exp B $T_7$, tiled) & SLOW / V.SLOW & GZIP-JSON & $-68.7\%$ (SLOW), $-83.2\%$ (V.SLOW) \\
 \bottomrule
-\end{tabular}}
-\end{table}
+\end{tabular}
+\end{table*}
 
 % ==============================================================================
 \section{Discussion}

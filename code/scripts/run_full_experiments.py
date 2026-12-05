@@ -37,8 +37,9 @@ from src.api.server import app
 from src.network.profiles import PROFILES, PROFILE_ORDER
 from src.serialization import get_serializer
 
+REPO_ROOT = PROJECT_ROOT.parent
 BATCHES_DIR = PROJECT_ROOT / "dataset-research" / "batches"
-OUT_EXP = PROJECT_ROOT / "research_experiment_outputs" / "experimental_results"
+OUT_EXP = REPO_ROOT / "research-paper" / "research_experiment_outputs" / "experimental_results"
 
 FORMATS = ["json", "json_gzip", "messagepack"]
 NETWORK_NAMES = ["FAST", "MODERATE", "SLOW", "VERY_SLOW"]

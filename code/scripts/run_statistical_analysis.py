@@ -21,9 +21,10 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.network.profiles import PROFILES
 from src.analysis.decision_model import classify_regime, classify_zone
 
-OUT_EXP = PROJECT_ROOT / "research_experiment_outputs" / "experimental_results"
-OUT_STATS = PROJECT_ROOT / "research_experiment_outputs" / "statistical_reports"
-OUT_TABLES = PROJECT_ROOT / "research_experiment_outputs" / "tables"
+REPO_ROOT = PROJECT_ROOT.parent
+OUT_EXP = REPO_ROOT / "research-paper" / "research_experiment_outputs" / "experimental_results"
+OUT_STATS = REPO_ROOT / "research-paper" / "research_experiment_outputs" / "statistical_reports"
+OUT_TABLES = REPO_ROOT / "research-paper" / "final_research_paper" / "tables"
 
 FORMATS = ["json", "json_gzip", "messagepack"]
 NETWORK_NAMES = ["FAST", "MODERATE", "SLOW", "VERY_SLOW"]
@@ -205,6 +206,13 @@ def run_analysis():
     # 3. Break-Even Bandwidth Analysis (across 100 datasets + Scaling Tiers)
     # ─────────────────────────────────────────────────────────────────────────
     be_rows = []
+    t7_raw_path = OUT_EXP / "exp_b_t7_raw_reps.csv"
+    t7_medians = {}
+    if t7_raw_path.exists():
+        df_t7_raw = pd.read_csv(t7_raw_path)
+        for fmt_name, grp in df_t7_raw.groupby("format"):
+            t7_medians[fmt_name] = float(grp["t_cpu_ms"].median())
+
     # For each tier in scaling experiment (using FAST compute times, which are network-independent)
     sc_fast = df_scaling[df_scaling["network_profile"] == "FAST"]
     for tier in sc_fast["tier"].unique():
@@ -219,8 +227,12 @@ def run_analysis():
             ("messagepack_vs_json_gzip", row_m, row_g),
         ]:
             s_diff_bytes = float(a_row["wire_bytes"] - b_row["wire_bytes"])
-            cpu_a_ms = float(a_row["mean_t_ser_total_ms"] + a_row["mean_t_deser_total_ms"])
-            cpu_b_ms = float(b_row["mean_t_ser_total_ms"] + b_row["mean_t_deser_total_ms"])
+            if tier == "T7_2000rec" and a_row["format"] in t7_medians and b_row["format"] in t7_medians:
+                cpu_a_ms = t7_medians[a_row["format"]]
+                cpu_b_ms = t7_medians[b_row["format"]]
+            else:
+                cpu_a_ms = float(a_row["mean_t_ser_total_ms"] + a_row["mean_t_deser_total_ms"])
+                cpu_b_ms = float(b_row["mean_t_ser_total_ms"] + b_row["mean_t_deser_total_ms"])
             t_diff_ms = cpu_b_ms - cpu_a_ms
 
             if s_diff_bytes > 0 and t_diff_ms > 0:
@@ -346,7 +358,7 @@ def run_analysis():
     t3_rows = [
         {"Experiment": "Exp A: 100-Dataset Matrix", "Formats": 3, "Datasets_or_Tiers": 100, "Networks": 4, "Repetitions": 5, "Total_Runs": 6000},
         {"Experiment": "Exp A2: HTTP /data Verification", "Formats": 3, "Datasets_or_Tiers": 100, "Networks": 1, "Repetitions": 1, "Total_Runs": 300},
-        {"Experiment": "Exp B: Workload Scaling", "Formats": 3, "Datasets_or_Tiers": 7, "Networks": 4, "Repetitions": 5, "Total_Runs": 420},
+        {"Experiment": "Exp B: Workload Scaling", "Formats": 3, "Datasets_or_Tiers": 7, "Networks": 4, "Repetitions": 20, "Total_Runs": 420},
         {"Experiment": "Exp C: CPU & Memory Profiling", "Formats": 3, "Datasets_or_Tiers": 3, "Networks": 1, "Repetitions": 1, "Total_Runs": 9},
     ]
     df_t3 = pd.DataFrame(t3_rows)

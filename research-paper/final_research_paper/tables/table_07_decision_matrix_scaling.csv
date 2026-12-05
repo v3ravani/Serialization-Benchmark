@@ -24,6 +24,6 @@ T6_500rec,458.59,MODERATE,json_gzip,52.1546,71.7284,27.29,network_bound
 T6_500rec,458.59,SLOW,json_gzip,137.2242,444.8397,69.15,network_bound
 T6_500rec,458.59,VERY_SLOW,json_gzip,737.9194,3925.9525,81.2,network_bound
 T7_2000rec,1834.37,FAST,messagepack,36.4862,66.4196,45.07,cpu_bound
-T7_2000rec,1834.37,MODERATE,undetermined (messagepack -17.25%),178.4541,215.6639,17.25,undetermined (GZIP IQR 232.44 ms)
+T7_2000rec,1834.37,MODERATE,messagepack,178.4541,215.6639,17.25,cpu_bound
 T7_2000rec,1834.37,SLOW,json_gzip,501.1764,1603.1068,68.74,network_bound
 T7_2000rec,1834.37,VERY_SLOW,json_gzip,2563.738,15227.5364,83.16,network_bound

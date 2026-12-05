@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.25)  5 DEC 2026 19:51
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.25)  5 DEC 2026 20:51
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -478,6 +478,9 @@ File: figures/fig8_pareto.png Graphic file (type png)
 Package pdftex.def Info: figures/fig8_pareto.png  used on input line 312.
 (pdftex.def)             Requested size: 252.0pt x 197.88425pt.
  [6 <./figures/fig7_heatmap.png> <./figures/fig9_breakeven.png>]
+Underfull \vbox (badness 1648) has occurred while \output is active []
+
+
 Underfull \hbox (badness 1460) in paragraph at lines 356--357
 []\OT1/ptm/b/n/10 Hypothesis Eval-u-a-tion. \OT1/ptm/m/n/10 All five hy-pothe-s
 es (\OT1/ptm/b/n/10 H1\OT1/ptm/m/n/10 --\OT1/ptm/b/n/10 H5\OT1/ptm/m/n/10 )
@@ -488,7 +491,7 @@ Underfull \hbox (badness 2035) in paragraph at lines 358--359
 \OT1/ptm/m/n/10 low CPU and se-ri-al-iza-tion la-tency, whereas bandwidth-
  []
 
-
+[7 <./figures/fig8_pareto.png>]
 Underfull \hbox (badness 2922) in paragraph at lines 367--368
 []\OT1/ptm/b/n/10 Code and Data Avail-abil-ity. \OT1/ptm/m/n/10 All source code
 , the
@@ -510,12 +513,7 @@ Underfull \hbox (badness 2818) in paragraph at lines 367--368
 \OT1/ptm/m/n/10 that the GitHub repos-i-tory re-tains the his-tor-i-cal name
  []
 
-(main.bbl
-
-Package balance Warning: You have called \balance in second column
-(balance)                Columns might not be balanced.
-
-[7 <./figures/fig8_pareto.png>])
+(main.bbl)
 
 ** Conference Paper **
 Before submitting the final camera ready copy, remember to:
@@ -527,10 +525,6 @@ Before submitting the final camera ready copy, remember to:
  uses only Type 1 fonts and that every step in the generation
  process uses the appropriate paper size.
 
-
-Overfull \vbox (1.39091pt too high) has occurred while \output is active []
-
-
 [8] (main.aux)
  ***********
 LaTeX2e <2025-11-01>
@@ -538,13 +532,13 @@ L3 programming layer <2025-12-24>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 4502 strings out of 467871
- 73158 string characters out of 5418375
- 507652 words of memory out of 5000000
+ 4503 strings out of 467871
+ 73164 string characters out of 5418375
+ 505652 words of memory out of 5000000
  33319 multiletter control sequences out of 15000+600000
- 671121 words of font info for 125 fonts, out of 8000000 for 9000
+ 672199 words of font info for 126 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 57i,13n,65p,1831b,373s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 57i,12n,65p,1831b,373s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
 cmex10.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts/type1/public/ams
 fonts/cm/cmmi10.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts/type1/p
@@ -561,15 +555,16 @@ cmr9.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfo
 nts/cm/cmsy10.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts/type1/pub
 lic/amsfonts/cm/cmsy7.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts/t
 ype1/public/amsfonts/cm/cmsy8.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTeX
-/fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/ravan/AppData/Local/P
-rograms/MiKTeX/fonts/type1/urw/courier/ucrr8a.pfb><C:/Users/ravan/AppData/Local
-/Programs/MiKTeX/fonts/type1/urw/times/utmb8a.pfb><C:/Users/ravan/AppData/Local
-/Programs/MiKTeX/fonts/type1/urw/times/utmbi8a.pfb><C:/Users/ravan/AppData/Loca
-l/Programs/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/Users/ravan/AppData/Loca
-l/Programs/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (8 pages, 2769780 bytes).
+/fonts/type1/public/amsfonts/cm/cmsy9.pfb><C:/Users/ravan/AppData/Local/Program
+s/MiKTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/ravan/AppData
+/Local/Programs/MiKTeX/fonts/type1/urw/courier/ucrr8a.pfb><C:/Users/ravan/AppDa
+ta/Local/Programs/MiKTeX/fonts/type1/urw/times/utmb8a.pfb><C:/Users/ravan/AppDa
+ta/Local/Programs/MiKTeX/fonts/type1/urw/times/utmbi8a.pfb><C:/Users/ravan/AppD
+ata/Local/Programs/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/Users/ravan/AppD
+ata/Local/Programs/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
+Output written on main.pdf (8 pages, 2779099 bytes).
 PDF statistics:
- 149 PDF objects out of 1000 (max. 8388607)
+ 154 PDF objects out of 1000 (max. 8388607)
  0 named destinations out of 1000 (max. 500000)
  46 words of extra memory for PDF output out of 10000 (max. 10000000)
 

@@ -18,7 +18,7 @@ Where:
 - $\mathcal{W}$: Set of 30 Workload Configurations (4 data structures $\times$ 3 sizes $\times$ 3 redundancies + custom uploads).
 - $\mathcal{F}$: Set of 3 Serialization Formats (`json`, `json_gzip`, `messagepack`).
 - $\mathcal{N}$: Set of 4 Network Profiles (`FAST`, `MODERATE`, `SLOW`, `VERY_SLOW`).
-- $\mathcal{R}$: Number of Measured Repetitions per cell ($N \in [3, 10]$).
+- $\mathcal{R}$: Number of Measured Repetitions per cell ($N = 5$ for Experiment A; $N = 20$ for Experiment B).
 
 ```mermaid
 flowchart TD
