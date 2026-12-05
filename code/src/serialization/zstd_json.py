@@ -1,0 +1,55 @@
+"""
+Optional Zstandard-compressed JSON serializer (Python 3.14 stdlib compression.zstd or zstandard).
+"""
+
+import json
+from typing import Any, Dict, Union
+from src.serialization.base import BaseSerializer
+
+_zstd_mode = None
+_zstd_mod = None
+try:
+    from compression import zstd as _stdlib_zstd
+    _zstd_mode = "stdlib"
+    _zstd_mod = _stdlib_zstd
+except ImportError:
+    try:
+        import zstandard as _third_zstd
+        _zstd_mode = "zstandard"
+        _zstd_mod = _third_zstd
+    except ImportError:
+        pass
+
+HAS_ZSTD = _zstd_mode is not None
+
+
+class ZstdJSONSerializer(BaseSerializer):
+    """
+    Zstandard-compressed UTF-8 JSON serializer (default level 3).
+    """
+
+    def __init__(self, level: int = 3):
+        if not HAS_ZSTD:
+            raise ImportError("Neither compression.zstd nor zstandard is available")
+        self.level = level
+
+    @property
+    def name(self) -> str:
+        return "json_zstd"
+
+    def serialize(self, data: Union[Dict[str, Any], list]) -> bytes:
+        if data is None:
+            raise ValueError("Cannot serialize None")
+        raw = json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        if _zstd_mode == "stdlib":
+            return _zstd_mod.compress(raw, level=self.level)
+        return _zstd_mod.ZstdCompressor(level=self.level).compress(raw)
+
+    def deserialize(self, payload: bytes) -> Union[Dict[str, Any], list]:
+        if not payload:
+            raise ValueError("Cannot deserialize empty payload")
+        if _zstd_mode == "stdlib":
+            decomp = _zstd_mod.decompress(payload)
+        else:
+            decomp = _zstd_mod.ZstdDecompressor().decompress(payload)
+        return json.loads(decomp.decode("utf-8"))

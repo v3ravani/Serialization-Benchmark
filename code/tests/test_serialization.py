@@ -305,7 +305,8 @@ class TestSerializerRegistry:
         assert "json" in names
         assert "json_gzip" in names
         assert "messagepack" in names
-        assert len(names) == 3
+        assert "messagepack_gzip" in names
+        assert len(names) >= 4
 
     def test_registry_sorted(self):
         registry = SerializerRegistry()

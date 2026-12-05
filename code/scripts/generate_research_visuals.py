@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import sys
 
+import shutil
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -38,15 +39,22 @@ DPI = 300
 
 # Consistent academic color palette
 COLORS = {
-    "json": "#2563EB",        # Royal Blue
-    "json_gzip": "#059669",   # Emerald Green
-    "messagepack": "#D97706", # Amber Orange
+    "json": "#2563EB",            # Royal Blue
+    "json_orjson": "#0EA5E9",     # Sky Blue
+    "messagepack": "#D97706",     # Amber Orange
+    "json_gzip": "#059669",       # Emerald Green
+    "messagepack_gzip": "#7C3AED",# Violet
+    "json_zstd": "#0D9488",       # Teal
 }
 LABELS = {
     "json": "JSON",
-    "json_gzip": "GZIP-JSON",
+    "json_orjson": "orjson",
     "messagepack": "MessagePack",
+    "json_gzip": "GZIP-JSON",
+    "messagepack_gzip": "MP+GZIP",
+    "json_zstd": "Zstd-JSON",
 }
+PLOT_ORDER = ["json", "json_orjson", "messagepack", "json_gzip", "messagepack_gzip", "json_zstd"]
 
 plt.rcParams.update({
     "font.family": "sans-serif",
@@ -92,10 +100,11 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
 
     # ── Fig 6: Payload Size vs Workload Size (Scaling) ───────────────────────
     sc_fast = df_scaling[df_scaling["network_profile"] == "FAST"].copy()
-    fig, ax = plt.subplots(figsize=(8, 5), dpi=DPI)
-    for fmt in ["json", "messagepack", "json_gzip"]:
+    active_fmts = [f for f in PLOT_ORDER if f in sc_fast["format"].unique()]
+    fig, ax = plt.subplots(figsize=(8.4, 5), dpi=DPI)
+    for fmt in active_fmts:
         sub = sc_fast[sc_fast["format"] == fmt].sort_values("record_count")
-        ax.plot(sub["record_count"], sub["wire_kb"], marker="o", linewidth=2.2, color=COLORS[fmt], label=LABELS[fmt])
+        ax.plot(sub["record_count"], sub["wire_kb"], marker="o", linewidth=2.0, color=COLORS[fmt], label=LABELS[fmt])
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_title("Serialized Wire Size vs. Workload Size (Log-Log Scale)")
@@ -109,10 +118,10 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
     plt.close(fig)
 
     # ── Fig 7: Serialization Latency (Scaling + 100-Dataset Boxplot) ─────────
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.8), dpi=DPI)
-    for fmt in ["json", "messagepack", "json_gzip"]:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.8, 4.8), dpi=DPI)
+    for fmt in active_fmts:
         sub = sc_fast[sc_fast["format"] == fmt].sort_values("record_count")
-        ax1.plot(sub["record_count"], sub["mean_t_ser_total_ms"], marker="s", linewidth=2.2, color=COLORS[fmt], label=LABELS[fmt])
+        ax1.plot(sub["record_count"], sub["mean_t_ser_total_ms"], marker="s", linewidth=2.0, color=COLORS[fmt], label=LABELS[fmt])
     ax1.set_xscale("log")
     ax1.set_yscale("log")
     ax1.set_title("Serialization Time (Ts + Tc) vs. Workload Size")
@@ -120,14 +129,15 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
     ax1.set_ylabel("Serialization Time (ms, log scale)")
     ax1.set_xticks([5, 25, 50, 125, 250, 500, 2000])
     ax1.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
-    ax1.legend(frameon=True)
+    ax1.legend(frameon=True, fontsize=8.5)
 
     fast_cells = df_cells[df_cells["network_profile"] == "FAST"]
-    box_data = [fast_cells[fast_cells["format"] == f]["mean_t_ser_total_ms"].values for f in ["json", "messagepack", "json_gzip"]]
-    bp = ax2.boxplot(box_data, tick_labels=[LABELS[f] for f in ["json", "messagepack", "json_gzip"]], patch_artist=True, showfliers=True)
-    for patch, f in zip(bp["boxes"], ["json", "messagepack", "json_gzip"]):
+    box_data = [fast_cells[fast_cells["format"] == f]["mean_t_ser_total_ms"].values for f in active_fmts]
+    bp = ax2.boxplot(box_data, tick_labels=[LABELS[f] for f in active_fmts], patch_artist=True, showfliers=True)
+    for patch, f in zip(bp["boxes"], active_fmts):
         patch.set_facecolor(COLORS[f])
         patch.set_alpha(0.75)
+    ax2.tick_params(axis="x", labelsize=8.5)
     ax2.set_title("Serialization Time Distribution (n = 100 Datasets)")
     ax2.set_ylabel("Serialization Time (ms)")
     fig.tight_layout()
@@ -160,21 +170,22 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
     plt.close(fig)
 
     # ── Fig 9: Compression Ratio & Payload Reduction (n = 100 Datasets) ──────
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.6), dpi=DPI)
-    fmts_comp = ["json", "messagepack", "json_gzip"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.6), dpi=DPI)
+    fmts_comp = [f for f in ["json", "messagepack", "json_gzip", "messagepack_gzip", "json_zstd"] if f in active_fmts]
     red_means = [fast_cells[fast_cells["format"] == f]["reduction_pct"].mean() for f in fmts_comp]
     red_stds = [fast_cells[fast_cells["format"] == f]["reduction_pct"].std() for f in fmts_comp]
     bars = ax1.bar([LABELS[f] for f in fmts_comp], red_means, yerr=red_stds, capsize=5, color=[COLORS[f] for f in fmts_comp], alpha=0.88)
     for b, val, err in zip(bars, red_means, red_stds):
-        ax1.text(b.get_x() + b.get_width()/2, val + err + 2.2, f"{val:.2f}%", ha="center", fontweight="bold")
+        ax1.text(b.get_x() + b.get_width()/2, val + err + 2.2, f"{val:.2f}%", ha="center", fontweight="bold", fontsize=8.5)
     ax1.set_title("Mean Payload Size Reduction vs. JSON (n = 100)")
     ax1.set_ylabel("Payload Reduction (%)")
-    ax1.set_ylim(0, 82)
+    ax1.tick_params(axis="x", labelsize=8.5)
+    ax1.set_ylim(0, 84)
 
-    # Scatter of raw bytes vs reduction % for GZIP and MessagePack
-    for f in ["json_gzip", "messagepack"]:
+    # Scatter of raw bytes vs reduction % for compressed/binary formats
+    for f in [x for x in ["json_gzip", "json_zstd", "messagepack_gzip", "messagepack"] if x in active_fmts]:
         sub = fast_cells[fast_cells["format"] == f]
-        ax2.scatter(sub["raw_bytes"], sub["reduction_pct"], color=COLORS[f], alpha=0.7, s=28, label=LABELS[f])
+        ax2.scatter(sub["raw_bytes"], sub["reduction_pct"], color=COLORS[f], alpha=0.7, s=24, label=LABELS[f])
     ax2.set_title("Payload Reduction (%) vs. Dataset Raw Size")
     ax2.set_xlabel("Original JSON Size (Bytes)")
     ax2.set_ylabel("Payload Reduction (%)")
@@ -202,10 +213,10 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
     plt.close(fig)
 
     # ── Fig 11: End-to-End Latency Breakdown by Network Profile ──────────────
-    fig, axes = plt.subplots(2, 2, figsize=(12.5, 9), dpi=DPI)
+    fig, axes = plt.subplots(2, 2, figsize=(13.2, 9.2), dpi=DPI)
     for ax, net in zip(axes.flat, nets):
         sub = df_cells[df_cells["network_profile"] == net]
-        fmts_ord = ["json", "messagepack", "json_gzip"]
+        fmts_ord = active_fmts
         ts = np.array([sub[sub["format"] == f]["mean_t_s_ms"].mean() for f in fmts_ord])
         tc = np.array([sub[sub["format"] == f]["mean_t_c_ms"].mean() for f in fmts_ord])
         tt = np.array([sub[sub["format"] == f]["t_t_ms"].mean() for f in fmts_ord])
@@ -219,9 +230,9 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
         ax.bar(x_pos, tdc + td, bottom=ts + tc + tt, label="Decompress + Deserialize (Tdc+Td)", color="#F59E0B")
 
         for xp, tot in zip(x_pos, totals):
-            ax.text(xp, tot + totals.max()*0.02, f"{tot:.3f} ms", ha="center", fontweight="bold", fontsize=9.5)
+            ax.text(xp, tot + totals.max()*0.02, f"{tot:.3f}", ha="center", fontweight="bold", fontsize=8.0)
         ax.set_xticks(x_pos)
-        ax.set_xticklabels([LABELS[f] for f in fmts_ord])
+        ax.set_xticklabels([LABELS[f] for f in fmts_ord], fontsize=8.0, rotation=15)
         ax.set_ylim(0, totals.max() * 1.15)
         ax.set_title(f"Profile: {net} ({int(PROFILES[net].bandwidth_mbps)} Mbps, {int(PROFILES[net].latency_ms)} ms)")
         ax.set_ylabel("Mean End-to-End Latency (ms)")
@@ -264,14 +275,14 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
     fig, axes = plt.subplots(2, 2, figsize=(10.5, 8.2), dpi=DPI)
     for ax, net in zip(axes.flat, nets):
         sub = df_cells[df_cells["network_profile"] == net]
-        for fmt in ["json", "messagepack", "json_gzip"]:
+        for fmt in active_fmts:
             fsub = sub[sub["format"] == fmt]
-            ax.scatter(fsub["wire_bytes"], fsub["mean_t_e2e_ms"], color=COLORS[fmt], alpha=0.5, s=26, label=LABELS[fmt])
-            ax.scatter([fsub["wire_bytes"].mean()], [fsub["mean_t_e2e_ms"].mean()], color=COLORS[fmt], edgecolor="black", s=150, marker="*", zorder=5)
+            ax.scatter(fsub["wire_bytes"], fsub["mean_t_e2e_ms"], color=COLORS[fmt], alpha=0.45, s=22, label=LABELS[fmt])
+            ax.scatter([fsub["wire_bytes"].mean()], [fsub["mean_t_e2e_ms"].mean()], color=COLORS[fmt], edgecolor="black", s=140, marker="*", zorder=5)
         ax.set_title(f"{net} ({int(PROFILES[net].bandwidth_mbps)} Mbps, {int(PROFILES[net].latency_ms)} ms)", fontsize=11.5)
         ax.set_xlabel("Wire Size (Bytes)", fontsize=10.5)
         ax.set_ylabel("One-Way E2E Latency (ms)", fontsize=10.5)
-    axes[0, 0].legend(frameon=True, fontsize=9.5, loc="upper right")
+    axes[0, 0].legend(frameon=True, fontsize=8.5, loc="upper right", ncol=2)
     fig.suptitle("Pareto Trade-Off: Wire Size vs. One-Way E2E Latency (Stars = 100-Dataset Means)", fontsize=13, fontweight="bold", y=0.99)
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(OUT_GRAPHS / "fig_13_pareto_payload_vs_latency.png", dpi=DPI, bbox_inches="tight")
@@ -280,7 +291,7 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
     # ── Fig 14: Format Selection Heatmap (Workload Tier x Network) ───────────
     tiers_ord = ["T1_5rec", "T2_25rec", "T3_50rec", "T4_125rec", "T5_250rec", "T6_500rec", "T7_2000rec"]
     tier_labels = ["5 rec (4.3 KiB)", "25 rec (22.9 KiB)", "50 rec (45.6 KiB)", "125 rec (113.0 KiB)", "250 rec (228.1 KiB)", "500 rec (458.6 KiB)", "2000 rec (1,834 KiB)"]
-    fmt_code_map = {"json": 0, "messagepack": 1, "json_gzip": 2}
+    fmt_code_map = {f: idx for idx, f in enumerate(active_fmts)}
 
     mat_code = np.zeros((len(tiers_ord), len(nets)))
     annot_text = [["" for _ in nets] for _ in tiers_ord]
@@ -292,16 +303,11 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
             json_e2e = sub[sub["format"] == "json"]["mean_t_e2e_ms"].values[0]
             gain = ((json_e2e - best["mean_t_e2e_ms"]) / json_e2e) * 100.0
             mat_code[i, j] = fmt_code_map[best["format"]]
-            if t == "T1_5rec" and n == "MODERATE":
-                annot_text[i][j] = f"GZIP / MP Tie\n(-{gain:.1f}% vs JSON)"
-            elif t == "T7_2000rec" and n == "MODERATE":
-                annot_text[i][j] = f"Undet. (MP -{gain:.1f}%)\n[GZIP IQR 232 ms]"
-            else:
-                annot_text[i][j] = f"{LABELS[best['format']]}\n(-{gain:.1f}% vs JSON)"
+            annot_text[i][j] = f"{LABELS[best['format']]}\n(-{gain:.1f}% vs JSON)"
 
-    fig, ax = plt.subplots(figsize=(10, 6.4), dpi=DPI)
-    cmap = matplotlib.colors.ListedColormap([COLORS["json"], COLORS["messagepack"], COLORS["json_gzip"]])
-    ax.imshow(mat_code, cmap=cmap, aspect="auto", alpha=0.84, vmin=0, vmax=2)
+    fig, ax = plt.subplots(figsize=(10.5, 6.4), dpi=DPI)
+    cmap = matplotlib.colors.ListedColormap([COLORS[f] for f in active_fmts])
+    ax.imshow(mat_code, cmap=cmap, aspect="auto", alpha=0.86, vmin=0, vmax=len(active_fmts) - 1)
     ax.set_xticks(np.arange(len(nets)))
     ax.set_xticklabels(["FAST\n(1000 Mbps)", "MODERATE\n(100 Mbps)", "SLOW\n(10 Mbps)", "VERY_SLOW\n(1 Mbps)"], fontweight="bold", fontsize=10.5)
     ax.set_yticks(np.arange(len(tiers_ord)))
@@ -312,28 +318,31 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
         for j in range(len(nets)):
             ax.text(j, i, annot_text[i][j], ha="center", va="center", color="white", fontweight="bold", fontsize=9.5)
 
-    ax.set_title("Context-Aware Optimal Format Selection Heatmap (20 Reps / Scaling Cell)", pad=14, fontsize=12.5)
+    ax.set_title("Context-Aware Optimal Format Selection Heatmap (All 6 Formats)", pad=14, fontsize=12.5)
     fig.tight_layout()
     fig.savefig(OUT_GRAPHS / "fig_14_format_selection_heatmap.png", dpi=DPI, bbox_inches="tight")
     plt.close(fig)
 
     # ── Fig 15: Break-Even Bandwidth Crossover Analysis ──────────────────────
+    df_be = pd.read_csv(PROJECT_ROOT.parent / "research-paper" / "final_research_paper" / "tables" / "table_05_breakeven_analysis.csv")
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.2), dpi=DPI)
     bw_grid = np.logspace(np.log10(0.5), np.log10(1000.0), 400)
 
-    for ax, tier_id, title_str, be_mp_gz, be_j_gz in [
-        (ax1, "T1_5rec", "Small Workload (5 Records, 4.3 KiB)", 100.55, 285.26),
-        (ax2, "T6_500rec", "Large Workload (500 Records, 458.6 KiB)", 123.19, 257.46),
+    for ax, tier_id, title_str in [
+        (ax1, "T1_5rec", "Small Workload (5 Records, 4.3 KiB)"),
+        (ax2, "T6_500rec", "Large Workload (500 Records, 458.6 KiB)"),
     ]:
         t_sub = sc_fast[sc_fast["tier"] == tier_id]
-        for fmt in ["json", "messagepack", "json_gzip"]:
+        for fmt in active_fmts:
             row = t_sub[t_sub["format"] == fmt].iloc[0]
             cpu_ms = row["mean_t_ser_total_ms"] + row["mean_t_deser_total_ms"]
             wire_b = row["wire_bytes"]
             tx_ms = (wire_b / ((bw_grid * 1_000_000.0) / 8.0)) * 1000.0
             tot_ms = cpu_ms + tx_ms
-            ax.plot(bw_grid, tot_ms, linewidth=2.4, color=COLORS[fmt], label=LABELS[fmt])
+            ax.plot(bw_grid, tot_ms, linewidth=2.1, color=COLORS[fmt], label=LABELS[fmt])
 
+        be_mp_gz = df_be[(df_be["tier"] == tier_id) & (df_be["pair"] == "messagepack_vs_json_gzip")]["breakeven_bandwidth_mbps"].values[0]
+        be_j_gz = df_be[(df_be["tier"] == tier_id) & (df_be["pair"] == "json_vs_json_gzip")]["breakeven_bandwidth_mbps"].values[0]
         ax.axvline(be_mp_gz, color="#D97706", linestyle="--", linewidth=1.4, alpha=0.8)
         ax.axvline(be_j_gz, color="#2563EB", linestyle=":", linewidth=1.4, alpha=0.8)
         y_top = ax.get_ylim()[1]
@@ -345,7 +354,7 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
         ax.set_title(f"Bandwidth Crossover: {title_str}", fontsize=11.5)
         ax.set_xlabel("Network Bandwidth (Mbps, log scale)", fontsize=10.5)
         ax.set_ylabel("Compute + Transmission Time (ms, log scale)", fontsize=10.5)
-        ax.legend(frameon=True, fontsize=9.5)
+        ax.legend(frameon=True, fontsize=8.5, ncol=2)
 
     fig.tight_layout()
     fig.savefig(OUT_GRAPHS / "fig_15_breakeven_crossover_analysis.png", dpi=DPI, bbox_inches="tight")
@@ -402,8 +411,8 @@ def generate_schematics():
     top_row = [
         ("100 Datasets\n(batch_001..100)", "#F1F5F9", "#475569"),
         ("Workload\nGenerator", "#DBEAFE", "#2563EB"),
-        ("Serialization\n(JSON/GZIP/MP)", "#D1FAE5", "#059669"),
-        ("Network\nEmulator", "#EDE9FE", "#7C3AED"),
+        ("Serialization\n(6 Formats)", "#D1FAE5", "#059669"),
+        ("Analytic Network\nModel", "#EDE9FE", "#7C3AED"),
     ]
     bot_row = [
         ("Dashboard &\nHistory Store", "#ECFDF5", "#059669"),
@@ -417,7 +426,7 @@ def generate_schematics():
         draw_box(ax, xs[idx], 0.62, w, h, lbl, fc=fc, ec=ec, fontsize=9.5)
         if idx < 3:
             draw_arrow(ax, xs[idx] + w + 0.018, 0.745, xs[idx + 1] - 0.018, 0.745)
-    # Turn down arrow from Network Emulator to FastAPI Server
+    # Turn down arrow from Analytic Network Model to FastAPI Server
     draw_arrow(ax, xs[3] + w/2, 0.60, xs[3] + w/2, 0.39)
     for idx, (lbl, fc, ec) in enumerate(bot_row):
         draw_box(ax, xs[idx], 0.12, w, h, lbl, fc=fc, ec=ec, fontsize=9.5)
@@ -433,10 +442,10 @@ def generate_schematics():
     flow = [
         ("100 Datasets\n(500 Records)", 0.02, 0.58),
         ("Workload\nPreparation", 0.21, 0.58),
-        ("1,929 Physical\nExecutions", 0.40, 0.58),
+        ("3,798 Physical\nExecutions", 0.40, 0.58),
         ("Schema & HTTP\nValidation", 0.59, 0.58),
-        ("7,680 Modelled\nEvaluations", 0.78, 0.58),
-        ("Wilcoxon & Effect\nSizes (Cohen's d)", 0.65, 0.16),
+        ("15,120 Modelled\nEvaluations", 0.78, 0.58),
+        ("Wilcoxon & Effect\nSizes (Timing)", 0.65, 0.16),
         ("Analytic Break-Even\n& Pareto Models", 0.40, 0.16),
         ("Publication Tables\n& 300 DPI Graphs", 0.15, 0.16),
     ]
@@ -555,7 +564,24 @@ def main():
     generate_schematics()
     generate_network_map(df_cells)
     generate_wire_illustration()
-    print("[✓] All research visuals generated successfully at 300 DPI!")
+
+    # Sync paper figures directory
+    paper_figs = PROJECT_ROOT.parent / "research-paper" / "final_research_paper" / "figures"
+    paper_figs.mkdir(parents=True, exist_ok=True)
+    copy_map = {
+        OUT_SCHEM / "fig_02_benchmark_framework_architecture.png": paper_figs / "fig1_architecture.png",
+        OUT_SCHEM / "fig_03_experimental_dataflow.png": paper_figs / "fig2_workflow.png",
+        OUT_GRAPHS / "fig_06_payload_size_vs_workload.png": paper_figs / "fig3_payload_size.png",
+        OUT_GRAPHS / "fig_07_serialization_latency.png": paper_figs / "fig4_ser_deser.png",
+        OUT_GRAPHS / "fig_09_compression_ratio_and_reduction.png": paper_figs / "fig5_compression.png",
+        OUT_GRAPHS / "fig_11_end_to_end_latency_by_network.png": paper_figs / "fig6_e2e_network.png",
+        OUT_GRAPHS / "fig_14_format_selection_heatmap.png": paper_figs / "fig7_heatmap.png",
+        OUT_GRAPHS / "fig_13_pareto_payload_vs_latency.png": paper_figs / "fig8_pareto.png",
+        OUT_GRAPHS / "fig_15_breakeven_crossover_analysis.png": paper_figs / "fig9_breakeven.png",
+    }
+    for src, dst in copy_map.items():
+        shutil.copy2(src, dst)
+    print("[✓] All research visuals generated and synced to final_research_paper/figures/ at 300 DPI!")
 
 
 if __name__ == "__main__":

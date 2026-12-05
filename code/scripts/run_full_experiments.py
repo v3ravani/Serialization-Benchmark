@@ -35,13 +35,17 @@ if str(PROJECT_ROOT) not in sys.path:
 from fastapi.testclient import TestClient
 from src.api.server import app
 from src.network.profiles import PROFILES, PROFILE_ORDER
-from src.serialization import get_serializer
+from src.serialization import get_serializer, list_serializers, HAS_ORJSON, HAS_ZSTD
 
 REPO_ROOT = PROJECT_ROOT.parent
 BATCHES_DIR = PROJECT_ROOT / "dataset-research" / "batches"
 OUT_EXP = REPO_ROOT / "research-paper" / "research_experiment_outputs" / "experimental_results"
 
-FORMATS = ["json", "json_gzip", "messagepack"]
+FORMATS = ["json", "json_gzip", "messagepack", "messagepack_gzip"]
+if HAS_ORJSON:
+    FORMATS.append("json_orjson")
+if HAS_ZSTD:
+    FORMATS.append("json_zstd")
 NETWORK_NAMES = ["FAST", "MODERATE", "SLOW", "VERY_SLOW"]
 REPETITIONS = 5
 WARMUP_RUNS = 1
@@ -66,7 +70,7 @@ def measure_format_once(fmt: str, data: list, serializer) -> dict:
     Measure one repetition of serialization + deserialization,
     splitting T_s, T_c, T_dc, T_d accurately.
     """
-    if fmt == "json":
+    if fmt in ("json", "messagepack", "json_orjson"):
         t0 = time.perf_counter_ns()
         wire_bytes = serializer.serialize(data)
         t_s_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
@@ -96,16 +100,40 @@ def measure_format_once(fmt: str, data: list, serializer) -> dict:
         decoded = json.loads(decomp_bytes.decode("utf-8"))
         t_d_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
 
-    elif fmt == "messagepack":
+    elif fmt == "messagepack_gzip":
         t0 = time.perf_counter_ns()
-        wire_bytes = serializer.serialize(data)
+        packed = msgpack.packb(data, use_bin_type=True)
         t_s_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
-        t_c_ms = 0.0
 
         t0 = time.perf_counter_ns()
-        decoded = serializer.deserialize(wire_bytes)
+        wire_bytes = gzip.compress(packed, compresslevel=6)
+        t_c_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
+
+        t0 = time.perf_counter_ns()
+        decomp = gzip.decompress(wire_bytes)
+        t_dc_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
+
+        t0 = time.perf_counter_ns()
+        decoded = msgpack.unpackb(decomp, raw=False)
         t_d_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
-        t_dc_ms = 0.0
+
+    elif fmt == "json_zstd":
+        from compression import zstd as _stdlib_zstd
+        t0 = time.perf_counter_ns()
+        json_bytes = json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        t_s_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
+
+        t0 = time.perf_counter_ns()
+        wire_bytes = _stdlib_zstd.compress(json_bytes, level=3)
+        t_c_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
+
+        t0 = time.perf_counter_ns()
+        decomp_bytes = _stdlib_zstd.decompress(wire_bytes)
+        t_dc_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
+
+        t0 = time.perf_counter_ns()
+        decoded = json.loads(decomp_bytes.decode("utf-8"))
+        t_d_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
     else:
         raise ValueError(f"Unsupported format: {fmt}")
 
@@ -331,34 +359,65 @@ def run_experiments():
     ]
 
     exp_b_rows = []
+    t7_50_rows = []
+    proc = psutil.Process(os.getpid())
+    try:
+        proc.nice(psutil.HIGH_PRIORITY_CLASS)
+    except Exception:
+        pass
+    try:
+        proc.cpu_affinity([0])
+    except Exception:
+        pass
+
     EXP_B_WARMUP = 3
     EXP_B_REPS = 20
     for tier_name, tier_records in scaling_tiers:
+        is_t7 = (tier_name == "T7_2000rec")
+        warmup_n = 5 if is_t7 else EXP_B_WARMUP
+        reps_n = 50 if is_t7 else EXP_B_REPS
         raw_bytes = len(json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
         for fmt in FORMATS:
             ser = serializers[fmt]
-            for _ in range(EXP_B_WARMUP):
+            for _ in range(warmup_n):
                 _ = measure_format_once(fmt, tier_records, ser)
 
             reps = []
-            for _ in range(EXP_B_REPS):
+            for rep_idx in range(1, reps_n + 1):
+                if is_t7:
+                    _ = psutil.cpu_percent(interval=None)
                 m = measure_format_once(fmt, tier_records, ser)
                 m.pop("wire_payload")
                 reps.append(m)
+                if is_t7:
+                    bg_cpu = psutil.cpu_percent(interval=None)
+                    t7_50_rows.append({
+                        "gc_mode": "gc_on",
+                        "format": fmt,
+                        "rep": rep_idx,
+                        "wire_bytes": m["wire_bytes"],
+                        "t_s_ms": round(m["t_s_ms"], 6),
+                        "t_c_ms": round(m["t_c_ms"], 6),
+                        "t_dc_ms": round(m["t_dc_ms"], 6),
+                        "t_d_ms": round(m["t_d_ms"], 6),
+                        "t_cpu_ms": round(m["t_s_ms"] + m["t_c_ms"] + m["t_dc_ms"] + m["t_d_ms"], 6),
+                        "bg_cpu_pct": round(bg_cpu, 2),
+                    })
 
             wire_bytes = reps[0]["wire_bytes"]
             cr = wire_bytes / raw_bytes
             red_pct = ((raw_bytes - wire_bytes) / raw_bytes) * 100.0
-            mean_ts = statistics.mean(r["t_s_ms"] for r in reps)
-            mean_tc = statistics.mean(r["t_c_ms"] for r in reps)
-            mean_tdc = statistics.mean(r["t_dc_ms"] for r in reps)
-            mean_td = statistics.mean(r["t_d_ms"] for r in reps)
+            agg_fn = statistics.median if is_t7 else statistics.mean
+            mean_ts = agg_fn(r["t_s_ms"] for r in reps)
+            mean_tc = agg_fn(r["t_c_ms"] for r in reps)
+            mean_tdc = agg_fn(r["t_dc_ms"] for r in reps)
+            mean_td = agg_fn(r["t_d_ms"] for r in reps)
 
             for net_name in NETWORK_NAMES:
                 prof = PROFILES[net_name]
                 t_t_ms = prof.theoretical_transfer_time_sec(wire_bytes) * 1000.0
                 e2e_vals = [r["t_s_ms"] + r["t_c_ms"] + t_t_ms + r["t_dc_ms"] + r["t_d_ms"] for r in reps]
-                mean_e2e = statistics.mean(e2e_vals)
+                mean_e2e = agg_fn(e2e_vals)
                 exp_b_rows.append({
                     "tier": tier_name,
                     "record_count": len(tier_records),
@@ -386,7 +445,55 @@ def run_experiments():
                 })
 
     write_csv(OUT_EXP / "exp_b_workload_scaling.csv", exp_b_rows)
+    write_csv(OUT_EXP / "exp_b_t7_all_formats_50reps.csv", t7_50_rows)
     logger.info(f"[Exp B] Complete: {len(exp_b_rows)} scaling combinations recorded.")
+
+    # GZIP compression level sweep (levels 1, 6, 9) on T1, T4, T6
+    sweep_rows = []
+    sweep_tiers = [
+        ("T1_5rec", all_500_records[:5]),
+        ("T4_125rec", all_500_records[:125]),
+        ("T6_500rec", all_500_records[:500]),
+    ]
+    for tier_name, tier_records in sweep_tiers:
+        raw_bytes = len(json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+        for lvl in (1, 6, 9):
+            from src.serialization.gzip_json import GzipJSONSerializer
+            ser_lvl = GzipJSONSerializer(compresslevel=lvl)
+            for _ in range(3):
+                p = ser_lvl.serialize(tier_records)
+                _ = ser_lvl.deserialize(p)
+            ts_list, tc_list, tdc_list, td_list = [], [], [], []
+            wire_len = 0
+            for _ in range(20):
+                t0 = time.perf_counter_ns()
+                jb = json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+                ts_list.append((time.perf_counter_ns() - t0) / 1e6)
+                t0 = time.perf_counter_ns()
+                wb = gzip.compress(jb, compresslevel=lvl)
+                tc_list.append((time.perf_counter_ns() - t0) / 1e6)
+                wire_len = len(wb)
+                t0 = time.perf_counter_ns()
+                dc = gzip.decompress(wb)
+                tdc_list.append((time.perf_counter_ns() - t0) / 1e6)
+                t0 = time.perf_counter_ns()
+                _ = json.loads(dc.decode("utf-8"))
+                td_list.append((time.perf_counter_ns() - t0) / 1e6)
+            sweep_rows.append({
+                "tier": tier_name,
+                "record_count": len(tier_records),
+                "gzip_level": lvl,
+                "raw_bytes": raw_bytes,
+                "wire_bytes": wire_len,
+                "reduction_pct": round((raw_bytes - wire_len) / raw_bytes * 100.0, 4),
+                "mean_t_s_ms": round(statistics.mean(ts_list), 6),
+                "mean_t_c_ms": round(statistics.mean(tc_list), 6),
+                "mean_t_dc_ms": round(statistics.mean(tdc_list), 6),
+                "mean_t_d_ms": round(statistics.mean(td_list), 6),
+                "mean_t_cpu_ms": round(statistics.mean(ts_list) + statistics.mean(tc_list) + statistics.mean(tdc_list) + statistics.mean(td_list), 6),
+            })
+    write_csv(OUT_EXP / "exp_b_gzip_level_sweep.csv", sweep_rows)
+    logger.info(f"[Exp B-Sweep] Complete: {len(sweep_rows)} GZIP level sweep rows recorded.")
 
     # ─────────────────────────────────────────────────────────────────────────
     # EXPERIMENT C: CPU & Memory Resource Profiling (RQ6)
@@ -394,10 +501,9 @@ def run_experiments():
     logger.info("[Exp C] Running CPU Time & Peak Heap Memory Profiling across Small/Medium/Large tiers...")
     resource_tiers = [
         ("Small (5 records)", all_500_records[:5], 200),
-        ("Medium (125 records)", all_500_records[:125], 30),
-        ("Large (500 records)", all_500_records[:500], 10),
+        ("Medium (125 records)", all_500_records[:125], 50),
+        ("Large (500 records)", all_500_records[:500], 30),
     ]
-    proc = psutil.Process(os.getpid())
     exp_c_rows = []
 
     for tier_label, tier_data, cpu_loops in resource_tiers:
@@ -405,9 +511,10 @@ def run_experiments():
         for fmt in FORMATS:
             ser = serializers[fmt]
 
-            # Warmup
-            p = ser.serialize(tier_data)
-            _ = ser.deserialize(p)
+            # Warmup (3 iterations to stabilize allocator & caches)
+            for _ in range(3):
+                p = ser.serialize(tier_data)
+                _ = ser.deserialize(p)
 
             # 1. Peak Heap via tracemalloc
             gc.collect()

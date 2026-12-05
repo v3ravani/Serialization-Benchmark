@@ -1,17 +1,17 @@
 {
-  "timestamp_utc": "2026-12-05T09:09:38.997916+00:00",
-  "os": "Windows-10-10.0.19045-SP0",
-  "python_version": "3.13.7",
-  "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
-  "cpu_cores": 4,
-  "ram_total_gb": 7.65,
+  "timestamp_utc": "2026-12-05T16:47:50.804326+00:00",
+  "os": "Windows-11-10.0.26200-SP0",
+  "python_version": "3.14.6",
+  "cpu": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
+  "cpu_cores": 12,
+  "ram_total_gb": 7.33,
   "packages": {
-    "fastapi": "0.143.0",
-    "msgpack": "1.2.3",
-    "numpy": "2.5.4",
+    "fastapi": "0.139.0",
+    "msgpack": "1.2.2",
+    "numpy": "2.5.1",
     "scipy": "1.18.1",
-    "pandas": "3.0.6",
-    "matplotlib": "3.11.2",
+    "pandas": "3.0.3",
+    "matplotlib": "3.11.0",
     "psutil": "7.2.2"
   },
   "repetitions": 5,
@@ -19,7 +19,10 @@
   "formats": [
     "json",
     "json_gzip",
-    "messagepack"
+    "messagepack",
+    "messagepack_gzip",
+    "json_orjson",
+    "json_zstd"
   ],
   "network_profiles": {
     "FAST": {

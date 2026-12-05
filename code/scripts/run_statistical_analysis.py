@@ -108,12 +108,15 @@ def run_analysis():
     df_scaling = pd.read_csv(OUT_EXP / "exp_b_workload_scaling.csv")
     df_res = pd.read_csv(OUT_EXP / "exp_c_resource_profiling.csv")
 
+    fmt_order = ["json", "json_gzip", "messagepack", "messagepack_gzip", "json_orjson", "json_zstd"]
+    active_formats = [f for f in fmt_order if f in df_cells["format"].unique()]
+
     # ─────────────────────────────────────────────────────────────────────────
     # 1. Descriptive Statistics across 100 Datasets (Table 4)
     # ─────────────────────────────────────────────────────────────────────────
     desc_rows = []
     for net in NETWORK_NAMES:
-        for fmt in FORMATS:
+        for fmt in active_formats:
             sub = df_cells[(df_cells["network_profile"] == net) & (df_cells["format"] == fmt)]
             for metric_col, metric_label in [
                 ("wire_bytes", "Wire Size (B)"),
@@ -148,7 +151,7 @@ def run_analysis():
     # Compact Table 4: Summary of Benchmark Results across 100 Datasets (E2E + Size + Ser + Deser)
     t4_rows = []
     for net in NETWORK_NAMES:
-        for fmt in FORMATS:
+        for fmt in active_formats:
             sub = df_cells[(df_cells["network_profile"] == net) & (df_cells["format"] == fmt)]
             e2e_mean, e2e_sd, e2e_lo, e2e_hi = calc_ci95(sub["mean_t_e2e_ms"].to_numpy())
             t4_rows.append({
@@ -187,6 +190,11 @@ def run_analysis():
     hyp_rows.append(paired_comparison(j_fast["mean_t_ser_total_ms"].to_numpy(), m_fast["mean_t_ser_total_ms"].to_numpy(), "json", "messagepack", "Serialization Time (ms)", "All 100 Datasets"))
     hyp_rows.append(paired_comparison(j_fast["mean_t_deser_total_ms"].to_numpy(), g_fast["mean_t_deser_total_ms"].to_numpy(), "json", "json_gzip", "Deserialization Time (ms)", "All 100 Datasets"))
     hyp_rows.append(paired_comparison(j_fast["mean_t_deser_total_ms"].to_numpy(), m_fast["mean_t_deser_total_ms"].to_numpy(), "json", "messagepack", "Deserialization Time (ms)", "All 100 Datasets"))
+    for extra_fmt in ("messagepack_gzip", "json_orjson", "json_zstd"):
+        if extra_fmt in active_formats:
+            ex_fast = fast_sub[fast_sub["format"] == extra_fmt]
+            hyp_rows.append(paired_comparison(j_fast["mean_t_ser_total_ms"].to_numpy(), ex_fast["mean_t_ser_total_ms"].to_numpy(), "json", extra_fmt, "Serialization Time (ms)", "All 100 Datasets"))
+            hyp_rows.append(paired_comparison(j_fast["mean_t_deser_total_ms"].to_numpy(), ex_fast["mean_t_deser_total_ms"].to_numpy(), "json", extra_fmt, "Deserialization Time (ms)", "All 100 Datasets"))
 
     # H4, H5: End-to-End Latency across each Network Profile
     for net in NETWORK_NAMES:
@@ -198,6 +206,10 @@ def run_analysis():
         hyp_rows.append(paired_comparison(j_n, g_n, "json", "json_gzip", "End-to-End Latency (ms)", f"Network={net}"))
         hyp_rows.append(paired_comparison(j_n, m_n, "json", "messagepack", "End-to-End Latency (ms)", f"Network={net}"))
         hyp_rows.append(paired_comparison(m_n, g_n, "messagepack", "json_gzip", "End-to-End Latency (ms)", f"Network={net}"))
+        for extra_fmt in ("messagepack_gzip", "json_orjson", "json_zstd"):
+            if extra_fmt in active_formats:
+                ex_n = sub[sub["format"] == extra_fmt]["mean_t_e2e_ms"].to_numpy()
+                hyp_rows.append(paired_comparison(j_n, ex_n, "json", extra_fmt, "End-to-End Latency (ms)", f"Network={net}"))
 
     df_hyp = pd.DataFrame(hyp_rows)
     df_hyp.to_csv(OUT_STATS / "hypothesis_tests_paired_100_datasets.csv", index=False)
@@ -206,33 +218,31 @@ def run_analysis():
     # 3. Break-Even Bandwidth Analysis (across 100 datasets + Scaling Tiers)
     # ─────────────────────────────────────────────────────────────────────────
     be_rows = []
-    t7_raw_path = OUT_EXP / "exp_b_t7_raw_reps.csv"
-    t7_medians = {}
-    if t7_raw_path.exists():
-        df_t7_raw = pd.read_csv(t7_raw_path)
-        for fmt_name, grp in df_t7_raw.groupby("format"):
-            t7_medians[fmt_name] = float(grp["t_cpu_ms"].median())
-
     # For each tier in scaling experiment (using FAST compute times, which are network-independent)
     sc_fast = df_scaling[df_scaling["network_profile"] == "FAST"]
     for tier in sc_fast["tier"].unique():
         t_sub = sc_fast[sc_fast["tier"] == tier]
-        row_j = t_sub[t_sub["format"] == "json"].iloc[0]
-        row_g = t_sub[t_sub["format"] == "json_gzip"].iloc[0]
-        row_m = t_sub[t_sub["format"] == "messagepack"].iloc[0]
+        rows_by_fmt = {f: t_sub[t_sub["format"] == f].iloc[0] for f in active_formats if not t_sub[t_sub["format"] == f].empty}
+        row_j = rows_by_fmt["json"]
 
-        for label, a_row, b_row in [
-            ("json_vs_json_gzip", row_j, row_g),
-            ("json_vs_messagepack", row_j, row_m),
-            ("messagepack_vs_json_gzip", row_m, row_g),
-        ]:
+        pairs = [
+            ("json_vs_json_gzip", "json", "json_gzip"),
+            ("json_vs_messagepack", "json", "messagepack"),
+            ("messagepack_vs_json_gzip", "messagepack", "json_gzip"),
+            ("json_vs_messagepack_gzip", "json", "messagepack_gzip"),
+            ("json_vs_json_zstd", "json", "json_zstd"),
+            ("json_orjson_vs_json_gzip", "json_orjson", "json_gzip"),
+            ("json_orjson_vs_json_zstd", "json_orjson", "json_zstd"),
+            ("json_orjson_vs_messagepack_gzip", "json_orjson", "messagepack_gzip"),
+        ]
+        for label, fa, fb in pairs:
+            if fa not in rows_by_fmt or fb not in rows_by_fmt:
+                continue
+            a_row = rows_by_fmt[fa]
+            b_row = rows_by_fmt[fb]
             s_diff_bytes = float(a_row["wire_bytes"] - b_row["wire_bytes"])
-            if tier == "T7_2000rec" and a_row["format"] in t7_medians and b_row["format"] in t7_medians:
-                cpu_a_ms = t7_medians[a_row["format"]]
-                cpu_b_ms = t7_medians[b_row["format"]]
-            else:
-                cpu_a_ms = float(a_row["mean_t_ser_total_ms"] + a_row["mean_t_deser_total_ms"])
-                cpu_b_ms = float(b_row["mean_t_ser_total_ms"] + b_row["mean_t_deser_total_ms"])
+            cpu_a_ms = float(a_row["mean_t_ser_total_ms"] + a_row["mean_t_deser_total_ms"])
+            cpu_b_ms = float(b_row["mean_t_ser_total_ms"] + b_row["mean_t_deser_total_ms"])
             t_diff_ms = cpu_b_ms - cpu_a_ms
 
             if s_diff_bytes > 0 and t_diff_ms > 0:
@@ -295,6 +305,9 @@ def run_analysis():
             "JSON_Wins": winners.get("json", 0),
             "GZIP_JSON_Wins": winners.get("json_gzip", 0),
             "MessagePack_Wins": winners.get("messagepack", 0),
+            "MessagePack_GZIP_Wins": winners.get("messagepack_gzip", 0),
+            "Orjson_Wins": winners.get("json_orjson", 0),
+            "Zstd_JSON_Wins": winners.get("json_zstd", 0),
             "GZIP_Zone_NoSwitch": zones_gz["no_switch"],
             "GZIP_Zone_Evaluate": zones_gz["evaluate"],
             "GZIP_Zone_Switch": zones_gz["switch"],
@@ -341,25 +354,26 @@ def run_analysis():
 
     # Save Table 2 (Experimental Variables) & Table 3 (Experimental Matrix)
     t2_rows = [
-        {"Category": "Serialization", "Variable": "Format", "Values": "json, json_gzip (level=6), messagepack"},
+        {"Category": "Serialization", "Variable": "Format", "Values": ", ".join(active_formats)},
         {"Category": "Workload", "Variable": "100 Individual Datasets", "Values": "batch_001..batch_100 (5 records each, 3,842 - 6,262 B)"},
-        {"Category": "Workload", "Variable": "Scaling Tiers", "Values": "7 tiers: 5 to 2,000 records (4.59 KB - 1,834.76 KB)"},
+        {"Category": "Workload", "Variable": "Scaling Tiers", "Values": "7 tiers: 5 to 2,000 records (4.26 KiB - 1,834.37 KiB)"},
         {"Category": "Workload", "Variable": "Structure", "Values": "Nested JSON (depth=4, 14 top-level fields, mixed types)"},
         {"Category": "Network", "Variable": "FAST", "Values": "1000.0 Mbps bandwidth, 1.0 ms one-way latency, 0% loss"},
         {"Category": "Network", "Variable": "MODERATE", "Values": "100.0 Mbps bandwidth, 15.0 ms one-way latency, 0% loss"},
         {"Category": "Network", "Variable": "SLOW", "Values": "10.0 Mbps bandwidth, 50.0 ms one-way latency, 0% loss"},
         {"Category": "Network", "Variable": "VERY_SLOW", "Values": "1.0 Mbps bandwidth, 150.0 ms one-way latency, 0% loss"},
-        {"Category": "Runtime", "Variable": "Repetitions / Warmup", "Values": "5 measured repetitions + 1 warmup per cell"},
+        {"Category": "Runtime", "Variable": "Repetitions / Warmup", "Values": "Exp A: 5 (+1); Exp B T1-T6: 20 (+3); Exp B T7: 50 (+5)"},
     ]
     df_t2 = pd.DataFrame(t2_rows)
     df_t2.to_csv(OUT_TABLES / "table_02_experimental_variables.csv", index=False)
     save_md_table(df_t2, OUT_TABLES / "table_02_experimental_variables.md", "Table 2: Experimental Variables and Network Profiles")
 
+    n_fmts = len(active_formats)
     t3_rows = [
-        {"Experiment": "Exp A: 100-Dataset Matrix", "Formats": 3, "Datasets_or_Tiers": 100, "Networks": 4, "Repetitions": 5, "Total_Runs": 6000},
-        {"Experiment": "Exp A2: HTTP /data Verification", "Formats": 3, "Datasets_or_Tiers": 100, "Networks": 1, "Repetitions": 1, "Total_Runs": 300},
-        {"Experiment": "Exp B: Workload Scaling", "Formats": 3, "Datasets_or_Tiers": 7, "Networks": 4, "Repetitions": 20, "Total_Runs": 420},
-        {"Experiment": "Exp C: CPU & Memory Profiling", "Formats": 3, "Datasets_or_Tiers": 3, "Networks": 1, "Repetitions": 1, "Total_Runs": 9},
+        {"Experiment": "Exp A: 100-Dataset Matrix", "Formats": n_fmts, "Datasets_or_Tiers": 100, "Networks": 4, "Repetitions": 5, "Total_Runs": 100 * n_fmts * 4 * 5},
+        {"Experiment": "Exp A2: HTTP /data Verification", "Formats": n_fmts, "Datasets_or_Tiers": 100, "Networks": 1, "Repetitions": 1, "Total_Runs": 100 * n_fmts},
+        {"Experiment": "Exp B: Workload Scaling", "Formats": n_fmts, "Datasets_or_Tiers": 7, "Networks": 4, "Repetitions": "20 (T1-T6) / 50 (T7)", "Total_Runs": (6 * 20 + 50) * n_fmts},
+        {"Experiment": "Exp C: CPU & Memory Profiling", "Formats": n_fmts, "Datasets_or_Tiers": 3, "Networks": 1, "Repetitions": 1, "Total_Runs": 3 * n_fmts},
     ]
     df_t3 = pd.DataFrame(t3_rows)
     df_t3.to_csv(OUT_TABLES / "table_03_experimental_matrix.csv", index=False)
@@ -370,7 +384,7 @@ def run_analysis():
     for _, r in df_hyp.iterrows():
         print(f"  {r['condition']:18s} | {r['metric']:26s} | {r['baseline_a']} vs {r['alternative_b']:11s} | {r['pct_change_b_vs_a']:+7.2f}% | p={r['wilcoxon_p_value']}")
     print("\n--- 100-Dataset Winner Tally ---")
-    print(df_tally[["Network", "JSON_Wins", "GZIP_JSON_Wins", "MessagePack_Wins"]].to_string(index=False))
+    print(df_tally[["Network", "JSON_Wins", "GZIP_JSON_Wins", "MessagePack_Wins", "MessagePack_GZIP_Wins", "Orjson_Wins", "Zstd_JSON_Wins"]].to_string(index=False))
 
 
 if __name__ == "__main__":

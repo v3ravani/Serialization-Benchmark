@@ -7,12 +7,15 @@ from src.serialization.base import BaseSerializer
 from src.serialization.json_serializer import JSONSerializer
 from src.serialization.gzip_json import GzipJSONSerializer
 from src.serialization.messagepack_serializer import MessagePackSerializer
+from src.serialization.messagepack_gzip import MessagePackGzipSerializer
+from src.serialization.orjson_serializer import OrjsonSerializer, HAS_ORJSON
+from src.serialization.zstd_json import ZstdJSONSerializer, HAS_ZSTD
 
 
 class SerializerRegistry:
     """
     Factory registry for dynamically looking up and instantiating serializers.
-    All three baseline formats are pre-registered on init.
+    Core and available optional formats are pre-registered on init.
     """
 
     def __init__(self):
@@ -20,10 +23,15 @@ class SerializerRegistry:
         self._register_defaults()
 
     def _register_defaults(self) -> None:
-        """Register the three core benchmark serializers."""
+        """Register the core benchmark serializers and available optional variants."""
         self.register(JSONSerializer())
         self.register(GzipJSONSerializer())
         self.register(MessagePackSerializer())
+        self.register(MessagePackGzipSerializer())
+        if HAS_ORJSON:
+            self.register(OrjsonSerializer())
+        if HAS_ZSTD:
+            self.register(ZstdJSONSerializer())
 
     def register(self, serializer: BaseSerializer) -> None:
         """
