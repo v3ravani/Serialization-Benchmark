@@ -1,42 +1,51 @@
-# Serialization Benchmark
+# Serialization-Benchmark
 
-An empirical benchmarking harness and interactive web dashboard evaluating JSON, Compressed JSON (GZIP), and MessagePack serialization across varied network profiles and workload structures.
+**Serialization-Benchmark** is a reproducible benchmarking harness, statistical analysis pipeline, and interactive FastAPI web dashboard for evaluating **JSON**, **GZIP-compressed JSON (GZIP-JSON)**, and **MessagePack** across varying workload sizes, dataset structures, and network conditions.
+
+Asking which serialization format is "fastest" in isolation is misleading: smaller wire payloads do not guarantee lower end-to-end latency if compression and decompression CPU overhead outweighs network transfer savings. This project quantifies those trade-offs across CPU encoding/decoding cost, wire payload size, heap memory consumption, modelled one-way end-to-end latency, and analytic break-even bandwidth thresholds.
+
+---
+
+## What Is Evaluated
+
+- **Serialization Formats:**
+  - `json` — Standard UTF-8 compact JSON (`json.dumps` / `json.loads`).
+  - `json_gzip` — GZIP-compressed JSON (DEFLATE level 6, `gzip.compress` / `gzip.decompress`).
+  - `messagepack` — Schema-less binary MessagePack (`msgpack` 1.2.3).
+- **Benchmark Dimensions:**
+  - **Experiment A (100-Dataset Matrix):** 100 synthetic nested JSON datasets (`batch_001.json`–`batch_100.json`, 5 records each, 500 unique records total) × 3 formats × 5 measured repetitions (+1 warmup), plus 300 FastAPI `POST /data` HTTP ingestion checks.
+  - **Experiment B (Workload Scaling):** 7 workload tiers ($T_1$–$T_7$: 5 to 2,000 tiled records, 4.26 KiB to 1,834.37 KiB) × 3 formats × 20 measured repetitions (+3 warmups).
+  - **Experiment C (Resource Profiling):** Tight-loop wall-clock roundtrip time, `tracemalloc` Python peak heap allocation, and `psutil` process CPU across `Tier-5`, `Tier-125`, and `Tier-500`.
+  - **Network Profiles:** Deterministic one-way latency and bandwidth modelling across `FAST` (1000 Mbps, 1 ms), `MODERATE` (100 Mbps, 15 ms), `SLOW` (10 Mbps, 50 ms), and `VERY_SLOW` (1 Mbps, 150 ms).
 
 ---
 
 ## Repository Structure
 
-- `code/` — Application source (`src/`), web dashboard (`dashboard/`), datasets, benchmarks (`experiments/`), and test suite (`tests/`).
-- `research-paper/` — Compiled `final_paper.pdf`, LaTeX source, figures, tables, and experimental outputs.
-- `docs/` — Architecture, API, setup, methodology, and troubleshooting documentation.
+- `code/` — Application source (`src/`), web dashboard (`dashboard/`), datasets (`dataset-research/`), experiment/analysis scripts (`scripts/`), and test suite (`tests/`).
+- `research-paper/` — Compiled `final_paper.pdf`, LaTeX source (`main.tex`), publication figures, generated tables, and experimental CSV/JSON outputs (`research_experiment_outputs/`).
+- `docs/` — Architecture, API reference, setup, methodology, and troubleshooting documentation.
 
 ---
 
-## How to Run & Setup
+## Setup and Installation
 
-### 1. Get the Repository
+### Prerequisites
+- **Python 3.11+** (experiments were recorded on CPython 3.13.7, Windows 10 64-bit)
+- **Git** and **pip**
 
-#### Option A: Clone with Git
+### 1. Clone the Repository
 ```bash
 git clone https://github.com/v3ravani/Serialization-Benchmark.git
 cd Serialization-Benchmark/code
 ```
 
-#### Option B: Import as ZIP in Your IDE
-1. On GitHub, click **Code** &rarr; **Download ZIP** (or download the ZIP file).
-2. Extract the archive into a folder of your choice.
-3. Open your IDE (e.g., VS Code, PyCharm, or Cursor).
-4. Select **File &rarr; Open Folder...** and select the extracted `Serialization-Benchmark` directory.
-5. Open an integrated terminal in your IDE at the project root.
+### 2. Create and Activate a Virtual Environment
 
----
-
-### 2. Set Up a Virtual Environment (Recommended)
-
-**Windows (PowerShell / Command Prompt):**
-```bash
+**Windows (PowerShell):**
+```powershell
 python -m venv venv
-venv\Scripts\activate
+.\venv\Scripts\Activate.ps1
 ```
 
 **macOS / Linux:**
@@ -45,52 +54,63 @@ python3 -m venv venv
 source venv/bin/activate
 ```
 
----
-
-### 3. Install All Dependencies
-
-Install all project dependencies specified in `requirements.txt`:
+### 3. Install Dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
----
-
-### 4. Verify All Installations
-
-Run this command in your terminal to verify that all dependencies are properly installed:
+### 4. Verify Installation
 ```bash
 python -c "import fastapi, uvicorn, httpx, psutil, numpy, pandas, scipy, matplotlib, reportlab, msgpack, yaml; print('All dependencies installed successfully!')"
 ```
 
 ---
 
-### 5. Run Pytest (Verify Everything Is Working)
+## How to Run
 
-Run the test suite to confirm that all components, serialization algorithms, network emulators, and API endpoints are working properly:
+All commands below assume your working directory is `code/`.
+
+### 1. Run the Test Suite
+Verify serialization, network emulation, analysis logic, and API endpoints:
 ```bash
 pytest
 ```
-*Run from `code/` — all 477 tests should pass.*
 
----
-
-### 6. Start the Server
-
-Start the FastAPI application and backend server:
+### 2. Start the Interactive Web Dashboard & API
 ```bash
 python -m uvicorn src.api.server:app --host 127.0.0.1 --port 8765 --reload
 ```
+Once running, open:
+- **Interactive Dashboard:** `http://127.0.0.1:8765`
+- **API Documentation (Swagger UI):** `http://127.0.0.1:8765/docs`
+- **Technical Documentation:** `http://127.0.0.1:8765/dashboard/docs.html`
+
+### 3. Reproduce the Research Experiments and Analysis
+- **Run full benchmark suite (Experiments A, B, and C):**
+  ```bash
+  python scripts/run_full_experiments.py
+  ```
+  Saves raw CSV/JSON outputs to `../research-paper/research_experiment_outputs/experimental_results/`.
+- **Run statistical analysis, break-even calculations, and table generation:**
+  ```bash
+  python scripts/run_statistical_analysis.py
+  ```
+  Saves statistical reports to `../research-paper/research_experiment_outputs/statistical_reports/` and summary tables to `../research-paper/final_research_paper/tables/`.
+- **Regenerate publication figures:**
+  ```bash
+  python scripts/generate_research_visuals.py
+  ```
+  Saves 300 DPI figures to `../research-paper/final_research_paper/figures/`.
 
 ---
 
-### 7. Go to Frontend
+## Results and Research Paper
 
-Once the server has started, open your web browser and go to:
+- **Research Paper:** [final_paper.pdf](research-paper/final_research_paper/final_paper.pdf) ([LaTeX Source](research-paper/final_research_paper/main.tex))
+- **Experimental Outputs & Statistical Reports:** [research-paper/research_experiment_outputs/](research-paper/research_experiment_outputs/README.md)
+- **Generated Paper Tables:** [research-paper/final_research_paper/tables/](research-paper/final_research_paper/tables/)
+- **Project Documentation:** [System Architecture](docs/System_Architecture.md) | [Benchmark Methodology](docs/Benchmark_Methodology.md) | [API Reference](docs/API_Reference.md) | [Setup Guide](docs/Setup.md) | [Tests](docs/Tests.md)
 
-👉 **http://127.0.0.1:8765**
+---
 
-- **Interactive Dashboard:** Configure workloads, run benchmarks, and view real-time latency graphs.
-- **Break-Even & Decision Calculator:** Model payload sizes against bandwidth in real time.
-- **API Documentation (Swagger UI):** Available at **http://127.0.0.1:8765/docs**
-- **Technical Documentation:** Available at **http://127.0.0.1:8765/dashboard/docs.html**
+<p align="center"><strong>By <a href="mailto:viraj.ravani@somaiya.edu">Viraj Ravani</a> and <a href="mailto:prithvi.kharje@somaiya.edu">Prithvi Kharje</a></strong></p>

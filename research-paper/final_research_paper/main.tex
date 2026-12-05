@@ -11,6 +11,7 @@
 \usepackage{array}
 \usepackage{url}
 \usepackage{balance}
+\usepackage[hidelinks]{hyperref}
 
 \graphicspath{{figures/}}
 
@@ -43,16 +44,16 @@
 \title{A Context-Aware Benchmark of JSON, GZIP-Compressed JSON, and MessagePack Under Varying Workload and Network Conditions}
 
 \author{
-\IEEEauthorblockN{Prithvi Kharje \qquad Viraj Ravani}
-\IEEEauthorblockA{\textit{Department of Computer Engineering} \\
+\IEEEauthorblockN{Viraj Ravani\textsuperscript{1},\quad Prithvi Kharje\textsuperscript{1}}
+\IEEEauthorblockA{\textsuperscript{1}\textit{Department of Computer Engineering} \\
 \textit{Research Project: Serialization-Benchmark}\\
-Email: \texttt{prithvi.kharje@somaiya.edu}, \texttt{viraj.ravani@somaiya.edu}}
+\href{mailto:viraj.ravani@somaiya.edu}{\texttt{viraj.ravani@somaiya.edu}},\quad \href{mailto:prithvi.kharje@somaiya.edu}{\texttt{prithvi.kharje@somaiya.edu}}}
 }
 
 \maketitle
 
 \begin{abstract}
-Data serialization directly governs transmitted payload size, encoding overhead, and modelled end-to-end communication latency in distributed systems and microservice APIs. Evaluating formats on a single payload or local loopback connection obscures critical trade-offs between wire compactness and computational cost. We present a reproducible, context-aware benchmark comparing uncompressed JSON, GZIP-compressed JSON (GZIP-JSON), and MessagePack across 100 diverse synthetic datasets, seven workload scaling tiers (5 to 2,000 records), and four modelled network profiles (1000~Mbps down to 1~Mbps), supplemented by FastAPI HTTP ingestion verification. Experimental results show that no single format is universally optimal. MessagePack minimizes serialization and deserialization overhead (77.01\% and 47.74\% faster than JSON), making it fastest on high-bandwidth (1000~Mbps) links where computation dominates. Conversely, GZIP-JSON reduces per-dataset wire size by a mean of 65.27\% (and up to 85.49\% at scale), dominating bandwidth-constrained links (10~Mbps and 1~Mbps) despite higher CPU cost, while high GZIP timing variance leaves the largest tiled tier undetermined at 100~Mbps. Analytic break-even bandwidth thresholds derived from measured CPU times (56.82--141.57~Mbps vs.\ MessagePack; 70.31--285.26~Mbps vs.\ JSON) provide practical, workload-aware format selection rules within our open \texttt{Serialization-Benchmark} framework.
+Data serialization directly governs transmitted payload size, computational overhead, and end-to-end communication latency in distributed systems and microservice APIs. Evaluating formats on a single payload or local loopback link obscures critical trade-offs between wire compactness and encoding cost. This study presents a reproducible, context-aware benchmark comparing uncompressed JSON, GZIP-compressed JSON (GZIP-JSON), and MessagePack across diverse synthetic datasets, multi-tier workload scales, and heterogeneous network profiles, complemented by HTTP ingestion verification. Experimental results demonstrate that no single format is universally optimal. MessagePack substantially reduces serialization and deserialization overhead relative to JSON, achieving the lowest modelled end-to-end latency on high-bandwidth links where computation dominates. Conversely, GZIP-JSON achieves substantial payload compression---becoming increasingly effective at larger workload sizes---and dominates bandwidth-constrained links despite higher CPU overhead, while high GZIP timing variance leaves the largest tiled tier undetermined at intermediate bandwidth. Analytic break-even bandwidth thresholds derived from measured CPU times formalize these trade-offs and provide practical, workload-aware format selection rules within our open \texttt{Serialization-Benchmark} framework.
 \end{abstract}
 
 \begin{IEEEkeywords}
