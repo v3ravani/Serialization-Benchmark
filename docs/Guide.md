@@ -11,7 +11,7 @@ This comprehensive user manual provides end-to-end operational instructions for 
 ## 2. Launching SerialBench
 
 ### 2.1 Starting the Interactive Web Dashboard
-From your project root terminal, execute:
+From the `code/` directory, execute:
 
 ```bash
 python -m uvicorn src.api.server:app --host 127.0.0.1 --port 8765 --reload
@@ -197,19 +197,19 @@ SerialBench allows 1-click generation of academic publication deliverables:
 ### Tutorial 7: Running Headless CLI Benchmarks & Academic Reproductions
 For automated CI/CD pipelines, remote SSH servers, or headless clusters:
 
-#### 1. Run the Full Matrix from CLI
+#### 1. Run the Full Matrix from CLI (from `code/`)
 ```bash
-python experiments/run_experiment.py --repetitions 10 --warmup 2 --workers 4
+python experiments/run_experiment.py --reps 10 --warmup 2 --analyze
 ```
 
-#### 2. Generate Reports from Existing Raw CSV Results
+#### 2. Generate Reports from Existing Raw Results
 ```bash
-python experiments/generate_reports.py
+python experiments/generate_reports.py --quick
 ```
 
-#### 3. Reproduce Standard Research Baseline
+#### 3. Reproduce a Single Configuration
 ```bash
-python experiments/reproduce.py --quick
+python experiments/reproduce.py --workload flat_medium_high --format messagepack --profile SLOW --reps 5
 ```
 
 ---

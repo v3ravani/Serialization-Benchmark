@@ -1,0 +1,4 @@
+Comparison Pair,Format A,Format B,Break-Even Valid,B_BE (Mbps),Formula Applied,Interpretation
+json_vs_messagepack,json,messagepack,True,68.6667,B_BE = (S_JSON - S_MP) / [(Tser_MP + Tdeser_MP) - (Tser_JSON + Tdeser_JSON)],
+json_vs_gzip,json,json_gzip,True,7.5694,B_BE = (S_JSON - S_GZIP) / (Tcomp_GZIP + Tdecomp_GZIP),
+gzip_vs_messagepack,json_gzip,messagepack,False,N/A,B_BE = (S_GZIP - S_MP) / [(Tser_MP + Tdeser_MP) - (Tser_JSON + Tcomp + Tdecomp + Tdeser_JSON)],Cannot compute B_BE: denominator <= 0 (time_diff_ms=-6.565700). This means the alternative format has no extra CPU cost — the format is strictly better in all network conditions.

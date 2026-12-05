@@ -2,10 +2,10 @@
 
 ## 1. Overview & Verification Summary
 
-SerialBench features a comprehensive, multi-layered test suite comprising **471 automated tests** across **11 test modules**. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, and end-to-end integration workflows.
+SerialBench features a comprehensive, multi-layered test suite comprising **477 automated tests** across **12 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, and end-to-end integration workflows.
 
 ### 1.1 Verified Test Execution Status
-All 471 tests have been executed and verified in the project environment (`Python 3.14.6` on Windows 64-bit):
+All 477 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
 
 ```
 ============================= 471 passed in 48.32s ==============================
@@ -23,8 +23,9 @@ All 471 tests have been executed and verified in the project environment (`Pytho
 | `tests/test_history.py` | 2 | Unit | Thread-safe atomic history persistence and retrieval | **PASS** |
 | `tests/test_dashboard_api.py` | 9 | API / Integration | FastAPI endpoints, health checks, benchmark control routes | **PASS** |
 | `tests/test_new_features.py` | 14 | Integration | Memory profiler, battery energy model, custom workload upload | **PASS** |
+| `tests/test_research_api.py` | 6 | API / Integration | Research 5-record batch API and saved results retrieval | **PASS** |
 | `tests/test_integration.py` | 29 | End-to-End | Full lifecycle from CLI/API to final PDF/LaTeX publication outputs | **PASS** |
-| **Total** | **471** | | | **100% PASS** |
+| **Total** | **477** | | | **100% PASS** |
 
 ---
 

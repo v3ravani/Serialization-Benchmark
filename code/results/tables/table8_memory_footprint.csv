@@ -1,0 +1,4 @@
+Format,Payload_Size_Bytes,Serialization_Peak_Heap_KB,Deserialization_Peak_Heap_KB,Total_Peak_Heap_KB,Process_RSS_MB,RSS_Delta_KB,Recommendation
+JSON (Baseline),155383,223.89,813.1,813.1,163.43,-28060.0,MessagePack achieves the lowest heap allocation footprint due to direct binary decoding without intermediate string tokenization.
+JSON + GZIP,29974,428.7,878.36,878.36,187.9,24340.0,MessagePack achieves the lowest heap allocation footprint due to direct binary decoding without intermediate string tokenization.
+MessagePack (Binary),119498,202.22,748.7,748.7,187.91,8.0,MessagePack achieves the lowest heap allocation footprint due to direct binary decoding without intermediate string tokenization.

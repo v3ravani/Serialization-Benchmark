@@ -4,6 +4,14 @@ An empirical benchmarking harness and interactive web dashboard evaluating JSON,
 
 ---
 
+## Repository Structure
+
+- `code/` — Application source (`src/`), web dashboard (`dashboard/`), datasets, benchmarks (`experiments/`), and test suite (`tests/`).
+- `research-paper/` — Compiled `final_paper.pdf`, LaTeX source, figures, tables, and experimental outputs.
+- `docs/` — Architecture, API, setup, methodology, and troubleshooting documentation.
+
+---
+
 ## How to Run & Setup
 
 ### 1. Get the Repository
@@ -11,7 +19,7 @@ An empirical benchmarking harness and interactive web dashboard evaluating JSON,
 #### Option A: Clone with Git
 ```bash
 git clone https://github.com/v3ravani/Sterilization-Benchmark.git
-cd Sterilization-Benchmark
+cd Sterilization-Benchmark/code
 ```
 
 #### Option B: Import as ZIP in Your IDE
@@ -63,7 +71,7 @@ Run the test suite to confirm that all components, serialization algorithms, net
 ```bash
 pytest
 ```
-*All 455 tests should pass.*
+*Run from `code/` — all 477 tests should pass.*
 
 ---
 

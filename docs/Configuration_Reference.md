@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-SerialBench execution behavior, experimental parameters, network emulation topologies, and analytical decision thresholds are declared via YAML configuration files located in `config/`.
+SerialBench execution behavior, experimental parameters, network emulation topologies, and analytical decision thresholds are declared via YAML configuration files located in `code/config/`.
 
 This document specifies all configuration keys, accepted data types, default values, valid ranges, and operational impacts.
 
@@ -105,36 +105,47 @@ profiles:
 
 ## 4. Command-Line Interface (CLI) Arguments
 
+Run all CLI scripts from the `code/` directory.
+
 ### 4.1 `experiments/run_experiment.py`
 Executes benchmark sessions from the terminal:
 
 | Flag | Type | Default | Description |
 | :--- | :---: | :--- | :--- |
 | `--config` | Path | `config/experiment.yaml` | Path to custom YAML experiment configuration. |
-| `--output-dir` | Path | `data/results` | Root destination directory for raw CSV/JSONL records. |
-| `--repetitions` | int | `10` (or YAML value) | Override repetition count per cell. |
+| `--output` | Path | `data/results` | Root destination directory for raw CSV/JSONL records. |
+| `--quick` | flag | `False` | Run only small workloads with reduced repetitions (smoke test). |
+| `--reps` | int | `10` (or YAML value) | Override repetition count per cell. |
 | `--warmup` | int | `2` (or YAML value) | Override warm-up count per cell. |
-| `--workers` | int | `1` | Number of parallel worker threads (`ThreadPoolExecutor`). |
-| `--formats` | list | All | Filter formats (e.g., `--formats json messagepack`). |
-| `--profiles` | list | All | Filter network profiles (e.g., `--profiles SLOW FAST`). |
+| `--dataset` | Path | `None` | Path to a custom JSON dataset file to benchmark across all formats and profiles. |
+| `--analyze` | flag | `False` | Run statistical analysis on results after the experiment completes. |
+| `--verbose` | flag | `False` | Enable DEBUG logging. |
+| `--no-progress` | flag | `False` | Disable progress bar output. |
 
 ### 4.2 `experiments/generate_reports.py`
-Compiles all tables, plots, and PDF/LaTeX documents:
+Compiles all 7 tables and 10 plots:
 
 | Flag | Type | Default | Description |
 | :--- | :---: | :--- | :--- |
-| `--results-dir` | Path | `data/results/raw` | Path to directory containing raw CSV results. |
-| `--tables-dir` | Path | `results/tables` | Destination directory for Tables 1–7. |
+| `--input` | Path | `None` | Path to raw `.jsonl` or `.csv` results file. If omitted, runs quick benchmark. |
+| `--quick` | flag | `False` | Run a quick benchmark before generating reports. |
 | `--plots-dir` | Path | `plots` | Destination directory for Charts 1–10. |
-| `--reports-dir`| Path | `results/reports` | Destination directory for PDF and LaTeX files. |
+| `--tables-dir` | Path | `results/tables` | Destination directory for Tables 1–7. |
+| `--verbose` | flag | `False` | Enable verbose DEBUG logging. |
 
 ### 4.3 `experiments/reproduce.py`
-Scientific reproducibility script:
+Single-configuration verification runner:
 
 | Flag | Type | Default | Description |
 | :--- | :---: | :--- | :--- |
-| `--quick` | flag | `False` | Executes a streamlined subset (1 workload, 3 formats, 2 profiles) for rapid smoke testing. |
-| `--seed` | int | `42` | Global random seed for reproducible synthesis. |
+| `--workload` | str | *(required)* | Workload catalog name (e.g., `flat_medium_high`). |
+| `--format` | str | *(required)* | Serializer format (`json`, `json_gzip`, `messagepack`). |
+| `--profile` | str | *(required)* | Network profile (`FAST`, `MODERATE`, `SLOW`, `VERY_SLOW`). |
+| `--reps` | int | `5` | Number of measured repetitions. |
+| `--warmup` | int | `1` | Number of warmup iterations. |
+| `--save` | flag | `False` | Save results to `data/results/raw/` as CSV + JSONL. |
+| `--output` | Path | `data/results` | Root directory for saved results. |
+| `--verbose` | flag | `False` | Enable DEBUG logging. |
 
 ---
 

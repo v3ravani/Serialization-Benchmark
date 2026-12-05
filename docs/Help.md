@@ -20,7 +20,7 @@ This document provides technical troubleshooting diagnostics, remediation proced
   - Kill the process:
     - Windows: `taskkill /PID <PID> /F`
     - Linux/macOS: `kill -9 <PID>`
-  - Alternatively, launch SerialBench on an alternative port:
+  - Alternatively, launch SerialBench on an alternative port (from `code/`):
     ```bash
     python -m uvicorn src.api.server:app --host 127.0.0.1 --port 8766 --reload
     ```

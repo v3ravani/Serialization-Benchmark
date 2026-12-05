@@ -1,0 +1,4 @@
+experiment_id,workload_name,data_structure,target_size_kb,redundancy,network_profile,format_name,run_index,seed,t_ser_ms,t_comp_ms,t_net_ms,t_decomp_ms,t_deser_ms,t_e2e_ms,t_processing_ms,original_size_bytes,payload_size_bytes,json_baseline_bytes,compression_ratio,payload_reduction_pct,bytes_saved,peak_memory_mb,total_cpu_ms,ser_memory_mb,deser_memory_mb,ser_cpu_pct,deser_cpu_pct,valid
+d1ffe866,flat_small_low,flat,10.0,low,SLOW,json,0,1,0.2383,0.0,50.5007,0.0,0.3286,51.067600000000006,0.5669,10245,10245,10245,1.0,0.0,0,0.0,0.0,0.0,0.0,0.0,0.0,True
+d1ffe866,flat_small_low,flat,10.0,low,SLOW,json_gzip,0,1,1.1881,0.0,50.3698,0.0,0.6807,52.2386,1.8687999999999998,10245,3851,10245,0.3758906783796974,62.410932162030264,6394,0.0,0.0,0.0,0.0,0.0,0.0,True
+d1ffe866,flat_small_low,flat,10.0,low,SLOW,messagepack,0,1,0.1395,0.0,52.142,0.0,0.4521,52.7336,0.5916,10245,8597,10245,0.8391410444119083,16.08589555880917,1648,0.0,0.0,0.0,0.0,0.0,0.0,True

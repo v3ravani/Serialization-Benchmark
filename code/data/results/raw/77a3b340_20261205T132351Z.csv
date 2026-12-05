@@ -1,0 +1,10 @@
+experiment_id,workload_name,data_structure,target_size_kb,redundancy,network_profile,format_name,run_index,seed,t_ser_ms,t_comp_ms,t_net_ms,t_decomp_ms,t_deser_ms,t_e2e_ms,t_processing_ms,original_size_bytes,payload_size_bytes,json_baseline_bytes,compression_ratio,payload_reduction_pct,bytes_saved,peak_memory_mb,total_cpu_ms,ser_memory_mb,deser_memory_mb,ser_cpu_pct,deser_cpu_pct,valid
+77a3b340,flat_small_low,flat,10.0,low,SLOW,json,0,1,0.6019,0.0,50.6174,0.0,0.3985,51.6178,1.0004,10245,10245,10245,1.0,0.0,0,0.0,0.0,0.0,0.0,0.0,0.0,True
+77a3b340,flat_small_low,flat,10.0,low,SLOW,json,1,2,0.2309,0.0,50.2376,0.0,0.4588,50.927299999999995,0.6897,10251,10251,10251,1.0,0.0,0,0.0,0.0,0.0,0.0,0.0,0.0,True
+77a3b340,flat_small_low,flat,10.0,low,SLOW,json,2,3,0.2374,0.0,51.162,0.0,0.3474,51.7468,0.5848,10242,10242,10242,1.0,0.0,0,0.0,0.0,0.0,0.0,0.0,0.0,True
+77a3b340,flat_small_low,flat,10.0,low,SLOW,messagepack,0,1,0.2185,0.0,50.8661,0.0,0.9785,52.0631,1.197,10245,8597,10245,0.8391410444119083,16.08589555880917,1648,0.0,0.0,0.0,0.0,0.0,0.0,True
+77a3b340,flat_small_low,flat,10.0,low,SLOW,messagepack,1,2,0.2134,0.0,52.1694,0.0,0.8709,53.2537,1.0843,10251,8592,10251,0.8381621305238514,16.183786947614863,1659,0.0,0.0,0.0,0.0,0.0,0.0,True
+77a3b340,flat_small_low,flat,10.0,low,SLOW,messagepack,2,3,0.2336,0.0,50.8443,0.0,0.8926,51.9705,1.1261999999999999,10242,8590,10242,0.8387033782464363,16.129662175356373,1652,0.0,0.0,0.0,0.0,0.0,0.0,True
+77a3b340,flat_small_low,flat,10.0,low,SLOW,json_gzip,0,1,11.494,0.0,50.534,0.0,0.8954,62.9234,12.3894,10245,3851,10245,0.3758906783796974,62.410932162030264,6394,0.0,0.0,0.0,0.0,0.0,0.0,True
+77a3b340,flat_small_low,flat,10.0,low,SLOW,json_gzip,1,2,3.7463,0.0,51.6536,0.0,4.2531,59.65299999999999,7.9994,10251,3903,10251,0.38074334211296457,61.92566578870354,6348,0.0,0.0,0.0,0.0,0.0,0.0,True
+77a3b340,flat_small_low,flat,10.0,low,SLOW,json_gzip,2,3,1.1993,0.0,50.4393,0.0,0.3818,52.0204,1.5811,10242,3928,10242,0.383518843975786,61.648115602421406,6314,0.0,0.0,0.0,0.0,0.0,0.0,True

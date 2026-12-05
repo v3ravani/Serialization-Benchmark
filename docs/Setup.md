@@ -30,10 +30,12 @@ SerialBench does **not** require any external relational database (e.g., Postgre
 ## 3. Installation Steps
 
 ### Step 1: Clone or Extract the Repository
-Open a terminal (PowerShell, Command Prompt, or bash) and navigate to the project root:
+The repository is organized into three top-level folders: `code/` (application, webapp, datasets, benchmarks, and tests), `research-paper/` (compiled PDF, LaTeX, figures, and experimental outputs), and `docs/` (documentation).
+
+Open a terminal (PowerShell, Command Prompt, or bash) and navigate into the `code/` directory:
 
 ```bash
-cd /path/to/SerialBench
+cd /path/to/Sterilization-Benchmark/code
 ```
 
 ### Step 2: Create and Activate an Isolated Virtual Environment
@@ -103,7 +105,7 @@ SerialBench can be operated in two modes:
 
 ### 4.1 Starting the Interactive Web Dashboard & API
 
-Execute the following command from the repository root:
+Execute the following command from the `code/` directory:
 
 ```bash
 python -m uvicorn src.api.server:app --host 127.0.0.1 --port 8765 --reload
@@ -130,9 +132,10 @@ curl http://127.0.0.1:8765/health
 Expected JSON Response:
 ```json
 {
-  "status": "healthy",
-  "version": "1.0.0",
-  "active_profiles": ["FAST", "MODERATE", "SLOW", "VERY_SLOW"]
+  "status": "ok",
+  "server": "sterilization-benchmark",
+  "serializers": ["json", "json_gzip", "messagepack"],
+  "timestamp_ns": 1793382555120000000
 }
 ```
 
@@ -156,21 +159,23 @@ python experiments/run_experiment.py
 
 Optional CLI flags:
 ```bash
-# Run with custom repetitions and worker threads
-python experiments/run_experiment.py --repetitions 5 --warmup 1 --workers 4
+# Quick smoke test with custom repetitions and warmup
+python experiments/run_experiment.py --quick --reps 5 --warmup 1 --analyze
 
-# Run with specific formats only
-python experiments/run_experiment.py --formats json messagepack
+# Benchmark an external JSON dataset file
+python experiments/run_experiment.py --dataset dataset-research/batches/batch_001.json --reps 3
 
-# Specify custom configuration file
-python experiments/run_experiment.py --config config/experiment.yaml --output-dir data/results
+# Specify custom configuration file and output directory
+python experiments/run_experiment.py --config config/experiment.yaml --output data/results
 ```
 
 ### 5.2 Generate Reports and Plots
-Compile all 7 publication tables and 10 research charts from existing benchmark runs:
+Compile all 7 publication tables and 10 research charts from existing benchmark runs (or run a quick benchmark):
 
 ```bash
-python experiments/generate_reports.py
+python experiments/generate_reports.py --quick
+# Or from a specific raw results file:
+python experiments/generate_reports.py --input data/results/raw/<run_file>.jsonl
 ```
 
 Outputs generated:
@@ -188,14 +193,12 @@ Outputs generated:
 - `results/reports/SerialBench_Report.pdf`
 - `results/reports/serialbench_manuscript.tex`
 
-### 5.3 Reproduce Canonical Research Benchmark
-To reproduce standard research paper baseline numbers:
+### 5.3 Reproduce a Single Benchmark Configuration
+To reproduce a specific `(workload, format, profile)` combination:
 
 ```bash
-python experiments/reproduce.py --quick
+python experiments/reproduce.py --workload flat_medium_high --format messagepack --profile SLOW --reps 5
 ```
-
-*(Omit `--quick` for the exhaustive 30-workload canonical evaluation)*
 
 ---
 
@@ -227,7 +230,7 @@ python -m pytest tests/test_dashboard_api.py
 | **`msgpack` or `psutil` Compilation Errors** | Missing Microsoft C++ Build Tools on Windows when building from sdist. | Pip output shows `error: Microsoft Visual C++ 14.0 or greater is required`. | Upgrade pip (`pip install --upgrade pip`) to ensure pre-compiled binary wheels are pulled, or install *Visual Studio Build Tools* with "Desktop development with C++". |
 | **`Matplotlib` GUI Warning / Hang** | Headless server attempting to launch an interactive GUI window. | Logs show `UserWarning: Matplotlib is currently using agg, which is a non-GUI backend`. | Normal behavior. SerialBench explicitly forces `matplotlib.use("Agg")` across all modules to guarantee headless server stability. |
 | **PowerShell Script Execution Error** | Execution policy prevents running `.venv\Scripts\Activate.ps1`. | Error message: `File cannot be loaded because running scripts is disabled`. | Execute: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in the current PowerShell terminal. |
-| **ModuleNotFoundError: No module named 'src'** | Terminal current working directory is not the project root. | Check `pwd` / `cd`. | Always execute commands from the project root where `src/` is a direct child folder. |
+| **ModuleNotFoundError: No module named 'src'** | Terminal current working directory is not `code/`. | Check `pwd` / `cd`. | Always execute commands from the `code/` directory where `src/` is a direct child folder. |
 | **ReportLab Font Missing Warning** | Missing Helvetica standard font metrics on minimal Docker images. | Warning during PDF compilation: `Font Helvetica not found`. | Install system font packages (e.g., `apt-get install fontconfig` on Ubuntu) or use the LaTeX export alternative. |
 
 ---
