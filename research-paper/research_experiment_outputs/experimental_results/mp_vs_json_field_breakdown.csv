@@ -1,0 +1,8 @@
+field_group,item_count,json_raw_bytes,mp_raw_bytes,raw_diff_mp_minus_json,json_gzip_bytes,mp_gzip_bytes,gzip_diff_mp_minus_json,json_gzip_ratio,mp_gzip_ratio
+full_payload,500,469599,444335,-25264,68428,80078,11650,0.1457,0.1802
+keys_only,12000,139501,115503,-23998,837,673,-164,0.006,0.0058
+strings_only,9020,275387,258596,-16791,33964,34782,818,0.1233,0.1345
+ints_only,0,2,1,-1,22,21,-1,11.0,21.0
+floats_only,2500,17876,22503,4627,8188,10914,2726,0.458,0.485
+bools_only,500,2548,503,-2045,129,98,-31,0.0506,0.1948
+nested_numeric_arrays,500,30291,45242,14951,12868,15079,2211,0.4248,0.3333

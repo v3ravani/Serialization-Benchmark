@@ -20,3 +20,4 @@ Packages:
   requests==2.34.2
   rich==installed
   tabulate==0.10.0
+  compression.zstd==stdlib (Python 3.14.6, PEP 784)

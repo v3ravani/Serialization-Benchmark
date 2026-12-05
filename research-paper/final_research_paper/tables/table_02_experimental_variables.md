@@ -10,4 +10,4 @@
 | Network | MODERATE | 100.0 Mbps bandwidth, 15.0 ms one-way latency, 0% loss |
 | Network | SLOW | 10.0 Mbps bandwidth, 50.0 ms one-way latency, 0% loss |
 | Network | VERY_SLOW | 1.0 Mbps bandwidth, 150.0 ms one-way latency, 0% loss |
-| Runtime | Repetitions / Warmup | Exp A: 5 (+1); Exp B T1-T6: 20 (+3); Exp B T7: 50 (+5) |
+| Runtime | Repetitions / Warmup | Exp A: 5 (+1); Exp B T1-T7: 50 (+5, pinned); Sweep: 20 (+3) |

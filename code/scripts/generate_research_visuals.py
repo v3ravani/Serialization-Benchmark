@@ -291,6 +291,8 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
     # ── Fig 14: Format Selection Heatmap (Workload Tier x Network) ───────────
     tiers_ord = ["T1_5rec", "T2_25rec", "T3_50rec", "T4_125rec", "T5_250rec", "T6_500rec", "T7_2000rec"]
     tier_labels = ["5 rec (4.3 KiB)", "25 rec (22.9 KiB)", "50 rec (45.6 KiB)", "125 rec (113.0 KiB)", "250 rec (228.1 KiB)", "500 rec (458.6 KiB)", "2000 rec (1,834 KiB)"]
+    df_dm = pd.read_csv(PROJECT_ROOT.parent / "research-paper" / "final_research_paper" / "tables" / "table_07_decision_matrix_scaling.csv")
+    tie_idx = len(active_fmts)
     fmt_code_map = {f: idx for idx, f in enumerate(active_fmts)}
 
     mat_code = np.zeros((len(tiers_ord), len(nets)))
@@ -298,16 +300,22 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
 
     for i, t in enumerate(tiers_ord):
         for j, n in enumerate(nets):
+            row_dm = df_dm[(df_dm["Workload_Tier"] == t) & (df_dm["Network"] == n)].iloc[0]
             sub = df_scaling[(df_scaling["tier"] == t) & (df_scaling["network_profile"] == n)]
             best = sub.loc[sub["mean_t_e2e_ms"].idxmin()]
-            json_e2e = sub[sub["format"] == "json"]["mean_t_e2e_ms"].values[0]
-            gain = ((json_e2e - best["mean_t_e2e_ms"]) / json_e2e) * 100.0
-            mat_code[i, j] = fmt_code_map[best["format"]]
-            annot_text[i][j] = f"{LABELS[best['format']]}\n(-{gain:.1f}% vs JSON)"
+            gain = float(row_dm["Gain_vs_JSON_Pct"])
+            if bool(row_dm["Is_Tie"]):
+                mat_code[i, j] = tie_idx
+                tied_raw = str(row_dm["Best_Format"]).replace("Tie (", "").rstrip(")").split("/")
+                short_tied = "/".join(LABELS.get(x, x) for x in tied_raw[:2])
+                annot_text[i][j] = f"TIE: {short_tied}\n(-{gain:.1f}% vs JSON)"
+            else:
+                mat_code[i, j] = fmt_code_map[best["format"]]
+                annot_text[i][j] = f"{LABELS[best['format']]}\n(-{gain:.1f}% vs JSON)"
 
     fig, ax = plt.subplots(figsize=(10.5, 6.4), dpi=DPI)
-    cmap = matplotlib.colors.ListedColormap([COLORS[f] for f in active_fmts])
-    ax.imshow(mat_code, cmap=cmap, aspect="auto", alpha=0.86, vmin=0, vmax=len(active_fmts) - 1)
+    cmap = matplotlib.colors.ListedColormap([COLORS[f] for f in active_fmts] + ["#64748B"])
+    ax.imshow(mat_code, cmap=cmap, aspect="auto", alpha=0.86, vmin=0, vmax=tie_idx)
     ax.set_xticks(np.arange(len(nets)))
     ax.set_xticklabels(["FAST\n(1000 Mbps)", "MODERATE\n(100 Mbps)", "SLOW\n(10 Mbps)", "VERY_SLOW\n(1 Mbps)"], fontweight="bold", fontsize=10.5)
     ax.set_yticks(np.arange(len(tiers_ord)))
@@ -316,9 +324,9 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
 
     for i in range(len(tiers_ord)):
         for j in range(len(nets)):
-            ax.text(j, i, annot_text[i][j], ha="center", va="center", color="white", fontweight="bold", fontsize=9.5)
+            ax.text(j, i, annot_text[i][j], ha="center", va="center", color="white", fontweight="bold", fontsize=9.0)
 
-    ax.set_title("Context-Aware Optimal Format Selection Heatmap (All 6 Formats)", pad=14, fontsize=12.5)
+    ax.set_title("Context-Aware Optimal Format Selection Heatmap (50-Rep Medians, 95% CI Tie-Aware)", pad=14, fontsize=12.0)
     fig.tight_layout()
     fig.savefig(OUT_GRAPHS / "fig_14_format_selection_heatmap.png", dpi=DPI, bbox_inches="tight")
     plt.close(fig)
@@ -442,9 +450,9 @@ def generate_schematics():
     flow = [
         ("100 Datasets\n(500 Records)", 0.02, 0.58),
         ("Workload\nPreparation", 0.21, 0.58),
-        ("3,798 Physical\nExecutions", 0.40, 0.58),
+        ("5,538 Physical\nExecutions (+600 HTTP)", 0.40, 0.58),
         ("Schema & HTTP\nValidation", 0.59, 0.58),
-        ("15,120 Modelled\nEvaluations", 0.78, 0.58),
+        ("20,400 Modelled\nEvaluations", 0.78, 0.58),
         ("Wilcoxon & Effect\nSizes (Timing)", 0.65, 0.16),
         ("Analytic Break-Even\n& Pareto Models", 0.40, 0.16),
         ("Publication Tables\n& 300 DPI Graphs", 0.15, 0.16),

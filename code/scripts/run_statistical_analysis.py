@@ -308,6 +308,13 @@ def run_analysis():
             "MessagePack_GZIP_Wins": winners.get("messagepack_gzip", 0),
             "Orjson_Wins": winners.get("json_orjson", 0),
             "Zstd_JSON_Wins": winners.get("json_zstd", 0),
+            "Aggregate_CI_Tied_Formats": "/".join(
+                sorted([
+                    f for f in active_formats
+                    if calc_ci95(sub[sub["format"] == f]["mean_t_e2e_ms"].to_numpy())[2]
+                    <= min(calc_ci95(sub[sub["format"] == ff]["mean_t_e2e_ms"].to_numpy())[3] for ff in active_formats)
+                ])
+            ),
             "GZIP_Zone_NoSwitch": zones_gz["no_switch"],
             "GZIP_Zone_Evaluate": zones_gz["evaluate"],
             "GZIP_Zone_Switch": zones_gz["switch"],
@@ -320,13 +327,23 @@ def run_analysis():
     df_tally.to_csv(OUT_TABLES / "table_06_100_dataset_winner_tally.csv", index=False)
     save_md_table(df_tally, OUT_TABLES / "table_06_100_dataset_winner_tally.md", "Table 6: Format Win Counts and 3-Zone Decisions Across 100 Datasets")
 
-    # 4b. Scaling Tier x Network Decision Matrix (Table 7)
+    # 4b. Scaling Tier x Network Decision Matrix (Table 7) with Bootstrap 95% CI Tie Detection
     dm_rows = []
     for tier in df_scaling["tier"].unique():
         for net in NETWORK_NAMES:
             sub = df_scaling[(df_scaling["tier"] == tier) & (df_scaling["network_profile"] == net)]
             best_row = sub.loc[sub["mean_t_e2e_ms"].idxmin()]
             json_row = sub[sub["format"] == "json"].iloc[0]
+            # Check bootstrap 95% CI overlap among top formats
+            if "ci95_lo_ms" in sub.columns and "ci95_hi_ms" in sub.columns:
+                best_hi = float(best_row["ci95_hi_ms"])
+                tied_rows = sub[sub["ci95_lo_ms"] <= best_hi].sort_values("mean_t_e2e_ms")
+                tied_fmts = tied_rows["format"].tolist()
+            else:
+                tied_fmts = [best_row["format"]]
+            is_tie = len(tied_fmts) > 1
+            pref_label = f"Tie ({'/'.join(tied_fmts)})" if is_tie else str(best_row["format"])
+
             gain_pct = ((json_row["mean_t_e2e_ms"] - best_row["mean_t_e2e_ms"]) / json_row["mean_t_e2e_ms"]) * 100.0
             net_saved = json_row["t_t_ms"] - best_row["t_t_ms"]
             cpu_over = (best_row["mean_t_ser_total_ms"] + best_row["mean_t_deser_total_ms"]) - (json_row["mean_t_ser_total_ms"] + json_row["mean_t_deser_total_ms"])
@@ -342,8 +359,10 @@ def run_analysis():
                 "Workload_Tier": tier,
                 "Raw_KB": float(json_row["raw_kb"]),
                 "Network": net,
-                "Best_Format": best_row["format"],
+                "Best_Format": pref_label,
+                "Is_Tie": is_tie,
                 "Best_E2E_ms": round(float(best_row["mean_t_e2e_ms"]), 4),
+                "CI95_Best_ms": f"[{round(float(best_row['ci95_lo_ms']), 4)}, {round(float(best_row['ci95_hi_ms']), 4)}]" if "ci95_lo_ms" in sub.columns else "",
                 "JSON_E2E_ms": round(float(json_row["mean_t_e2e_ms"]), 4),
                 "Gain_vs_JSON_Pct": round(float(gain_pct), 2),
                 "Regime": regime,
@@ -352,7 +371,33 @@ def run_analysis():
     df_dm.to_csv(OUT_TABLES / "table_07_decision_matrix_scaling.csv", index=False)
     save_md_table(df_dm, OUT_TABLES / "table_07_decision_matrix_scaling.md", "Table 7: Context-Aware Format Selection Decision Matrix Across Workload & Network Conditions")
 
-    # Save Table 2 (Experimental Variables) & Table 3 (Experimental Matrix)
+    # 4c. Phase 1F: Overlap-Model Sensitivity Analysis (Eq. 2 vs Streaming Pipelined)
+    overlap_rows = []
+    for tier in df_scaling["tier"].unique():
+        for net in NETWORK_NAMES:
+            sub = df_scaling[(df_scaling["tier"] == tier) & (df_scaling["network_profile"] == net)].copy()
+            # Streaming pipelined: T_s + max(T_c + T_dc, T_t) + T_d
+            sub["e2e_stream_ms"] = sub["mean_t_s_ms"] + np.maximum(sub["mean_t_c_ms"] + sub["mean_t_dc_ms"], sub["t_t_ms"]) + sub["mean_t_d_ms"]
+            # Sender pipelined: T_s + max(T_c, T_t) + T_dc + T_d
+            sub["e2e_sender_pipe_ms"] = sub["mean_t_s_ms"] + np.maximum(sub["mean_t_c_ms"], sub["t_t_ms"]) + sub["mean_t_dc_ms"] + sub["mean_t_d_ms"]
+            w_base = sub.loc[sub["mean_t_e2e_ms"].idxmin(), "format"]
+            w_stream = sub.loc[sub["e2e_stream_ms"].idxmin(), "format"]
+            w_send = sub.loc[sub["e2e_sender_pipe_ms"].idxmin(), "format"]
+            overlap_rows.append({
+                "tier": tier,
+                "network_profile": net,
+                "winner_no_overlap": w_base,
+                "winner_stream_pipe": w_stream,
+                "winner_sender_pipe": w_send,
+                "changed_stream": (w_base != w_stream),
+                "changed_sender": (w_base != w_send),
+                "stream_best_ms": round(float(sub["e2e_stream_ms"].min()), 4),
+                "base_best_ms": round(float(sub["mean_t_e2e_ms"].min()), 4),
+            })
+    df_ov = pd.DataFrame(overlap_rows)
+    df_ov.to_csv(OUT_STATS / "overlap_sensitivity_analysis.csv", index=False)
+
+    # Save Table 2 (Experimental Variables) & Table 3 (Experimental Matrix + Reconciliation)
     t2_rows = [
         {"Category": "Serialization", "Variable": "Format", "Values": ", ".join(active_formats)},
         {"Category": "Workload", "Variable": "100 Individual Datasets", "Values": "batch_001..batch_100 (5 records each, 3,842 - 6,262 B)"},
@@ -362,7 +407,7 @@ def run_analysis():
         {"Category": "Network", "Variable": "MODERATE", "Values": "100.0 Mbps bandwidth, 15.0 ms one-way latency, 0% loss"},
         {"Category": "Network", "Variable": "SLOW", "Values": "10.0 Mbps bandwidth, 50.0 ms one-way latency, 0% loss"},
         {"Category": "Network", "Variable": "VERY_SLOW", "Values": "1.0 Mbps bandwidth, 150.0 ms one-way latency, 0% loss"},
-        {"Category": "Runtime", "Variable": "Repetitions / Warmup", "Values": "Exp A: 5 (+1); Exp B T1-T6: 20 (+3); Exp B T7: 50 (+5)"},
+        {"Category": "Runtime", "Variable": "Repetitions / Warmup", "Values": "Exp A: 5 (+1); Exp B T1-T7: 50 (+5, pinned); Sweep: 20 (+3)"},
     ]
     df_t2 = pd.DataFrame(t2_rows)
     df_t2.to_csv(OUT_TABLES / "table_02_experimental_variables.csv", index=False)
@@ -370,13 +415,15 @@ def run_analysis():
 
     n_fmts = len(active_formats)
     t3_rows = [
-        {"Experiment": "Exp A: 100-Dataset Matrix", "Formats": n_fmts, "Datasets_or_Tiers": 100, "Networks": 4, "Repetitions": 5, "Total_Runs": 100 * n_fmts * 4 * 5},
-        {"Experiment": "Exp A2: HTTP /data Verification", "Formats": n_fmts, "Datasets_or_Tiers": 100, "Networks": 1, "Repetitions": 1, "Total_Runs": 100 * n_fmts},
-        {"Experiment": "Exp B: Workload Scaling", "Formats": n_fmts, "Datasets_or_Tiers": 7, "Networks": 4, "Repetitions": "20 (T1-T6) / 50 (T7)", "Total_Runs": (6 * 20 + 50) * n_fmts},
-        {"Experiment": "Exp C: CPU & Memory Profiling", "Formats": n_fmts, "Datasets_or_Tiers": 3, "Networks": 1, "Repetitions": 1, "Total_Runs": 3 * n_fmts},
+        {"Experiment": "Exp A: 100-Dataset Matrix", "Formats": n_fmts, "Datasets_or_Tiers": 100, "Networks": 4, "Repetitions": 5, "Physical_Runs": 100 * n_fmts * 5, "Modelled_Evaluations": 100 * n_fmts * 4 * 5, "Total_Runs": 100 * n_fmts * 4 * 5},
+        {"Experiment": "Exp A2: HTTP /data Verification", "Formats": n_fmts, "Datasets_or_Tiers": 100, "Networks": 1, "Repetitions": 1, "Physical_Runs": 100 * n_fmts, "Modelled_Evaluations": 0, "Total_Runs": 100 * n_fmts},
+        {"Experiment": "Exp B: Unified Scaling (T1-T7)", "Formats": n_fmts, "Datasets_or_Tiers": 7, "Networks": 4, "Repetitions": 50, "Physical_Runs": 7 * n_fmts * 50, "Modelled_Evaluations": 7 * n_fmts * 4 * 50, "Total_Runs": 7 * n_fmts * 4 * 50},
+        {"Experiment": "Exp B-Sweep: GZIP/Zstd Levels", "Formats": 7, "Datasets_or_Tiers": 3, "Networks": 1, "Repetitions": 20, "Physical_Runs": 3 * 7 * 20, "Modelled_Evaluations": 0, "Total_Runs": 3 * 7 * 20},
+        {"Experiment": "Exp C: CPU & Memory Profiling", "Formats": n_fmts, "Datasets_or_Tiers": 3, "Networks": 1, "Repetitions": 1, "Physical_Runs": 3 * n_fmts, "Modelled_Evaluations": 0, "Total_Runs": 3 * n_fmts},
     ]
     df_t3 = pd.DataFrame(t3_rows)
     df_t3.to_csv(OUT_TABLES / "table_03_experimental_matrix.csv", index=False)
+    df_t3.to_csv(OUT_STATS / "execution_counts_reconciliation.csv", index=False)
     save_md_table(df_t3, OUT_TABLES / "table_03_experimental_matrix.md", "Table 3: Experimental Matrix Summary")
 
     print("[+] Statistical analysis complete!")

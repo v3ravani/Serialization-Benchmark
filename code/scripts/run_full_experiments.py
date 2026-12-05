@@ -26,6 +26,7 @@ import time
 import tracemalloc
 
 import msgpack
+import numpy as np
 import psutil
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -359,6 +360,7 @@ def run_experiments():
     ]
 
     exp_b_rows = []
+    all_tiers_50_rows = []
     t7_50_rows = []
     proc = psutil.Process(os.getpid())
     try:
@@ -370,54 +372,61 @@ def run_experiments():
     except Exception:
         pass
 
-    EXP_B_WARMUP = 3
-    EXP_B_REPS = 20
+    EXP_B_WARMUP = 5
+    EXP_B_REPS = 50
+    rng_boot = np.random.default_rng(42)
+
     for tier_name, tier_records in scaling_tiers:
-        is_t7 = (tier_name == "T7_2000rec")
-        warmup_n = 5 if is_t7 else EXP_B_WARMUP
-        reps_n = 50 if is_t7 else EXP_B_REPS
         raw_bytes = len(json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
         for fmt in FORMATS:
             ser = serializers[fmt]
-            for _ in range(warmup_n):
+            for _ in range(EXP_B_WARMUP):
                 _ = measure_format_once(fmt, tier_records, ser)
 
             reps = []
-            for rep_idx in range(1, reps_n + 1):
-                if is_t7:
-                    _ = psutil.cpu_percent(interval=None)
+            for rep_idx in range(1, EXP_B_REPS + 1):
+                _ = psutil.cpu_percent(interval=None)
                 m = measure_format_once(fmt, tier_records, ser)
                 m.pop("wire_payload")
+                bg_cpu = psutil.cpu_percent(interval=None)
                 reps.append(m)
-                if is_t7:
-                    bg_cpu = psutil.cpu_percent(interval=None)
-                    t7_50_rows.append({
-                        "gc_mode": "gc_on",
-                        "format": fmt,
-                        "rep": rep_idx,
-                        "wire_bytes": m["wire_bytes"],
-                        "t_s_ms": round(m["t_s_ms"], 6),
-                        "t_c_ms": round(m["t_c_ms"], 6),
-                        "t_dc_ms": round(m["t_dc_ms"], 6),
-                        "t_d_ms": round(m["t_d_ms"], 6),
-                        "t_cpu_ms": round(m["t_s_ms"] + m["t_c_ms"] + m["t_dc_ms"] + m["t_d_ms"], 6),
-                        "bg_cpu_pct": round(bg_cpu, 2),
-                    })
+                row_raw = {
+                    "tier": tier_name,
+                    "gc_mode": "gc_on",
+                    "format": fmt,
+                    "rep": rep_idx,
+                    "wire_bytes": m["wire_bytes"],
+                    "t_s_ms": round(m["t_s_ms"], 6),
+                    "t_c_ms": round(m["t_c_ms"], 6),
+                    "t_dc_ms": round(m["t_dc_ms"], 6),
+                    "t_d_ms": round(m["t_d_ms"], 6),
+                    "t_cpu_ms": round(m["t_s_ms"] + m["t_c_ms"] + m["t_dc_ms"] + m["t_d_ms"], 6),
+                    "bg_cpu_pct": round(bg_cpu, 2),
+                }
+                all_tiers_50_rows.append(row_raw)
+                if tier_name == "T7_2000rec":
+                    t7_50_rows.append(row_raw)
 
             wire_bytes = reps[0]["wire_bytes"]
             cr = wire_bytes / raw_bytes
             red_pct = ((raw_bytes - wire_bytes) / raw_bytes) * 100.0
-            agg_fn = statistics.median if is_t7 else statistics.mean
-            mean_ts = agg_fn(r["t_s_ms"] for r in reps)
-            mean_tc = agg_fn(r["t_c_ms"] for r in reps)
-            mean_tdc = agg_fn(r["t_dc_ms"] for r in reps)
-            mean_td = agg_fn(r["t_d_ms"] for r in reps)
+            med_ts = statistics.median(r["t_s_ms"] for r in reps)
+            med_tc = statistics.median(r["t_c_ms"] for r in reps)
+            med_tdc = statistics.median(r["t_dc_ms"] for r in reps)
+            med_td = statistics.median(r["t_d_ms"] for r in reps)
+            cpu_vals = np.array([r["t_s_ms"] + r["t_c_ms"] + r["t_dc_ms"] + r["t_d_ms"] for r in reps], dtype=float)
+            med_cpu = float(np.median(cpu_vals))
+            q1_c, q3_c = np.percentile(cpu_vals, [25, 75])
+            iqr_cpu = float(q3_c - q1_c)
 
             for net_name in NETWORK_NAMES:
                 prof = PROFILES[net_name]
                 t_t_ms = prof.theoretical_transfer_time_sec(wire_bytes) * 1000.0
-                e2e_vals = [r["t_s_ms"] + r["t_c_ms"] + t_t_ms + r["t_dc_ms"] + r["t_d_ms"] for r in reps]
-                mean_e2e = agg_fn(e2e_vals)
+                e2e_vals = np.array([c + t_t_ms for c in cpu_vals], dtype=float)
+                med_e2e = float(np.median(e2e_vals))
+                q1_e, q3_e = np.percentile(e2e_vals, [25, 75])
+                boot_meds = [np.median(rng_boot.choice(e2e_vals, size=len(e2e_vals), replace=True)) for _ in range(10000)]
+                ci_lo, ci_hi = np.percentile(boot_meds, [2.5, 97.5])
                 exp_b_rows.append({
                     "tier": tier_name,
                     "record_count": len(tier_records),
@@ -431,38 +440,46 @@ def run_experiments():
                     "wire_kb": round(wire_bytes / 1024.0, 2),
                     "compression_ratio": round(cr, 6),
                     "reduction_pct": round(red_pct, 4),
-                    "mean_t_s_ms": round(mean_ts, 6),
-                    "mean_t_c_ms": round(mean_tc, 6),
-                    "mean_t_ser_total_ms": round(mean_ts + mean_tc, 6),
+                    "mean_t_s_ms": round(med_ts, 6),
+                    "mean_t_c_ms": round(med_tc, 6),
+                    "mean_t_ser_total_ms": round(med_ts + med_tc, 6),
                     "t_t_ms": round(t_t_ms, 6),
-                    "mean_t_dc_ms": round(mean_tdc, 6),
-                    "mean_t_d_ms": round(mean_td, 6),
-                    "mean_t_deser_total_ms": round(mean_tdc + mean_td, 6),
-                    "mean_t_e2e_ms": round(mean_e2e, 6),
-                    "std_t_e2e_ms": round(statistics.stdev(e2e_vals), 6),
-                    "throughput_kb_s": round((raw_bytes / 1024.0) / (mean_e2e / 1000.0), 4),
-                    "throughput_records_s": round(len(tier_records) / (mean_e2e / 1000.0), 2),
+                    "mean_t_dc_ms": round(med_tdc, 6),
+                    "mean_t_d_ms": round(med_td, 6),
+                    "mean_t_deser_total_ms": round(med_tdc + med_td, 6),
+                    "mean_t_e2e_ms": round(med_e2e, 6),
+                    "std_t_e2e_ms": round(float(np.std(e2e_vals, ddof=1)), 6),
+                    "iqr_t_e2e_ms": round(float(q3_e - q1_e), 6),
+                    "ci95_lo_ms": round(float(ci_lo), 6),
+                    "ci95_hi_ms": round(float(ci_hi), 6),
+                    "median_t_cpu_ms": round(med_cpu, 6),
+                    "iqr_t_cpu_ms": round(iqr_cpu, 6),
+                    "throughput_kb_s": round((raw_bytes / 1024.0) / (med_e2e / 1000.0), 4),
+                    "throughput_records_s": round(len(tier_records) / (med_e2e / 1000.0), 2),
                 })
 
     write_csv(OUT_EXP / "exp_b_workload_scaling.csv", exp_b_rows)
+    write_csv(OUT_EXP / "exp_b_all_tiers_50reps.csv", all_tiers_50_rows)
     write_csv(OUT_EXP / "exp_b_t7_all_formats_50reps.csv", t7_50_rows)
-    logger.info(f"[Exp B] Complete: {len(exp_b_rows)} scaling combinations recorded.")
+    logger.info(f"[Exp B] Complete: {len(exp_b_rows)} scaling combinations recorded (unified 50-rep medians).")
 
-    # GZIP compression level sweep (levels 1, 6, 9) on T1, T4, T6
+    # Compression level sweep: GZIP (1, 3, 6, 9) and Zstd (1, 3, 9) on T1, T4, T6
     sweep_rows = []
+    gzip_sweep_rows = []
     sweep_tiers = [
         ("T1_5rec", all_500_records[:5]),
         ("T4_125rec", all_500_records[:125]),
         ("T6_500rec", all_500_records[:500]),
     ]
+    from compression import zstd as _stdlib_zstd
     for tier_name, tier_records in sweep_tiers:
         raw_bytes = len(json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
-        for lvl in (1, 6, 9):
-            from src.serialization.gzip_json import GzipJSONSerializer
-            ser_lvl = GzipJSONSerializer(compresslevel=lvl)
+        for codec, lvl in [("gzip", 1), ("gzip", 3), ("gzip", 6), ("gzip", 9), ("zstd", 1), ("zstd", 3), ("zstd", 9)]:
             for _ in range(3):
-                p = ser_lvl.serialize(tier_records)
-                _ = ser_lvl.deserialize(p)
+                jb = json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+                wb = gzip.compress(jb, compresslevel=lvl) if codec == "gzip" else _stdlib_zstd.compress(jb, level=lvl)
+                dc = gzip.decompress(wb) if codec == "gzip" else _stdlib_zstd.decompress(wb)
+                _ = json.loads(dc.decode("utf-8"))
             ts_list, tc_list, tdc_list, td_list = [], [], [], []
             wire_len = 0
             for _ in range(20):
@@ -470,30 +487,52 @@ def run_experiments():
                 jb = json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
                 ts_list.append((time.perf_counter_ns() - t0) / 1e6)
                 t0 = time.perf_counter_ns()
-                wb = gzip.compress(jb, compresslevel=lvl)
+                wb = gzip.compress(jb, compresslevel=lvl) if codec == "gzip" else _stdlib_zstd.compress(jb, level=lvl)
                 tc_list.append((time.perf_counter_ns() - t0) / 1e6)
                 wire_len = len(wb)
                 t0 = time.perf_counter_ns()
-                dc = gzip.decompress(wb)
+                dc = gzip.decompress(wb) if codec == "gzip" else _stdlib_zstd.decompress(wb)
                 tdc_list.append((time.perf_counter_ns() - t0) / 1e6)
                 t0 = time.perf_counter_ns()
                 _ = json.loads(dc.decode("utf-8"))
                 td_list.append((time.perf_counter_ns() - t0) / 1e6)
-            sweep_rows.append({
+            med_ts = statistics.median(ts_list)
+            med_tc = statistics.median(tc_list)
+            med_tdc = statistics.median(tdc_list)
+            med_td = statistics.median(td_list)
+            med_cpu = statistics.median(ts_list[i] + tc_list[i] + tdc_list[i] + td_list[i] for i in range(20))
+            row_sw = {
                 "tier": tier_name,
                 "record_count": len(tier_records),
-                "gzip_level": lvl,
+                "codec": codec,
+                "level": lvl,
                 "raw_bytes": raw_bytes,
                 "wire_bytes": wire_len,
                 "reduction_pct": round((raw_bytes - wire_len) / raw_bytes * 100.0, 4),
-                "mean_t_s_ms": round(statistics.mean(ts_list), 6),
-                "mean_t_c_ms": round(statistics.mean(tc_list), 6),
-                "mean_t_dc_ms": round(statistics.mean(tdc_list), 6),
-                "mean_t_d_ms": round(statistics.mean(td_list), 6),
-                "mean_t_cpu_ms": round(statistics.mean(ts_list) + statistics.mean(tc_list) + statistics.mean(tdc_list) + statistics.mean(td_list), 6),
-            })
-    write_csv(OUT_EXP / "exp_b_gzip_level_sweep.csv", sweep_rows)
-    logger.info(f"[Exp B-Sweep] Complete: {len(sweep_rows)} GZIP level sweep rows recorded.")
+                "median_t_s_ms": round(med_ts, 6),
+                "median_t_c_ms": round(med_tc, 6),
+                "median_t_dc_ms": round(med_tdc, 6),
+                "median_t_d_ms": round(med_td, 6),
+                "median_t_cpu_ms": round(med_cpu, 6),
+            }
+            sweep_rows.append(row_sw)
+            if codec == "gzip":
+                gzip_sweep_rows.append({
+                    "tier": tier_name,
+                    "record_count": len(tier_records),
+                    "gzip_level": lvl,
+                    "raw_bytes": raw_bytes,
+                    "wire_bytes": wire_len,
+                    "reduction_pct": row_sw["reduction_pct"],
+                    "mean_t_s_ms": row_sw["median_t_s_ms"],
+                    "mean_t_c_ms": row_sw["median_t_c_ms"],
+                    "mean_t_dc_ms": row_sw["median_t_dc_ms"],
+                    "mean_t_d_ms": row_sw["median_t_d_ms"],
+                    "mean_t_cpu_ms": row_sw["median_t_cpu_ms"],
+                })
+    write_csv(OUT_EXP / "exp_b_compression_level_sweep.csv", sweep_rows)
+    write_csv(OUT_EXP / "exp_b_gzip_level_sweep.csv", gzip_sweep_rows)
+    logger.info(f"[Exp B-Sweep] Complete: {len(sweep_rows)} compression level sweep rows recorded.")
 
     # ─────────────────────────────────────────────────────────────────────────
     # EXPERIMENT C: CPU & Memory Resource Profiling (RQ6)
