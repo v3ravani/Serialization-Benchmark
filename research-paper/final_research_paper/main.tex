@@ -53,7 +53,7 @@
 \maketitle
 
 \begin{abstract}
-Data serialization directly governs transmitted payload size, computational overhead, and end-to-end communication latency in distributed systems and microservice APIs. Evaluating formats on a single payload or local loopback link obscures critical trade-offs between wire compactness and encoding cost. This study presents a reproducible, context-aware benchmark comparing uncompressed JSON, GZIP-compressed JSON (GZIP-JSON), and MessagePack across diverse synthetic datasets, multi-tier workload scales, and heterogeneous network profiles, complemented by HTTP ingestion verification. Experimental results demonstrate that no single format is universally optimal. MessagePack substantially reduces serialization and deserialization overhead relative to JSON, achieving the lowest modelled end-to-end latency on high-bandwidth links where computation dominates. Conversely, GZIP-JSON achieves substantial payload compression---becoming increasingly effective at larger workload sizes---and dominates bandwidth-constrained links despite higher CPU overhead, while high GZIP timing variance leaves the largest tiled tier undetermined at intermediate bandwidth. Analytic break-even bandwidth thresholds derived from measured CPU times formalize these trade-offs and provide practical, workload-aware format selection rules within our open \texttt{Serialization-Benchmark} framework.
+Data serialization directly governs transmitted payload size, computational overhead, and end-to-end communication latency in distributed systems and microservice APIs. Evaluating formats on a single payload or local loopback link obscures critical trade-offs between wire compactness and encoding cost. This study presents a reproducible, context-aware benchmark comparing uncompressed stdlib JSON, \texttt{orjson}, GZIP-compressed JSON (GZIP-JSON), Zstandard-compressed JSON (Zstd-JSON), MessagePack, and GZIP-compressed MessagePack (MessagePack+GZIP) across 100 synthetic datasets from a shared enterprise-record schema, multi-tier workload scales, and four analytic network profiles, complemented by HTTP ingestion verification. Experimental results demonstrate that no single format is universally optimal. On high-bandwidth links where computation dominates, \texttt{orjson} achieves the lowest modelled end-to-end latency (winning all 100 datasets at 1000~Mbps), followed by MessagePack. Conversely, compressed representations dominate bandwidth-constrained links: Zstd-JSON and GZIP-JSON achieve substantial payload reductions---increasing at scale (with the largest tiled tier $T_7$ overstating compression due to $4\times$ record tiling)---and resolve the previously noisy $T_7$ intermediate-bandwidth regime under priority-pinned 50-repetition execution. Analytic break-even bandwidth thresholds derived from measured CPU times formalize these trade-offs and provide practical, workload-aware format selection rules within our open \texttt{Serialization-Benchmark} framework.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -69,9 +69,9 @@ Text-based JavaScript Object Notation (JSON)~\cite{rfc8259} remains the de facto
 
 \textbf{Problem Statement.} Existing serialization benchmarks frequently evaluate formats using a single payload, fixed local loopback connections, or isolated microbenchmarks of encoding speed without modeling end-to-end communication latency. A systematic, multi-dimensional evaluation is therefore required to quantify how JSON, GZIP-JSON, and MessagePack behave across diverse datasets, workload scales, and network constraints.
 
-\textbf{Research Gap.} Prior studies~\cite{sumaray2012comparison,maeda2012performance,proos2020performance,viotti2022survey} have examined subsets of text, binary, or compressed formats, or focused on single-host parsing throughput~\cite{langdale2019parsing}. Few studies simultaneously evaluate 100 distinct datasets, multi-tier payload scaling, split phase timing (encoding, compression, transfer, decompression, decoding), resource profiling, and analytic break-even bandwidth modeling within one reproducible framework.
+\textbf{Research Gap.} Prior studies~\cite{sumaray2012comparison,maeda2012performance,proos2020performance,viotti2022survey} have examined subsets of text, binary, or compressed formats, or focused on single-host parsing throughput~\cite{langdale2019parsing}. Few studies simultaneously evaluate 100 synthetic datasets from a shared enterprise-record schema, multi-tier payload scaling, split phase timing (encoding, compression, transfer, decompression, decoding), compression-level sweeps, modern fast JSON (\texttt{orjson}) and Zstandard baselines, resource profiling, and analytic break-even bandwidth modeling within one reproducible framework.
 
-\textbf{Research Objectives.} This work pursues seven measurable objectives: (O1) evaluate JSON, GZIP-JSON, and MessagePack across 100 varied datasets and seven scaling tiers; (O2) measure serialization, compression, decompression, and deserialization latencies independently; (O3) quantify payload reduction and compression ratios; (O4) evaluate one-way modelled end-to-end performance across four network profiles; (O5) measure wall-clock roundtrip time and peak heap memory consumption; (O6) derive analytic break-even thresholds and a context-aware format-selection matrix; and (O7) provide a reproducible benchmarking framework with persistent experiment history.
+\textbf{Research Objectives.} This work pursues seven measurable objectives: (O1) evaluate stdlib JSON, \texttt{orjson}, GZIP-JSON (plus a level 1/6/9 sweep), Zstd-JSON, MessagePack, and MessagePack+GZIP across 100 synthetic datasets from a shared schema and seven scaling tiers; (O2) measure serialization, compression, decompression, and deserialization latencies independently; (O3) quantify payload reduction and compression ratios; (O4) evaluate one-way modelled end-to-end performance across four analytic network profiles; (O5) measure wall-clock roundtrip time and peak heap memory consumption; (O6) derive analytic break-even thresholds and a context-aware format-selection matrix; and (O7) provide a reproducible benchmarking framework with pinned dependencies and persistent experiment history.
 
 \textbf{Research Questions.} We investigate seven research questions:
 \begin{itemize}
@@ -100,6 +100,8 @@ Data serialization maps language-specific in-memory data structures into a linea
 
 \subsection{Related Work}
 Sumaray and Makki~\cite{sumaray2012comparison} compared XML, JSON, Thrift, and Protocol Buffers on mobile devices, finding binary formats superior in size and speed to text formats. Maeda~\cite{maeda2012performance} benchmarked twelve XML, JSON, and binary libraries on a single host, concluding that no single library excels universally. Langdale and Lemire~\cite{langdale2019parsing} demonstrated gigabyte-per-second JSON parsing via SIMD vectorization (\texttt{simdjson}), focusing purely on local CPU decoding. Proos and Carlsson~\cite{proos2020performance} evaluated CoAP, MQTT, AMQP, Protobuf, and FlatBuffers for vehicular digital twins, highlighting serialization vs.\ transfer trade-offs. Viotti and Kinderkhedia~\cite{viotti2022survey} surveyed JSON-compatible binary specifications including MessagePack, CBOR, and BSON. Table~\ref{tab:related_work} summarizes representative studies across these evaluation dimensions.
+
+Recent work on structured payload compression and high-throughput JSON processing further motivates evaluating modern baselines alongside stdlib \texttt{json} and GZIP. DEFLATE/GZIP (RFC~1951/1952~\cite{rfc1951,rfc1952}) remains ubiquitous in HTTP APIs, yet exposes tunable speed--ratio trade-offs across compression levels 1--9, whereas Zstandard (\texttt{zstd}) [TODO: verify] targets higher compression throughput and larger match windows than DEFLATE's 32~KiB history. On the parser side, C/Rust-backed JSON libraries such as \texttt{orjson} [TODO: verify] eliminate Python-object allocation overhead and use SIMD/optimized integer and float formatting, building on the same systems principles popularized by \texttt{simdjson}~\cite{langdale2019parsing}. Evaluating stdlib \texttt{json} alongside \texttt{orjson}, GZIP-JSON, Zstd-JSON, MessagePack, and MessagePack+GZIP therefore prevents attributing stdlib \texttt{json} bottlenecks to the JSON data model itself.
 
 \begin{table}[t]
 \centering
@@ -130,11 +132,11 @@ To support reproducible, context-aware evaluation, we implemented a modular Pyth
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig1_architecture.png}
-\caption{Overall benchmarking framework architecture showing implemented data, serialization, network emulation, HTTP server, and analysis stages.}
+\caption{Overall benchmarking framework architecture showing implemented data, serialization, analytic network model, HTTP server, and analysis components.}
 \label{fig:arch}
 \end{figure}
 
-The framework comprises eight implemented stages: (1) a \textit{Dataset Store} holding 100 synthetic batch datasets; (2) a \textit{Workload Generator} supporting both individual 5-record batches and multi-batch scaling tiers; (3) a \textit{Serializer Registry} (\texttt{src/serialization}) encapsulating standard \texttt{json}, \texttt{gzip} (level~6), and \texttt{msgpack} encoders; (4) a \textit{Network Emulator} (\texttt{src/network/profiles.py}) modeling four canonical bandwidth--latency profiles; (5) a \textit{FastAPI Server} (\texttt{POST /data}) verifying server-side binary ingestion and deserialization; (6) a \textit{Metrics Collector} recording nanosecond timings (\texttt{time.perf\_counter\_ns}), Python heap peaks (\texttt{tracemalloc}), and process CPU/RSS (\texttt{psutil}); (7) an \textit{Analysis Engine} computing paired statistics, analytic break-even bandwidths, and 3-Zone decisions; and (8) a persistent \textit{Experiment History} store and web dashboard for reproducibility.
+The framework comprises eight implemented components: (1) a \textit{Dataset Store} holding 100 synthetic batch datasets; (2) a \textit{Workload Generator} supporting both individual 5-record batches and multi-batch scaling tiers; (3) a \textit{Serializer Registry} (\texttt{src/serialization}) encapsulating \texttt{json}, \texttt{json\_orjson}, \texttt{json\_gzip} (level~6), \texttt{json\_zstd} (level~3 via Python~3.14 stdlib \texttt{compression.zstd}), \texttt{messagepack}, and \texttt{messagepack\_gzip} (level~6); (4) an \textit{Analytic Network Model} (\texttt{src/network/profiles.py}) evaluating Eq.~(\ref{eq:tnet}) across four bandwidth--latency profiles (not a packet-level emulator such as \texttt{tc}/\texttt{netem}); (5) a \textit{FastAPI Server} (\texttt{POST /data}) verifying server-side binary ingestion and deserialization; (6) a \textit{Metrics Collector} recording nanosecond timings (\texttt{time.perf\_counter\_ns}), Python heap peaks (\texttt{tracemalloc}), and process CPU/RSS (\texttt{psutil}); (7) an \textit{Analysis Engine} computing paired statistics, analytic break-even bandwidths, and 3-Zone decisions; and (8) a persistent \textit{Experiment History} store and web dashboard for reproducibility.
 
 % ==============================================================================
 \section{Experimental Methodology}
@@ -161,11 +163,11 @@ Tertile-Large  & 33 & 165 & 5,218.0 & 4,827--6,262 & 5.113 \\
 \end{table}
 
 \subsection{Workload Generation and Experimental Setup}
-We conducted three complementary experiments:
+We conducted three complementary experiments across six serialization formats (\texttt{json}, \texttt{json\_orjson}, \texttt{json\_gzip}, \texttt{json\_zstd}, \texttt{messagepack}, and \texttt{messagepack\_gzip}):
 \begin{itemize}
-    \item \textbf{Experiment A (100-Dataset Matrix):} Each of the 100 5-record datasets was physically serialized and deserialized across 3 formats for 5 measured repetitions (+ 1 warmup), yielding 1,500 physical executions, and evaluated across 4 modelled network profiles (6,000 modelled evaluations), plus 300 FastAPI \texttt{POST /data} HTTP ingestion checks.
-    \item \textbf{Experiment B (Workload Scaling):} Records from the 100 datasets were concatenated into single JSON arrays across seven tiers: $T_1$ (\texttt{batch\_001}, 5 rec, 4,366~B / 4.26~KiB), $T_2$ (25 rec, 22.91~KiB), $T_3$ (50 rec, 45.62~KiB), $T_4$ (125 rec, 113.04~KiB), $T_5$ (250 rec, 228.08~KiB), $T_6$ (all 500 unique records merged into one array: 469,599~B / 458.59~KiB, 99~B smaller than the sum of 100 separate arrays), and $T_7$ (2,000 records built by tiling the 500 unique records $4\times$, 1,878,393~B / 1,834.37~KiB). Each tier ran 20 measured repetitions (+ 3 warmups) across 3 formats (420 physical executions), evaluated across 4 network profiles (1,680 modelled evaluations). Tiers $T_1$--$T_6$ used GC-enabled means, whereas $T_7$ was re-collected for 20 repetitions with Python's garbage collector disabled during timed calls and summarized using medians and bootstrap 95\% confidence intervals.
-    \item \textbf{Experiment C (Resource Profiling):} Peak heap (\texttt{tracemalloc}), wall-clock roundtrip time, and OS process CPU time (\texttt{psutil}) were profiled across \textit{Tier-5} (5 rec), \textit{Tier-125} (125 rec), and \textit{Tier-500} (500 rec) using 200, 30, and 10 tight roundtrip loops, respectively (9 profiles).
+    \item \textbf{Experiment A (100-Dataset Matrix):} Each of the 100 5-record datasets was physically serialized and deserialized across 6 formats for 5 measured repetitions (+ 1 warmup), yielding 3,000 physical executions, and evaluated across 4 analytic network profiles (12,000 modelled evaluations), plus 600 FastAPI \texttt{POST /data} HTTP ingestion checks.
+    \item \textbf{Experiment B (Workload Scaling \& Level Sweep):} Records from the 100 datasets were concatenated into single JSON arrays across seven tiers: $T_1$ (\texttt{batch\_001}, 5 rec, 4,366~B / 4.26~KiB), $T_2$ (25 rec, 22.91~KiB), $T_3$ (50 rec, 45.62~KiB), $T_4$ (125 rec, 113.04~KiB), $T_5$ (250 rec, 228.08~KiB), $T_6$ (all 500 unique records merged into one array: 469,599~B / 458.59~KiB), and $T_7$ (2,000 records built by tiling the 500 unique records $4\times$, 1,878,393~B / 1,834.37~KiB). Tiers $T_1$--$T_6$ ran 20 measured repetitions (+ 3 warmups), while $T_7$ ran 50 measured repetitions (+ 5 warmups) under elevated process priority (\texttt{HIGH\_PRIORITY\_CLASS}) and single-core CPU affinity (core~0) with \texttt{psutil} background CPU logging (780 physical executions, 3,120 modelled evaluations). A separate GZIP compression-level sweep (levels 1, 6, 9) was also run on $T_1$, $T_4$, and $T_6$ (20 repetitions each).
+    \item \textbf{Experiment C (Resource Profiling):} Peak heap (\texttt{tracemalloc}), wall-clock roundtrip time, and OS process CPU time (\texttt{psutil}) were profiled across \textit{Tier-5} (5 rec), \textit{Tier-125} (125 rec), and \textit{Tier-500} (500 rec) using 3 warmups and 200, 50, and 30 roundtrip loops, respectively (18 profiles).
 \end{itemize}
 Table~\ref{tab:setup} details the hardware, software, and runtime parameters.
 
@@ -180,14 +182,15 @@ Table~\ref{tab:setup} details the hardware, software, and runtime parameters.
 \textbf{Parameter} & \textbf{Actual Value} \\
 \midrule
 OS / CPU / RAM & Windows 10 (64-bit), Intel64 (4 cores), 7.65~GB RAM \\
-Python & CPython 3.13.7 \\
-Libraries & \texttt{json} (stdlib), \texttt{gzip} (level 6), \texttt{msgpack} 1.2.3 \\
-Analysis / API & \texttt{fastapi} 0.143.0, \texttt{numpy} 2.5.4, \texttt{scipy} 1.18.1, \texttt{psutil} \\
+Python & CPython 3.14.6 \\
+Libraries & \texttt{json} (stdlib), \texttt{gzip} (level 6), \texttt{compression.zstd} (level 3), \\
+          & \texttt{msgpack} 1.2.2, \texttt{orjson} 3.13.0 \\
+Analysis / API & \texttt{fastapi} 0.139.0, \texttt{numpy} 2.5.1, \texttt{scipy} 1.18.1, \texttt{psutil} 7.2.2 \\
 Network Profiles & FAST (1000~Mbps, 1~ms), MODERATE (100~Mbps, 15~ms) \\
                  & SLOW (10~Mbps, 50~ms), VERY\_SLOW (1~Mbps, 150~ms) \\
-Packet Loss & 0\% (deterministic one-way simulation model) \\
-Repetitions & Exp A: 5 (+1 warmup); Exp B $T_1$--$T_6$: 20 (+3 warmup, GC-on means); \\
-            & Exp B $T_7$: 20 (+3 warmup, GC-off medians); Exp C: 200/30/10 loops \\
+Packet Loss & 0\% (deterministic analytic one-way model) \\
+Repetitions & Exp A: 5 (+1); Exp B $T_1$--$T_6$: 20 (+3); Exp B $T_7$: 50 (+5, pinned); \\
+            & Exp C: 200/50/30 loops (+3 warmups) \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -216,7 +219,7 @@ Aggregate reductions across the 100 datasets are reported primarily as the unwei
 B_{BE} = \frac{(S_A - S_B) \times 8}{(T_{\text{CPU},B} - T_{\text{CPU},A}) \times 1000}
 \label{eq:breakeven}
 \end{equation}
-whenever $S_A > S_B$ and $T_{\text{CPU},B} > T_{\text{CPU},A}$, with $T_{\text{CPU}} = T_s + T_c + T_{dc} + T_d$. For example, on $T_6$ (500 records), JSON ($S_A = 469{,}599$~B, $T_{\text{CPU},A} = 19.1605$~ms) versus GZIP-JSON ($S_B = 69{,}541$~B, $T_{\text{CPU},B} = 31.5914$~ms) yields $B_{BE} = (400{,}058 \times 8) / (12.4309 \times 1000) = 257.46$~Mbps; these crossover values are model-dependent estimates for the tested setup, not universal thresholds.
+whenever $S_A > S_B$ and $T_{\text{CPU},B} > T_{\text{CPU},A}$, with $T_{\text{CPU}} = T_s + T_c + T_{dc} + T_d$. For example, on $T_6$ (500 records), stdlib JSON ($S_A = 469{,}599$~B, $T_{\text{CPU},A} = 21.6014$~ms) versus GZIP-JSON ($S_B = 68{,}428$~B, $T_{\text{CPU},B} = 26.9101$~ms) yields $B_{BE} = (401{,}171 \times 8) / (5.3087 \times 1000) = 604.55$~Mbps (whereas against \texttt{orjson} at $T_{\text{CPU},A} = 4.9346$~ms, $B_{BE}$ drops to $146.04$~Mbps); these crossover values are model-dependent estimates for the tested setup, not universal thresholds.
 
 \subsection{Statistical Methodology and Workflow}
 Following rigorous benchmarking guidelines~\cite{georges2007statistically}, we first average the 5 measured repetitions within each dataset to obtain $n = 100$ dataset-level means across 100 independently generated synthetic datasets (drawn from a shared generator schema), and then compute arithmetic means, standard deviations (SD across the 100 dataset-level means), and Student-$t$ 95\% confidence intervals across $n = 100$ datasets (plus 10,000-resample bootstrap 95\% CIs for $T_7$ medians). Because Shapiro-Wilk tests indicated non-normality on several paired timing differences, we apply the non-parametric two-sided Wilcoxon signed-rank test~\cite{wilcoxon1945individual} ($\alpha = 0.05$) alongside paired Cohen's $d$, defined using $a - b$ (\texttt{baseline} minus \texttt{alternative}) divided by the paired difference SD; thus $d > 0$ indicates that the alternative has a smaller value (smaller payload or faster latency) than the baseline, whereas $d < 0$ indicates the alternative is larger or slower. Because SciPy's \texttt{wilcoxon} switches to the asymptotic normal approximation for $n > 50$, all-same-sign pairs at $n = 100$ yield asymptotic $p \approx 3.90\times 10^{-18}$ (the exact two-sided probability is $2/2^{100} \approx 1.58\times 10^{-30}$); therefore, we emphasize Cohen's $d$ and 95\% confidence intervals to interpret practical effect magnitudes. Outliers are retained rather than discarded. Figure~\ref{fig:workflow} depicts the experimental workflow.
@@ -224,17 +227,17 @@ Following rigorous benchmarking guidelines~\cite{georges2007statistically}, we f
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig2_workflow.png}
-\caption{Experimental data flow distinguishing 1,929 physical executions (1,500 Exp~A + 420 Exp~B + 9 Exp~C) from 7,680 modelled network evaluations.}
+\caption{Experimental data flow distinguishing 3,798 physical executions (3,000 Exp~A + 780 Exp~B + 18 Exp~C) from 15,120 modelled analytic evaluations.}
 \label{fig:workflow}
 \end{figure}
 
 % ==============================================================================
 \section{Experimental Results and Analysis}
 % ==============================================================================
-All 100 datasets, 1,500 physical Experiment~A executions (6,000 modelled evaluations), 300 FastAPI \texttt{POST /data} HTTP ingestion checks (100 datasets $\times$ 3 formats; all 300 returned HTTP~200 and passed server-side deserialization and key-count verification, with HTTP roundtrip timings excluded from modelled one-way $T_{E2E}$), 420 physical Experiment~B executions (1,680 modelled evaluations), and 9 Experiment~C profiles executed without errors.
+All 100 datasets, 3,000 physical Experiment~A executions (12,000 modelled evaluations), 600 FastAPI \texttt{POST /data} HTTP ingestion checks (100 datasets $\times$ 6 formats; all 600 returned HTTP~200 and passed server-side deserialization and key-count verification), 780 physical Experiment~B executions (3,120 modelled evaluations), 9 GZIP level-sweep runs, and 18 Experiment~C profiles executed without errors.
 
 \subsection{Payload Size and Compression Efficiency}
-Across the 100 datasets (mean $S_{\text{orig}} = 4,697.0$~B), MessagePack produced a mean wire size of 4,444.3~B (mean per-dataset reduction 5.43\% $\pm$ 0.69\% SD, range 3.93\%--6.91\%; aggregate byte-sum reduction 5.38\%; $CR = 1.057$; Cohen's $d = 11.46$, $p = 3.88\times 10^{-18}$), while GZIP-JSON achieved a mean wire size of 1,618.0~B (mean per-dataset reduction 65.27\% $\pm$ 3.28\% SD, range 59.22\%--74.64\%; aggregate reduction 65.55\%; $CR = 2.903$; $d = 6.78$, $p = 3.90\times 10^{-18}$). Cohen's $d$ for MessagePack payload size (11.46) is larger than for GZIP-JSON (6.78) despite a smaller reduction because $d$ measures consistency across datasets ($\text{mean\_diff}/\text{SD\_diff}$), not magnitude. Figure~\ref{fig:payload} shows log-log scaling from 5 to 2,000 records, where GZIP-JSON achieves 85.19\% reduction at 500 records (69,541~B vs.\ 469,599~B JSON) and 85.49\% reduction at 2,000 tiled records (272,578~B vs.\ 1,878,393~B JSON). Because DEFLATE's sliding window is limited to 32~KiB, the modest +0.30 percentage-point gain from $T_6$ to $T_7$ reflects repetition within local 32~KiB windows and amortization of the 18-byte GZIP header/trailer and DEFLATE block headers over a $4\times$ larger stream rather than long-range cross-record matching. Figure~\ref{fig:compression} shows that GZIP reduction rises with raw dataset size (59.22\% to 74.64\%), whereas MessagePack stays tightly bounded (3.93\%--6.91\%).
+Across the 100 datasets (mean $S_{\text{orig}} = 4,697.0$~B for both stdlib JSON and \texttt{orjson}), MessagePack produced a mean wire size of 4,444.3~B (mean per-dataset reduction 5.43\% $\pm$ 0.69\% SD, range 3.93\%--6.91\%; aggregate byte-sum reduction 5.38\%; $CR = 1.057$). Compressed formats achieved substantially larger reductions: GZIP-JSON averaged 1,622.5~B (65.17\% $\pm$ 3.31\% SD, range 59.05\%--74.53\%; aggregate 65.46\%; $CR = 2.895$), Zstd-JSON averaged 1,641.6~B (64.76\% $\pm$ 3.39\% SD, range 58.88\%--74.53\%; aggregate 65.05\%; $CR = 2.861$), and MessagePack+GZIP averaged 1,886.7~B (59.50\% $\pm$ 3.75\% SD, range 52.31\%--70.23\%; aggregate 59.83\%; $CR = 2.490$), because MessagePack's binary type tags carry slightly less string repetition for DEFLATE than JSON's ASCII keys. Figure~\ref{fig:payload} shows log-log scaling from 5 to 2,000 records: at 500 unique records ($T_6$), Zstd-JSON reaches 85.61\% reduction (67,563~B), GZIP-JSON 85.43\% (68,428~B), and MessagePack+GZIP 82.95\% (80,078~B). On $T_7$ (2,000 records built by tiling 500 records $4\times$), GZIP-JSON achieves 85.73\% reduction (268,082~B; constrained by DEFLATE's 32~KiB sliding window), whereas Zstd-JSON's larger match window exploits the $4\times$ repetition to reach 96.40\% reduction (67,696~B), which overstates real-world compression on non-tiled data. In the GZIP level sweep (levels 1, 6, 9 on $T_1, T_4, T_6$), level~6 achieved near-optimal size ($64.20\%, 84.08\%, 85.43\%$ reduction) while level~9 added CPU cost with negligible or negative size change ($64.25\%, 83.97\%, 85.33\%$), and level~1 traded 8--12 percentage points less reduction ($52.08\%, 76.43\%, 77.54\%$) for 22--29\% lower CPU time. Figure~\ref{fig:compression} shows payload reduction across the 100 datasets.
 
 \begin{figure}[t]
 \centering
@@ -251,7 +254,7 @@ Across the 100 datasets (mean $S_{\text{orig}} = 4,697.0$~B), MessagePack produc
 \end{figure}
 
 \subsection{Serialization and Deserialization Performance}
-Across the 100 datasets, plain JSON averaged $T_s = 0.0958$~ms and $T_d = 0.0625$~ms ($T_{\text{CPU}} = 0.1583$~ms). MessagePack was the fastest encoder and decoder ($T_s = 0.0220$~ms, $-77.01\%$, $d = 2.48$; $T_d = 0.0327$~ms, $-47.74\%$, $d = 0.84$; $T_{\text{CPU}} = 0.0547$~ms). Conversely, GZIP-JSON incurred substantial compression and decompression overhead ($T_s + T_c = 0.2470$~ms, $+157.79\%$, $d = -2.14$; $T_{dc} + T_d = 0.1069$~ms, $+71.03\%$, $d = -0.89$; $T_{\text{CPU}} = 0.3539$~ms). Figure~\ref{fig:serdeser} shows that this ordering persists across scaling tiers. On $T_7$ (2,000 tiled records, 20 repetitions with GC disabled), median $T_{\text{CPU}}$ was 21.27~ms (IQR 6.55~ms, bootstrap 95\% CI [20.26, 24.44]~ms) for MessagePack, 50.39~ms (IQR 16.08~ms, CI [46.43, 58.77]~ms) for JSON, and 233.11~ms (IQR 232.44~ms, CI [147.25, 335.61]~ms) for GZIP-JSON.
+Across the 100 datasets, stdlib JSON averaged $T_s = 0.1173$~ms and $T_d = 0.0688$~ms ($T_{\text{CPU}} = 0.1861$~ms). By contrast, \texttt{orjson} was fastest overall ($T_s = 0.0123$~ms, $-89.54\%$, $d = 7.05$; $T_d = 0.0231$~ms, $-66.49\%$, $d = 3.32$; $T_{\text{CPU}} = 0.0354$~ms), followed by MessagePack ($T_s = 0.0349$~ms, $-70.25\%$, $d = 5.31$; $T_d = 0.0426$~ms, $-38.18\%$, $d = 1.62$; $T_{\text{CPU}} = 0.0775$~ms). Among compressed formats, Zstd-JSON ($T_s + T_c = 0.1832$~ms, $+56.12\%$, $d = -2.46$; $T_{dc} + T_d = 0.0926$~ms, $+34.51\%$, $d = -1.47$; $T_{\text{CPU}} = 0.2758$~ms) and MessagePack+GZIP ($T_{\text{CPU}} = 0.3012$~ms) outperformed GZIP-JSON ($T_s + T_c = 0.2641$~ms, $+125.10\%$, $d = -7.03$; $T_{dc} + T_d = 0.1077$~ms, $+56.51\%$, $d = -2.56$; $T_{\text{CPU}} = 0.3718$~ms). All timing differences versus stdlib JSON were statistically significant ($p \le 8.82\times 10^{-16}$). Figure~\ref{fig:serdeser} shows this ordering across scaling tiers. On $T_7$ (50 repetitions, priority- and core-pinned with GC enabled), median $T_{\text{CPU}}$ was 21.28~ms (IQR 1.79~ms, bootstrap 95\% CI [21.06, 21.88]~ms) for \texttt{orjson}, 34.83~ms (IQR 0.80~ms, CI [34.57, 35.07]~ms) for MessagePack, 72.93~ms (IQR 1.85~ms, CI [72.36, 73.69]~ms) for JSON, 73.91~ms (IQR 3.84~ms, CI [73.12, 74.99]~ms) for MessagePack+GZIP, 80.14~ms (IQR 1.18~ms, CI [79.81, 80.44]~ms) for Zstd-JSON, and 111.84~ms (IQR 13.17~ms, CI [109.78, 115.50]~ms) for GZIP-JSON.
 
 \begin{figure}[t]
 \centering
@@ -261,11 +264,11 @@ Across the 100 datasets, plain JSON averaged $T_s = 0.0958$~ms and $T_d = 0.0625
 \end{figure}
 
 \subsection{Network and Modelled End-to-End Latency Performance}
-Table~\ref{tab:overall_results} and Figure~\ref{fig:e2e} present the modelled one-way end-to-end latency breakdown across all 100 datasets under the four network profiles:
+Table~\ref{tab:overall_results} and Figure~\ref{fig:e2e} present the modelled one-way end-to-end latency breakdown across all 100 datasets under the four analytic network profiles:
 \begin{itemize}
-    \item \textbf{FAST (1000~Mbps, 1~ms):} Compute time accounts for 5.02\% of $T_{E2E}$ for MessagePack, 13.24\% for JSON, and 25.89\% for GZIP-JSON (range 5.0--25.9\%). MessagePack achieves the lowest latency (1.0902~ms, 95\% CI [1.0861, 1.0944], $-8.83\%$ vs.\ JSON, $d = 1.80$), winning 99/100 datasets. JSON won 1 dataset (\texttt{batch\_041}: 1.2135 vs.\ 1.2389~ms mean) solely due to a single outlier repetition in MessagePack (Rep~3: $T_d = 0.6528$~ms; MessagePack median on \texttt{batch\_041} remained faster at 1.1244 vs.\ 1.2122~ms). GZIP-JSON is 14.29\% slower than JSON (1.3668~ms, $d = -1.62$) because its 0.1956~ms CPU overhead over JSON ($0.3539 - 0.1583$~ms) outweighs its 0.0247~ms transfer savings.
-    \item \textbf{MODERATE (100~Mbps, 15~ms):} Formats converge near 15.4--15.5~ms, placing 5-record payloads directly on the crossover boundary. Across the 100 datasets in Experiment~A (analytic $B_{BE} = 75.58$~Mbps vs.\ MessagePack), MessagePack wins 80/100 datasets (15.4102 vs.\ 15.4833~ms, a 0.47\% difference; MessagePack vs.\ GZIP-JSON $d = -0.77$, where $a - b < 0$ indicates MessagePack is faster) and GZIP-JSON wins 20/100. In Experiment~B on $T_1$ (\texttt{batch\_001}), GZIP-JSON (15.3630~ms) and MessagePack (15.3641~ms) are virtually tied within $1.1\,\mu\text{s}$ ($B_{BE} = 100.55$~Mbps).
-    \item \textbf{SLOW (10~Mbps, 50~ms) \& VERY\_SLOW (1~Mbps, 150~ms):} Network transfer dominates ($>99\%$ of $T_{E2E}$). GZIP-JSON wins \textbf{100/100 datasets} under both profiles, reducing mean $T_{E2E}$ by 4.21\% (51.6482 vs.\ 53.9159~ms, $d = 6.48$) on SLOW and by 13.02\% (163.2976 vs.\ 187.7341~ms, $d = 6.78$) on VERY\_SLOW.
+    \item \textbf{FAST (1000~Mbps, 1~ms):} \texttt{orjson} achieves the lowest latency (1.0729~ms, 95\% CI [1.0717, 1.0741], 12.32\% lower latency than stdlib JSON, $d = 5.78$), winning \textbf{100/100 datasets}. MessagePack ranks second (1.1130~ms, 9.05\% lower latency than JSON, $d = 3.85$), while GZIP-JSON incurs 13.16\% higher latency than JSON (1.3848~ms, $d = -4.95$).
+    \item \textbf{MODERATE (100~Mbps, 15~ms):} Formats converge near 15.4--15.6~ms on 5-record payloads. Zstd-JSON wins 50/100 datasets (15.4071~ms, 0.99\% lower latency than JSON, $d = 2.93$), \texttt{orjson} wins 48/100 (15.4111~ms, 0.97\% lower latency, $d = 5.78$), and MessagePack+GZIP wins 2/100 (15.4521~ms). Comparing the core three formats, MessagePack (15.4330~ms) remains 0.44\% lower latency than GZIP-JSON (15.5016~ms, $d = -1.85$).
+    \item \textbf{SLOW (10~Mbps, 50~ms) \& VERY\_SLOW (1~Mbps, 150~ms):} Network transfer dominates ($>99\%$ of $T_{E2E}$). Zstd-JSON wins 96/100 datasets on SLOW (51.5891~ms, 4.37\% lower latency than JSON, $d = 6.44$) and GZIP-JSON wins 4/100 (51.6698~ms, 4.22\% lower latency); on VERY\_SLOW, GZIP-JSON wins 74/100 datasets (163.3517~ms, 13.00\% lower latency than JSON, $d = 6.73$) and Zstd-JSON wins 26/100 (163.4089~ms, 12.97\% lower latency).
 \end{itemize}
 
 \begin{table*}[t]
@@ -273,30 +276,42 @@ Table~\ref{tab:overall_results} and Figure~\ref{fig:e2e} present the modelled on
 \caption{Overall Benchmark Results Across 100 Datasets (Means Across $n = 100$ Dataset-Level Means, Each Averaging 5 Repetitions per Cell; Modelled One-Way $T_{E2E}$)}
 \label{tab:overall_results}
 \resizebox{\textwidth}{!}{
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{4.0pt}
 \begin{tabular}{@{}llrrrrrrrrr@{}}
 \toprule
 \textbf{Network} & \textbf{Format} & \textbf{Wire (B)} & \textbf{Red. (\%)} & \textbf{$T_s+T_c$ (ms)} & \textbf{$T_{dc}+T_d$ (ms)} & \textbf{$T_t$ (ms)} & \textbf{$T_{E2E}$ (ms)} & \textbf{SD (ms)} & \textbf{95\% CI (ms)} & \textbf{Tput (KiB/s)} \\
 \midrule
-\multirow{3}{*}{FAST}
- & JSON        & 4,697.0 & 0.00  & 0.0958 & 0.0625 & 1.0376 & 1.1959 & 0.0569 & [1.1846, 1.2072] & 3,842.64 \\
- & GZIP-JSON   & 1,618.0 & 65.27 & 0.2470 & 0.1069 & 1.0129 & 1.3668 & 0.0973 & [1.3475, 1.3861] & 3,365.74 \\
- & MessagePack & 4,444.3 & 5.43  & 0.0220 & 0.0327 & 1.0356 & \textbf{1.0902} & 0.0210 & [1.0861, 1.0944] & \textbf{4,207.75} \\
+\multirow{6}{*}{FAST}
+ & JSON             & 4,697.0 & 0.00  & 0.1173 & 0.0688 & 1.0376 & 1.2237 & 0.0266 & [1.2185, 1.2290] & 3,747.69 \\
+ & \texttt{orjson}  & 4,697.0 & 0.00  & 0.0123 & 0.0231 & 1.0376 & \textbf{1.0729} & 0.0062 & [1.0717, 1.0741] & \textbf{4,273.44} \\
+ & MessagePack      & 4,444.3 & 5.43  & 0.0349 & 0.0426 & 1.0356 & 1.1130 & 0.0126 & [1.1105, 1.1155] & 4,120.15 \\
+ & GZIP-JSON        & 1,622.5 & 65.17 & 0.2641 & 0.1077 & 1.0130 & 1.3848 & 0.0301 & [1.3788, 1.3908] & 3,310.51 \\
+ & MessagePack+GZIP & 1,886.7 & 59.50 & 0.2032 & 0.0980 & 1.0151 & 1.3163 & 0.0925 & [1.2979, 1.3346] & 3,493.67 \\
+ & Zstd-JSON        & 1,641.6 & 64.76 & 0.1832 & 0.0926 & 1.0131 & 1.2889 & 0.0337 & [1.2822, 1.2956] & 3,559.64 \\
 \midrule
-\multirow{3}{*}{MODERATE}
- & JSON        & 4,697.0 & 0.00  & 0.0958 & 0.0625 & 15.3758 & 15.5341 & 0.0670 & [15.5208, 15.5474] & 295.22 \\
- & GZIP-JSON   & 1,618.0 & 65.27 & 0.2470 & 0.1069 & 15.1294 & 15.4833 & 0.0979 & [15.4639, 15.5027] & 296.21 \\
- & MessagePack & 4,444.3 & 5.43  & 0.0220 & 0.0327 & 15.3555 & \textbf{15.4102} & 0.0411 & [15.4021, 15.4184] & \textbf{297.59} \\
+\multirow{6}{*}{MODERATE}
+ & JSON             & 4,697.0 & 0.00  & 0.1173 & 0.0688 & 15.3758 & 15.5619 & 0.0479 & [15.5524, 15.5714] & 294.68 \\
+ & \texttt{orjson}  & 4,697.0 & 0.00  & 0.0123 & 0.0231 & 15.3758 & 15.4111 & 0.0382 & [15.4035, 15.4187] & 297.57 \\
+ & MessagePack      & 4,444.3 & 5.43  & 0.0349 & 0.0426 & 15.3555 & 15.4330 & 0.0391 & [15.4252, 15.4408] & 297.15 \\
+ & GZIP-JSON        & 1,622.5 & 65.17 & 0.2641 & 0.1077 & 15.1298 & 15.5016 & 0.0323 & [15.4952, 15.5080] & 295.87 \\
+ & MessagePack+GZIP & 1,886.7 & 59.50 & 0.2032 & 0.0980 & 15.1509 & 15.4521 & 0.0931 & [15.4336, 15.4706] & 296.84 \\
+ & Zstd-JSON        & 1,641.6 & 64.76 & 0.1832 & 0.0926 & 15.1313 & \textbf{15.4071} & 0.0345 & [15.4002, 15.4139] & \textbf{297.70} \\
 \midrule
-\multirow{3}{*}{SLOW}
- & JSON        & 4,697.0 & 0.00  & 0.0958 & 0.0625 & 53.7576 & 53.9159 & 0.3712 & [53.8422, 53.9895] & 85.02 \\
- & GZIP-JSON   & 1,618.0 & 65.27 & 0.2470 & 0.1069 & 51.2944 & \textbf{51.6482} & 0.1181 & [51.6248, 51.6717] & \textbf{88.80} \\
- & MessagePack & 4,444.3 & 5.43  & 0.0220 & 0.0327 & 53.5555 & 53.6101 & 0.3677 & [53.5372, 53.6831] & 85.51 \\
+\multirow{6}{*}{SLOW}
+ & JSON             & 4,697.0 & 0.00  & 0.1173 & 0.0688 & 53.7576 & 53.9437 & 0.3729 & [53.8698, 54.0177] & 84.98 \\
+ & \texttt{orjson}  & 4,697.0 & 0.00  & 0.0123 & 0.0231 & 53.7576 & 53.7929 & 0.3695 & [53.7196, 53.8662] & 85.22 \\
+ & MessagePack      & 4,444.3 & 5.43  & 0.0349 & 0.0426 & 53.5555 & 53.6329 & 0.3692 & [53.5597, 53.7062] & 85.47 \\
+ & GZIP-JSON        & 1,622.5 & 65.17 & 0.2641 & 0.1077 & 51.2980 & 51.6698 & 0.0744 & [51.6550, 51.6846] & 88.77 \\
+ & MessagePack+GZIP & 1,886.7 & 59.50 & 0.2032 & 0.0980 & 51.5094 & 51.8105 & 0.1150 & [51.7877, 51.8334] & 88.53 \\
+ & Zstd-JSON        & 1,641.6 & 64.76 & 0.1832 & 0.0926 & 51.3133 & \textbf{51.5891} & 0.0699 & [51.5752, 51.6029] & \textbf{88.91} \\
 \midrule
-\multirow{3}{*}{VERY\_SLOW}
- & JSON        & 4,697.0 & 0.00  & 0.0958 & 0.0625 & 187.5758 & 187.7341 & 3.6815 & [187.0037, 188.4646] & 24.40 \\
- & GZIP-JSON   & 1,618.0 & 65.27 & 0.2470 & 0.1069 & 162.9437 & \textbf{163.2976} & 0.6037 & [163.1778, 163.4173] & \textbf{28.09} \\
- & MessagePack & 4,444.3 & 5.43  & 0.0220 & 0.0327 & 185.5546 & 185.6092 & 3.6839 & [184.8783, 186.3402] & 24.68 \\
+\multirow{6}{*}{VERY\_SLOW}
+ & JSON             & 4,697.0 & 0.00  & 0.1173 & 0.0688 & 187.5758 & 187.7620 & 3.6863 & [187.0306, 188.4934] & 24.39 \\
+ & \texttt{orjson}  & 4,697.0 & 0.00  & 0.0123 & 0.0231 & 187.5758 & 187.6112 & 3.6837 & [186.8803, 188.3421] & 24.41 \\
+ & MessagePack      & 4,444.3 & 5.43  & 0.0349 & 0.0426 & 185.5546 & 185.6320 & 3.6856 & [184.9007, 186.3633] & 24.67 \\
+ & GZIP-JSON        & 1,622.5 & 65.17 & 0.2641 & 0.1077 & 162.9798 & \textbf{163.3517} & 0.6016 & [163.2323, 163.4710] & \textbf{28.08} \\
+ & MessagePack+GZIP & 1,886.7 & 59.50 & 0.2032 & 0.0980 & 165.0937 & 165.3949 & 0.6295 & [165.2699, 165.5198] & 27.73 \\
+ & Zstd-JSON        & 1,641.6 & 64.76 & 0.1832 & 0.0926 & 163.1331 & 163.4089 & 0.5984 & [163.2901, 163.5276] & 28.07 \\
 \bottomrule
 \end{tabular}}
 \end{table*}
@@ -309,21 +324,21 @@ Table~\ref{tab:overall_results} and Figure~\ref{fig:e2e} present the modelled on
 \end{figure}
 
 \subsection{CPU and Memory Consumption}
-Experiment~C (\textit{Tier-5}, \textit{Tier-125}, \textit{Tier-500}) measured tight-loop wall-clock roundtrip time and Python peak heap allocation (\texttt{tracemalloc}). Note that OS \texttt{psutil.cpu\_times()} values were quantized by Windows' 15.625~ms kernel timer tick (yielding whole-tick totals divided by the loop count at \textit{Tier-500} and 0.0000~ms at \textit{Tier-5}), so we report wall-clock loop averages rather than deriving CPU ratios from \texttt{psutil}. Furthermore, Exp~C and Exp~B $T_6$ are not directly comparable; the Exp~C GZIP-JSON gap ($20.14 - 17.77 = 2.38$~ms vs.\ $12.43$~ms in Exp~B $T_6$) is likely underestimated.
+Experiment~C (\textit{Tier-5}, \textit{Tier-125}, \textit{Tier-500}) measured tight-loop wall-clock roundtrip time and Python peak heap allocation (\texttt{tracemalloc}). Note that OS \texttt{psutil.cpu\_times()} values were quantized by Windows' 15.625~ms kernel timer tick, so we report wall-clock loop averages rather than deriving CPU ratios from \texttt{psutil}. Previously, a single-run 10-loop sample at \textit{Tier-500} produced an apparent $20.14 - 17.77 = 2.37$~ms GZIP-JSON minus JSON gap; re-timing the exact same 500-record payload in one process confirmed that both Exp~B and Exp~C code paths produce an $11.40$--$12.16$~ms gap, proving the earlier $2.37$~ms value was a small-sample variance artifact from 1 warmup and 10 unpinned loops. Increasing Exp~C to 3 warmups and 30 loops under priority/core pinning yielded a consistent \textit{Tier-500} gap of $28.02 - 18.91 = 9.10$~ms (with \texttt{orjson} at 6.23~ms, MessagePack at 9.31~ms, MessagePack+GZIP at 19.03~ms, and Zstd-JSON at 23.04~ms).
 
-At \textit{Tier-5} (4.26~KiB), wall-clock roundtrip times were 0.0696~ms (MessagePack), 0.1543~ms (JSON), and 0.2910~ms (GZIP-JSON); however, MessagePack's traced serialization peak heap (260.58~KiB vs.\ 19.53~KiB JSON, while deserialization heap was only 13.25~KiB) reflects a per-call 256~KiB \texttt{Packer} buffer preallocation in \texttt{msgpack.packb()} on a 4.26~KiB payload and is not representative of asymptotic memory use. At \textit{Tier-125} (113.04~KiB), MessagePack's serialization peak heap (363.44~KiB vs.\ 226.68~KiB JSON) is still inflated by this per-call 256~KiB buffer artifact, though its overall max peak heap (363.44~KiB) remains below JSON (443.30~KiB deserialization peak) and GZIP-JSON (556.48~KiB). At \textit{Tier-500} (458.59~KiB), where payload buffers dominate, MessagePack exhibited the lowest peak Python heap (1,299.14~KiB) compared with JSON (1,777.84~KiB) and GZIP-JSON (2,236.57~KiB), alongside the fastest \textit{Tier-500} wall-clock roundtrip (3.68~ms vs.\ 17.77~ms JSON).
+At \textit{Tier-5} (4.26~KiB), wall-clock roundtrip times were 0.0368~ms (\texttt{orjson}), 0.0795~ms (MessagePack), 0.1840~ms (JSON), 0.2637~ms (Zstd-JSON), 0.2861~ms (MessagePack+GZIP), and 0.3639~ms (GZIP-JSON). MessagePack's traced serialization peak heap at \textit{Tier-5} (260.53~KiB vs.\ 9.29~KiB JSON and 7.95~KiB \texttt{orjson}, while deserialization heap was 13.25~KiB) reflects a per-call 256~KiB \texttt{Packer} buffer preallocation in \texttt{msgpack.packb()} rather than asymptotic memory use. At \textit{Tier-125} (113.04~KiB), MessagePack's overall peak heap (363.39~KiB) remained below JSON (443.38~KiB), MessagePack+GZIP (521.85~KiB), Zstd-JSON (556.45~KiB), and GZIP-JSON (600.99~KiB). At \textit{Tier-500} (458.59~KiB), where payload buffers dominate, MessagePack exhibited the lowest peak Python heap (1,299.14~KiB) compared with JSON (1,777.91~KiB), MessagePack+GZIP (1,930.11~KiB), Zstd-JSON (2,236.54~KiB), and GZIP-JSON (2,236.78~KiB), while \texttt{orjson} traded higher decoding peak heap (6,884.31~KiB) for the fastest roundtrip (6.23~ms).
 
 \subsection{Multi-Dimensional Heatmap, Analytic Break-Even, and Pareto Analysis}
-Figure~\ref{fig:heatmap} maps the modelled winning format across all 28 combinations of workload tier and network profile. Under FAST (1000~Mbps), MessagePack wins every tier ($-10.6\%$ to $-50.6\%$ for 5--500 unique records, and $-45.1\%$ at 2,000 tiled records). Under MODERATE (100~Mbps), $T_1$ (5 records) is a $1.1\,\mu\text{s}$ tie, $T_2$--$T_6$ (25--500 records) favor GZIP-JSON ($-5.4\%$ to $-27.3\%$), while $T_7$ (2,000 tiled records, using GC-disabled medians) shows MessagePack at $-17.25\%$ (178.45 vs.\ 215.66~ms JSON and 269.92~ms GZIP-JSON). However, this $T_7$ MODERATE result is \textbf{undetermined}: although the independent modelled MODERATE 95\% bootstrap CIs do not overlap (MessagePack [177.45, 181.62]~ms vs.\ GZIP-JSON [184.06, 372.41]~ms), a paired bootstrap across the 20 matched repetitions yields a median difference (GZIP-JSON minus MessagePack) 95\% CI of $[-13.97, 188.40]$~ms that crosses zero, with GZIP-JSON faster on 7/20 runs (five fast runs at 103.20--131.70~ms, consistent with $4\times T_6 \approx 126.36$~ms) alongside severe noise-inflated spikes up to 841.78~ms (median 233.11~ms, IQR 232.44~ms), preventing a reliable winner determination. Under SLOW and VERY\_SLOW, GZIP-JSON wins every tier, reaching $-81.20\%$ at 500 unique records ($-83.16\%$ at 2,000 tiled records) on VERY\_SLOW.
+Figure~\ref{fig:heatmap} maps the modelled winning format across all 28 combinations of workload tier and analytic network profile. Under FAST (1000~Mbps), \texttt{orjson} wins every tier (11.28\% to 66.15\% lower latency than stdlib JSON). Under MODERATE (100~Mbps), \texttt{orjson} wins $T_1$ (0.87\% lower latency), MessagePack+GZIP wins $T_2$--$T_4$ and $T_6$ (6.92\% to 47.42\% lower latency), and Zstd-JSON wins $T_5$ (38.95\%) and $T_7$ (57.78\%, 100.56~ms). Importantly, under priority- and core-pinned 50-repetition execution, the previously undetermined $T_7$ MODERATE cell is now \textbf{resolved}: among the core three formats, GZIP-JSON achieves 148.29~ms vs.\ 192.02~ms for MessagePack and 238.21~ms for JSON (a separate 50-rep controlled run yielded a paired GZIP-JSON minus MessagePack median difference of $-41.40$~ms, 95\% CI $[-44.27, -33.69]$~ms, with GZIP-JSON lower latency in 39/50 runs). Under SLOW and VERY\_SLOW, Zstd-JSON and GZIP-JSON dominate every tier, reaching 81.88\% lower latency at 500 unique records and 94.94\% lower latency at 2,000 tiled records on VERY\_SLOW (Zstd-JSON).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig7_heatmap.png}
-\caption{Modelled format-selection heatmap across 7 workload tiers and 4 network profiles (20 repetitions per cell; $T_7$ uses GC-disabled medians, with $T_7$ MODERATE marked undetermined due to GZIP-JSON timing noise).}
+\caption{Modelled format-selection heatmap across 7 workload tiers and 4 analytic network profiles (all 6 formats; $T_7$ uses 50-rep priority-pinned medians, resolving $T_7$ MODERATE).}
 \label{fig:heatmap}
 \end{figure}
 
-Using Eq.~(\ref{eq:breakeven}), analytic break-even bandwidths computed from measured CPU times place the GZIP-JSON vs.\ JSON crossover at $B_{BE} = 125.95$~Mbps for the 100-dataset Experiment~A mean, $167.79\text{--}285.26$~Mbps across $T_1$--$T_6$ (GC-enabled means), and $70.31$~Mbps on $T_7$ (GC-disabled medians, not directly interchangeable with $T_1$--$T_6$; overall scaling range: 70.31--285.26~Mbps). Against MessagePack, GZIP-JSON crosses at $B_{BE} = 75.58$~Mbps (Experiment~A mean), $100.55\text{--}141.57$~Mbps across $T_1$--$T_6$, and $56.82$~Mbps on $T_7$ (overall scaling range: 56.82--141.57~Mbps; Figure~\ref{fig:breakeven}). The GZIP-JSON vs.\ MessagePack crossover range is consistently lower than GZIP-JSON vs.\ JSON because GZIP-JSON saves slightly fewer bytes relative to MessagePack (which already trims 5.4\% off JSON) while incurring a larger CPU-time penalty against MessagePack's faster encoding/decoding; in Eq.~(\ref{eq:breakeven}), a smaller byte-savings numerator divided by a larger CPU-penalty denominator yields a lower break-even bandwidth. Figure~\ref{fig:pareto} illustrates the Pareto frontier across the 100 datasets: under FAST, MessagePack minimizes latency while GZIP-JSON minimizes size; under SLOW and VERY\_SLOW, GZIP-JSON dominates both dimensions simultaneously. Table~\ref{tab:decision} summarizes the resulting format-selection matrix (with MOD = MODERATE and V.SLOW = VERY\_SLOW).
+Using Eq.~(\ref{eq:breakeven}), analytic break-even bandwidths computed from measured CPU times place the GZIP-JSON vs.\ stdlib JSON crossover at $B_{BE} = 132.48$~Mbps for the Experiment~A mean and $55.37\text{--}604.55$~Mbps across $T_1$--$T_7$ (shifting to $41.49\text{--}146.04$~Mbps when compared against \texttt{orjson}, and $73.10$~Mbps for Exp~A). Against MessagePack, GZIP-JSON crosses at $B_{BE} = 76.69$~Mbps (Exp~A) and $44.06\text{--}159.17$~Mbps across $T_1$--$T_7$ (Figure~\ref{fig:breakeven}); against \texttt{orjson}, Zstd-JSON crosses at $72.12\text{--}246.78$~Mbps ($101.67$~Mbps Exp~A) and MessagePack+GZIP crosses at $71.51\text{--}246.21$~Mbps. The GZIP-JSON vs.\ MessagePack (or \texttt{orjson}) crossover range is consistently lower than GZIP-JSON vs.\ stdlib JSON because MessagePack and \texttt{orjson} have lower $T_{\text{CPU}}$, increasing the CPU-penalty denominator in Eq.~(\ref{eq:breakeven}) (while MessagePack also trims 5.4\% off the byte-savings numerator). Figure~\ref{fig:pareto} illustrates the Pareto frontier across the 100 datasets, and Table~\ref{tab:decision} summarizes the resulting format-selection matrix (MOD = MODERATE, V.SLOW = VERY\_SLOW).
 
 \begin{figure}[t]
 \centering
@@ -341,55 +356,53 @@ Using Eq.~(\ref{eq:breakeven}), analytic break-even bandwidths computed from mea
 
 \begin{table*}[t]
 \centering
-\caption{Context-Aware Format-Selection Matrix (Sources Separated)}
+\caption{Context-Aware Format-Selection Matrix Across All Six Formats}
 \label{tab:decision}
-\small
-\setlength{\tabcolsep}{6pt}
+\resizebox{\textwidth}{!}{
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}llll@{}}
 \toprule
-\textbf{Workload (Source)} & \textbf{Network} & \textbf{Preferred} & \textbf{Measured Gain vs.\ JSON} \\
+\textbf{Workload (Source)} & \textbf{Network} & \textbf{Preferred} & \textbf{Measured Gain vs.\ Stdlib JSON} \\
 \midrule
-5 rec (Exp A mean, 4.6~KiB) & FAST & MessagePack & $-8.8\%$ (CPU-bound) \\
-5 rec (Exp A mean, 4.6~KiB) & MODERATE & MessagePack & $-0.8\%$ (80/100 wins; $B_{BE}=75.6$~Mbps) \\
-5 rec (Exp A mean, 4.6~KiB) & SLOW / V.SLOW & GZIP-JSON & $-4.2\%$ / $-13.0\%$ (Net-bound) \\
-5 rec (Exp B $T_1$, 4.3~KiB) & FAST & MessagePack & $-10.6\%$ (CPU-bound) \\
-5 rec (Exp B $T_1$, 4.3~KiB) & MODERATE & GZIP / MP Tie & $-0.9\%$ ($1.1\,\mu\text{s}$ gap; $B_{BE}=100.6$~Mbps) \\
-5 rec (Exp B $T_1$, 4.3~KiB) & SLOW / V.SLOW & GZIP-JSON & $-4.0\%$ / $-12.1\%$ (Net-bound) \\
-25--50 rec (Exp B $T_2$--$T_3$) & FAST & MessagePack & $-22.6\%$ to $-29.1\%$ (CPU-bound) \\
-25--50 rec (Exp B $T_2$--$T_3$) & MODERATE & GZIP-JSON & $-5.4\%$ to $-7.8\%$ (Net-bound) \\
-25--50 rec (Exp B $T_2$--$T_3$) & SLOW / V.SLOW & GZIP-JSON & $-20.5\%$ to $-57.8\%$ (Net-bound) \\
-125--500 rec (Exp B $T_4$--$T_6$) & FAST & MessagePack & $-36.4\%$ to $-50.6\%$ (CPU-bound) \\
-125--500 rec (Exp B $T_4$--$T_6$) & MODERATE & GZIP-JSON & $-11.5\%$ to $-27.3\%$ (Net-bound) \\
-125--500 rec (Exp B $T_4$--$T_6$) & SLOW / V.SLOW & GZIP-JSON & $-50.2\%$ to $-81.2\%$ (Net-bound) \\
-2,000 rec (Exp B $T_7$, tiled) & FAST / MOD & MP / Undet. & $-45.1\%$ (FAST); $-17.3\%$ (MOD, undet.) \\
-2,000 rec (Exp B $T_7$, tiled) & SLOW / V.SLOW & GZIP-JSON & $-68.7\%$ (SLOW), $-83.2\%$ (V.SLOW) \\
+5 rec (Exp A mean, 4.6~KiB) & FAST & \texttt{orjson} & $12.32\%$ lower latency (100/100 wins; CPU-bound) \\
+5 rec (Exp A mean, 4.6~KiB) & MODERATE & Zstd-JSON / \texttt{orjson} & $0.99\%$ / $0.97\%$ lower latency (50/100 vs.\ 48/100 wins) \\
+5 rec (Exp A mean, 4.6~KiB) & SLOW / V.SLOW & Zstd-JSON / GZIP-JSON & $4.37\%$ lower (SLOW, Zstd) / $13.00\%$ lower (V.SLOW, GZIP) \\
+5 rec (Exp B $T_1$, 4.3~KiB) & FAST / MOD & \texttt{orjson} & $11.28\%$ (FAST) / $0.87\%$ (MOD) lower latency \\
+5 rec (Exp B $T_1$, 4.3~KiB) & SLOW / V.SLOW & Zstd-JSON & $3.84\%$ (SLOW) / $11.97\%$ (V.SLOW) lower latency \\
+25--50 rec (Exp B $T_2$--$T_3$) & FAST / MOD & \texttt{orjson} / MP+GZIP & $38.77\%$--$54.80\%$ (FAST) / $6.92\%$--$15.29\%$ (MOD) lower \\
+25--50 rec (Exp B $T_2$--$T_3$) & SLOW / V.SLOW & Zstd-JSON / GZIP-JSON & $20.42\%$--$33.75\%$ (SLOW, Zstd) / $43.42\%$--$57.86\%$ (V.SLOW, GZIP) \\
+125--500 rec (Exp B $T_4$--$T_6$) & FAST & \texttt{orjson} & $47.48\%$--$66.15\%$ lower latency (CPU-bound) \\
+125--500 rec (Exp B $T_4$--$T_6$) & MODERATE & MP+GZIP / Zstd-JSON & $24.72\%$--$47.42\%$ lower latency (Net-bound) \\
+125--500 rec (Exp B $T_4$--$T_6$) & SLOW / V.SLOW & Zstd-JSON / GZIP-JSON & $50.89\%$--$71.97\%$ (SLOW) / $77.98\%$--$81.88\%$ (V.SLOW) \\
+2,000 rec (Exp B $T_7$, tiled) & FAST / MOD & \texttt{orjson} / Zstd-JSON & $58.06\%$ (FAST) / $57.78\%$ (MOD, resolved) lower latency \\
+2,000 rec (Exp B $T_7$, tiled) & SLOW / V.SLOW & Zstd-JSON & $88.66\%$ (SLOW) / $94.94\%$ (V.SLOW, tiled) lower latency \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table*}
 
 % ==============================================================================
 \section{Discussion}
 % ==============================================================================
 \textbf{Answers to Research Questions.}
-\textit{RQ1 (Payload):} GZIP-JSON cuts mean per-dataset wire size by 65.27\% (and 85.49\% at 2,000 tiled records), while MessagePack achieves 5.43\% reduction.
-\textit{RQ2 (Encoding/Decoding):} MessagePack is 77.01\% faster to serialize and 47.74\% faster to deserialize than JSON, whereas GZIP-JSON is 157.79\% slower to serialize and 71.03\% slower to deserialize.
-\textit{RQ3 (Workload Scale):} Larger payloads yield more repetition within DEFLATE's 32~KiB window and amortize container header/trailer bytes, reaching $-81.20\%$ latency at 500 unique records on VERY\_SLOW.
-\textit{RQ4--RQ5 (Network \& E2E):} On 1000~Mbps links, compute time dominates and MessagePack minimizes modelled $T_{E2E}$ (99/100 datasets); on 10~Mbps and 1~Mbps links, wire size dominates and GZIP-JSON minimizes modelled $T_{E2E}$ (100/100 datasets).
-\textit{RQ6 (Resources):} At \textit{Tier-500}, MessagePack uses the lowest peak Python heap (1,299.14~KiB vs.\ 1,777.84~KiB JSON and 2,236.57~KiB GZIP-JSON) and fastest wall-clock roundtrip (3.68~ms vs.\ 17.77~ms JSON); at \textit{Tier-5} and \textit{Tier-125}, MessagePack's serialization heap (260.58 and 363.44~KiB) is inflated by a per-call 256~KiB \texttt{Packer} buffer preallocation.
-\textit{RQ7 (Decision Boundary):} In our tested configuration, MessagePack is preferable at 1000~Mbps across all tested workloads (while at 100~Mbps on $T_7$ the winner is undetermined due to noise-inflated GZIP-JSON variability with 232.44~ms IQR), whereas GZIP-JSON is preferable at 10~Mbps and 1~Mbps across all tested sizes (and at 100~Mbps for 25--500 unique records).
+\textit{RQ1 (Payload):} Across 100 datasets, GZIP-JSON cuts mean wire size by 65.17\%, Zstd-JSON by 64.76\%, MessagePack+GZIP by 59.50\%, and MessagePack by 5.43\% (while \texttt{orjson} matches JSON byte-for-byte); at 2,000 tiled records, Zstd-JSON reaches 96.40\% reduction due to $4\times$ tiling across its large match window.
+\textit{RQ2 (Encoding/Decoding):} \texttt{orjson} is 89.54\% faster to serialize and 66.49\% faster to deserialize than stdlib JSON, and MessagePack is 70.25\% and 38.18\% faster; GZIP-JSON is 125.10\% slower to serialize and 56.51\% slower to deserialize, while Zstd-JSON adds smaller overhead (+56.12\% / +34.51\%).
+\textit{RQ3 (Workload Scale):} Larger payloads amortize container headers and increase intra-payload match density, reaching 81.88\% lower latency at 500 unique records on VERY\_SLOW (Zstd-JSON).
+\textit{RQ4--RQ5 (Network \& E2E):} On 1000~Mbps links, compute time dominates and \texttt{orjson} achieves the lowest modelled $T_{E2E}$ (100/100 datasets); on 10~Mbps and 1~Mbps links, wire size dominates and Zstd-JSON / GZIP-JSON minimize $T_{E2E}$ (100/100 datasets).
+\textit{RQ6 (Resources):} At \textit{Tier-500}, MessagePack uses the lowest peak Python heap (1,299.14~KiB) while \texttt{orjson} achieves the fastest wall-clock roundtrip (6.23~ms vs.\ 18.91~ms JSON and 28.02~ms GZIP-JSON); at \textit{Tier-5} and \textit{Tier-125}, MessagePack's serialization heap (260.53 and 363.39~KiB) reflects a per-call 256~KiB \texttt{Packer} buffer preallocation.
+\textit{RQ7 (Decision Boundary):} In our tested configuration, \texttt{orjson} is preferable at 1000~Mbps across all workloads, compressed formats (MessagePack+GZIP, Zstd-JSON, GZIP-JSON) are preferable at 100~Mbps for $\ge$25 records (with $T_7$ MODERATE now resolved in favor of compression under priority-pinned 50-rep execution), and Zstd-JSON / GZIP-JSON are preferable at 10~Mbps and 1~Mbps across all sizes.
 
-\textbf{Hypothesis Evaluation.} All five hypotheses (\textbf{H1}--\textbf{H5}) are supported by the experimental data: GZIP-JSON and MessagePack both reduced size (\textbf{H1}, \textbf{H2}; $d = 6.78$ and $d = 11.46$); GZIP added significant CPU overhead (\textbf{H3}; $d = -2.14$); GZIP-JSON modelled latency change vs.\ JSON shifted monotonically from $+14.29\%$ (slower at 1000~Mbps), to $-0.33\%$ (at 100~Mbps), to $-4.21\%$ (at 10~Mbps), to $-13.02\%$ (at 1~Mbps) (\textbf{H4}); and no single format dominated all conditions (\textbf{H5}). Consistent with Maeda~\cite{maeda2012performance} and Proos and Carlsson~\cite{proos2020performance}, binary encoding excels in compute-bound regimes, while our results add analytic bandwidth crossover thresholds computed from measured CPU times.
+\textbf{Hypothesis Evaluation.} All five hypotheses (\textbf{H1}--\textbf{H5}) are supported by the experimental data: GZIP-JSON (65.17\% mean reduction), Zstd-JSON (64.76\%), and MessagePack+GZIP (59.50\%) substantially reduced payload size (\textbf{H1}), and MessagePack yielded smaller payloads than JSON (5.43\% mean reduction, \textbf{H2}); GZIP added significant CPU overhead (+125.10\% serialization, $d = -7.03$, \textbf{H3}); GZIP-JSON modelled latency change vs.\ stdlib JSON shifted monotonically from $+13.16\%$ higher latency at 1000~Mbps, to $-0.39\%$ (lower) at 100~Mbps, $-4.22\%$ at 10~Mbps, and $-13.00\%$ at 1~Mbps (\textbf{H4}); and no single format dominated all conditions (\textbf{H5}). Consistent with Maeda~\cite{maeda2012performance} and Proos and Carlsson~\cite{proos2020performance}, binary and optimized C/Rust encodings excel in compute-bound regimes, while our results add analytic bandwidth crossover thresholds computed from measured CPU times.
 
-\textbf{Practical Implications.} In our tested configuration, high-bandwidth links ($\ge$1000~Mbps) benefit from MessagePack's low CPU and serialization latency, whereas bandwidth-constrained links ($\le$10~Mbps, and $\le$100~Mbps for 25--500-record payloads) gain substantial modelled latency savings from GZIP-JSON while preserving JSON compatibility. Because no profile between 100 and 1000~Mbps was tested, crossover behavior in that interval relies on analytic Eq.~(\ref{eq:breakeven}).
+\textbf{Practical Implications.} In our tested configuration, high-bandwidth links ($\ge$1000~Mbps) benefit from \texttt{orjson}'s low CPU latency while keeping JSON compatibility, whereas bandwidth-constrained links ($\le$10~Mbps, and $\le$100~Mbps for $\ge$25-record payloads) gain substantial modelled latency savings from Zstd-JSON, MessagePack+GZIP, or GZIP-JSON. Because no profile between 100 and 1000~Mbps was tested, crossover behavior in that interval relies on analytic Eq.~(\ref{eq:breakeven}).
 
-\textbf{Threats to Validity.} (1) \textit{Hardware/OS/Runtime:} Measurements reflect CPython~3.13.7 on x86\_64 Windows only; Linux runtimes, compiled languages, or SIMD JSON parsers~\cite{langdale2019parsing} shift $T_s/T_d$ and thus $B_{BE}$. (2) \textit{Dataset Scope:} The 100 datasets are synthetic nested enterprise records, and $T_7$ tiles the 500 unique records $4\times$; purely numeric or uncompressible binary payloads would yield different compression ratios. (3) \textit{Network Simulation:} $T_t$ models one-way deterministic transfer without TCP slow-start, jitter, or packet loss, and no bandwidth between 100 and 1000~Mbps was tested. (4) \textit{Timer \& Heap Artifacts:} Windows \texttt{psutil.cpu\_times()} was quantized at 15.625~ms ticks in Experiment~C, \textit{Tier-5} and \textit{Tier-125} MessagePack heap included a per-call 256~KiB \texttt{Packer} buffer preallocation, and $T_7$ GZIP-JSON exhibited noise-inflated timing spikes (103.20--841.78~ms, IQR 232.44~ms) under GC-disabled execution, leaving $T_7$ MODERATE undetermined.
+\textbf{Threats to Validity.} (1) \textit{Hardware/OS/Runtime \& JSON Baseline:} Measurements reflect CPython~3.14.6 on x86\_64 Windows only; furthermore, stdlib \texttt{json} is substantially slower than \texttt{orjson} (89.54\% slower to serialize and 66.49\% slower to deserialize on 100 datasets), so JSON's $T_s/T_d$ and all JSON-referenced break-even bandwidths shift markedly when replacing stdlib \texttt{json} with \texttt{orjson} (41.49--146.04~Mbps vs.\ 55.37--604.55~Mbps against GZIP-JSON). (2) \textit{Dataset Scope:} Dataset variation across the 100 batches is limited to one shared synthetic enterprise-record schema (3.8--6.3~KiB), with workload scale ($T_1$--$T_7$) providing the primary variation; additionally, $T_7$ tiles the 500 unique records $4\times$, which overstates real-world compression (notably Zstd-JSON's 96.40\% reduction). (3) \textit{Analytic Network Model:} Eq.~(\ref{eq:tnet}) is a deterministic one-way analytic model without TCP slow-start, jitter, or packet loss (not a packet-level emulator like \texttt{tc}/\texttt{netem}), and no bandwidth between 100 and 1000~Mbps was tested. (4) \textit{Timer \& Heap Artifacts:} Windows \texttt{psutil.cpu\_times()} was quantized at 15.625~ms ticks in Experiment~C, and \textit{Tier-5} and \textit{Tier-125} MessagePack heap included a per-call 256~KiB \texttt{Packer} buffer preallocation.
 
 % ==============================================================================
 \section{Conclusion and Future Work}
 % ==============================================================================
-This study presented a reproducible, context-aware benchmark of JSON, GZIP-JSON, and MessagePack across 100 datasets, seven scaling tiers, and four modelled network profiles. Experimental evidence demonstrates that format selection should be guided by measured workload size and network bandwidth rather than payload size alone: in our tested configuration, MessagePack minimized modelled end-to-end latency on 1000~Mbps links (up to 50.63\% faster than JSON at 500 unique records and 45.07\% faster at 2,000 tiled records), while GZIP-JSON dominated 10~Mbps and 1~Mbps links (up to 81.20\% faster at 500 unique records and 83.16\% faster at 2,000 tiled records, with 85.49\% payload reduction), with analytic crossover boundaries at 56.82--141.57~Mbps against MessagePack and 70.31--285.26~Mbps against JSON across scaling tiers. Future work will extend the framework to Linux and cross-language runtimes, schema-driven formats (Protocol Buffers, Avro, FlatBuffers), Brotli/Zstandard, HTTP/2 and HTTP/3 transport over TLS, and real-network WAN testing.
+This study presented a reproducible, context-aware benchmark of stdlib JSON, \texttt{orjson}, GZIP-JSON (plus level 1/6/9 sweep), Zstd-JSON, MessagePack, and MessagePack+GZIP across 100 synthetic datasets from a shared enterprise-record schema, seven scaling tiers, and four analytic network profiles. Experimental evidence demonstrates that format selection should be guided by workload size, network bandwidth, and implementation efficiency rather than payload size alone: in our tested configuration, \texttt{orjson} achieved the lowest modelled end-to-end latency on 1000~Mbps links (up to 66.15\% lower latency than stdlib JSON at 250 records and 58.06\% lower at $T_7$), while Zstd-JSON and GZIP-JSON dominated 10~Mbps and 1~Mbps links (up to 81.88\% lower latency at 500 unique records, and 94.94\% lower at 2,000 tiled records where $4\times$ tiling overstates compression), with priority-pinned 50-repetition testing resolving $T_7$ MODERATE in favor of compressed formats and analytic crossover boundaries spanning 41.49--146.04~Mbps (\texttt{orjson} vs.\ GZIP-JSON) and 44.06--159.17~Mbps (MessagePack vs.\ GZIP-JSON). Future work will extend the framework to Linux and cross-language runtimes, schema-driven formats (Protocol Buffers, Avro, FlatBuffers), Brotli compression, HTTP/2 and HTTP/3 transport over TLS, and real-network WAN testing.
 
-\textbf{Code and Data Availability.} All source code, the 100 datasets, raw experimental CSVs, and reproduction scripts are available in the project repository (\url{https://github.com/v3ravani/Serialization-Benchmark}, branch \texttt{main}).
+\textbf{Code and Data Availability.} All source code, the 100 datasets, raw experimental CSVs, and reproduction scripts are available in the project repository (\url{https://github.com/v3ravani/Serialization-Benchmark}, commit \texttt{b05f562}, suggested release tag \texttt{v2.0-reproducible}). All Python dependency versions are pinned in \texttt{code/requirements.txt} and recorded in \texttt{code/results/environment.txt}.
 
 \balance
 \bibliographystyle{IEEEtran}

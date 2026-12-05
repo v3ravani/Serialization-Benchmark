@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.25)  5 DEC 2026 22:09
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.25)  5 DEC 2026 22:29
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -509,136 +509,233 @@ van/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc}
 
 
 ]
-<figures/fig1_architecture.png, id=122, 630.4353pt x 264.0264pt>
+<figures/fig1_architecture.png, id=127, 630.4353pt x 264.0264pt>
 File: figures/fig1_architecture.png Graphic file (type png)
 <use figures/fig1_architecture.png>
-Package pdftex.def Info: figures/fig1_architecture.png  used on input line 132.
+Package pdftex.def Info: figures/fig1_architecture.png  used on input line 134.
 
 (pdftex.def)             Requested size: 252.0pt x 105.53616pt.
 
-Underfull \hbox (badness 10000) in paragraph at lines 143--144
+Underfull \hbox (badness 2556) in paragraph at lines 139--140
+[]\OT1/ptm/m/n/10 The frame-work com-prises eight im-ple-mented com-po-
+ []
+
+
+Underfull \hbox (badness 1383) in paragraph at lines 139--140
+\OT1/ptm/m/n/10 nents: (1) a \OT1/ptm/m/it/10 Dataset Store \OT1/ptm/m/n/10 hol
+d-ing 100 syn-thetic batch
+ []
+
+
+Underfull \hbox (badness 1360) in paragraph at lines 139--140
+\OT1/ptm/m/n/10 (level 3 via Python 3.14 stdlib \OT1/pcr/m/n/10 compression.zst
+d\OT1/ptm/m/n/10 ),
+ []
+
+[2]
+Underfull \hbox (badness 10000) in paragraph at lines 145--146
 []\OT1/ptm/m/n/10 All ex-per-i-ments use 100 syn-thetic JSON datasets
  []
 
 
-Underfull \hbox (badness 2426) in paragraph at lines 143--144
+Underfull \hbox (badness 2426) in paragraph at lines 145--146
 \OT1/ptm/m/n/10 (\OT1/pcr/m/n/10 batch_001.json\OT1/ptm/m/n/10 --\OT1/pcr/m/n/1
 0 batch_100.json\OT1/ptm/m/n/10 ) gen-er-ated with
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 143--144
+Underfull \hbox (badness 10000) in paragraph at lines 145--146
 \OT1/pcr/m/n/10 email\OT1/ptm/m/n/10 , nested \OT1/pcr/m/n/10 address\OT1/ptm/m
 /n/10 , \OT1/pcr/m/n/10 company\OT1/ptm/m/n/10 , \OT1/pcr/m/n/10 department\OT1
 /ptm/m/n/10 ,
  []
 
 
-Underfull \hbox (badness 1629) in paragraph at lines 143--144
+Underfull \hbox (badness 1629) in paragraph at lines 145--146
 \OT1/ptm/m/n/10 variable-length \OT1/pcr/m/n/10 notes\OT1/ptm/m/n/10 , and nest
 ed \OT1/pcr/m/n/10 metrics_payload
  []
 
-[2 <./figures/fig1_architecture.png>]
-Underfull \hbox (badness 5446) in paragraph at lines 168--169
+
+Underfull \hbox (badness 5446) in paragraph at lines 170--171
 []\OT1/ptm/b/n/10 Experiment C (Re-source Pro-fil-ing): \OT1/ptm/m/n/10 Peak he
 ap
  []
 
 
-Underfull \hbox (badness 1661) in paragraph at lines 203--204
+Underfull \hbox (badness 1661) in paragraph at lines 206--207
 []\OT1/ptm/m/n/10 Correspondingly, one-way mod-elled end-to-end la-tency
  []
 
-[3]
+[3 <./figures/fig1_architecture.png>]
 <figures/fig2_workflow.png, id=158, 630.4353pt x 280.6485pt>
 File: figures/fig2_workflow.png Graphic file (type png)
 <use figures/fig2_workflow.png>
-Package pdftex.def Info: figures/fig2_workflow.png  used on input line 226.
+Package pdftex.def Info: figures/fig2_workflow.png  used on input line 229.
 (pdftex.def)             Requested size: 252.0pt x 112.18033pt.
-<figures/fig3_payload_size.png, id=161, 570.933pt x 354.123pt>
+ [4 <./figures/fig2_workflow.png>]
+<figures/fig3_payload_size.png, id=174, 599.6001pt x 354.123pt>
 File: figures/fig3_payload_size.png Graphic file (type png)
 <use figures/fig3_payload_size.png>
-Package pdftex.def Info: figures/fig3_payload_size.png  used on input line 241.
+Package pdftex.def Info: figures/fig3_payload_size.png  used on input line 244.
 
-(pdftex.def)             Requested size: 252.0pt x 156.3063pt.
-<figures/fig5_compression.png, id=162, 823.878pt x 325.215pt>
+(pdftex.def)             Requested size: 252.0pt x 148.8279pt.
+<figures/fig5_compression.png, id=175, 874.467pt x 324.9741pt>
 File: figures/fig5_compression.png Graphic file (type png)
 <use figures/fig5_compression.png>
-Package pdftex.def Info: figures/fig5_compression.png  used on input line 248.
-(pdftex.def)             Requested size: 252.0pt x 99.4708pt.
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [4 <./figures/fig2_workflow.png> <./figures/fig3_payload_size.png> <./figures/
-fig5_compression.png>]
-<figures/fig4_ser_deser.png, id=177, 860.013pt x 339.669pt>
+Package pdftex.def Info: figures/fig5_compression.png  used on input line 251.
+(pdftex.def)             Requested size: 252.0pt x 93.64998pt.
+<figures/fig4_ser_deser.png, id=177, 917.829pt x 339.4281pt>
 File: figures/fig4_ser_deser.png Graphic file (type png)
 <use figures/fig4_ser_deser.png>
-Package pdftex.def Info: figures/fig4_ser_deser.png  used on input line 258.
-(pdftex.def)             Requested size: 252.0pt x 99.5277pt.
-<figures/fig6_e2e_network.png, id=180, 896.148pt x 654.0435pt>
+Package pdftex.def Info: figures/fig4_ser_deser.png  used on input line 261.
+(pdftex.def)             Requested size: 252.0pt x 93.19022pt.
+<figures/fig6_e2e_network.png, id=180, 946.737pt x 668.4975pt>
 File: figures/fig6_e2e_network.png Graphic file (type png)
 <use figures/fig6_e2e_network.png>
-Package pdftex.def Info: figures/fig6_e2e_network.png  used on input line 306.
-(pdftex.def)             Requested size: 252.0pt x 183.91934pt.
+Package pdftex.def Info: figures/fig6_e2e_network.png  used on input line 321.
+(pdftex.def)             Requested size: 252.0pt x 177.93642pt.
 
-Underfull \hbox (badness 5446) in paragraph at lines 312--313
+Underfull \hbox (badness 5446) in paragraph at lines 327--328
 []\OT1/ptm/m/n/10 Experiment C (\OT1/ptm/m/it/10 Tier-5\OT1/ptm/m/n/10 , \OT1/p
 tm/m/it/10 Tier-125\OT1/ptm/m/n/10 , \OT1/ptm/m/it/10 Tier-500\OT1/ptm/m/n/10 )
  mea-sured
  []
 
 
-Underfull \hbox (badness 4819) in paragraph at lines 312--313
+Underfull \hbox (badness 4819) in paragraph at lines 327--328
 \OT1/ptm/m/n/10 tight-loop wall-clock roundtrip time and Python peak
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 312--313
+Underfull \hbox (badness 10000) in paragraph at lines 327--328
 \OT1/ptm/m/n/10 heap al-lo-ca-tion (\OT1/pcr/m/n/10 tracemalloc\OT1/ptm/m/n/10 
 ). Note that OS
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 312--313
+Underfull \hbox (badness 10000) in paragraph at lines 327--328
 \OT1/pcr/m/n/10 psutil.cpu_times() \OT1/ptm/m/n/10 val-ues were quan-tized by
  []
 
 
-Underfull \hbox (badness 1881) in paragraph at lines 312--313
-\OT1/ptm/m/n/10 tick to-tals di-vided by the loop count at \OT1/ptm/m/it/10 Tie
-r-500 \OT1/ptm/m/n/10 and
+Underfull \hbox (badness 2671) in paragraph at lines 327--328
+\OT1/ptm/m/n/10 Win-dows' 15.625 ms ker-nel timer tick, so we re-port
  []
 
-[5 <./figures/fig4_ser_deser.png> <./figures/fig6_e2e_network.png>]
-<figures/fig7_heatmap.png, id=192, 715.473pt x 455.301pt>
+
+Underfull \hbox (badness 1590) in paragraph at lines 327--328
+\OT1/ptm/m/n/10 500-record pay-load in one pro-cess con-firmed that both
+ []
+
+
+Underfull \hbox (badness 2197) in paragraph at lines 327--328
+\OT1/ptm/m/n/10 In-creas-ing Exp C to 3 warmups and 30 loops un-der
+ []
+
+
+Underfull \hbox (badness 2980) in paragraph at lines 327--328
+\OT1/ptm/m/n/10 pri-or-ity/core pin-ning yielded a con-sis-tent \OT1/ptm/m/it/1
+0 Tier-500 \OT1/ptm/m/n/10 gap
+ []
+
+[5 <./figures/fig3_payload_size.png> <./figures/fig5_compression.png> <./figure
+s/fig4_ser_deser.png>]
+Underfull \hbox (badness 10000) in paragraph at lines 329--330
+[]\OT1/ptm/m/n/10 At \OT1/ptm/m/it/10 Tier-5 \OT1/ptm/m/n/10 (4.26 KiB), wall-c
+lock roundtrip times
+ []
+
+
+Underfull \hbox (badness 2042) in paragraph at lines 329--330
+\OT1/ptm/m/n/10 were 0.0368 ms (\OT1/pcr/m/n/10 orjson\OT1/ptm/m/n/10 ), 0.0795
+ ms (Mes-sagePack),
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 329--330
+\OT1/ptm/m/n/10 (Mes-sagePack+GZIP), and 0.3639 ms (GZIP-JSON).
+ []
+
+
+Underfull \hbox (badness 4699) in paragraph at lines 329--330
+\OT1/ptm/m/n/10 Mes-sagePack's traced se-ri-al-iza-tion peak heap at \OT1/ptm/m
+/it/10 Tier-
+ []
+
+
+Underfull \hbox (badness 5064) in paragraph at lines 329--330
+\OT1/ptm/m/it/10 5 \OT1/ptm/m/n/10 (260.53 KiB vs. 9.29 KiB JSON and 7.95 KiB
+ []
+
+
+Underfull \hbox (badness 5939) in paragraph at lines 329--330
+\OT1/pcr/m/n/10 orjson\OT1/ptm/m/n/10 , while de-se-ri-al-iza-tion heap was 13.
+25 KiB)
+ []
+
+
+Underfull \hbox (badness 1609) in paragraph at lines 329--330
+\OT1/ptm/m/n/10 in \OT1/pcr/m/n/10 msgpack.packb() \OT1/ptm/m/n/10 rather than 
+asymp-totic mem-ory
+ []
+
+
+Underfull \vbox (badness 2970) has occurred while \output is active []
+
+ [6 <./figures/fig6_e2e_network.png>]
+<figures/fig7_heatmap.png, id=201, 751.608pt x 455.301pt>
 File: figures/fig7_heatmap.png Graphic file (type png)
 <use figures/fig7_heatmap.png>
-Package pdftex.def Info: figures/fig7_heatmap.png  used on input line 321.
-(pdftex.def)             Requested size: 252.0pt x 160.35814pt.
-<figures/fig9_breakeven.png, id=198, 934.4511pt x 368.577pt>
+Package pdftex.def Info: figures/fig7_heatmap.png  used on input line 336.
+(pdftex.def)             Requested size: 252.0pt x 152.65356pt.
+
+Underfull \hbox (badness 1383) in paragraph at lines 341--342
+\OT1/ptm/m/n/10 (shift-ing to $\OT1/cmr/m/n/10 41\OML/cmm/m/it/10 :\OT1/cmr/m/n
+/10 49[]146\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 04$ \OT1/ptm/m/n/10 Mbps when com-
+pared against
+ []
+
+
+Underfull \hbox (badness 2088) in paragraph at lines 341--342
+\OT1/pcr/m/n/10 orjson\OT1/ptm/m/n/10 , and $\OT1/cmr/m/n/10 73\OML/cmm/m/it/10
+ :\OT1/cmr/m/n/10 10$ \OT1/ptm/m/n/10 Mbps for Exp A). Against Mes-
+ []
+
+<figures/fig9_breakeven.png, id=207, 934.4511pt x 368.577pt>
 File: figures/fig9_breakeven.png Graphic file (type png)
 <use figures/fig9_breakeven.png>
-Package pdftex.def Info: figures/fig9_breakeven.png  used on input line 330.
+Package pdftex.def Info: figures/fig9_breakeven.png  used on input line 345.
 (pdftex.def)             Requested size: 252.0pt x 99.39339pt.
-<figures/fig8_pareto.png, id=199, 751.608pt x 590.205pt>
+<figures/fig8_pareto.png, id=208, 751.608pt x 590.205pt>
 File: figures/fig8_pareto.png Graphic file (type png)
 <use figures/fig8_pareto.png>
-Package pdftex.def Info: figures/fig8_pareto.png  used on input line 337.
+Package pdftex.def Info: figures/fig8_pareto.png  used on input line 352.
 (pdftex.def)             Requested size: 252.0pt x 197.88425pt.
- [6 <./figures/fig7_heatmap.png>]
-Underfull \hbox (badness 1460) in paragraph at lines 381--382
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+
+Underfull \hbox (badness 1460) in paragraph at lines 394--395
 []\OT1/ptm/b/n/10 Hypothesis Eval-u-a-tion. \OT1/ptm/m/n/10 All five hy-pothe-s
 es (\OT1/ptm/b/n/10 H1\OT1/ptm/m/n/10 --\OT1/ptm/b/n/10 H5\OT1/ptm/m/n/10 )
  []
 
 
-Underfull \hbox (badness 2035) in paragraph at lines 383--384
-\OT1/ptm/m/n/10 low CPU and se-ri-al-iza-tion la-tency, whereas bandwidth-
+Underfull \hbox (badness 6493) in paragraph at lines 394--395
+\OT1/ptm/m/n/10 are sup-ported by the ex-per-i-men-tal data: GZIP-JSON
  []
 
-[7 <./figures/fig9_breakeven.png> <./figures/fig8_pareto.png>] (main.bbl)
+[7 <./figures/fig7_heatmap.png> <./figures/fig9_breakeven.png> <./figures/fig8_
+pareto.png>]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ (main.bbl
+
+Package balance Warning: You have called \balance in second column
+(balance)                Columns might not be balanced.
+
+[8])
 
 ** Conference Paper **
 Before submitting the final camera ready copy, remember to:
@@ -650,11 +747,7 @@ Before submitting the final camera ready copy, remember to:
  uses only Type 1 fonts and that every step in the generation
  process uses the appropriate paper size.
 
-
-Overfull \vbox (0.6249pt too high) has occurred while \output is active []
-
-
-[8] (main.aux)
+[9] (main.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-24>
@@ -663,39 +756,36 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: 840C722605FCEE7CBF90800FC3D43405;4079.
  ) 
 Here is how much of TeX's memory you used:
- 11587 strings out of 467871
- 182942 string characters out of 5418375
- 622889 words of memory out of 5000000
- 40247 multiletter control sequences out of 15000+600000
- 677080 words of font info for 140 fonts, out of 8000000 for 9000
+ 11576 strings out of 467871
+ 182833 string characters out of 5418375
+ 623869 words of memory out of 5000000
+ 40240 multiletter control sequences out of 15000+600000
+ 673950 words of font info for 132 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,12n,79p,1528b,527s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,12n,79p,1831b,588s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
 cmex10.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts/type1/public/ams
 fonts/cm/cmmi10.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts/type1/p
 ublic/amsfonts/cm/cmmi6.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts
 /type1/public/amsfonts/cm/cmmi7.pfb><C:/Users/ravan/AppData/Local/Programs/MiKT
 eX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/ravan/AppData/Local/Progr
-ams/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi9.pfb><C:/Users/ravan/AppData/Loc
-al/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/ravan/App
-Data/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/ra
-van/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/U
-sers/ravan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pf
-b><C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
-cmr9.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfo
-nts/cm/cmsy10.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts/type1/pub
-lic/amsfonts/cm/cmsy7.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts/t
-ype1/public/amsfonts/cm/cmsy8.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTeX
-/fonts/type1/public/amsfonts/cm/cmsy9.pfb><C:/Users/ravan/AppData/Local/Program
-s/MiKTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/ravan/AppData
-/Local/Programs/MiKTeX/fonts/type1/urw/courier/ucrr8a.pfb><C:/Users/ravan/AppDa
-ta/Local/Programs/MiKTeX/fonts/type1/urw/times/utmb8a.pfb><C:/Users/ravan/AppDa
-ta/Local/Programs/MiKTeX/fonts/type1/urw/times/utmbi8a.pfb><C:/Users/ravan/AppD
-ata/Local/Programs/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/Users/ravan/AppD
-ata/Local/Programs/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (8 pages, 2806430 bytes).
+ams/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/ravan/AppData/Loc
+al/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/ravan/AppD
+ata/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/rav
+an/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Us
+ers/ravan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.p
+fb><C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm
+/cmsy7.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts/type1/public/ams
+fonts/cm/cmsy8.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTeX/fonts/type1/pu
+blic/amsfonts/symbols/msam10.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTeX/
+fonts/type1/urw/courier/ucrr8a.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTe
+X/fonts/type1/urw/times/utmb8a.pfb><C:/Users/ravan/AppData/Local/Programs/MiKTe
+X/fonts/type1/urw/times/utmbi8a.pfb><C:/Users/ravan/AppData/Local/Programs/MiKT
+eX/fonts/type1/urw/times/utmr8a.pfb><C:/Users/ravan/AppData/Local/Programs/MiKT
+eX/fonts/type1/urw/times/utmri8a.pfb>
+Output written on main.pdf (9 pages, 3085231 bytes).
 PDF statistics:
- 351 PDF objects out of 1000 (max. 8388607)
- 57 named destinations out of 1000 (max. 500000)
+ 344 PDF objects out of 1000 (max. 8388607)
+ 58 named destinations out of 1000 (max. 500000)
  198 words of extra memory for PDF output out of 10000 (max. 10000000)
 
