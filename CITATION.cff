@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark dataset, please cite it as below."
+title: "Serialization-Benchmark: A Context-Aware Benchmark of JSON, Compressed JSON, and MessagePack"
+type: software
+authors:
+  - family-names: Kharje
+    given-names: Prithvi
+    email: prithvi.kharje@somaiya.edu
+    affiliation: Department of Computer Engineering
+  - family-names: Ravani
+    given-names: Viraj
+    email: viraj.ravani@somaiya.edu
+    affiliation: Department of Computer Engineering
+repository-code: "https://github.com/v3ravani/Serialization-Benchmark"
+license: MIT
+version: "2.1-reproducible"
+date-released: "2026-12-05"

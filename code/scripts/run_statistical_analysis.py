@@ -298,6 +298,36 @@ def run_analysis():
                 z = classify_zone(rel_gain, thresholds={"no_switch": 0.05, "switch": 0.20}).value
                 z_dict[z] += 1
 
+        # Holm-corrected paired Wilcoxon across n=100 dataset-level means vs top candidate
+        mean_by_fmt = {f: float(sub[sub["format"] == f]["mean_t_e2e_ms"].mean()) for f in active_formats}
+        top_fmt = min(mean_by_fmt, key=mean_by_fmt.get)
+        top_arr = sub[sub["format"] == top_fmt].sort_values("dataset_id")["mean_t_e2e_ms"].to_numpy()
+        other_fmts = [f for f in active_formats if f != top_fmt]
+        raw_pvals = []
+        for f in other_fmts:
+            alt_arr = sub[sub["format"] == f].sort_values("dataset_id")["mean_t_e2e_ms"].to_numpy()
+            _, p_w = stats.wilcoxon(top_arr, alt_arr)
+            raw_pvals.append((f, float(p_w)))
+        raw_pvals.sort(key=lambda x: x[1])
+        m_tests = len(raw_pvals)
+        holm_tied = [top_fmt]
+        for rank_idx, (f, pv) in enumerate(raw_pvals):
+            holm_p = min(1.0, pv * (m_tests - rank_idx))
+            if holm_p >= 0.05:
+                holm_tied.append(f)
+
+        # Per-dataset clear wins vs ties (within 0.05 ms or 0.5% margin across 5 reps)
+        clear_wins = {f: 0 for f in active_formats}
+        ds_ties = 0
+        for ds_id in piv_e2e.index:
+            row_vals = piv_e2e.loc[ds_id].sort_values()
+            best_v = float(row_vals.iloc[0])
+            second_v = float(row_vals.iloc[1])
+            if (second_v - best_v) <= max(0.01, 0.002 * best_v):
+                ds_ties += 1
+            else:
+                clear_wins[str(row_vals.index[0])] += 1
+
         winner_tally.append({
             "Network": net,
             "Bandwidth_Mbps": PROFILES[net].bandwidth_mbps,
@@ -308,6 +338,8 @@ def run_analysis():
             "MessagePack_GZIP_Wins": winners.get("messagepack_gzip", 0),
             "Orjson_Wins": winners.get("json_orjson", 0),
             "Zstd_JSON_Wins": winners.get("json_zstd", 0),
+            "Dataset_Ties_0_2pct": ds_ties,
+            "Holm_Wilcoxon_Tied_Set": "/".join(holm_tied),
             "Aggregate_CI_Tied_Formats": "/".join(
                 sorted([
                     f for f in active_formats
@@ -327,22 +359,46 @@ def run_analysis():
     df_tally.to_csv(OUT_TABLES / "table_06_100_dataset_winner_tally.csv", index=False)
     save_md_table(df_tally, OUT_TABLES / "table_06_100_dataset_winner_tally.md", "Table 6: Format Win Counts and 3-Zone Decisions Across 100 Datasets")
 
-    # 4b. Scaling Tier x Network Decision Matrix (Table 7) with Bootstrap 95% CI Tie Detection
+    # 4b. Scaling Tier x Network Decision Matrix (Table 7) with Paired Bootstrap 95% CI Tie Detection
+    all_reps_path = OUT_EXP / "exp_b_all_tiers_50reps.csv"
+    df_all_reps = pd.read_csv(all_reps_path) if all_reps_path.exists() else None
+    rng_tie = np.random.default_rng(123)
+
     dm_rows = []
     for tier in df_scaling["tier"].unique():
         for net in NETWORK_NAMES:
             sub = df_scaling[(df_scaling["tier"] == tier) & (df_scaling["network_profile"] == net)]
             best_row = sub.loc[sub["mean_t_e2e_ms"].idxmin()]
             json_row = sub[sub["format"] == "json"].iloc[0]
-            # Check bootstrap 95% CI overlap among top formats
+
+            # Secondary: overlapping individual 95% CIs
             if "ci95_lo_ms" in sub.columns and "ci95_hi_ms" in sub.columns:
                 best_hi = float(best_row["ci95_hi_ms"])
-                tied_rows = sub[sub["ci95_lo_ms"] <= best_hi].sort_values("mean_t_e2e_ms")
-                tied_fmts = tied_rows["format"].tolist()
+                overlap_fmts = sub[sub["ci95_lo_ms"] <= best_hi].sort_values("mean_t_e2e_ms")["format"].tolist()
             else:
-                tied_fmts = [best_row["format"]]
-            is_tie = len(tied_fmts) > 1
-            pref_label = f"Tie ({'/'.join(tied_fmts)})" if is_tie else str(best_row["format"])
+                overlap_fmts = [best_row["format"]]
+
+            # Primary (Phase 1C): Paired bootstrap on matched repetition differences in T_E2E
+            paired_tied_fmts = [str(best_row["format"])]
+            if df_all_reps is not None:
+                t_reps = df_all_reps[df_all_reps["tier"] == tier]
+                piv_cpu = t_reps.pivot(index="rep", columns="format", values="t_cpu_ms")
+                best_fmt = str(best_row["format"])
+                best_tt = float(best_row["t_t_ms"])
+                best_e2e_reps = piv_cpu[best_fmt].to_numpy() + best_tt
+                for alt_fmt in sub.sort_values("mean_t_e2e_ms")["format"]:
+                    if alt_fmt == best_fmt:
+                        continue
+                    alt_tt = float(sub[sub["format"] == alt_fmt]["t_t_ms"].iloc[0])
+                    alt_e2e_reps = piv_cpu[alt_fmt].to_numpy() + alt_tt
+                    diffs = alt_e2e_reps - best_e2e_reps
+                    boot_d = [np.median(rng_tie.choice(diffs, size=len(diffs), replace=True)) for _ in range(10000)]
+                    d_lo, d_hi = np.percentile(boot_d, [2.5, 97.5])
+                    if d_lo <= 0.0 <= d_hi:
+                        paired_tied_fmts.append(str(alt_fmt))
+
+            is_tie = len(paired_tied_fmts) > 1
+            pref_label = f"Tie ({'/'.join(paired_tied_fmts)})" if is_tie else str(best_row["format"])
 
             gain_pct = ((json_row["mean_t_e2e_ms"] - best_row["mean_t_e2e_ms"]) / json_row["mean_t_e2e_ms"]) * 100.0
             net_saved = json_row["t_t_ms"] - best_row["t_t_ms"]
@@ -361,6 +417,7 @@ def run_analysis():
                 "Network": net,
                 "Best_Format": pref_label,
                 "Is_Tie": is_tie,
+                "Overlapping_CI_Tied_Formats": "/".join(overlap_fmts),
                 "Best_E2E_ms": round(float(best_row["mean_t_e2e_ms"]), 4),
                 "CI95_Best_ms": f"[{round(float(best_row['ci95_lo_ms']), 4)}, {round(float(best_row['ci95_hi_ms']), 4)}]" if "ci95_lo_ms" in sub.columns else "",
                 "JSON_E2E_ms": round(float(json_row["mean_t_e2e_ms"]), 4),
