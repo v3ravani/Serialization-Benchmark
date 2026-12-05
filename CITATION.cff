@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software or benchmark dataset, please cite it as below."
-title: "Serialization-Benchmark: A Context-Aware Benchmark of JSON, Compressed JSON, and MessagePack"
+title: "Serialization-Benchmark: Evaluating Serialization Formats Across Workload Scales and Network Conditions"
 type: software
 authors:
   - family-names: Kharje

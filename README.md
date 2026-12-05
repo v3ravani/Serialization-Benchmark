@@ -1,6 +1,6 @@
 # Serialization-Benchmark
 
-*A Context-Aware Benchmark of JSON, Compressed JSON, and MessagePack Serialization Under Varying Workload and Network Conditions*
+*Evaluating Serialization Formats Across Workload Scales and Network Conditions*
 
 **Serialization-Benchmark** is a reproducible benchmarking harness, statistical analysis pipeline, and interactive FastAPI web dashboard for evaluating **JSON (stdlib)**, **`orjson`**, **GZIP-compressed JSON (GZIP-JSON)**, **Zstandard-compressed JSON (Zstd-JSON)**, **MessagePack**, and **MessagePack+GZIP** across varying workload sizes, dataset structures, and network conditions.
 
