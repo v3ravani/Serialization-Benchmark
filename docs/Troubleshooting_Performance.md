@@ -1,4 +1,4 @@
-# SerialBench: Performance Troubleshooting & Measurement Optimization
+# Serialization-Benchmark: Performance Troubleshooting & Measurement Optimization
 
 ## 1. Overview
 
@@ -17,8 +17,8 @@ Using standard Python clock functions such as `time.time()` on Windows results i
 - A serialization operation taking 0.4ms may be reported as either `0.0ms` or `15.6ms`.
 - System time calls are subject to network time protocol (NTP) adjustments and clock stepping.
 
-### 2.2 SerialBench Solution: Monotonic Hardware Clocks
-SerialBench strictly isolates all timing instrumentation inside `src/benchmark/timer.py:PrecisionTimer` using:
+### 2.2 Serialization-Benchmark Solution: Monotonic Hardware Clocks
+Serialization-Benchmark isolates timing instrumentation inside `src/benchmark/timer.py:PrecisionTimer` using:
 
 ```python
 time.perf_counter_ns()
@@ -47,14 +47,14 @@ If experimental trials exhibit high standard deviation ($> 15\%$ variance on ide
 - **Symptom**: An isolated trial within a 10-repetition sequence takes $3\times$ longer than the mean, accompanied by elevated system CPU usage.
 - **Cause**: CPython's cyclic generational garbage collector (`gc`) triggers automatically when generation 0 allocation thresholds are exceeded, pausing the thread mid-serialization.
 - **Remediation**:
-  - In dedicated memory profiling (`src/metrics/memory_profile.py`), SerialBench explicitly executes `gc.collect()` before and after measurement windows to establish a clean heap baseline.
+  - In dedicated memory profiling (`src/metrics/memory_profile.py`), Serialization-Benchmark explicitly executes `gc.collect()` before and after measurement windows to establish a clean heap baseline.
   - In high-repetition benchmark sweeps, use the statistical aggregator's **median** and **trimmed mean** metrics to filter out non-representative GC outlier trials.
 
 ---
 
 ## 4. Multi-Threading & Concurrency Constraints (The GIL)
 
-SerialBench supports parallel cell benchmarking via Python's `ThreadPoolExecutor`. However, operators must understand the implications of the Python Global Interpreter Lock (GIL) on multi-core scaling:
+Serialization-Benchmark supports parallel cell benchmarking via Python's `ThreadPoolExecutor`. However, operators must understand the implications of the Python Global Interpreter Lock (GIL) on multi-core scaling:
 
 ```
 [ Thread 1: JSON Serialize ] ---- (Acquires GIL) ----> [ CPU Execution ]
@@ -92,7 +92,7 @@ A 50 MB JSON payload can momentarily consume over 300 MB of heap memory.
 
 ## 6. Network Simulation Pacing Accuracy
 
-SerialBench's `NetworkController` uses an in-memory **Token-Bucket Rate Limiter** to pace bytes.
+Serialization-Benchmark's `NetworkController` uses an in-memory **Token-Bucket Rate Limiter** to pace bytes.
 
 ### 6.1 Diagnostic Verification
 To verify that the token-bucket rate limiter is operating accurately on your host system:
@@ -109,9 +109,9 @@ If the test fails, background CPU processes are contending for scheduler cycles.
 
 ---
 
-## 7. Performance Check-List for Academic Reproduction
+## 7. Performance Check-List for Interactive/CLI Reproduction
 
-When running SerialBench to produce baseline data for research papers or formal vendor evaluations:
+When running Serialization-Benchmark's `BenchmarkPipeline` (`experiments/run_experiment.py`) for controlled evaluations:
 
 - [ ] Host plugged into continuous AC power (no battery power saving).
 - [ ] OS CPU Governor set to "Performance" / "High Performance".

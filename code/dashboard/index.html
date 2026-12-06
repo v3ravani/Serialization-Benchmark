@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Serialization Benchmark | Research Suite</title>
   <meta name="description"
-    content="Research control dashboard for benchmarking JSON, GZIP, and MessagePack across synthetic network profiles.">
+    content="Research control dashboard for benchmarking JSON, orjson, JSON+GZIP, JSON+Zstd, MessagePack, and MessagePack+GZIP across synthetic network profiles.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -187,13 +187,13 @@
               <label for="network-profile" class="form-label">
                 <span>Network Profile</span>
                 <button type="button" class="info-help-btn" data-info-title="Network Profile"
-                  data-info-text="Simulates network channel conditions (bandwidth throughput and round-trip propagation latency) using physical transfer models to evaluate realistic WAN, LAN, or Cloud data transmission times."
+                  data-info-text="Simulates network channel conditions (bandwidth throughput and one-way propagation latency) using physical transfer models to evaluate realistic WAN, LAN, or Cloud data transmission times."
                   aria-label="Learn about Network Profile">?</button>
               </label>
               <select id="network-profile" class="form-select">
-                <option value="FAST">FAST (1 Gbps, 1ms RTT)</option>
-                <option value="MODERATE">MODERATE (100 Mbps, 15ms RTT)</option>
-                <option value="SLOW" selected>SLOW (10 Mbps, 50ms RTT)</option>
+                <option value="FAST">FAST (1 Gbps, 1ms latency)</option>
+                <option value="MODERATE">MODERATE (100 Mbps, 15ms latency)</option>
+                <option value="SLOW" selected>SLOW (10 Mbps, 50ms latency)</option>
               </select>
             </div>
 
@@ -531,7 +531,7 @@
                     <h3 class="chart-title">
                       <span>Latency Breakdown by Format (ms)</span>
                       <button type="button" class="info-help-btn" data-info-title="Latency Breakdown"
-                        data-info-text="Decomposes total end-to-end latency into Serialization CPU time (T_ser), simulated Network wire transit time (T_net), and Deserialization CPU time (T_deser)."
+                        data-info-text="Decomposes modelled end-to-end latency into Serialization stage duration (T_ser), simulated one-way Network transit time (T_net), and Deserialization stage duration (T_deser) measured via time.perf_counter_ns()."
                         aria-label="Learn about Latency Breakdown">?</button>
                     </h3>
                     <p class="chart-subtitle">Serialization (T_ser) + Network (T_net) + Deserialization (T_deser)</p>
@@ -565,12 +565,12 @@
               <div class="card-header">
                 <div>
                   <h3 class="chart-title">
-                    <span>Computational Trade-Off: CPU Processing vs Network Transfer Time</span>
+                    <span>Computational Trade-Off: Processing Latency vs Network Transfer Time</span>
                     <button type="button" class="info-help-btn" data-info-title="Computational Trade-Off"
-                      data-info-text="Evaluates whether the CPU time spent on compression or binary encoding is offset by time saved during network transport. If network savings exceed CPU penalty, the alternative format wins."
+                      data-info-text="Evaluates whether the wall-clock processing time spent on serialization or compression is offset by time saved during network transport. If network savings exceed processing overhead, the alternative format wins."
                       aria-label="Learn about Computational Trade-Off">?</button>
                   </h3>
-                  <p class="chart-subtitle">Evaluates if CPU overhead is justified by network time savings</p>
+                  <p class="chart-subtitle">Evaluates if processing overhead is justified by network time savings</p>
                 </div>
               </div>
               <div class="chart-container" style="height: 250px;">
@@ -853,7 +853,7 @@
               <label for="calc-rtt-select" class="form-label">
                 <span>Network Base Latency (RTT)</span>
                 <button type="button" class="info-help-btn" data-info-title="Network Base Latency (RTT)"
-                  data-info-text="Round-trip propagation delay added by physical network distance, routers, and transport handshakes."
+                  data-info-text="Round-trip propagation delay (RTT) added by physical network distance; the one-way transfer model injects RTT/2 ms of propagation latency per message."
                   aria-label="Learn about Network RTT">?</button>
               </label>
               <select id="calc-rtt-select" class="form-select">
@@ -954,7 +954,7 @@
                     <th>Format</th>
                     <th>Wire Size</th>
                     <th>Reduction</th>
-                    <th>CPU Proc</th>
+                    <th>Proc Time</th>
                     <th>Net Time</th>
                     <th>Total E2E</th>
                     <th>Gain vs JSON</th>
@@ -972,7 +972,7 @@
                 <div class="calc-be-label">
                   <span>B_BE (JSON vs MessagePack)</span>
                   <button type="button" class="info-help-btn" data-info-title="Break-Even Bandwidth (MessagePack)"
-                    data-info-text="The critical network speed threshold where binary encoding CPU overhead matches wire transfer savings. Below this bandwidth, MessagePack is faster than JSON."
+                    data-info-text="The critical network speed threshold where binary encoding processing overhead matches wire transfer savings. Below this bandwidth, MessagePack is faster than JSON."
                     aria-label="Learn about Break-Even Bandwidth">?</button>
                 </div>
                 <div class="calc-be-val" id="calc-bbe-mp">142.5 Mbps</div>
@@ -982,11 +982,11 @@
                 <div class="calc-be-label">
                   <span>B_BE (JSON vs GZIP)</span>
                   <button type="button" class="info-help-btn" data-info-title="Break-Even Bandwidth (GZIP)"
-                    data-info-text="The critical network speed threshold where GZIP compression CPU overhead matches wire transfer savings. Below this bandwidth, GZIP's size reduction outweighs its compression cost."
+                    data-info-text="The critical network speed threshold where GZIP compression processing overhead matches wire transfer savings. Below this bandwidth, GZIP's size reduction outweighs its compression cost."
                     aria-label="Learn about Break-Even Bandwidth">?</button>
                 </div>
                 <div class="calc-be-val" id="calc-bbe-gzip">48.2 Mbps</div>
-                <div class="calc-be-sub">Below this bandwidth, GZIP's size savings outweigh compression CPU cost.</div>
+                <div class="calc-be-sub">Below this bandwidth, GZIP's size savings outweigh compression processing cost.</div>
               </div>
             </div>
 
@@ -1171,13 +1171,12 @@
               </svg>
             </div>
             <div class="paper-headline-info">
-              <h3 class="paper-title">When Is Binary Serialization Worth the Trade-Off?</h3>
-              <p class="paper-subtitle-text">An End-to-End Workload- and Network-Aware Empirical Evaluation of JSON,
-                Compressed JSON, and MessagePack Serialization</p>
+              <h3 class="paper-title">Evaluating Serialization Formats Across Workload Scales and Analytic Network Models</h3>
+              <p class="paper-subtitle-text">A Reproducible Evaluation of stdlib JSON, orjson, GZIP-JSON, Zstd-JSON, MessagePack, and MessagePack+GZIP</p>
               <div class="paper-tags-row">
-                <span class="paper-tag">ACM / IEEE Systems Track</span>
-                <span class="paper-tag">28 Pages</span>
-                <span class="paper-tag">10 Canonical Workloads</span>
+                <span class="paper-tag">IEEE Conference Manuscript</span>
+                <span class="paper-tag">10 Pages</span>
+                <span class="paper-tag">6 Serialization Formats</span>
                 <span class="paper-tag">Break-Even Modeling</span>
                 <span class="paper-tag">PDF</span>
               </div>
@@ -1187,26 +1186,31 @@
           <div class="paper-abstract-box">
             <h4 class="paper-section-title">Abstract & Key Contributions</h4>
             <p class="paper-abstract-text">
-              In modern distributed systems, web architectures, and microservice APIs, data interchange serialization
-              format is often chosen based on intuition rather than empirical trade-off analysis. While text JSON offers
-              ubiquitous compatibility and MessagePack provides compact binary representations, total end-to-end latency
-              is governed by the coupled dynamics of serialization CPU time (T_ser), deserialization time (T_deser), and
-              simulated physical network transit time (T_net = Payload / Bandwidth). This research introduces a
-              repeatable, zero-bias benchmarking methodology and presents an analytical 3-Zone Decision Framework along
-              with a closed-form break-even bandwidth equation (B_BE). Our empirical evaluations across 10 diverse
-              workload payloads and 3 network bandwidth tiers demonstrate precisely under which operational regimes
-              binary serialization or compression provides statistically significant wall-clock speedups.
+              Data serialization directly governs transmitted payload size, serialization/compression processing overhead, and
+              end-to-end latency in distributed systems and microservice APIs. This study presents a reproducible, context-aware
+              benchmark evaluating six representations (stdlib JSON, orjson, GZIP-JSON, Zstd-JSON, MessagePack, and MessagePack+GZIP)
+              across 100 synthetic enterprise-record datasets, 7 workload scaling tiers, resource profiling, and four analytic one-way
+              network profiles (FAST, MODERATE, SLOW, VERY_SLOW), complemented by HTTP ingestion verification and compression-level
+              sweeps. Experimental results confirm that no single format is universally optimal: on high-bandwidth links where
+              computation dominates, orjson achieves the lowest modelled end-to-end latency, whereas on bandwidth-constrained links
+              Zstd-JSON and GZIP-JSON minimize latency, formalized via closed-form break-even bandwidth thresholds (B_BE) computed
+              from measured per-stage wall-clock processing durations.
             </p>
           </div>
 
-          <div class="paper-action-area">
-            <a href="https://drive.google.com/file/d/1A2B3C4D5E6F7G8H9I0J-mock-paper/view?usp=sharing" target="_blank"
-              rel="noopener noreferrer" class="btn btn-primary btn-lg" id="btn-open-drive-paper">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z" />
+          <div class="paper-action-area" style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+            <a href="/api/reports/research-paper" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg" id="btn-open-research-paper">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
               </svg>
-              <span>Open Research Paper in Google Drive</span>
+              <span>Open Research Paper (PDF)</span>
+            </a>
+            <a href="https://github.com/v3ravani/Serialization-Benchmark/tree/main/research-paper/research_paper" target="_blank"
+              rel="noopener noreferrer" class="btn btn-outline btn-lg" id="btn-open-github-paper">
+              <span>View Paper Source on GitHub</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" style="margin-left: 6px;">
                 <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
@@ -1214,9 +1218,8 @@
                 <line x1="10" y1="14" x2="21" y2="3"></line>
               </svg>
             </a>
-            <p class="paper-action-hint">Click the button above to view and download the full pre-print PDF manuscript
-              and supplementary proofs on Google Drive.</p>
           </div>
+          <p class="paper-action-hint" style="text-align: center;">Open the compiled 10-page IEEE manuscript PDF locally or browse the LaTeX sources and empirical tables on GitHub.</p>
         </div>
       </div>
     </div>
@@ -1228,15 +1231,15 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">Research Contributors & Authors</h2>
-            <p class="card-subtitle">Core research and engineering team behind the Serialization Benchmark study</p>
+            <p class="card-subtitle">Authors of the Serialization-Benchmark study (equal contribution)</p>
           </div>
-          <span class="badge-chip">4 Authors</span>
+          <span class="badge-chip">2 Authors</span>
         </div>
 
         <div class="card-body">
           <div class="contributors-grid">
 
-            <!-- Contributor 1 -->
+            <!-- Author 1 -->
             <div class="contributor-card">
               <div class="contributor-avatar-wrap">
                 <svg width="84" height="84" viewBox="0 0 84 84" class="contributor-avatar" fill="none"
@@ -1247,23 +1250,16 @@
                   <circle cx="42" cy="42" r="41" stroke="#cbd5e1" stroke-width="2" />
                 </svg>
               </div>
-              <h3 class="contributor-name">Alex Chen</h3>
-              <p class="contributor-headline">Lead Systems Researcher & Benchmark Architect</p>
+              <h3 class="contributor-name">Prithvi Kharje</h3>
+              <p class="contributor-headline">Co-Author &bull; Somaiya Vidyavihar University</p>
               <div class="contributor-contribution-box">
-                <span class="contributor-contribution-label">Contributed On</span>
-                <p class="contributor-contribution-text">Benchmark orchestration harness, high-resolution wall-clock
-                  timer instrumentation, statistical aggregation, and experimental reproducibility pipeline.</p>
+                <span class="contributor-contribution-label">Equal Contribution</span>
+                <p class="contributor-contribution-text">Benchmark methodology design, empirical serialization &amp; network
+                  evaluation, statistical analysis, and research manuscript preparation.</p>
               </div>
               <div class="contributor-social-links">
-                <a href="https://www.linkedin.com/in/alex-chen-research" target="_blank" rel="noopener noreferrer"
-                  class="social-icon-btn linkedin" aria-label="Alex Chen LinkedIn">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                    <path
-                      d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-                  </svg>
-                </a>
-                <a href="mailto:alex.chen@research-benchmark.org" class="social-icon-btn email"
-                  aria-label="Alex Chen Email">
+                <a href="mailto:prithvi.kharje@somaiya.edu" class="social-icon-btn email"
+                  aria-label="Prithvi Kharje Email">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
@@ -1273,7 +1269,7 @@
               </div>
             </div>
 
-            <!-- Contributor 2 -->
+            <!-- Author 2 -->
             <div class="contributor-card">
               <div class="contributor-avatar-wrap">
                 <svg width="84" height="84" viewBox="0 0 84 84" class="contributor-avatar" fill="none"
@@ -1284,97 +1280,23 @@
                   <circle cx="42" cy="42" r="41" stroke="#cbd5e1" stroke-width="2" />
                 </svg>
               </div>
-              <h3 class="contributor-name">Dr. Elena Rostova</h3>
-              <p class="contributor-headline">Network Systems Architect & Protocol Specialist</p>
+              <h3 class="contributor-name">Viraj Ravani</h3>
+              <p class="contributor-headline">Co-Author &bull; Shah and Anchor Kutchhi Engineering College</p>
               <div class="contributor-contribution-box">
-                <span class="contributor-contribution-label">Contributed On</span>
-                <p class="contributor-contribution-text">Network profile emulation (FAST, MODERATE, SLOW), RTT latency
-                  mathematical models, and transport layer socket transmission benchmarking.</p>
+                <span class="contributor-contribution-label">Equal Contribution</span>
+                <p class="contributor-contribution-text">Benchmark orchestration harness, FastAPI dashboard &amp; API
+                  architecture, break-even modeling, and reproducible experiment pipelines.</p>
               </div>
               <div class="contributor-social-links">
-                <a href="https://www.linkedin.com/in/elena-rostova-network" target="_blank" rel="noopener noreferrer"
-                  class="social-icon-btn linkedin" aria-label="Elena Rostova LinkedIn">
+                <a href="https://github.com/v3ravani" target="_blank" rel="noopener noreferrer"
+                  class="social-icon-btn linkedin" aria-label="Viraj Ravani GitHub">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                    <path
-                      d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                    <path fill-rule="evenodd" clip-rule="evenodd"
+                      d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
                   </svg>
                 </a>
-                <a href="mailto:e.rostova@research-benchmark.org" class="social-icon-btn email"
-                  aria-label="Elena Rostova Email">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                    <polyline points="22,6 12,13 2,6"></polyline>
-                  </svg>
-                </a>
-              </div>
-            </div>
-
-            <!-- Contributor 3 -->
-            <div class="contributor-card">
-              <div class="contributor-avatar-wrap">
-                <svg width="84" height="84" viewBox="0 0 84 84" class="contributor-avatar" fill="none"
-                  xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="42" cy="42" r="42" fill="#f8fafc" />
-                  <circle cx="42" cy="33" r="15" fill="#e2e8f0" />
-                  <path d="M16 68C16 54.7452 27.6409 44 42 44C56.3591 44 68 54.7452 68 68" fill="#e2e8f0" />
-                  <circle cx="42" cy="42" r="41" stroke="#cbd5e1" stroke-width="2" />
-                </svg>
-              </div>
-              <h3 class="contributor-name">Marcus Vance</h3>
-              <p class="contributor-headline">Data Science & Serialization Algorithms Researcher</p>
-              <div class="contributor-contribution-box">
-                <span class="contributor-contribution-label">Contributed On</span>
-                <p class="contributor-contribution-text">MessagePack binary serializer integration, GZIP compression
-                  trade-off analysis, break-even bandwidth proofs, and data integrity verification.</p>
-              </div>
-              <div class="contributor-social-links">
-                <a href="https://www.linkedin.com/in/marcus-vance-data" target="_blank" rel="noopener noreferrer"
-                  class="social-icon-btn linkedin" aria-label="Marcus Vance LinkedIn">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                    <path
-                      d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-                  </svg>
-                </a>
-                <a href="mailto:m.vance@research-benchmark.org" class="social-icon-btn email"
-                  aria-label="Marcus Vance Email">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                    <polyline points="22,6 12,13 2,6"></polyline>
-                  </svg>
-                </a>
-              </div>
-            </div>
-
-            <!-- Contributor 4 -->
-            <div class="contributor-card">
-              <div class="contributor-avatar-wrap">
-                <svg width="84" height="84" viewBox="0 0 84 84" class="contributor-avatar" fill="none"
-                  xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="42" cy="42" r="42" fill="#f8fafc" />
-                  <circle cx="42" cy="33" r="15" fill="#e2e8f0" />
-                  <path d="M16 68C16 54.7452 27.6409 44 42 44C56.3591 44 68 54.7452 68 68" fill="#e2e8f0" />
-                  <circle cx="42" cy="42" r="41" stroke="#cbd5e1" stroke-width="2" />
-                </svg>
-              </div>
-              <h3 class="contributor-name">Priya Sharma</h3>
-              <p class="contributor-headline">Full-Stack Analytics Lead & UI Systems Engineer</p>
-              <div class="contributor-contribution-box">
-                <span class="contributor-contribution-label">Contributed On</span>
-                <p class="contributor-contribution-text">Interactive research suite dashboard, 3-zone decision framework
-                  visualization, dynamic break-even simulator, and publication chart generators.</p>
-              </div>
-              <div class="contributor-social-links">
-                <a href="https://www.linkedin.com/in/priya-sharma-systems" target="_blank" rel="noopener noreferrer"
-                  class="social-icon-btn linkedin" aria-label="Priya Sharma LinkedIn">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                    <path
-                      d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-                  </svg>
-                </a>
-                <a href="mailto:priya.sharma@research-benchmark.org" class="social-icon-btn email"
-                  aria-label="Priya Sharma Email">
+                <a href="mailto:viraj.ravani26@sakec.ac.in" class="social-icon-btn email"
+                  aria-label="Viraj Ravani Email">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>

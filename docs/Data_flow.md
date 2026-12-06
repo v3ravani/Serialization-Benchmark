@@ -1,8 +1,8 @@
-# SerialBench: Comprehensive End-to-End Data Flow
+# Serialization-Benchmark: Comprehensive End-to-End Data Flow
 
 ## 1. Overview
 
-This document specifies the complete, end-to-end data lifecycle within **SerialBench**. It details how benchmark configurations are transformed into execution matrices, how synthetic datasets are generated and scaled, how serialization and network emulation occur, how hardware metrics are sampled, and how raw measurements are validated, persisted, aggregated, and compiled into publication artifacts.
+This document specifies the end-to-end data lifecycle within **Serialization-Benchmark**'s interactive `BenchmarkPipeline`. It details how benchmark configurations are transformed into execution matrices, how synthetic datasets are generated and scaled, how serialization and network emulation occur, how hardware metrics are sampled, and how raw measurements are validated, persisted, aggregated, and compiled into publication artifacts. (The research scripts under `code/scripts/run_full_experiments.py` run a separate high-repetition loop using per-experiment warmups and decoded `list`/`len` checks.)
 
 ---
 
@@ -55,7 +55,7 @@ sequenceDiagram
 
         Note over Runner,Net: Step B: Network Simulation & Pacing
         Runner->>Net: with controller.active(profile):
-        Net->>Net: Injected latency: time.sleep(RTT / 2)
+        Net->>Net: Injected latency: time.sleep(latency_sec)
         Net->>Net: Token bucket pacing: time.sleep(bytes * 8 / bps)
         Net-->>Runner: payload_bytes transmitted -> t_net_ms
 
@@ -90,7 +90,7 @@ sequenceDiagram
 ## 3. Synthetic Workload Generation & Payload Sizing
 
 ### 3.1 Structural Data Archetypes
-SerialBench synthesizes data across four structural archetypes implemented in `src/data/generator.py`:
+Serialization-Benchmark synthesizes data across four structural archetypes implemented in `src/data/generator.py`:
 
 ```mermaid
 flowchart TD
@@ -197,7 +197,7 @@ flowchart TD
 ```
 
 #### Why Approximate Sizing is Necessary:
-In distributed systems, objects cannot be cut at arbitrary byte offsets (e.g., cutting a JSON string at byte 10,240 would truncate a field name mid-token, producing a syntax error). SerialBench scales objects until the serialized size **meets or slightly exceeds** the configured target.
+In distributed systems, objects cannot be cut at arbitrary byte offsets (e.g., cutting a JSON string at byte 10,240 would truncate a field name mid-token, producing a syntax error). Serialization-Benchmark scales objects until the serialized size **meets or slightly exceeds** the configured target.
 
 | Workload Tier | Target Sizing | Measured JSON Range | Measured MessagePack Range | Measured Gzip (Med) Range |
 | :--- | :---: | :---: | :---: | :---: |
@@ -213,7 +213,7 @@ In distributed systems, objects cannot be cut at arbitrary byte offsets (e.g., c
 
 ## 4. Latency Taxonomy & Timing Windows
 
-SerialBench establishes strict timing boundaries using `time.perf_counter_ns`. The diagram below illustrates the exact start and stop triggers for each latency component:
+Serialization-Benchmark establishes strict timing boundaries using `time.perf_counter_ns`. The diagram below illustrates the exact start and stop triggers for each latency component:
 
 ```
 ────────────────────────────────────────────────────────────────────────────────────────
@@ -227,9 +227,9 @@ TIMING WINDOWS FOR A SINGLE TRIAL:
    │   ├── T_json_dump ────┤                       │                             │   ├── T_decomp ────┤
    │   └── T_comp (Gzip) ──┤                       │                             │   └── T_json_load ─┤
    │                       │                       │                             │                    │
-   │                       └─── T_net (Pacing + RTT/2) ──────────────────────────┘                    │
+   │                       └─── T_net (Pacing + latency_ms) ──────────────────────┘                    │
    │                                                                                                  │
-   └──────────────────────────────────────── T_e2e (Round-Trip) ──────────────────────────────────────┘
+   └──────────────────────────────────── T_e2e (End-to-End Path) ────────────────────────────────────┘
    │                                                                                                  │
    └────────── T_processing (Client CPU + Server CPU) ────────────────────────────────────────────────┘
 ```
@@ -237,8 +237,8 @@ TIMING WINDOWS FOR A SINGLE TRIAL:
 ### 4.1 Latency Equations
 1. **Serialization Time ($T_{ser}$)**:
    $$T_{ser} = \frac{t_{\text{ser\_stop}} - t_{\text{ser\_start}}}{1,000,000}\text{ ms}$$
-2. **Network Transit Time ($T_{net}$)**:
-   $$T_{net} = \frac{\text{RTT}}{2} + \left( \frac{S_{payload} \times 8}{\text{Bandwidth (bps)}} \right) \times 1000\text{ ms}$$
+2. **Network Transit Time ($T_{net}$)** *(with one-way propagation `latency_ms`)*:
+   $$T_{net} = \text{latency\_ms} + \left( \frac{S_{payload} \times 8}{\text{Bandwidth (bps)}} \right) \times 1000\text{ ms}$$
 3. **Deserialization Time ($T_{deser}$)**:
    $$T_{deser} = \frac{t_{\text{deser\_stop}} - t_{\text{deser\_start}}}{1,000,000}\text{ ms}$$
 4. **Processing Time ($T_{processing}$)**:
@@ -277,7 +277,7 @@ flowchart TD
 
 ## 6. Round-Trip Semantic Validation Pipeline
 
-To guarantee benchmark integrity, every trial undergoes deep semantic equality verification in `src/data/validator.py`:
+In the interactive `BenchmarkPipeline`, every trial undergoes deep semantic equality verification in `src/data/validator.py`:
 
 ```mermaid
 flowchart TD
@@ -339,8 +339,8 @@ flowchart LR
     subgraph Final_Artifacts ["Publication Artifacts"]
         TGEN --> TABLES["results/tables/ (Tables 1-7 CSV & MD)"]
         PGEN --> PLOTS["plots/ (Charts 1-10 PNG)"]
-        PDF --> PDF_DOC["results/reports/SerialBench_Report.pdf"]
-        LATEX --> TEX_DOC["results/reports/serialbench_manuscript.tex"]
+        PDF --> PDF_DOC["results/reports/benchmark_report_<id>.pdf"]
+        LATEX --> TEX_DOC["results/reports/serialization_benchmark_paper.tex"]
     end
 ```
 
@@ -356,13 +356,13 @@ flowchart LR
 | **$S_{\text{JSON}}$** | Yes | No | `len(json.dumps(obj).encode('utf-8'))` |
 | **Peak Heap** | Yes | No | `tracemalloc.get_traced_memory()[1]` |
 | **Process RSS** | Yes | No | `psutil.Process().memory_info().rss` |
-| **$T_{net}$** | Simulated | Yes | $\frac{\text{RTT}}{2} + \frac{S_{payload} \times 8}{\text{Bandwidth (bps)}} \times 1000\text{ ms}$ |
+| **$T_{net}$** | Simulated | Yes | $\text{latency\_ms} + \frac{S_{payload} \times 8}{\text{Bandwidth (bps)}} \times 1000\text{ ms}$ |
 | **$T_{e2e}$** | No | Yes | $T_{ser} + T_{net} + T_{deser}$ |
 | **$T_{processing}$** | No | Yes | $T_{ser} + T_{deser}$ |
 | **Compression Ratio** | No | Yes | $\frac{S_{\text{JSON}}}{S_{payload}}$ |
 | **Payload Reduction %**| No | Yes | $\left(1 - \frac{S_{payload}}{S_{\text{JSON}}}\right) \times 100\%$ |
 | **Relative Gain %** | No | Yes | $\frac{T_{e2e,\text{JSON}} - T_{e2e,\text{alt}}}{T_{e2e,\text{JSON}}} \times 100\%$ |
-| **Break-Even Bandwidth**| No | Yes | $B_{BE} = \frac{S_{\text{JSON}} - S_{\text{alt}}}{\Delta T_{cpu}}$ (closed-form) |
+| **Break-Even Bandwidth**| No | Yes | $B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{alt}}) \times 8}{\Delta T_{cpu} \times 1{,}000{,}000}$ ($\Delta T_{cpu}$ in s; summed stage duration `t_cpu_ms` diff in research scripts, isolated $T_{comp}+T_{decomp}$ for GZIP in interactive API) |
 | **Battery Energy** | No | Yes (Model) | $E_{cpu} + E_{radio} + E_{tail}$ |
 
 ---

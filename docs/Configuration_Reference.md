@@ -1,8 +1,8 @@
-# SerialBench: Configuration Reference
+# Serialization-Benchmark: Configuration Reference
 
 ## 1. Overview
 
-SerialBench execution behavior, experimental parameters, network emulation topologies, and analytical decision thresholds are declared via YAML configuration files located in `code/config/`.
+Serialization-Benchmark execution behavior, experimental parameters, network emulation topologies, and analytical decision thresholds are declared via YAML configuration files located in `code/config/`.
 
 This document specifies all configuration keys, accepted data types, default values, valid ranges, and operational impacts.
 
@@ -94,7 +94,7 @@ profiles:
 
 ### 3.1 Network Profile Parameters
 
-| Profile Key | Bandwidth (`bandwidth_mbps`) | Round-Trip Latency (`latency_ms`) | Typical Real-World Network Scenario |
+| Profile Key | Bandwidth (`bandwidth_mbps`) | One-Way Latency (`latency_ms`) | Typical Real-World Network Scenario |
 | :--- | :---: | :---: | :--- |
 | `FAST` | $1000.0\text{ Mbps}$ (1 Gbps) | $1.0\text{ ms}$ | Data center interconnect, localhost microservices, Gigabit LAN. |
 | `MODERATE` | $100.0\text{ Mbps}$ | $15.0\text{ ms}$ | High-speed residential fiber broadband, low-latency metropolitan Wi-Fi. |

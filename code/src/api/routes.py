@@ -62,7 +62,10 @@ async def receive_data(
     request: Request,
     x_serializer_format: str = Header(
         default="json",
-        description="Serializer format: 'json', 'json_gzip', or 'messagepack'",
+        description=(
+            "Serializer format: 'json', 'json_orjson', 'json_gzip', "
+            "'json_zstd', 'messagepack', or 'messagepack_gzip'"
+        ),
     ),
     x_run_index: int = Header(
         default=0,
@@ -81,7 +84,7 @@ async def receive_data(
 
     Response JSON:
         {
-          "status":          "ok" | "validation_error",
+          "status":          "ok",
           "format":          "<format_name>",
           "run_index":       <int>,
           "payload_bytes":   <int>,
@@ -91,15 +94,17 @@ async def receive_data(
           "data_keys":       <int>,     # number of top-level keys or items
         }
     """
+    from src.serialization import list_serializers
+
     # ── Validate format header ────────────────────────────────────────────────
     fmt = x_serializer_format.strip().lower()
     try:
         serializer = get_serializer(fmt)
     except KeyError:
+        valid_opts = ", ".join(list_serializers())
         raise HTTPException(
             status_code=400,
-            detail=f"Unknown X-Serializer-Format '{fmt}'. "
-                   f"Valid options: json, json_gzip, messagepack",
+            detail=f"Unknown X-Serializer-Format '{fmt}'. Valid options: {valid_opts}",
         )
 
     # ── Read raw body with Swagger UI fallback ────────────────────────────────
@@ -109,15 +114,9 @@ async def receive_data(
 
     if payload_bytes == b"string":
         # Provide valid test data when executed directly from Swagger UI default placeholder
-        if fmt == "json":
-            payload_bytes = b'{"status":"ok","message":"benchmark test payload","test":true}'
-        elif fmt == "json_gzip":
-            import gzip
-            payload_bytes = gzip.compress(b'{"status":"ok","message":"benchmark test payload","test":true}')
-        elif fmt == "messagepack":
-            import msgpack
-            packed_default = msgpack.packb({"status": "ok", "message": "benchmark test payload", "test": True})
-            payload_bytes = packed_default if isinstance(packed_default, bytes) else b""
+        payload_bytes = serializer.serialize(
+            {"status": "ok", "message": "benchmark test payload", "test": True}
+        )
     elif fmt == "json_gzip" and not payload_bytes.startswith(b"\x1f\x8b"):
         # Gracefully handle raw JSON text sent from browser playground by gzipping it
         import gzip
@@ -584,6 +583,8 @@ def _run_benchmark_worker(req: BenchmarkRunRequest) -> None:
             _benchmark_state["description"] = f"Complete: {summary.valid_runs}/{summary.total_runs} valid runs in {summary.duration_sec:.1f}s"
             _benchmark_state["summary"] = {
                 "experiment_id": summary.experiment_id,
+                "total_cells": summary.total_cells,
+                "repetitions": config.repetitions,
                 "total_runs": summary.total_runs,
                 "valid_runs": summary.valid_runs,
                 "failed_runs": summary.failed_runs,
@@ -951,7 +952,7 @@ async def calculate_decision(
     s_mp = probe["s_mp"]
     s_gzip = probe["s_gzip"]
 
-    # Empirical CPU processing times (ms) measured on actual serializers
+    # Empirical wall-clock stage processing durations (ms) measured via time.perf_counter_ns()
     t_ser_j = probe["t_ser_j"]
     t_deser_j = probe["t_deser_j"]
 
@@ -1030,7 +1031,7 @@ async def calculate_decision(
         zone_label = "Zone 2: Evaluate"
         zone_badge = "EVALUATE"
         recommended_format = best_fmt if best_fmt != "json" else "json"
-        zone_desc = f"Moderate gain ({best_gain:.1f}%). Evaluate CPU overhead versus bandwidth savings before switching."
+        zone_desc = f"Moderate gain ({best_gain:.1f}%). Evaluate processing overhead versus bandwidth savings before switching."
     else:
         zone = "ZONE_3"
         zone_label = "Zone 3: Switch"
@@ -1048,11 +1049,11 @@ async def calculate_decision(
     elif cpu_cost > (net_saved * 2.0):
         regime = "CPU_BOUND"
         regime_label = "CPU-Bound"
-        regime_desc = "Serialization/compression compute overhead dominates. Baseline JSON is more efficient."
+        regime_desc = "Serialization/compression processing overhead dominates. Baseline JSON is more efficient."
     else:
         regime = "BALANCED"
         regime_label = "Balanced"
-        regime_desc = "Network savings and CPU processing costs are comparable in magnitude."
+        regime_desc = "Network savings and processing costs are comparable in magnitude."
 
     # Analytical break-even bandwidths (B_BE)
     diff_mp_proc_sec = ((t_ser_mp + t_deser_mp) - (t_ser_j + t_deser_j)) / 1000.0
@@ -1119,7 +1120,7 @@ async def list_plots_endpoint():
             "file": "plots/performance/chart3_e2e_latency_vs_payload.png",
             "title": "Chart 3: End-to-End Latency vs Payload Size",
             "category": "Performance",
-            "description": "Total roundtrip latency as dataset size scales from 10 KB to multi-megabyte payloads.",
+            "description": "Modelled one-way end-to-end latency as dataset size scales from 10 KB to multi-megabyte payloads.",
         },
         {
             "id": "chart4",
@@ -1131,9 +1132,9 @@ async def list_plots_endpoint():
         {
             "id": "chart5",
             "file": "plots/performance/chart5_e2e_latency_vs_net_latency.png",
-            "title": "Chart 5: End-to-End Latency vs Injected RTT",
+            "title": "Chart 5: End-to-End Latency vs Injected Network Latency",
             "category": "Performance",
-            "description": "Impact of round-trip network delays across local, metropolitan, and cross-region latencies.",
+            "description": "Impact of one-way propagation delays across local, metropolitan, and cross-region network profiles.",
         },
         {
             "id": "chart6",
@@ -1145,7 +1146,7 @@ async def list_plots_endpoint():
         {
             "id": "chart7",
             "file": "plots/breakeven/chart7_net_saved_vs_cpu_cost.png",
-            "title": "Chart 7: Network Time Saved vs Additional CPU Cost",
+            "title": "Chart 7: Network Time Saved vs Additional Processing Cost",
             "category": "Break-Even",
             "description": "Trade-off scatter plot; points above the diagonal indicate a net positive overall time win.",
         },
@@ -1527,6 +1528,30 @@ async def get_pdf_report():
         media_type="application/pdf",
         headers={
             "Content-Disposition": f'attachment; filename="{filename}"; filename*=UTF-8\'\'{filename}',
+            "Cache-Control": "no-cache",
+        },
+    )
+
+
+@router.get("/api/reports/research-paper", summary="Download or view the compiled IEEE research paper PDF", tags=["Research Publication Generator"])
+async def get_published_research_paper(download: bool = Query(default=False, description="Download as attachment instead of inline view")):
+    """
+    Serve the compiled research manuscript PDF from research-paper/research_paper/research_paper.pdf.
+    """
+    from pathlib import Path as FilePath
+    from fastapi.responses import FileResponse
+
+    repo_root = FilePath(__file__).resolve().parent.parent.parent.parent
+    paper_pdf = repo_root / "research-paper" / "research_paper" / "research_paper.pdf"
+    if not paper_pdf.exists():
+        raise HTTPException(status_code=404, detail="Compiled research_paper.pdf not found in repository.")
+
+    disposition = "attachment" if download else "inline"
+    return FileResponse(
+        path=str(paper_pdf),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'{disposition}; filename="research_paper.pdf"',
             "Cache-Control": "no-cache",
         },
     )

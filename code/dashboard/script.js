@@ -453,10 +453,13 @@ async function handleRunBenchmark() {
 
   const selectedWorkload = document.getElementById('workload-select').value;
   const profile = document.getElementById('network-profile').value;
-  const reps = parseInt(document.getElementById('iterations-count').value, 10) || 3;
-  const warmup = parseInt(document.getElementById('warmup-count').value, 10) || 1;
+  const parsedReps = parseInt(document.getElementById('iterations-count').value, 10);
+  const parsedWarmup = parseInt(document.getElementById('warmup-count').value, 10);
+  const reps = Number.isNaN(parsedReps) || parsedReps < 1 ? 3 : parsedReps;
+  const warmup = Number.isNaN(parsedWarmup) || parsedWarmup < 0 ? 1 : parsedWarmup;
   const workersInput = document.getElementById('workers-count');
-  const workers = workersInput ? Math.max(1, Math.min(16, parseInt(workersInput.value, 10) || 4)) : 4;
+  const parsedWorkers = workersInput ? parseInt(workersInput.value, 10) : 4;
+  const workers = Math.max(1, Math.min(16, Number.isNaN(parsedWorkers) ? 4 : parsedWorkers));
 
   const payload = {
     workloads: [selectedWorkload],
@@ -1070,9 +1073,16 @@ function failGitPipelineRun(errMsg) {
 
 function displayResults(data) {
   if (data.summary) {
+    const totalRuns = Number(data.summary.total_runs) || 0;
+    const validRuns = Number(data.summary.valid_runs) || 0;
+    const validPct = totalRuns > 0 ? ((validRuns / totalRuns) * 100.0).toFixed(1) : '0.0';
+    const totalCells = data.summary.total_cells
+      ? data.summary.total_cells
+      : (totalRuns > 0 ? Math.max(1, Math.round(totalRuns / (data.summary.repetitions || 3))) : 1);
+
     document.getElementById('stat-time').textContent = `${data.summary.duration_sec}s`;
-    document.getElementById('stat-valid').textContent = `${data.summary.valid_runs} / ${data.summary.total_runs} (100%)`;
-    document.getElementById('stat-cells').textContent = `${data.summary.total_runs > 0 ? (data.summary.total_runs / (data.summary.repetitions || 3)).toFixed(0) : '1'}`;
+    document.getElementById('stat-valid').textContent = `${validRuns} / ${totalRuns} (${validPct}%)`;
+    document.getElementById('stat-cells').textContent = `${totalCells}`;
 
     const bannerMeta = document.getElementById('banner-meta');
     if (bannerMeta) {
@@ -1271,7 +1281,7 @@ function renderAccurateCharts(metricsMap, rawRecords) {
       labels: labels,
       datasets: [
         {
-          label: 'CPU Compute Overhead (T_ser + T_deser)',
+          label: 'Processing Time (T_ser + T_deser)',
           data: cpuTimes,
           backgroundColor: '#dc2626',
           borderRadius: 4
@@ -1426,9 +1436,9 @@ const PLOT_DESCRIPTIONS = {
   chart2_ser_deser_time: 'Chart 2: Serialization & Deserialization Time vs Payload Size',
   chart3_e2e_latency_scaling: 'Chart 3: End-to-End Latency vs Payload Size Scaling',
   chart4_latency_vs_bandwidth: 'Chart 4: Latency vs Network Bandwidth (10 Mbps to 1 Gbps)',
-  chart5_latency_vs_rtt: 'Chart 5: Latency vs Network Latency (RTT Sensitivity)',
-  chart6_resource_usage: 'Chart 6: CPU and Memory Overhead during Serialization',
-  chart7_compute_vs_network_tradeoff: 'Chart 7: Network Time Saved vs Computational CPU Cost',
+  chart5_latency_vs_rtt: 'Chart 5: Latency vs Network Latency (One-Way Sensitivity)',
+  chart6_resource_usage: 'Chart 6: Process CPU Utilization and Peak Memory Usage',
+  chart7_compute_vs_network_tradeoff: 'Chart 7: Network Time Saved vs Additional Processing Cost',
   chart8_relative_gain_thresholds: 'Chart 8: Relative Gain vs Payload Size with Decision Thresholds',
   chart9_breakeven_crossover: 'Chart 9: Payload and Network Break-Even Crossover Boundary',
   chart10_decision_surface_2d: 'Chart 10: 2D Decision Boundary (Payload Size vs Bandwidth)'
@@ -1792,6 +1802,78 @@ function updatePresetActive(containerSelector, val) {
   });
 }
 
+let calcRequestSeq = 0;
+
+function renderCalculatorOutputs(params) {
+  const {
+    zoneClass,
+    zoneLabel,
+    recName,
+    maxGain,
+    regimeText,
+    allFmts,
+    bestFmtKey,
+    bbeMpText,
+    bbeGzipText,
+    rationale,
+  } = params;
+
+  const zoneBadge = document.getElementById('calc-zone-badge');
+  if (zoneBadge) {
+    zoneBadge.className = `calc-zone-badge ${zoneClass}`;
+    zoneBadge.textContent = zoneLabel;
+  }
+
+  const recFormatEl = document.getElementById('calc-rec-format');
+  if (recFormatEl) recFormatEl.textContent = recName;
+
+  const gainDisplay = document.getElementById('calc-gain-display');
+  if (gainDisplay) {
+    gainDisplay.textContent = maxGain > 0 ? `+${maxGain.toFixed(1)}% Relative Gain` : `0.0% Baseline`;
+  }
+
+  const regimeBadge = document.getElementById('calc-regime-badge');
+  if (regimeBadge) regimeBadge.textContent = regimeText;
+
+  // Latency breakdown bars
+  const maxLat = Math.max(...allFmts.map(f => f.e2e));
+  const fmtByKey = {};
+  allFmts.forEach(f => { fmtByKey[f.key] = f; });
+  if (fmtByKey.json) updateBar('json', fmtByKey.json.proc, fmtByKey.json.net, fmtByKey.json.e2e, maxLat);
+  if (fmtByKey.json_gzip) updateBar('gzip', fmtByKey.json_gzip.proc, fmtByKey.json_gzip.net, fmtByKey.json_gzip.e2e, maxLat);
+  if (fmtByKey.messagepack) updateBar('mp', fmtByKey.messagepack.proc, fmtByKey.messagepack.net, fmtByKey.messagepack.e2e, maxLat);
+
+  // Table population
+  const tbody = document.getElementById('calc-metrics-tbody');
+  if (tbody) {
+    let tHtml = '';
+    allFmts.forEach(f => {
+      const isWinner = f.key === bestFmtKey;
+      tHtml += `
+        <tr class="${isWinner ? 'winner-row' : ''}">
+          <td><strong>${escapeHtml(f.name)}</strong> ${isWinner ? '<span class="badge-chip" style="font-size:10px; margin-left:4px;">FASTEST</span>' : ''}</td>
+          <td>${f.wire.toLocaleString()} B</td>
+          <td>${f.red.toFixed(1)}%</td>
+          <td>${f.proc.toFixed(2)} ms</td>
+          <td>${f.net.toFixed(2)} ms</td>
+          <td><strong>${f.e2e.toFixed(2)} ms</strong></td>
+          <td>${f.gain > 0 ? `+${f.gain.toFixed(1)}%` : `${f.gain.toFixed(1)}%`}</td>
+        </tr>
+      `;
+    });
+    tbody.innerHTML = tHtml;
+  }
+
+  const bbeMpEl = document.getElementById('calc-bbe-mp');
+  if (bbeMpEl) bbeMpEl.textContent = bbeMpText;
+
+  const bbeGzipEl = document.getElementById('calc-bbe-gzip');
+  if (bbeGzipEl) bbeGzipEl.textContent = bbeGzipText;
+
+  const rationaleEl = document.getElementById('calc-rationale-text');
+  if (rationaleEl) rationaleEl.textContent = rationale;
+}
+
 function runCalculatorSimulation(immediateSave = false, saveToHistory = false) {
   const payloadSlider = document.getElementById('calc-payload-slider');
   const bwSlider = document.getElementById('calc-bandwidth-slider');
@@ -1805,7 +1887,7 @@ function runCalculatorSimulation(immediateSave = false, saveToHistory = false) {
   const structure = structureSelect ? structureSelect.value : 'nested';
   const rtt_ms = parseFloat(rttSelect ? rttSelect.value : 15.0);
 
-  // 1. Immediate client-side calculation (60fps responsive UI)
+  // 1. Immediate client-side preview (matches backend T_net = RTT/2 + Size/Bandwidth)
   const payload_bytes = Math.round(payload_kb * 1024);
   const bw_bps = bw_mbps * 1e6;
 
@@ -1838,9 +1920,10 @@ function runCalculatorSimulation(immediateSave = false, saveToHistory = false) {
   const t_decomp_g = 0.25 + (payload_kb * 0.0040);
   const t_deser_g = t_deser_j;
 
-  const t_net_j = rtt_ms + ((s_json * 8.0) / bw_bps * 1000.0);
-  const t_net_g = rtt_ms + ((s_gzip * 8.0) / bw_bps * 1000.0);
-  const t_net_mp = rtt_ms + ((s_mp * 8.0) / bw_bps * 1000.0);
+  const one_way_ms = rtt_ms / 2.0;
+  const t_net_j = one_way_ms + ((s_json * 8.0) / bw_bps * 1000.0);
+  const t_net_g = one_way_ms + ((s_gzip * 8.0) / bw_bps * 1000.0);
+  const t_net_mp = one_way_ms + ((s_mp * 8.0) / bw_bps * 1000.0);
 
   const t_proc_json = t_ser_j + t_deser_j;
   const t_proc_gzip = t_ser_g + t_comp_g + t_decomp_g + t_deser_g;
@@ -1873,12 +1956,12 @@ function runCalculatorSimulation(immediateSave = false, saveToHistory = false) {
     zoneClass = 'zone-no-switch';
     zoneLabel = 'ZONE 1: NO SWITCH';
     recName = 'JSON (Baseline)';
-    rationale = `At ${payload_kb} KB and ${bw_mbps} Mbps, the maximum latency gain over JSON is only ${maxGain.toFixed(1)}% (< 5%). Stay with baseline JSON to retain full human-readability and eliminate CPU compression overhead.`;
+    rationale = `At ${payload_kb} KB and ${bw_mbps} Mbps, the maximum latency gain over JSON is only ${maxGain.toFixed(1)}% (< 5%). Stay with baseline JSON to retain full human-readability and eliminate compression processing overhead.`;
   } else if (maxGain < 20.0) {
     zoneClass = 'zone-evaluate';
     zoneLabel = 'ZONE 2: EVALUATE';
     recName = bestFmt.key === 'json' ? 'JSON (Baseline)' : bestFmt.name;
-    rationale = `At ${payload_kb} KB and ${bw_mbps} Mbps, an observable latency gain of ${maxGain.toFixed(1)}% is achieved with ${bestFmt.name}. Evaluate whether this improvement justifies the tooling, debugging, and CPU cost in your environment.`;
+    rationale = `At ${payload_kb} KB and ${bw_mbps} Mbps, an observable latency gain of ${maxGain.toFixed(1)}% is achieved with ${bestFmt.name}. Evaluate whether this improvement justifies the tooling, debugging, and processing cost in your environment.`;
   } else {
     zoneClass = 'zone-switch';
     zoneLabel = 'ZONE 3: SWITCH';
@@ -1896,56 +1979,11 @@ function runCalculatorSimulation(immediateSave = false, saveToHistory = false) {
     regimeText = 'CPU-Bound (Compute Sensitive)';
   }
 
-  // Update UI Elements
-  const zoneBadge = document.getElementById('calc-zone-badge');
-  if (zoneBadge) {
-    zoneBadge.className = `calc-zone-badge ${zoneClass}`;
-    zoneBadge.textContent = zoneLabel;
-  }
-
-  const recFormatEl = document.getElementById('calc-rec-format');
-  if (recFormatEl) recFormatEl.textContent = recName;
-
-  const gainDisplay = document.getElementById('calc-gain-display');
-  if (gainDisplay) {
-    gainDisplay.textContent = maxGain > 0 ? `+${maxGain.toFixed(1)}% Relative Gain` : `0.0% Baseline`;
-  }
-
-  const regimeBadge = document.getElementById('calc-regime-badge');
-  if (regimeBadge) regimeBadge.textContent = regimeText;
-
-  // Latency breakdown bars
-  const maxLat = Math.max(t_e2e_json, t_e2e_gzip, t_e2e_mp);
-  updateBar('json', t_proc_json, t_net_j, t_e2e_json, maxLat);
-  updateBar('gzip', t_proc_gzip, t_net_g, t_e2e_gzip, maxLat);
-  updateBar('mp', t_proc_mp, t_net_mp, t_e2e_mp, maxLat);
-
-  // Table population
   const allFmts = [
     { key: 'json', name: 'JSON (Baseline)', wire: s_json, red: 0, proc: t_proc_json, net: t_net_j, e2e: t_e2e_json, gain: 0 },
     { key: 'json_gzip', name: 'JSON + GZIP', wire: s_gzip, red: (1.0 - s_gzip / s_json) * 100.0, proc: t_proc_gzip, net: t_net_g, e2e: t_e2e_gzip, gain: gain_gzip },
     { key: 'messagepack', name: 'MessagePack (Binary)', wire: s_mp, red: (1.0 - s_mp / s_json) * 100.0, proc: t_proc_mp, net: t_net_mp, e2e: t_e2e_mp, gain: gain_mp },
   ];
-
-  const tbody = document.getElementById('calc-metrics-tbody');
-  if (tbody) {
-    let tHtml = '';
-    allFmts.forEach(f => {
-      const isWinner = f.key === bestFmt.key;
-      tHtml += `
-        <tr class="${isWinner ? 'winner-row' : ''}">
-          <td><strong>${f.name}</strong> ${isWinner ? '<span class="badge-chip" style="font-size:10px; margin-left:4px;">FASTEST</span>' : ''}</td>
-          <td>${f.wire.toLocaleString()} B</td>
-          <td>${f.red.toFixed(1)}%</td>
-          <td>${f.proc.toFixed(2)} ms</td>
-          <td>${f.net.toFixed(2)} ms</td>
-          <td><strong>${f.e2e.toFixed(2)} ms</strong></td>
-          <td>${f.gain > 0 ? `+${f.gain.toFixed(1)}%` : `${f.gain.toFixed(1)}%`}</td>
-        </tr>
-      `;
-    });
-    tbody.innerHTML = tHtml;
-  }
 
   // Analytical break-even bandwidths
   const diff_mp_proc_sec = (t_proc_mp - t_proc_json) / 1000.0;
@@ -1956,14 +1994,21 @@ function runCalculatorSimulation(immediateSave = false, saveToHistory = false) {
   const diff_gzip_bytes = s_json - s_gzip;
   const bbe_gzip = diff_gzip_proc_sec > 0 ? ((diff_gzip_bytes * 8.0 / diff_gzip_proc_sec) / 1e6).toFixed(1) : 'Infinite';
 
-  const bbeMpEl = document.getElementById('calc-bbe-mp');
-  if (bbeMpEl) bbeMpEl.textContent = `${bbe_mp} Mbps`;
+  const bbeMpText = `${bbe_mp} Mbps`;
+  const bbeGzipText = `${bbe_gzip} Mbps`;
 
-  const bbeGzipEl = document.getElementById('calc-bbe-gzip');
-  if (bbeGzipEl) bbeGzipEl.textContent = `${bbe_gzip} Mbps`;
-
-  const rationaleEl = document.getElementById('calc-rationale-text');
-  if (rationaleEl) rationaleEl.textContent = rationale;
+  renderCalculatorOutputs({
+    zoneClass,
+    zoneLabel,
+    recName,
+    maxGain,
+    regimeText,
+    allFmts,
+    bestFmtKey: bestFmt.key,
+    bbeMpText,
+    bbeGzipText,
+    rationale,
+  });
 
   try { triggerEnergyModelUpdate(payload_kb, bw_mbps, structure); } catch (e) {}
   try { triggerRadarAndSurfaceUpdate(payload_kb, bw_mbps, rtt_ms); } catch (e) {}
@@ -1982,25 +2027,63 @@ function runCalculatorSimulation(immediateSave = false, saveToHistory = false) {
       zone_label: zoneLabel,
       zone_class: zoneClass,
       regime: regimeText,
-      bbe_mp: `${bbe_mp} Mbps`,
-      bbe_gzip: `${bbe_gzip} Mbps`,
+      bbe_mp: bbeMpText,
+      bbe_gzip: bbeGzipText,
       rationale: rationale
     }, immediateSave);
   }
 
-  // 2. Debounced asynchronous server synchronization
+  // 2. Debounced asynchronous empirical server synchronization
+  const reqSeq = ++calcRequestSeq;
   clearTimeout(calcDebounceTimer);
   calcDebounceTimer = setTimeout(async () => {
     try {
-      const res = await fetch(`/api/decision/calculate?payload_kb=${payload_kb}&bandwidth_mbps=${bw_mbps}&rtt_ms=${rtt_ms}&structure=${structure}`);
-      if (!res.ok) return;
+      const res = await fetch(`/api/decision/calculate?payload_kb=${payload_kb}&bandwidth_mbps=${bw_mbps}&rtt_ms=${rtt_ms}&structure=${encodeURIComponent(structure)}`);
+      if (!res.ok || reqSeq !== calcRequestSeq) return;
       const data = await res.json();
-      if (data.status === 'ok') {
-        if (data.zone_label && zoneBadge) zoneBadge.textContent = data.zone_label.toUpperCase();
-        if (data.regime_label && regimeBadge) regimeBadge.textContent = data.regime_label;
+      if (data.status === 'ok' && reqSeq === calcRequestSeq && data.formats) {
+        const zoneClassMap = {
+          ZONE_1: 'zone-no-switch',
+          ZONE_2: 'zone-evaluate',
+          ZONE_3: 'zone-switch',
+        };
+        const srvFmts = ['json', 'json_gzip', 'messagepack'].map(key => {
+          const item = data.formats[key];
+          return {
+            key,
+            name: item.name,
+            wire: item.wire_bytes,
+            red: item.reduction_pct,
+            proc: item.cpu_proc_ms,
+            net: item.net_time_ms,
+            e2e: item.e2e_ms,
+            gain: item.gain_pct,
+          };
+        });
+        const srvBestKey = data.best_performance_format || bestFmt.key;
+        const srvRecName = data.formats[data.recommended_format]?.name || recName;
+        const srvBbeMp = data.breakeven?.bbe_json_vs_mp_mbps !== null && data.breakeven?.bbe_json_vs_mp_mbps !== undefined
+          ? `${data.breakeven.bbe_json_vs_mp_mbps.toFixed(1)} Mbps`
+          : 'Always faster (lower proc & wire size)';
+        const srvBbeGzip = data.breakeven?.bbe_json_vs_gzip_mbps !== null && data.breakeven?.bbe_json_vs_gzip_mbps !== undefined
+          ? `${data.breakeven.bbe_json_vs_gzip_mbps.toFixed(1)} Mbps`
+          : 'N/A';
+
+        renderCalculatorOutputs({
+          zoneClass: zoneClassMap[data.zone] || zoneClass,
+          zoneLabel: (data.zone_label || zoneLabel).toUpperCase(),
+          recName: srvRecName,
+          maxGain: typeof data.best_gain_pct === 'number' ? data.best_gain_pct : maxGain,
+          regimeText: data.regime_label || regimeText,
+          allFmts: srvFmts,
+          bestFmtKey: srvBestKey,
+          bbeMpText: srvBbeMp,
+          bbeGzipText: srvBbeGzip,
+          rationale: data.zone_desc || rationale,
+        });
       }
     } catch (e) {
-      // Client-side fallback calculation is already active and displayed
+      // Client-side preview calculation remains active if server is unreachable
     }
   }, 150);
 }
@@ -2821,9 +2904,9 @@ function renderBenchmarkSuiteDetailHTML(entry) {
                   <th>Format</th>
                   <th class="num">Wire Size</th>
                   <th class="num">Reduction</th>
-                  <th class="num">T_ser (CPU)</th>
+                  <th class="num">T_ser (Proc)</th>
                   <th class="num">T_net</th>
-                  <th class="num">T_deser (CPU)</th>
+                  <th class="num">T_deser (Proc)</th>
                   <th class="num">Total E2E</th>
                 </tr>
               </thead>
@@ -2949,7 +3032,7 @@ function renderCalculatorDetailHTML(entry) {
                 <th>Format</th>
                 <th class="num">Wire Size</th>
                 <th class="num">Reduction</th>
-                <th class="num">CPU Processing</th>
+                <th class="num">Proc Time</th>
                 <th class="num">Net Transfer</th>
                 <th class="num">Total E2E</th>
                 <th class="num">Gain vs JSON</th>
@@ -2971,7 +3054,7 @@ function renderCalculatorDetailHTML(entry) {
           <div class="calc-be-card">
             <div class="calc-be-label">B_BE (JSON vs GZIP)</div>
             <div class="calc-be-val">${escapeHtml(res.bbe_gzip || '-')}</div>
-            <div class="calc-be-sub">Below this bandwidth, GZIP size savings outweigh compression CPU cost.</div>
+            <div class="calc-be-sub">Below this bandwidth, GZIP size savings outweigh compression processing cost.</div>
           </div>
         </div>
       </div>
@@ -3659,9 +3742,9 @@ function renderHistoryComparison(entriesInput) {
               <td><span class="history-winner-pill">Calc ${smallest.letter} (${sizePct}% Smaller)</span></td>
             </tr>
             <tr>
-              <td><strong>CPU Processing Time (T_ser + T_deser)</strong></td>
+              <td><strong>Processing Time (T_ser + T_deser)</strong></td>
               ${tdCpu}
-              <td><span class="history-winner-pill">Calc ${lowestCpu.letter} (Lowest CPU)</span></td>
+              <td><span class="history-winner-pill">Calc ${lowestCpu.letter} (Lowest Proc)</span></td>
             </tr>
             <tr>
               <td><strong>Network Wire Transit (T_net)</strong></td>
@@ -3737,7 +3820,7 @@ function renderCompareChartInstances(summaries) {
   // Collect format labels
   let labels = [...new Set(summaries.flatMap(s => s.formatsList.map(f => f.name)))];
   if (labels.length === 0) {
-    labels = ['Fastest Latency', 'CPU Overhead', 'Net Transit'];
+    labels = ['Fastest Latency', 'Proc Time', 'Net Transit'];
   }
 
   const lightScales = {
@@ -3760,7 +3843,7 @@ function renderCompareChartInstances(summaries) {
         const match = s.formatsList.find(x => x.name === lbl);
         if (match) return Number(match.e2e.toFixed(3));
         if (lbl === 'Fastest Latency') return s.minLatency;
-        if (lbl === 'CPU Overhead') return s.cpuTime;
+        if (lbl === 'Proc Time') return s.cpuTime;
         if (lbl === 'Net Transit') return s.netTime;
         return 0;
       });
@@ -4115,11 +4198,13 @@ function setupEnergyModelUI() {
 }
 
 let energyDebounceTimer = null;
-function triggerEnergyModelUpdate(payload_kb = null, bw_mbps = null, structure = 'nested') {
+function triggerEnergyModelUpdate(payload_kb = null, bw_mbps = null, structure = null) {
   clearTimeout(energyDebounceTimer);
   energyDebounceTimer = setTimeout(async () => {
     const pk = payload_kb !== null ? payload_kb : (currentPayloadKb || 250.0);
     const bw = bw_mbps !== null ? bw_mbps : (currentBwMbps || 50.0);
+    const structureSelect = document.getElementById('calc-structure-select');
+    const st = structure !== null ? structure : (structureSelect ? structureSelect.value : 'nested');
     const devSelect = document.getElementById('energy-device-select');
     const radSelect = document.getElementById('energy-radio-select');
     const batchSelect = document.getElementById('energy-batch-select');
@@ -4129,7 +4214,7 @@ function triggerEnergyModelUpdate(payload_kb = null, bw_mbps = null, structure =
     const reqs = batchSelect ? batchSelect.value : 100000;
 
     try {
-      const res = await fetch(`/api/energy/calculate?payload_kb=${pk}&bandwidth_mbps=${bw}&device_profile=${dev}&radio_profile=${rad}&requests_count=${reqs}&structure=${structure}`);
+      const res = await fetch(`/api/energy/calculate?payload_kb=${pk}&bandwidth_mbps=${bw}&device_profile=${dev}&radio_profile=${rad}&requests_count=${reqs}&structure=${encodeURIComponent(st)}`);
       if (!res.ok) return;
       const data = await res.json();
       renderEnergyModelResults(data.results);
@@ -4257,12 +4342,17 @@ function setupRadarAnd3DSurfaceUI() {
   triggerRadarAndSurfaceUpdate();
 }
 
-async function load3DSurfaceData() {
+let lastSurfaceRttMs = null;
+
+async function load3DSurfaceData(rtt_ms = null) {
   try {
-    const res = await fetch('/api/decision/surface');
+    const rttSelect = document.getElementById('calc-rtt-select');
+    const rtt = rtt_ms !== null ? rtt_ms : parseFloat(rttSelect ? rttSelect.value : 15.0);
+    const res = await fetch(`/api/decision/surface?rtt_ms=${rtt}`);
     if (!res.ok) return;
     const data = await res.json();
     surface3DState.data = data.surface;
+    lastSurfaceRttMs = rtt;
     draw3DDecisionSurface();
   } catch (err) {
     console.warn('Surface data fetch error:', err);
@@ -4270,14 +4360,16 @@ async function load3DSurfaceData() {
 }
 
 let radarDebounceTimer = null;
-function triggerRadarAndSurfaceUpdate(payload_kb = null, bw_mbps = null, rtt_ms = 15.0) {
+function triggerRadarAndSurfaceUpdate(payload_kb = null, bw_mbps = null, rtt_ms = null) {
   clearTimeout(radarDebounceTimer);
   radarDebounceTimer = setTimeout(async () => {
     const pk = payload_kb !== null ? payload_kb : (currentPayloadKb || 250.0);
     const bw = bw_mbps !== null ? bw_mbps : (currentBwMbps || 50.0);
+    const rttSelect = document.getElementById('calc-rtt-select');
+    const rtt = rtt_ms !== null ? rtt_ms : parseFloat(rttSelect ? rttSelect.value : 15.0);
 
     try {
-      const res = await fetch(`/api/decision/radar?payload_kb=${pk}&bandwidth_mbps=${bw}&rtt_ms=${rtt_ms}`);
+      const res = await fetch(`/api/decision/radar?payload_kb=${pk}&bandwidth_mbps=${bw}&rtt_ms=${rtt}`);
       if (!res.ok) return;
       const data = await res.json();
       renderRadarChart(data.radar);
@@ -4285,7 +4377,11 @@ function triggerRadarAndSurfaceUpdate(payload_kb = null, bw_mbps = null, rtt_ms 
       console.warn('Radar update error:', err);
     }
 
-    draw3DDecisionSurface();
+    if (lastSurfaceRttMs !== rtt) {
+      load3DSurfaceData(rtt);
+    } else {
+      draw3DDecisionSurface();
+    }
   }, 150);
 }
 

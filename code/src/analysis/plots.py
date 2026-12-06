@@ -314,7 +314,7 @@ class PlotGenerator:
     # ─────────────────────────────────────────────────────────────────────────
     def plot_e2e_latency_vs_net_latency(self, df: pd.DataFrame) -> Path:
         """
-        Chart 5: End-to-End Latency vs Injected Network Latency (RTT).
+        Chart 5: End-to-End Latency vs Injected One-Way Network Latency.
         """
         self._setup_style()
         fig, ax = plt.subplots(figsize=(8, 5))
@@ -445,16 +445,16 @@ class PlotGenerator:
             if not merged.empty:
                 max_coord = max(max_coord, merged["cpu_overhead"].max(), merged["net_saved"].max())
 
-        # Equal trade-off diagonal line (Net Saved = CPU Cost)
+        # Equal trade-off diagonal line (Net Saved = Processing Cost)
         lim = max(max_coord * 1.1, 5.0)
-        ax.plot([-lim, lim], [-lim, lim], linestyle="--", color="#64748b", alpha=0.7, label="Break-Even (Net Saved = CPU Cost)")
+        ax.plot([-lim, lim], [-lim, lim], linestyle="--", color="#64748b", alpha=0.7, label="Break-Even (Net Saved = Processing Cost)")
         ax.axhline(0, color="#94a3b8", linewidth=0.8, linestyle=":")
         ax.axvline(0, color="#94a3b8", linewidth=0.8, linestyle=":")
 
         ax.fill_between([-lim, lim], [-lim, lim], [lim, lim], alpha=0.06, color="#10b981", label="Net Win Region")
 
-        ax.set_title("Chart 7: Network Time Saved vs Additional CPU Cost")
-        ax.set_xlabel("Additional CPU Processing Cost (O_f, ms)")
+        ax.set_title("Chart 7: Network Time Saved vs Additional Processing Cost")
+        ax.set_xlabel("Additional Processing Time Cost (O_f, ms)")
         ax.set_ylabel("Network Time Saved (N_f, ms)")
         ax.legend(frameon=True, facecolor="white", framealpha=0.9, loc="lower right")
         fig.tight_layout()
@@ -546,10 +546,10 @@ class PlotGenerator:
                 continue
             mean_payload = sub["payload_size_bytes"].mean()
             mean_proc_ms = (sub["t_ser_ms"] + sub["t_deser_ms"]).mean()
-            mean_rtt_ms  = sub["latency_ms"].mean() if "latency_ms" in sub else 10.0
+            mean_latency_ms = sub["latency_ms"].mean() if "latency_ms" in sub else 10.0
 
-            # Total model latency = proc_ms + rtt_ms + (payload_bits / bw_bps * 1000)
-            latency_curve = mean_proc_ms + mean_rtt_ms + (mean_payload * 8.0 / bw_bps_range * 1000.0)
+            # Total model latency = proc_ms + one_way_latency_ms + (payload_bits / bw_bps * 1000)
+            latency_curve = mean_proc_ms + mean_latency_ms + (mean_payload * 8.0 / bw_bps_range * 1000.0)
 
             color = FORMAT_COLORS.get(fmt, "#64748b")
             label = FORMAT_LABELS.get(fmt, fmt)

@@ -32,10 +32,10 @@ Serialization-Benchmark/
 │   ├── results/                     # Local dashboard/CLI tables (.csv/.md) and reports
 │   ├── scripts/                     # Research experiment, statistical analysis, and figure scripts
 │   ├── src/                         # Core Python application source code (analysis, api, benchmark, data, metrics, network, serialization)
-│   ├── tests/                       # Complete test suite (508 automated tests across 13 modules)
-│   ├── pyproject.toml               # Python packaging and build configuration
+│   ├── tests/                       # Complete test suite (516 automated tests across 13 modules)
+│   ├── pyproject.toml               # Local dependency metadata, editable install, and pytest configuration
 │   ├── pyrightconfig.json           # Static type-checking configuration
-│   ├── README.md                    # Package-local README for wheel metadata
+│   ├── README.md                    # Component README for local setup and usage
 │   └── requirements.txt             # Pinned project dependencies
 │
 ├── research-paper/                  # Research paper manuscripts, figures, tables & outputs
@@ -64,7 +64,7 @@ Serialization-Benchmark/
 
 ---
 
-## 3. Package Responsibilities
+## 3. Internal Module Responsibilities
 
 ### 3.1 `src/serialization/`
 Implements the core strategy pattern for serialization. All serializers implement `BaseSerializer`. Adding a new format (such as Protobuf or Avro) requires only implementing `BaseSerializer` and registering it with `SerializerRegistry`.

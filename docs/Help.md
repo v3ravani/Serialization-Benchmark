@@ -1,8 +1,8 @@
-# SerialBench: Troubleshooting & Frequently Asked Questions (FAQ)
+# Serialization-Benchmark: Troubleshooting & Frequently Asked Questions (FAQ)
 
 ## 1. Overview
 
-This document provides technical troubleshooting diagnostics, remediation procedures, and answers to frequently asked questions regarding **SerialBench**.
+This document provides technical troubleshooting diagnostics, remediation procedures, and answers to frequently asked questions regarding **Serialization-Benchmark**.
 
 ---
 
@@ -20,7 +20,7 @@ This document provides technical troubleshooting diagnostics, remediation proced
   - Kill the process:
     - Windows: `taskkill /PID <PID> /F`
     - Linux/macOS: `kill -9 <PID>`
-  - Alternatively, launch SerialBench on an alternative port (from `code/`):
+  - Alternatively, launch Serialization-Benchmark on an alternative port (from `code/`):
     ```bash
     python -m uvicorn src.api.server:app --host 127.0.0.1 --port 8766 --reload
     ```
@@ -30,8 +30,8 @@ This document provides technical troubleshooting diagnostics, remediation proced
 - **Likely Cause**: Outdated version of `pip` attempting to compile packages from source (sdist) instead of using pre-built binary wheels.
 - **Diagnostic Steps**: Run `pip --version` to check your pip release.
 - **Solution**:
-  1. Upgrade packaging utilities: `python -m pip install --upgrade pip setuptools wheel`
-  2. Re-run `pip install -r requirements.txt`. Pre-compiled binary wheels are available for Python 3.11, 3.12, 3.13, and 3.14.
+  1. Upgrade packaging utilities: `python -m pip install --upgrade pip`
+  2. Re-run `pip install -e ".[dev]"` (or `pip install -r requirements.txt` on Python 3.14). Pre-compiled binary wheels are available for Python 3.11, 3.12, 3.13, and 3.14.
 
 ---
 
@@ -56,7 +56,7 @@ This document provides technical troubleshooting diagnostics, remediation proced
 - **Likely Cause**: The standard Windows OS scheduler clock interrupt frequency is 15.6ms (64 Hz) by default, meaning `time.sleep()` calls can round up to the nearest 15ms quantum on unconfigured Windows hosts.
 - **Diagnostic Steps**: Check if `controller.py` overhead tracking records sleep discrepancy.
 - **Solution**:
-  - SerialBench's `PrecisionTimer` and `NetworkController` utilize `time.perf_counter_ns`, which queries the hardware High-Precision Event Timer (HPET) or TSC (CPU Timestamp Counter) with sub-microsecond resolution.
+  - Serialization-Benchmark's `PrecisionTimer` and `NetworkController` utilize `time.perf_counter_ns`, which queries the hardware High-Precision Event Timer (HPET) or TSC (CPU Timestamp Counter) with sub-microsecond resolution.
   - `SimulationOverhead` tracks exact sleep overhead and subtracts it from pure computation timings.
 
 #### Issue: Benchmark Fails or Aborts with Large 100 MB Payloads
@@ -74,36 +74,36 @@ This document provides technical troubleshooting diagnostics, remediation proced
 - **Symptoms**: Calling plot generation endpoints throws GUI-related thread errors or crashes the server.
 - **Likely Cause**: Matplotlib defaulting to an interactive desktop backend (e.g., Qt, TkAgg) that requires execution on the main operating system thread.
 - **Solution**:
-  - SerialBench explicitly sets `matplotlib.use("Agg")` at the top of `src/analysis/plots.py`.
+  - Serialization-Benchmark explicitly sets `matplotlib.use("Agg")` at the top of `src/analysis/plots.py`.
   - Never import `matplotlib.pyplot` in custom scripts before configuring the non-interactive `Agg` backend.
 
 #### Issue: ReportLab PDF Compilation Throws `LayoutError: Flowable exceeds available frame height`
 - **Symptoms**: `GET /api/reports/pdf` returns an error during rendering of large experimental matrices.
 - **Likely Cause**: A generated table contains more rows than can fit on a single page frame without pagination splits.
 - **Solution**:
-  - SerialBench's `PDFReportGenerator` dynamically paginates tables across pages. Ensure ReportLab is updated to version 5.0.0 or higher.
+  - Serialization-Benchmark's `PDFReportGenerator` dynamically paginates tables across pages. Ensure ReportLab is updated to version 5.0.0 or higher.
   - As an immediate alternative, use `GET /api/reports/latex/zip` to obtain the full LaTeX manuscript package, which compiles seamlessly via `pdflatex`.
 
 ---
 
 ## 3. Frequently Asked Questions (FAQ)
 
-### Q1: Why does SerialBench simulate the network in-process instead of using Linux `tc` or clumsy?
+### Q1: Why does Serialization-Benchmark simulate the network in-process instead of using Linux `tc` or clumsy?
 **Answer**:
 OS-level network emulation tools like Linux `tc/netem` require root permissions and are platform-dependent (Linux only). Windows alternatives require unsigned kernel filtering drivers that conflict with modern secure boot.
 
-SerialBench's in-process **Token-Bucket Controller** provides three decisive scientific advantages:
+Serialization-Benchmark's in-process **Token-Bucket Controller** provides three practical advantages:
 1. **100% Cross-Platform**: Works identically on Windows, Linux, and macOS.
 2. **Zero Privileges**: Runs in unprivileged user space without requiring administrator rights.
 3. **Exact Accounting**: Tracks exact injected sleep delays and paces bytes cleanly, allowing pure CPU computation to be isolated from simulated network latency.
 
 ### Q2: Why is JSON + Gzip slower than uncompressed JSON on high-speed LAN networks?
 **Answer**:
-On a 1 Gbps LAN (`FAST` profile), network transmission time is virtually instantaneous ($< 1\text{ ms}$). In this regime, the system is strictly **CPU-Bound**. The CPU time required to compress data via Gzip DEFLATE ($15 - 50\text{ ms}$) and decompress it on the receiver vastly exceeds the negligible fraction of a millisecond saved on the network link. Gzip only becomes advantageous when network bandwidth drops below the break-even threshold ($B_{BE}$).
+On a 1 Gbps LAN (`FAST` profile), network transmission time is virtually instantaneous ($< 1\text{ ms}$). In this regime, the system is strictly **CPU-Bound** (processing overhead dominates). The wall-clock processing time required to compress data via Gzip DEFLATE ($15 - 50\text{ ms}$ on larger payloads) and decompress it on the receiver vastly exceeds the negligible fraction of a millisecond saved on the network link. Gzip only becomes advantageous when network bandwidth drops below the break-even threshold ($B_{BE}$).
 
 ### Q3: When should an engineering team switch to MessagePack over JSON?
 **Answer**:
-According to SerialBench's **3-Zone Decision Framework**:
+According to Serialization-Benchmark's **3-Zone Decision Framework**:
 - **Switch to MessagePack** when:
   1. Payloads contain substantial numeric data (floats, integers, telemetry), where MessagePack avoids expensive ASCII float string formatting.
   2. The workload is in **Zone 3** ($\ge 20\%$ relative gain) or is **Network-Bound** in **Zone 2**.
@@ -116,12 +116,12 @@ According to SerialBench's **3-Zone Decision Framework**:
 **Answer**:
 Gzip level 6 is the standard default across the software industry (including NGINX, Apache, and the Python standard library). Empirical benchmarks demonstrate that levels 7–9 yield marginal size reductions ($< 2\%$) while doubling CPU compression time, whereas levels 1–3 sacrifice substantial compression ratio. Level 6 represents the optimal Pareto frontier between compute cost and compression density.
 
-### Q5: How does SerialBench guarantee that comparisons are fair and unbiased?
+### Q5: How does Serialization-Benchmark guarantee that comparisons are fair and unbiased?
 **Answer**:
-SerialBench enforces four foundational experimental controls:
-1. **Identical Source Data**: All three serializers process the exact same in-memory Python dictionary or list generated from the same random seed.
-2. **Warm-Up Exclusion**: The first 1-2 trials are executed to prime CPU branch predictors and memory caches, and are discarded before statistical collection begins.
-3. **Lossless Semantic Verification**: Reconstructed objects are checked using deep semantic equality against the input object. Any run that suffers data truncation or type distortion is flagged as invalid and excluded from analysis.
+Serialization-Benchmark enforces four experimental controls:
+1. **Identical Source Data**: All active serializers process the exact same in-memory Python dictionary or list generated from the same random seed.
+2. **Warm-Up Exclusion**: Warm-up iterations are executed to prime CPU branch predictors and memory caches before statistical collection begins (interactive `BenchmarkPipeline` defaults to 1-2 warmups; research scripts use 1 for Exp A, 5 for Exp B and the compression sweep, and 3 for Exp C).
+3. **Deserialization Verification**: Interactive `BenchmarkPipeline` runs check deep semantic equality (`validate_data()`); research scripts check decoded `list` type and record count (`len`) in the hot timing loop while full `==` round-trip equality is verified in the test suite.
 4. **Isolated Hardware Accounting**: Serialization time is measured strictly across the encode/decode boundary using hardware monotonic timers, preventing network simulation code from corrupting compute timings.
 
 ---

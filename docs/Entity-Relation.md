@@ -1,10 +1,10 @@
-# SerialBench: Comprehensive Entity & Data Structure Relationships
+# Serialization-Benchmark: Entity & Data Structure Relationships
 
 ## 1. Overview
 
-**SerialBench** does **not** employ a traditional relational SQL database (e.g., PostgreSQL, MySQL, SQLite) or an external key-value daemon. Instead, the architecture is built on strongly typed Python dataclasses, immutable in-memory runtime objects, and thread-safe, atomic file persistence (columnar CSV, line-delimited JSON, persistent JSON history, Markdown tables, and binary plot images).
+**Serialization-Benchmark** does **not** employ a traditional relational SQL database (e.g., PostgreSQL, MySQL, SQLite) or an external key-value daemon. Instead, the architecture is built on Python dataclasses, immutable in-memory runtime objects, and thread-safe, atomic file persistence (columnar CSV, line-delimited JSON, persistent JSON history, Markdown tables, and binary plot images).
 
-This document provides definitive specifications for all runtime entities, configuration objects, measurement containers, analytical models, and persistent storage files that compose the SerialBench architecture.
+This document provides specifications for runtime entities, configuration objects, measurement containers, analytical models, and persistent storage files in the Serialization-Benchmark architecture.
 
 ---
 
@@ -194,7 +194,7 @@ class NetworkProfile:
 | `key` | `str` | No | Short profile key identifier | `"FAST"`, `"MODERATE"`, `"SLOW"`, `"VERY_SLOW"` |
 | `name` | `str` | No | Descriptive network label | e.g., `"Fast Local Network / LAN"` |
 | `bandwidth_mbps`| `float` | No | Bandwidth throughput cap in Mbps | $> 0$ (e.g., `1000.0`, `100.0`, `10.0`, `1.0`) |
-| `latency_ms` | `float` | No | Simulated round-trip latency (RTT) | $\ge 0$ (e.g., `1.0`, `15.0`, `50.0`, `150.0`) |
+| `latency_ms` | `float` | No | Simulated one-way network latency (ms) | $\ge 0$ (e.g., `1.0`, `15.0`, `50.0`, `150.0`) |
 
 ---
 
@@ -244,16 +244,16 @@ class MetricRecord:
 | `target_size_kb` | `float`| KB | Sizing target in kilobytes. |
 | `redundancy` | `str` | - | Redundancy level (`"low"`, `"medium"`, `"high"`). |
 | `network_profile` | `str` | - | Network profile key (`"FAST"`, `"MODERATE"`, `"SLOW"`, `"VERY_SLOW"`). |
-| `format_name` | `str` | - | Evaluated serializer format (`"json"`, `"json_gzip"`, `"messagepack"`). |
+| `format_name` | `str` | - | Evaluated serializer format (interactive default: `"json"`, `"json_gzip"`, `"messagepack"`; research suite also includes `"json_orjson"`, `"json_zstd"`, `"messagepack_gzip"`). |
 | `run_index` | `int` | - | 1-based repetition index within the active cell. |
 | `seed` | `int` | - | Random seed used to generate the dataset. |
-| `t_ser_ms` | `float`| ms | CPU time spent encoding the object to bytes. |
-| `t_comp_ms` | `float`| ms | Isolated Gzip compression time (subcomponent of $T_{ser}$). |
-| `t_net_ms` | `float`| ms | Simulated network transit time (pacing + RTT/2). |
-| `t_decomp_ms` | `float`| ms | Isolated Gzip decompression time (subcomponent of $T_{deser}$). |
-| `t_deser_ms` | `float`| ms | CPU time spent decoding bytes back into Python objects. |
-| `t_e2e_ms` | `float`| ms | Total round-trip latency ($T_{ser} + T_{net} + T_{deser}$). |
-| `t_processing_ms` | `float`| ms | Pure compute processing time ($T_{ser} + T_{deser}$). |
+| `t_ser_ms` | `float`| ms | Wall-clock stage duration (`time.perf_counter_ns()`) spent encoding the object to bytes. |
+| `t_comp_ms` | `float`| ms | Isolated compression stage wall-clock duration (subcomponent of $T_{ser}$ where recorded separately). |
+| `t_net_ms` | `float`| ms | Simulated one-way network transit time (pacing + `latency_ms`). |
+| `t_decomp_ms` | `float`| ms | Isolated decompression stage wall-clock duration (subcomponent of $T_{deser}$ where recorded separately). |
+| `t_deser_ms` | `float`| ms | Wall-clock stage duration (`time.perf_counter_ns()`) spent decoding bytes back into Python objects. |
+| `t_e2e_ms` | `float`| ms | Total one-way end-to-end request-path latency ($T_{ser} + T_{net} + T_{deser}$). |
+| `t_processing_ms` | `float`| ms | Summed wall-clock encode/decode stage duration ($T_{ser} + T_{deser}$). |
 | `original_size_bytes`| `int` | Bytes | Baseline JSON UTF-8 byte length. |
 | `payload_size_bytes` | `int` | Bytes | Transmitted wire payload length. |
 | `json_baseline_bytes`| `int` | Bytes | Reference JSON size for comparison. |
@@ -376,7 +376,7 @@ Persisted structure stored in `data/history/benchmark_history.json`.
 
 ## 4. File-Based Storage Entities & Formats
 
-SerialBench manages its persistence across four dedicated directory trees:
+Serialization-Benchmark manages its persistence across four dedicated directory trees:
 
 ```
 data/
@@ -389,8 +389,8 @@ data/
 
 results/
 ├── reports/
-│   ├── SerialBench_Report.pdf      # Publication-grade multi-page ReportLab PDF
-│   └── serialbench_manuscript.tex  # IEEEtran-compliant LaTeX manuscript
+│   ├── benchmark_report_<id>.pdf           # Compiled ReportLab PDF report
+│   └── serialization_benchmark_paper.tex   # IEEEtran-compliant LaTeX manuscript
 └── tables/
     ├── table1_config_summary.csv & .md
     ├── table2_encoding_decoding.csv & .md

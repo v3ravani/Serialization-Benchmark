@@ -2,13 +2,13 @@
 
 ## 1. Overview & Verification Summary
 
-Serialization-Benchmark features a multi-layered test suite comprising **508 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, paper reproducibility checks, and end-to-end integration workflows.
+Serialization-Benchmark features a multi-layered test suite comprising **516 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, dashboard/calculator behavior, paper reproducibility checks, and end-to-end integration workflows.
 
 ### 1.1 Verified Test Execution Status
-All 508 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
+All 516 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
 
 ```text
-======================= 508 passed, 1 warning in ~55s =======================
+516 passed in ~85s
 ```
 
 | Test Module | Test Count | Category | Primary Focus | Status |
@@ -21,12 +21,12 @@ All 508 tests have been executed and verified from `code/` (`Python 3.14.6` on W
 | `tests/test_tables.py` | 2 | Integration | Automated generation of Tables 1-7 in CSV and Markdown | **PASS** |
 | `tests/test_plots.py` | 3 | Integration | Automated generation of Charts 1-10 in PNG format | **PASS** |
 | `tests/test_history.py` | 2 | Unit | Thread-safe atomic history persistence and retrieval | **PASS** |
-| `tests/test_dashboard_api.py` | 9 | API / Integration | FastAPI endpoints, health checks, benchmark control routes | **PASS** |
+| `tests/test_dashboard_api.py` | 17 | API / Integration | FastAPI endpoints, 6-format `/data` harness, behavioral JS calculator/error/stale-response tests, `/docs` route parity | **PASS** |
 | `tests/test_new_features.py` | 14 | Integration | Memory profiler, battery energy model, custom workload upload | **PASS** |
 | `tests/test_research_api.py` | 6 | API / Integration | Research 5-record batch API and saved results retrieval | **PASS** |
 | `tests/test_integration.py` | 29 | End-to-End | Full lifecycle from CLI/API to final PDF/LaTeX publication outputs | **PASS** |
 | `tests/test_paper_reproducibility.py` | 29 | Reproducibility | Validates sweep protocol, Exp A/B/C/Sweep accounting & reconciliation, B_BE math, and authoritative CSVs | **PASS** |
-| **Total** | **508** | | **508 passed, 0 skipped, 0 failed** | **PASS** |
+| **Total** | **516** | | **516 passed, 0 skipped, 0 failed** | **PASS** |
 
 ---
 
@@ -96,7 +96,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_serializer_registry_lookup`: Asserts that `SerializerRegistry.get("json")`, `.get("json_gzip")`, and `.get("messagepack")` return singleton serializer instances.
   - `test_deserialize_corrupt_payload_raises`: Asserts that passing truncated or random bytes raises a `ValueError` rather than crashing the process.
 
-### 4.2 Workload & Payload Generation (`tests/test_data.py` — 97 Tests)
+### 4.2 Workload & Payload Generation (`tests/test_data.py`: 97 Tests)
 - **Objective**: Verify that synthetic data generation is deterministic, conforms to target sizes, and scales entropy correctly.
 - **Key Checks**:
   - `test_flat_generator_sizing`: Verifies that generated flat datasets meet or exceed `target_size_kb * 1024` bytes within a 15% tolerance window.
@@ -105,7 +105,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_seed_determinism`: Asserts that two calls to `generate()` with the same seed produce byte-for-byte identical objects.
   - `test_canonical_workload_catalog`: Asserts that all 30 canonical workloads in `WORKLOADS` are valid and loadable.
 
-### 4.3 Network Simulation (`tests/test_network.py` — 68 Tests)
+### 4.3 Network Simulation (`tests/test_network.py`: 68 Tests)
 - **Objective**: Verify that the application-layer `NetworkController` enforces bandwidth caps and latency injection accurately.
 - **Key Checks**:
   - `test_token_bucket_rate_limiting`: Sends 100 KB through a 1 Mbps profile and verifies that elapsed time is approximately 800ms ($\pm 10\%$).
@@ -113,7 +113,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_simulation_overhead_tracking`: Asserts that `SimulationOverhead.total_overhead_sec` captures exact sleep durations for subtraction from raw metrics.
   - `test_context_manager_reset`: Asserts that exiting `with controller.active(profile):` automatically restores normal unthrottled conditions.
 
-### 4.4 Benchmark Pipeline & Concurrency (`tests/test_pipeline.py` — 122 Tests)
+### 4.4 Benchmark Pipeline & Concurrency (`tests/test_pipeline.py`: 122 Tests)
 - **Objective**: Verify matrix generation, warm-up runs, monotonic timing, multi-threading, and atomic result persistence.
 - **Key Checks**:
   - `test_matrix_cartesian_product`: Asserts that 2 workloads $\times$ 3 formats $\times$ 2 profiles $\times$ 3 repetitions yields exactly 36 measured trials.
@@ -122,7 +122,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_atomic_csv_writing`: Verifies that `ResultWriter` writes to a temporary file before renaming, preventing partial files on abort.
   - `test_precision_timer_monotonicity`: Asserts that `PrecisionTimer.elapsed_ms` is strictly non-negative and sub-microsecond resolved.
 
-### 4.5 Analytical Decision Framework (`tests/test_decision_model.py` — 82 Tests)
+### 4.5 Analytical Decision Framework (`tests/test_decision_model.py`: 82 Tests)
 - **Objective**: Verify the 3-Zone classification, regime bounds, and break-even mathematics.
 - **Key Checks**:
   - `test_zone1_no_switch_threshold`: Asserts that relative gains $< 5\%$ map to `Zone.NO_SWITCH`.
@@ -132,34 +132,36 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_regime_cpu_bound`: Asserts that when compute overhead exceeds network savings by $2\times$, `Regime.CPU_BOUND` is assigned.
   - `test_breakeven_formula_exact`: Validates calculated $B_{BE}$ against manual arithmetic proofs.
 
-### 4.6 Reporting & Publication Engines (`tests/test_tables.py`, `test_plots.py` — 5 Tests)
+### 4.6 Reporting & Publication Engines (`tests/test_tables.py`, `test_plots.py`: 5 Tests)
 - **Objective**: Verify that tables and plots are automatically generated without headless display errors.
 - **Key Checks**:
   - `test_generate_all_tables`: Asserts that Tables 1 through 7 are created in `results/tables/` as valid CSV and GitHub-flavored Markdown.
   - `test_generate_all_plots`: Asserts that Charts 1 through 10 are generated in `plots/` as readable PNG files with valid headers.
 
-### 4.7 History Persistence (`tests/test_history.py` — 2 Tests)
+### 4.7 History Persistence (`tests/test_history.py`: 2 Tests)
 - **Objective**: Verify thread-safe persistence and retrieval of benchmark history.
 - **Key Checks**:
   - `test_save_and_retrieve_history`: Asserts that saved suite entries appear in `get_history()` with UUIDs and timestamps.
   - `test_atomic_lock_concurrency`: Asserts that concurrent writes from multiple threads do not corrupt `benchmark_history.json`.
 
-### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py` — 9 Tests)
-- **Objective**: Verify that FastAPI HTTP endpoints handle requests, validate headers, and return accurate status codes.
+### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py`: 17 Tests)
+- **Objective**: Verify that FastAPI HTTP endpoints handle requests, validate `/data` across all registered formats and error paths, serve accurate dashboard HTML/JS/API docs without placeholders or RTT/one-way mismatches, and run behavioral frontend JavaScript checks cleanly.
 - **Key Checks**:
-  - `test_health_endpoint`: Asserts `GET /health` returns HTTP 200 with active profiles.
-  - `test_options_endpoint`: Asserts `GET /api/options` returns workloads, formats, and profiles.
-  - `test_data_ingest_endpoint`: Asserts `POST /data` accepts binary payloads and returns deserialization metrics.
-  - `test_benchmark_status_lifecycle`: Asserts `POST /api/benchmark/run` transitions state to `running` and `POST /api/benchmark/stop` cancels execution.
+  - `test_get_options` & `test_data_endpoint_supports_all_registered_formats_and_errors`: Asserts `/api/options`, `/health`, and `POST /data` across all registered serializers plus 400/422 error paths.
+  - `test_research_paper_pdf_endpoint`: Asserts `GET /api/reports/research-paper` streams valid PDF bytes inline or as attachment.
+  - `test_dashboard_no_placeholders_and_consistent_labels`: Asserts real authors, real paper links, one-way latency profile labels, and consistent stage-processing labels.
+  - `test_api_decision_calculate_formats_breakeven_and_boundaries` & `test_one_way_latency_conversion_across_decision_endpoints`: Tests JSON/GZIP/MessagePack calculations, break-even math, clamping/422 bounds, and RTT/2 propagation conversion across calculator, surface, and radar endpoints.
+  - `test_docs_html_covers_all_api_routes_and_validates_syntax`: Parses `ENDPOINTS` in `docs.html` and verifies parity with all FastAPI `/health`, `/data`, and `/api/*` operations.
+  - `test_frontend_script_behavior_calculator_errors_and_out_of_order`: Validates `script.js` syntax via `node --check` and executes real calculator, out-of-order async fetch suppression, network fallback, and zero-warmup handling in Node.js.
 
-### 4.9 Advanced Features (`tests/test_new_features.py` — 14 Tests)
+### 4.9 Advanced Features (`tests/test_new_features.py`: 14 Tests)
 - **Objective**: Verify memory profiling via `tracemalloc`, physical battery modeling, and custom dataset uploads.
 - **Key Checks**:
   - `test_memory_profile_format`: Asserts that heap peak allocations and RSS deltas are measured per format.
   - `test_battery_energy_model`: Asserts that electrical energy (Joules) and battery depletion (%) scale appropriately with payload size and radio wattage.
   - `test_custom_workload_upload`: Uploads a custom JSON dataset via `POST /api/workloads/upload` and asserts it appears in the custom workload catalog.
 
-### 4.10 Full Integration Workflows (`tests/test_integration.py` — 29 Tests)
+### 4.10 Full Integration Workflows (`tests/test_integration.py`: 29 Tests)
 - **Objective**: Validate the full end-to-end integration lifecycle from raw data execution through table compilation, plot rendering, ReportLab PDF generation, and LaTeX source generation.
 
 ---
@@ -173,7 +175,7 @@ To guarantee that all active serialization formats are evaluated fairly:
    - **Experiment B (workload scaling)**: 5 warmups per `(tier, format)` combination.
    - **Compression-level sweep**: 5 warmups per `(tier, codec, level)` configuration (105 warmups total).
    - **Experiment C (resource profiling)**: 3 warmups per `(tier, format)` profile (54 warmups total).
-   - Interactive `BenchmarkPipeline` runs (`src/pipeline/runner.py`) use a configurable warmup count.
+   - Interactive `BenchmarkRunner` runs (`src/benchmark/runner.py`) use a configurable warmup count.
 3. **Hardware Monotonicity**: Timings are collected using `time.perf_counter_ns` across the exact serialization boundary.
 4. **Isolated Garbage Collection**: For dedicated memory profiling (`src/metrics/memory_profile.py` and Experiment C `tracemalloc` passes), explicit garbage collection (`gc.collect()`) is forced before and after each format measurement.
 5. **Deserialization Validation**: In the research benchmark runners (`measure_format_once()` in `code/scripts/run_full_experiments.py` and `run_compression_sweep()` in `code/scripts/run_phase1b_sweep.py`), each measured repetition verifies successful decoding plus decoded container type (`list`) and record count (`len(decoded) == len(data)`), rather than performing a deep `validate_data()` traversal in the hot timing loop. Full value-level round-trip equivalence (`==`) across all formats is verified by the automated test suite (`tests/test_serialization.py`, `tests/test_pipeline.py`).

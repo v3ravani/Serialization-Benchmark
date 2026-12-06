@@ -1,8 +1,8 @@
-# SerialBench: REST API Reference
+# Serialization-Benchmark: REST API Reference
 
 ## 1. Overview
 
-SerialBench exposes a high-performance REST API built on **FastAPI** running on port **8765** by default.
+Serialization-Benchmark exposes a REST API built on **FastAPI** running on port **8765** by default.
 
 ### 1.1 Base URL & Interactive Documentation
 - **Base URL**: `http://127.0.0.1:8765`
@@ -10,10 +10,13 @@ SerialBench exposes a high-performance REST API built on **FastAPI** running on 
 - **OpenAPI 3.1 JSON Schema**: `http://127.0.0.1:8765/openapi.json`
 
 ### 1.2 Serialization Header Conventions
-When dispatching binary or encoded payloads to transport endpoints (such as `POST /data`), the format must be specified via the `X-Serializer-Format` header:
-- `X-Serializer-Format: json` $\to$ Text UTF-8 JSON
-- `X-Serializer-Format: json_gzip` $\to$ Compressed JSON (RFC 1952 Gzip stream)
-- `X-Serializer-Format: messagepack` $\to$ MessagePack binary buffer
+When dispatching binary or encoded payloads to transport endpoints (such as `POST /data`), the optional `X-Serializer-Format` header defaults to `json`, or callers may explicitly provide another supported format. `SerializerRegistry` registers up to 6 formats depending on installed backends (`json`, `json_gzip`, `messagepack`, `messagepack_gzip`, `json_orjson`, `json_zstd`):
+- `X-Serializer-Format: json` -> Text UTF-8 JSON
+- `X-Serializer-Format: json_orjson` -> Native compiled `orjson` JSON
+- `X-Serializer-Format: json_gzip` -> GZIP-compressed JSON (DEFLATE level 6)
+- `X-Serializer-Format: json_zstd` -> Zstandard-compressed JSON (level 3)
+- `X-Serializer-Format: messagepack` -> MessagePack binary buffer
+- `X-Serializer-Format: messagepack_gzip` -> GZIP-compressed MessagePack (DEFLATE level 6)
 
 ---
 
@@ -54,6 +57,7 @@ When dispatching binary or encoded payloads to transport endpoints (such as `POS
 │   ├── GET    /api/plots/list
 │   ├── POST   /api/reports/generate
 │   ├── GET    /api/reports/pdf
+│   ├── GET    /api/reports/research-paper
 │   ├── GET    /api/reports/latex
 │   └── GET    /api/reports/latex/zip
 ├── Research & Batch Testing
@@ -83,7 +87,7 @@ Liveness check returning server status and registered serializers.
   {
     "status": "ok",
     "server": "serialization-benchmark",
-    "serializers": ["json", "json_gzip", "messagepack"],
+    "serializers": ["json", "json_gzip", "json_orjson", "json_zstd", "messagepack", "messagepack_gzip"],
     "timestamp_ns": 1793382555120000000
   }
   ```
@@ -97,12 +101,13 @@ Liveness check returning server status and registered serializers.
 ### 3.2 Transport & Serialization Harness
 
 #### `POST /data`
-Receives a raw binary payload, deserializes it using the serializer specified in `X-Serializer-Format`, validates structure, and returns server-side deserialization timings.
+Receives a raw binary payload, deserializes it using the serializer selected by `X-Serializer-Format` (optional, defaulting to `json`), validates structure, and returns server-side deserialization timings.
 
 - **Headers**:
-  - `Content-Type`: `application/octet-stream` (or matching MIME type)
-  - `X-Serializer-Format`: `json` | `json_gzip` | `messagepack` (Required)
-- **Request Body**: Raw bytes.
+  - `Content-Type`: Optional (`application/octet-stream` or `application/json`).
+  - `X-Serializer-Format`: Optional (default: `"json"`). Accepts any registered format (`json`, `json_orjson`, `json_gzip`, `json_zstd`, `messagepack`, `messagepack_gzip`).
+  - `X-Run-Index`: Optional integer run index for traceability (default: `0`).
+- **Request Body**: Raw serialized bytes or JSON payload (required; empty body returns `400`).
 - **Response**: `200 OK`
   ```json
   {
@@ -117,22 +122,27 @@ Receives a raw binary payload, deserializes it using the serializer specified in
   }
   ```
 - **Error Responses**:
-  - `400 Bad Request`: Missing or unsupported `X-Serializer-Format` header.
-  - `422 Unprocessable Entity`: Payload corrupted or deserialization failed.
+  - `400 Bad Request`: Empty request body or unsupported `X-Serializer-Format` value.
+  - `422 Unprocessable Entity`: Payload decompression or deserialization failed.
 
 ---
 
 ### 3.3 Configuration & Workload Catalog
 
 #### `GET /api/options`
-Returns available curated workloads, formats, and network profiles.
+Returns the 10 curated workloads, all registered serializer formats (`list_serializers()`), and the 3 interactive dashboard network profiles.
 
 - **Response**: `200 OK`
   ```json
   {
     "status": "ok",
-    "workloads": ["flat_small_low", "flat_medium_high", "flat_large_medium"],
-    "formats": ["json", "json_gzip", "messagepack"],
+    "workloads": [
+      "flat_small_low", "flat_medium_high", "flat_large_medium",
+      "nested_small_medium", "nested_medium_low", "nested_large_high",
+      "text_small_high", "text_medium_medium",
+      "numeric_small_low", "numeric_medium_medium"
+    ],
+    "formats": ["json", "json_gzip", "json_orjson", "json_zstd", "messagepack", "messagepack_gzip"],
     "profiles": ["FAST", "MODERATE", "SLOW"]
   }
   ```
@@ -214,42 +224,43 @@ Returns real-time execution progress, current cell, percent completion, and ETA.
   ```
 
 #### `GET /api/benchmark/logs`
-Streams recent execution console log lines.
-- **Query Parameter**: `limit` (default: 100).
-- **Response**: `200 OK` `{"logs": ["[SYSTEM] Engine initialized...", "[33%] Cell 1/3..."]}`
+Returns recent execution console log lines and status (takes no query parameters).
+- **Response**: `200 OK` `{"status": "idle", "logs": ["[SYSTEM] Engine initialized...", "[33%] Cell 1/3..."]}`
 
 ---
 
 ### 3.5 Results & Tables
 
 #### `GET /api/results/latest`
-Returns aggregated statistical results from the most recently completed experiment run.
+Returns summary metadata (including `total_cells` and `repetitions`), aggregated format metrics, sample records, decisions, generated plots, tables, and logs from the latest completed run (`{"status": "no_results", ...}` when empty).
 
 #### `GET /api/tables/list`
-Lists all generated publication tables available in `results/tables/`.
+Lists generated publication tables (`table1` through `table7` plus `records.csv`) available in `results/tables/`.
 
 #### `GET /api/tables/view/{table_name}`
-Returns HTML/Markdown table view for web rendering.
-- **Path Parameter**: `table_name` (`table1` through `table7`).
+Returns parsed table headers, rows, Markdown representation, title, and CSV download link as JSON (returns `404` if missing).
+- **Path Parameter**: `table_name` (`table1` through `table7`, filename stem, or `records`).
 
 #### `GET /api/tables/download/{table_name}`
-Downloads the specified table as a CSV attachment.
-- **Query Parameter**: `format` (`csv` or `md`).
+Downloads the specified table directly as a `text/csv` attachment (`404` if not found; takes no `format` query parameter).
 
 #### `GET /api/results/export`
-Packages and streams all tables, plots, raw CSVs, and `summary.json` as a ZIP archive.
+Packages and streams `tables/*`, `plots/*/*.png`, raw CSVs under `data/results/*.csv`, and `summary.json` as a ZIP archive.
+
+#### `GET /api/results/export/pdf`
+Generates and streams a publication-grade ReportLab PDF containing executive summary, tables, and empirical plots.
 
 ---
 
 ### 3.6 Analytical Models & Calculators
 
 #### `GET /api/decision/calculate`
-Computes the 3-Zone Decision and break-even crossover speed using live empirical serialization measurements.
-- **Query Parameters**:
-  - `payload_kb`: float (10 - 10000, default: `250.0`)
-  - `bandwidth_mbps`: float (1 - 1000, default: `50.0`)
-  - `rtt_ms`: float (0.1 - 500, default: `15.0`)
-  - `structure`: `nested` | `flat` | `text` | `numeric` (default: `nested`)
+Computes the 3-Zone Decision and break-even crossover speed using cached empirical stage measurements (`json`, `json_gzip`, `messagepack`).
+- **Query Parameters** *(numeric bounds clamped server-side rather than rejected)*:
+  - `payload_kb`: float (clamped to `10.0 - 10000.0`, default: `250.0`)
+  - `bandwidth_mbps`: float (clamped to `1.0 - 1000.0`, default: `50.0`)
+  - `rtt_ms`: float (clamped to `0.1 - 500.0`, default: `15.0`; divided by 2 internally for one-way propagation delay)
+  - `structure`: `nested` | `flat` | `text` | `text_heavy` | `numeric` (default: `nested`; unknown values normalize to `nested`)
 - **Response**: `200 OK`
   ```json
   {
@@ -264,10 +275,12 @@ Computes the 3-Zone Decision and break-even crossover speed using live empirical
   ```
 
 #### `GET /api/decision/surface`
-Generates a 2D mesh grid across payload sizes ($10 - 5000\text{ KB}$) and bandwidths ($1 - 250\text{ Mbps}$) for 3D decision manifold rendering.
+Generates a 12x12 mesh grid across payload sizes ($10 - 5000\text{ KB}$) and bandwidths ($1 - 250\text{ Mbps}$) for 3D decision manifold rendering.
+- **Query Parameter**: `rtt_ms` (`0.0 - 500.0`, default: `15.0`; divided by 2 internally for one-way propagation delay).
 
 #### `GET /api/decision/radar`
-Returns 5-axis normalized scores (Serialization Speed, Deserialization Speed, Wire Compression, Memory Efficiency, Battery Efficiency) comparing JSON, JSON + Gzip, and MessagePack.
+Returns 5-axis normalized scores (0-100 across Serialization Speed, Deserialization Speed, Wire Compression, Memory Efficiency, Battery Efficiency) comparing `json`, `json_gzip`, and `messagepack`.
+- **Query Parameters**: `payload_kb` (`1.0 - 10000.0`, default: `250.0`), `bandwidth_mbps` (`0.1 - 1000.0`, default: `50.0`), `rtt_ms` (`0.0 - 500.0`, default: `15.0`; divided by 2 internally).
 
 #### `GET /api/energy/calculate`
 Calculates electrical energy (Joules) and battery depletion percentage.
@@ -296,20 +309,30 @@ Calculates electrical energy (Joules) and battery depletion percentage.
   ```
 
 #### `GET /api/benchmark/memory-profile`
-Runs isolated Python heap profiling via `tracemalloc` and process RSS monitoring across formats.
+Runs isolated Python heap profiling via `tracemalloc` and process RSS monitoring across `json`, `json_gzip`, and `messagepack`.
+- **Query Parameters**: `workload_name` (default: `"flat_medium_medium"`), `payload_kb` (optional float override).
+
+#### `GET /api/benchmark/memory-profile/export/csv`
+Profiles heap allocations and streams the resulting CSV report (`memory_profile.csv`). Accepts `workload_name` and `payload_kb`.
 
 ---
 
 ### 3.7 Reporting & Artifact Generation
 
+#### `GET /api/plots/list`
+Returns metadata, URLs, file sizes, and availability flags for all 10 Matplotlib charts.
+
 #### `POST /api/reports/generate`
-Triggers immediate compilation of all 7 tables and 10 research charts from raw results.
+Triggers immediate compilation of all 7 tables and 10 research charts from in-memory, `results/tables/records.csv`, or `data/results/*.csv` measurements (running a quick matrix if none exist).
 
 #### `GET /api/reports/pdf`
-Streams the compiled ReportLab PDF publication manuscript (`SerialBench_Report.pdf`).
+Streams the compiled ReportLab PDF report (`benchmark_report_<id>.pdf`).
+
+#### `GET /api/reports/research-paper`
+Streams the compiled 10-page IEEE research manuscript PDF (`research-paper/research_paper/research_paper.pdf`). Supports `?download=true` for attachment download.
 
 #### `GET /api/reports/latex`
-Returns the raw IEEEtran LaTeX source code (`serialbench_manuscript.tex`).
+Returns the raw IEEEtran LaTeX source code (`serialization_benchmark_paper.tex`).
 
 #### `GET /api/reports/latex/zip`
 Downloads a complete ZIP bundle containing the LaTeX source, embedded CSV tables, and BibTeX citations ready for Overleaf or `pdflatex`.

@@ -182,6 +182,12 @@
       border: 1px solid #0f172a;
     }
 
+    .method-delete {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+
     .endpoint-path {
       font-family: var(--font-mono);
       font-size: 13px;
@@ -559,7 +565,7 @@
       </p>
       <div class="docs-meta-row">
         <span class="docs-meta-pill">Base URL: <strong>http://127.0.0.1:8765</strong></span>
-        <span class="docs-meta-pill">Formats: <strong>JSON, JSON+GZIP, MessagePack</strong></span>
+        <span class="docs-meta-pill">Formats: <strong>JSON, orjson, JSON+GZIP, JSON+Zstd, MessagePack, MessagePack+GZIP</strong></span>
         <span class="docs-meta-pill">Spec: <strong>OpenAPI 3.1 REST API</strong></span>
         <span class="docs-meta-pill">Live Execution: <strong>Interactive In-Browser</strong></span>
       </div>
@@ -631,12 +637,14 @@
       </div>
 
       <div class="docs-categories-row" id="docs-cat-filters">
-        <button type="button" class="docs-cat-btn active" data-cat="all">All (25)</button>
+        <button type="button" class="docs-cat-btn active" data-cat="all" id="docs-cat-all-btn">All (37)</button>
         <button type="button" class="docs-cat-btn" data-cat="Execution">Execution</button>
         <button type="button" class="docs-cat-btn" data-cat="Workloads">Workloads</button>
         <button type="button" class="docs-cat-btn" data-cat="Tables">Tables</button>
         <button type="button" class="docs-cat-btn" data-cat="Decision">Decision Model</button>
         <button type="button" class="docs-cat-btn" data-cat="Results">Results & Plots</button>
+        <button type="button" class="docs-cat-btn" data-cat="History">History</button>
+        <button type="button" class="docs-cat-btn" data-cat="Research">Research</button>
         <button type="button" class="docs-cat-btn" data-cat="System">System & Harness</button>
       </div>
     </div>
@@ -660,7 +668,7 @@
         path: '/health',
         cat: 'System',
         summary: 'Server health and liveness check',
-        description: 'Returns server status, registered serializer names (json, json_gzip, messagepack), and current server timestamp.',
+        description: 'Returns server status, all registered serializer names (json, json_gzip, messagepack, messagepack_gzip, plus optional json_orjson and json_zstd), and monotonic server timestamp.',
         params: []
       },
       {
@@ -669,10 +677,10 @@
         path: '/data',
         cat: 'System',
         summary: 'Receive and benchmark deserialize payload',
-        description: 'Receives serialized payload bytes, executes timed deserialization, and measures server-side processing metrics.',
+        description: 'Receives serialized payload bytes, executes timed deserialization via time.perf_counter_ns(), and returns stage durations. Returns 400 for empty body or unknown format, and 422 on decode failure.',
         headers: [
-          { name: 'X-Serializer-Format', default: 'json', desc: 'Serializer format: json, json_gzip, messagepack' },
-          { name: 'X-Run-Index', default: '0', desc: 'Traceability run index' }
+          { name: 'X-Serializer-Format', default: 'json', desc: 'Optional (default json): json, json_orjson, json_gzip, json_zstd, messagepack, messagepack_gzip' },
+          { name: 'X-Run-Index', default: '0', desc: 'Optional (default 0): traceability run index' }
         ],
         body: JSON.stringify({ message: "Serialization test payload", items: [1, 2, 3, 4, 5] }, null, 2)
       },
@@ -711,13 +719,14 @@
         path: '/api/benchmark/run',
         cat: 'Execution',
         summary: 'Trigger a benchmark run',
-        description: 'Starts a background benchmark execution across selected workloads, formats, network conditions, and repetitions.',
+        description: 'Starts a background benchmark execution across selected workloads, formats (up to all 6 registered serializers), network profiles, repetitions (1..100), warmups (0..10), and workers (1..16). Returns 409 if already running.',
         body: JSON.stringify({
           workloads: ["flat_small_low"],
-          formats: ["json", "json_gzip", "messagepack"],
+          formats: ["json", "json_orjson", "json_gzip", "json_zstd", "messagepack", "messagepack_gzip"],
           profiles: ["SLOW"],
           repetitions: 3,
           warmup_runs: 1,
+          workers: 4,
           quick: false,
           generate_reports: true
         }, null, 2)
@@ -826,8 +835,8 @@
         params: [
           { name: 'payload_kb', in: 'query', default: '250', desc: 'Target payload size in KB (10 - 10000)' },
           { name: 'bandwidth_mbps', in: 'query', default: '50', desc: 'Simulated network bandwidth in Mbps' },
-          { name: 'rtt_ms', in: 'query', default: '15', desc: 'Base RTT latency in milliseconds' },
-          { name: 'structure', in: 'query', default: 'nested', desc: 'Structure type: nested, flat, text, numeric' }
+          { name: 'rtt_ms', in: 'query', default: '15', desc: 'Base RTT latency in ms (clamped to 0.1..500; divided by 2 internally for one-way propagation delay)' },
+          { name: 'structure', in: 'query', default: 'nested', desc: 'Structure type: nested, flat, text (or text_heavy), numeric' }
         ]
       },
       {
@@ -849,6 +858,38 @@
         params: [
           { name: 'workload_name', in: 'query', default: 'flat_medium_medium', desc: 'Workload catalog name or uploaded custom workload name' },
           { name: 'payload_kb', in: 'query', default: '', desc: 'Optional custom payload size override in KB' }
+        ]
+      },
+      {
+        id: 'ep-memory-csv',
+        method: 'GET',
+        path: '/api/benchmark/memory-profile/export/csv',
+        cat: 'System',
+        summary: 'Export Memory Footprint Profile as CSV',
+        description: 'Profiles memory allocations for the requested workload and streams the metrics table as a downloadable CSV attachment.',
+        params: [
+          { name: 'workload_name', in: 'query', default: 'flat_medium_medium', desc: 'Workload catalog name or uploaded custom workload name' },
+          { name: 'payload_kb', in: 'query', default: '', desc: 'Optional custom payload size override in KB' }
+        ]
+      },
+      {
+        id: 'ep-reports-pdf',
+        method: 'GET',
+        path: '/api/reports/pdf',
+        cat: 'Results',
+        summary: 'Download complete benchmark report as PDF',
+        description: 'Streams the ReportLab publication-grade PDF report (alias for /api/results/export/pdf).',
+        params: []
+      },
+      {
+        id: 'ep-reports-research-paper',
+        method: 'GET',
+        path: '/api/reports/research-paper',
+        cat: 'Results',
+        summary: 'View or download compiled IEEE research paper PDF',
+        description: 'Streams research-paper/research_paper/research_paper.pdf inline or as a file attachment when download=true.',
+        params: [
+          { name: 'download', in: 'query', default: 'false', desc: 'Set to true to force attachment Content-Disposition download' }
         ]
       },
       {
@@ -919,7 +960,7 @@
         summary: 'Generate 3D Break-Even Decision Surface Grid',
         description: 'Generates a 12x12 discrete grid across Payload Size and Bandwidth mapping end-to-end latency and protocol winner zones.',
         params: [
-          { name: 'rtt_ms', in: 'query', default: '15.0', desc: 'Base network RTT latency in milliseconds' }
+          { name: 'rtt_ms', in: 'query', default: '15.0', desc: 'Base network RTT latency in ms (divided by 2 internally for one-way propagation delay)' }
         ]
       },
       {
@@ -930,14 +971,117 @@
         summary: 'Generate 5-Axis Multi-Dimensional Format Radar Comparison',
         description: 'Generates normalized 0-100 scores across Serialization Speed, Deserialization Speed, Wire Compression, Memory Footprint, and Battery Efficiency.',
         params: [
-          { name: 'payload_kb', in: 'query', default: '250', desc: 'Payload size in KB' },
-          { name: 'bandwidth_mbps', in: 'query', default: '50', desc: 'Bandwidth in Mbps' },
-          { name: 'rtt_ms', in: 'query', default: '15', desc: 'Base RTT latency in ms' }
+          { name: 'payload_kb', in: 'query', default: '250', desc: 'Payload size in KB (1..10000)' },
+          { name: 'bandwidth_mbps', in: 'query', default: '50', desc: 'Bandwidth in Mbps (0.1..1000)' },
+          { name: 'rtt_ms', in: 'query', default: '15', desc: 'Base RTT latency in ms (0..500; divided by 2 internally for one-way propagation delay)' }
+        ]
+      },
+      {
+        id: 'ep-history-list',
+        method: 'GET',
+        path: '/api/history',
+        cat: 'History',
+        summary: 'List benchmark calculation history',
+        description: 'Retrieves saved benchmark and calculator calculation entries in chronological order (latest first).',
+        params: [
+          { name: 'type', in: 'query', default: '', desc: 'Optional filter: benchmark_suite or calculator' },
+          { name: 'limit', in: 'query', default: '50', desc: 'Optional max entries to return (1..500)' }
+        ]
+      },
+      {
+        id: 'ep-history-save',
+        method: 'POST',
+        path: '/api/history',
+        cat: 'History',
+        summary: 'Save a calculation to history',
+        description: 'Persists a benchmark suite or calculator calculation entry to data/history/benchmark_history.json.',
+        body: JSON.stringify({
+          type: "calculator",
+          title: "Calculator Check",
+          inputs: { payload_kb: 250, bandwidth_mbps: 50, rtt_ms: 15, structure: "nested" },
+          results: { recommended_format: "MessagePack (Binary)" }
+        }, null, 2)
+      },
+      {
+        id: 'ep-history-get',
+        method: 'GET',
+        path: '/api/history/{entry_id}',
+        cat: 'History',
+        summary: 'Get a specific calculation history entry',
+        description: 'Retrieves a single persisted calculation history entry by ID (returns 404 if not found).',
+        params: [
+          { name: 'entry_id', in: 'path', default: 'hist_example', desc: 'Calculation history entry ID' }
+        ]
+      },
+      {
+        id: 'ep-history-delete',
+        method: 'DELETE',
+        path: '/api/history/{entry_id}',
+        cat: 'History',
+        summary: 'Delete a calculation history entry',
+        description: 'Deletes a single calculation history entry by ID (returns 404 if not found).',
+        params: [
+          { name: 'entry_id', in: 'path', default: 'hist_example', desc: 'Calculation history entry ID to delete' }
+        ]
+      },
+      {
+        id: 'ep-history-clear',
+        method: 'DELETE',
+        path: '/api/history',
+        cat: 'History',
+        summary: 'Clear all calculation history',
+        description: 'Removes all entries from data/history/benchmark_history.json.',
+        params: []
+      },
+      {
+        id: 'ep-research-batch',
+        method: 'POST',
+        path: '/api/research/benchmark-batch',
+        cat: 'Research',
+        summary: 'Benchmark a 5-record batch for research',
+        description: 'Executes serialization, decompression/deserialization timing, and simulated transfer on a batch of exactly 5 records and optionally saves output to research-results/.',
+        body: JSON.stringify({
+          batch_id: "batch_001",
+          format: "json",
+          network_profile: "MODERATE",
+          result_id: "result_001",
+          save_result: false,
+          records: [
+            { id: "MOCK-00001", val: 1 },
+            { id: "MOCK-00002", val: 2 },
+            { id: "MOCK-00003", val: 3 },
+            { id: "MOCK-00004", val: 4 },
+            { id: "MOCK-00005", val: 5 }
+          ]
+        }, null, 2)
+      },
+      {
+        id: 'ep-research-list',
+        method: 'GET',
+        path: '/api/research/results',
+        cat: 'Research',
+        summary: 'List saved research results',
+        description: 'Lists saved research batch JSON results stored in research-results/.',
+        params: [
+          { name: 'limit', in: 'query', default: '20', desc: 'Optional max results to return (1..500)' }
+        ]
+      },
+      {
+        id: 'ep-research-get',
+        method: 'GET',
+        path: '/api/research/results/{result_id}',
+        cat: 'Research',
+        summary: 'Get a saved research result by ID',
+        description: 'Retrieves full metrics and input record metadata for a specific saved research result ID (returns 404 if missing).',
+        params: [
+          { name: 'result_id', in: 'path', default: 'result_001', desc: 'Result ID (e.g. result_001)' }
         ]
       }
     ];
 
     document.addEventListener('DOMContentLoaded', () => {
+      const allBtn = document.getElementById('docs-cat-all-btn');
+      if (allBtn) allBtn.textContent = `All (${ENDPOINTS.length})`;
       renderEndpoints(ENDPOINTS);
       setupFilters();
     });
@@ -954,7 +1098,7 @@
         card.setAttribute('data-method', ep.method);
         card.setAttribute('data-path', ep.path);
 
-        const methodClass = ep.method === 'GET' ? 'method-get' : 'method-post';
+        const methodClass = ep.method === 'GET' ? 'method-get' : (ep.method === 'DELETE' ? 'method-delete' : 'method-post');
 
         let paramsHtml = '';
         if (ep.params && ep.params.length > 0) {

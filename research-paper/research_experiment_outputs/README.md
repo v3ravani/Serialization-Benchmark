@@ -1,8 +1,6 @@
 # Research Experimentation Outputs
 
-This directory contains all genuine experimental data, statistical analyses, publication-quality 300 DPI figures, tables, schematics, and network diagrams generated from the **Serialization-Benchmark** serialization study across all **100 datasets** (`dataset-research/batches/batch_001.json` through `batch_100.json`).
-
-> **Note:** Existing `research-results/` and `dataset-research/` directories were preserved untouched.
+This directory contains the recorded experimental data, statistical analyses, 300 DPI figures, tables, schematics, and network diagrams generated from the **Serialization-Benchmark** serialization study across **100 datasets** (`code/dataset-research/batches/batch_001.json` through `code/dataset-research/batches/batch_100.json`).
 
 ---
 
@@ -56,16 +54,18 @@ This directory contains all genuine experimental data, statistical analyses, pub
 
 ## Reproducibility
 
-```powershell
-# 1. Dataset Analysis (100 datasets)
-.\venv\Scripts\python scripts/analyze_datasets.py
+The files in this directory are the recorded outputs from the paper study. To regenerate statistical reports, figures, or fresh hardware measurements, run the following commands from `code/`:
 
-# 2. Full Experimental Matrix (Exp A, B, C)
-.\venv\Scripts\python scripts/run_full_experiments.py
+```bash
+# 1. Dataset Analysis (100 datasets)
+python scripts/analyze_datasets.py
+
+# 2. Full Experimental Matrix (Exp A, B, compression sweep, and C; overwrites raw CSVs)
+python scripts/run_full_experiments.py
 
 # 3. Statistical Analysis, Hypothesis Tests & Break-Even Modeling
-.\venv\Scripts\python scripts/run_statistical_analysis.py
+python scripts/run_statistical_analysis.py
 
 # 4. Generate All 300 DPI Visuals
-.\venv\Scripts\python scripts/generate_research_visuals.py
+python scripts/generate_research_visuals.py
 ```

@@ -1,14 +1,14 @@
-# SerialBench: User & Operator Guide
+# Serialization-Benchmark: User & Operator Guide
 
 ## 1. Introduction
 
-Welcome to **SerialBench**, an empirical benchmarking, performance profiling, and decision-analysis suite engineered to evaluate and compare data serialization formats: **JSON**, **JSON + Gzip**, and **MessagePack**.
+Welcome to **Serialization-Benchmark**, an empirical benchmarking, performance profiling, and decision-analysis suite for evaluating data serialization formats (**JSON**, **orjson**, **GZIP-JSON**, **Zstd-JSON**, **MessagePack**, and **MessagePack+GZIP**; with `json`, `json_gzip`, and `messagepack` selected by default in the interactive dashboard).
 
-This comprehensive user manual provides end-to-end operational instructions for launching the application, configuring experimental matrices, monitoring live execution telemetry, interpreting performance metrics, utilizing analytical calculators, and exporting publication-ready research artifacts.
+This user manual provides operational instructions for launching the application, configuring experimental matrices, monitoring live execution telemetry, interpreting performance metrics, utilizing analytical calculators, and exporting research artifacts.
 
 ---
 
-## 2. Launching SerialBench
+## 2. Launching Serialization-Benchmark
 
 ### 2.1 Starting the Interactive Web Dashboard
 From the `code/` directory, execute:
@@ -32,11 +32,11 @@ python -m uvicorn src.api.server:app --host 127.0.0.1 --port 8765 --reload
 
 ## 3. Web Dashboard Layout & Interface Architecture
 
-The SerialBench web dashboard is divided into three functional zones designed for efficient experiment orchestration:
+The Serialization-Benchmark web dashboard is divided into three functional zones:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ [LOGO] SERIALBENCH | Distributed Serialization Benchmark Suite           [Status: Connected]    │
+│ [LOGO] SERIALIZATION-BENCHMARK | Serialization Benchmark Suite     [Status: Connected]    │
 │ [Dashboard] [Tables 1-7] [3-Zone Decision] [Break-Even] [Battery] [Memory] [History] [Docs]    │
 ├───────────────────────────────────┬─────────────────────────────────────────────────────────────┤
 │ 1. EXPERIMENT CONFIGURATION PANEL │ 2. LIVE EXECUTION & TELEMETRY PANEL                         │
@@ -56,7 +56,7 @@ The SerialBench web dashboard is divided into three functional zones designed fo
 │ [ ] FAST      (1000 Mbps, 1ms)    │                                                             │
 │ [ ] MODERATE  (100 Mbps, 15ms)    │ [ START BENCHMARK ]               [ STOP EXECUTION ]        │
 │ [x] SLOW      (10 Mbps, 50ms)     │                                                             │
-│ [ ] VERY_SLOW (1 Mbps, 150ms)     │                                                             │
+│                                   │                                                             │
 │                                   │                                                             │
 │ ── Execution Controls ─────────── │                                                             │
 │ Repetitions: [ 3 ]  Warmup: [ 1 ] │                                                             │
@@ -80,9 +80,9 @@ The SerialBench web dashboard is divided into three functional zones designed fo
 ## 4. Step-by-Step Practical Tutorials
 
 ### Tutorial 1: Running Your First 3-Cell Benchmark
-1. In the **Workloads** list, check `flat_small_low` (10 KB flat dictionary, low redundancy).
-2. Under **Serialization Formats**, check all three: `JSON`, `JSON + GZIP`, and `MessagePack`.
-3. Under **Network Profiles**, check `SLOW` (10.0 Mbps bandwidth, 50.0 ms RTT).
+1. In the **Workload Preset** dropdown, select `flat_small_low` (10 KB flat dictionary, low redundancy).
+2. Under **Serialization Formats**, select the formats to compare (for example: `JSON (Baseline)`, `JSON + GZIP`, and `MessagePack (Binary)`).
+3. Under **Network Profile**, select `SLOW (10 Mbps, 50ms latency)` (10.0 Mbps bandwidth, 50.0 ms one-way propagation latency `latency_ms` in `src/network/profiles.py`, injected by `NetworkController` on the simulated send path).
 4. Set **Repetitions** to `3` and **Warmup** to `1`.
 5. Set **Worker Threads** to `4`.
 6. Click the green **Start Benchmark** button.
@@ -103,14 +103,19 @@ The SerialBench web dashboard is divided into three functional zones designed fo
 3. The server validates the JSON syntax via `POST /api/workloads/upload` and measures its baseline size:
    ```json
    {
-     "status": "success",
-     "workload_name": "custom_telemetry_batch",
-     "size_kb": 845.2
+     "status": "ok",
+     "message": "Custom workload 'custom_telemetry_batch' successfully registered.",
+     "workload": {
+       "name": "custom_telemetry_batch",
+       "filename": "telemetry_batch.json",
+       "target_size_kb": 845.2,
+       "size_label": "845.2 KB"
+     }
    }
    ```
 4. The custom workload automatically appears selected in the workload list.
 5. Select your desired network profiles (e.g., `MODERATE` and `SLOW`), set repetitions to `5`, and click **Start Benchmark**.
-6. SerialBench evaluates your actual production data against JSON, Gzip, and MessagePack under exact network link constraints.
+6. Serialization-Benchmark evaluates your actual production data against JSON, Gzip, and MessagePack under exact network link constraints.
 
 ---
 
@@ -118,11 +123,12 @@ The SerialBench web dashboard is divided into three functional zones designed fo
 1. Click the **Break-Even** tab in the analytical suite.
 2. Adjust the **Payload Size Slider** (from 10 KB to 5000 KB).
 3. Adjust the **Network Bandwidth Slider** (from 1 Mbps to 1000 Mbps).
-4. The engine instantly computes the closed-form **Break-Even Bandwidth ($B_{BE}$)**:
-   - For `JSON vs. MessagePack`:
-     $$B_{BE} = \frac{S_{\text{JSON}} - S_{\text{MP}}}{(T_{ser,\text{MP}} + T_{deser,\text{MP}}) - (T_{ser,\text{JSON}} + T_{deser,\text{JSON}})}$$
-   - For `JSON vs. Gzip`:
-     $$B_{BE} = \frac{S_{\text{JSON}} - S_{\text{GZIP}}}{T_{comp,\text{GZIP}} + T_{decomp,\text{GZIP}}}$$
+4. The interactive calculator (`GET /api/decision/calculate` in `src/api/routes.py`) computes the closed-form **Break-Even Bandwidth ($B_{BE}$ in Mbps, with payload sizes in bytes and times in seconds)**:
+   - For `JSON vs. MessagePack` (full encode/decode CPU difference):
+     $$B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{MP}}) \times 8}{\left((T_{ser,\text{MP}} + T_{deser,\text{MP}}) - (T_{ser,\text{JSON}} + T_{deser,\text{JSON}})\right) \times 1{,}000{,}000}$$
+   - For `JSON vs. Gzip` (isolated compression and decompression stages `t_comp_g + t_decomp_g`):
+     $$B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{GZIP}}) \times 8}{(T_{comp,\text{GZIP}} + T_{decomp,\text{GZIP}}) \times 1{,}000{,}000}$$
+   *(Note: the offline research analysis in `scripts/run_statistical_analysis.py` uses medians of the summed stage processing time `t_cpu_ms` = `t_s_ms + t_c_ms + t_dc_ms + t_d_ms` measured via `time.perf_counter_ns()`, rather than `psutil` process CPU time `total_cpu_ms`.)*
 5. **How to Interpret the Result**:
    - If your network speed is **below $B_{BE}$**: Network transmission is the bottleneck; payload reduction dominates; **MessagePack or Gzip is faster**.
    - If your network speed is **above $B_{BE}$**: Network transfer is nearly instantaneous; CPU encoding overhead dominates; **Uncompressed JSON is faster**.
@@ -163,7 +169,7 @@ The SerialBench web dashboard is divided into three functional zones designed fo
 ---
 
 ### Tutorial 6: Exporting Publication Deliverables
-SerialBench allows 1-click generation of academic publication deliverables:
+Serialization-Benchmark allows 1-click generation of academic publication deliverables:
 
 #### 1. Download Structured Tables (Tables 1–7)
 - Click **Export Tables** to download CSV or Markdown versions of:
@@ -189,8 +195,8 @@ SerialBench allows 1-click generation of academic publication deliverables:
   - `Chart 10`: 2D Decision Boundary Contour (`plots/breakeven/`).
 
 #### 3. Download PDF Report & IEEE LaTeX Package
-- Click **Download PDF Report** to download the compiled ReportLab PDF publication manuscript (`SerialBench_Report.pdf`).
-- Click **Download LaTeX Package** to download an IEEEtran-compliant ZIP package (`serialbench_manuscript.tex` with embedded tables and BibTeX bibliography ready for Overleaf).
+- Click **Download PDF Report** to download the compiled ReportLab PDF report (`benchmark_report_<id>.pdf`).
+- Click **Download LaTeX Package** to download a single `.tex` file (`serialization_benchmark_paper.tex`) or an IEEEtran-compliant ZIP archive (`main.tex`, `references.bib`, tables, and figures).
 
 ---
 
@@ -217,7 +223,7 @@ python experiments/reproduce.py --workload flat_medium_high --format messagepack
 ## 5. Interpreting Performance Metrics & Architectural Decisions
 
 ### 5.1 Throughput vs. Latency
-- **End-to-End Latency ($T_{e2e}$)**: Measures the total round-trip latency experienced by a client:
+- **End-to-End Latency ($T_{e2e}$)**: Measures the total one-way end-to-end request-path latency (client encode, simulated link transit, and server decode):
   $$T_{e2e} = T_{ser} + T_{net} + T_{deser}$$
 - **Throughput**: Maximum sequential transaction capacity for a single client thread:
   $$\text{Throughput} = \frac{1000}{T_{e2e\text{ (ms)}}}\text{ requests/sec}$$
