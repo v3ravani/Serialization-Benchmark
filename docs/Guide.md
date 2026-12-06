@@ -217,7 +217,7 @@ python experiments/reproduce.py --workload flat_medium_high --format messagepack
 ## 5. Interpreting Performance Metrics & Architectural Decisions
 
 ### 5.1 Throughput vs. Latency
-- **End-to-End Latency ($T_{e2e}$)**: Measures the total round-trip latency experienced by a client:
+- **End-to-End Latency ($T_{e2e}$)**: Measures the total one-way end-to-end request-path latency (client encode, simulated link transit, and server decode):
   $$T_{e2e} = T_{ser} + T_{net} + T_{deser}$$
 - **Throughput**: Maximum sequential transaction capacity for a single client thread:
   $$\text{Throughput} = \frac{1000}{T_{e2e\text{ (ms)}}}\text{ requests/sec}$$

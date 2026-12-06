@@ -158,9 +158,11 @@ All commands below run from `code/`:
 
 ## Authors
 
-- **Prithvi Kharje**¹˒³ - Somaiya Vidyavihar University (`prithvi.kharje@somaiya.edu`)
-- **Viraj Ravani**²˒³ - Shah and Anchor Kutchhi Engineering College (`viraj.ravani26@sakec.ac.in`)
+- **Prithvi Kharje**¹˒³ (`prithvi.kharje@somaiya.edu`)
+- **Viraj Ravani**²˒³ (`viraj.ravani26@sakec.ac.in`)
 
+¹ Somaiya Vidyavihar University  
+² Shah and Anchor Kutchhi Engineering College  
 ³ *These authors contributed equally to this work.*
 
 ## Citation

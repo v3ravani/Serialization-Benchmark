@@ -18,7 +18,7 @@ All latency components are recorded in milliseconds (**ms**) with sub-microsecon
 | `t_decomp_ms` | **Decompression Time** ($T_{decomp}$) | ms | Monotonic clock around Gzip decompression | $\frac{t_{decomp\_stop} - t_{decomp\_start}}{1,000,000}$ | Pure Gzip inflation time before JSON parsing. Zero for uncompressed formats. |
 | `t_deser_ms` | **Deserialization Time** ($T_{deser}$) | ms | Monotonic clock before/after `deserialize()` | $\frac{t_{stop} - t_{start}}{1,000,000}$ | CPU time required to decode wire bytes back into an in-memory Python object. |
 | `t_processing_ms` | **Processing Time** ($T_{proc}$) | ms | Derived sum | $T_{ser} + T_{deser}$ | Total end-to-end CPU compute cost on client and server excluding network delay. |
-| `t_e2e_ms` | **End-to-End Latency** ($T_{e2e}$) | ms | Derived sum | $T_{ser} + T_{net} + T_{deser}$ | Total turnaround latency experienced by the distributed client. |
+| `t_e2e_ms` | **End-to-End Latency** ($T_{e2e}$) | ms | Derived sum | $T_{ser} + T_{net} + T_{deser}$ | Total one-way end-to-end request-path latency (client encode, one-way link transit, and decode). |
 | `duration_sec` | **Total Run Duration** | s | Wall-clock elapsed time | $t_{session\_end} - t_{session\_start}$ | Total duration to execute the Cartesian matrix and warm-up cycles. |
 
 ---

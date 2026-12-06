@@ -252,7 +252,7 @@ class MetricRecord:
 | `t_net_ms` | `float`| ms | Simulated one-way network transit time (pacing + `latency_ms`). |
 | `t_decomp_ms` | `float`| ms | Isolated Gzip decompression time (subcomponent of $T_{deser}$). |
 | `t_deser_ms` | `float`| ms | CPU time spent decoding bytes back into Python objects. |
-| `t_e2e_ms` | `float`| ms | Total round-trip latency ($T_{ser} + T_{net} + T_{deser}$). |
+| `t_e2e_ms` | `float`| ms | Total end-to-end request-path latency ($T_{ser} + T_{net} + T_{deser}$). |
 | `t_processing_ms` | `float`| ms | Pure compute processing time ($T_{ser} + T_{deser}$). |
 | `original_size_bytes`| `int` | Bytes | Baseline JSON UTF-8 byte length. |
 | `payload_size_bytes` | `int` | Bytes | Transmitted wire payload length. |
