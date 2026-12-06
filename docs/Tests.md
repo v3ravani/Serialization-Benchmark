@@ -2,13 +2,13 @@
 
 ## 1. Overview & Verification Summary
 
-Serialization-Benchmark features a multi-layered test suite comprising **487 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, paper reproducibility checks, and end-to-end integration workflows.
+Serialization-Benchmark features a multi-layered test suite comprising **492 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, paper reproducibility checks, and end-to-end integration workflows.
 
 ### 1.1 Verified Test Execution Status
-All 487 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
+All 492 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
 
 ```text
-======================= 487 passed, 1 warning in ~50s =======================
+======================= 492 passed, 1 warning in ~50s =======================
 ```
 
 | Test Module | Test Count | Category | Primary Focus | Status |
@@ -25,8 +25,8 @@ All 487 tests have been executed and verified from `code/` (`Python 3.14.6` on W
 | `tests/test_new_features.py` | 14 | Integration | Memory profiler, battery energy model, custom workload upload | **PASS** |
 | `tests/test_research_api.py` | 6 | API / Integration | Research 5-record batch API and saved results retrieval | **PASS** |
 | `tests/test_integration.py` | 29 | End-to-End | Full lifecycle from CLI/API to final PDF/LaTeX publication outputs | **PASS** |
-| `tests/test_paper_reproducibility.py` | 8 | Reproducibility | Validates sweep protocol, Exp A accounting, B_BE math, and authoritative CSVs | **PASS** |
-| **Total** | **487** | | **487 passed, 0 skipped, 0 failed** | **PASS** |
+| `tests/test_paper_reproducibility.py` | 13 | Reproducibility | Validates sweep protocol, Exp A/B/C/Sweep accounting, B_BE math, and authoritative CSVs | **PASS** |
+| **Total** | **492** | | **492 passed, 0 skipped, 0 failed** | **PASS** |
 
 ---
 
@@ -166,12 +166,17 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
 
 ## 5. Performance-Testing Protocol & Fairness Guarantees
 
-To guarantee that JSON, JSON + Gzip, and MessagePack are evaluated fairly:
+To guarantee that all active serialization formats are evaluated fairly:
 1. **Identical In-Memory Object**: The exact same in-memory Python dictionary or list is passed to each serializer.
-2. **Warm-Up Execution**: The first 1-2 iterations are executed and discarded to allow Python VM memory pools and CPU instruction caches to stabilize.
+2. **Warm-Up Execution**: Warmup iterations are executed and excluded from measured statistics so Python VM memory pools and CPU instruction caches stabilize:
+   - **Experiment A (100-dataset matrix)**: 1 warmup per `(dataset, format)` combination.
+   - **Experiment B (workload scaling)**: 5 warmups per `(tier, format)` combination.
+   - **Compression-level sweep**: 5 warmups per `(tier, codec, level)` configuration (105 warmups total).
+   - **Experiment C (resource profiling)**: 3 warmups per `(tier, format)` profile (54 warmups total).
+   - Interactive `BenchmarkPipeline` runs (`src/pipeline/runner.py`) use a configurable warmup count.
 3. **Hardware Monotonicity**: Timings are collected using `time.perf_counter_ns` across the exact serialization boundary.
-4. **Isolated Garbage Collection**: For dedicated memory profiling (`src/metrics/memory_profile.py`), explicit garbage collection (`gc.collect()`) is forced before and after each format measurement.
-5. **Lossless Semantic Validation**: Every deserialized object is checked for deep semantic equivalence (`validate_data()`). If data is lost or altered, the run is invalidated.
+4. **Isolated Garbage Collection**: For dedicated memory profiling (`src/metrics/memory_profile.py` and Experiment C `tracemalloc` passes), explicit garbage collection (`gc.collect()`) is forced before and after each format measurement.
+5. **Deserialization Validation**: In the research benchmark runners (`measure_format_once()` in `code/scripts/run_full_experiments.py` and `run_compression_sweep()` in `code/scripts/run_phase1b_sweep.py`), each measured repetition verifies successful decoding plus decoded container type (`list`) and record count (`len(decoded) == len(data)`), rather than performing a deep `validate_data()` traversal in the hot timing loop. Full value-level round-trip equivalence (`==`) across all formats is verified by the automated test suite (`tests/test_serialization.py`, `tests/test_pipeline.py`).
 
 ---
 

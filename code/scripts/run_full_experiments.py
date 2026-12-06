@@ -171,17 +171,46 @@ def build_execution_summary(
     exp_a_http_planned: int,
     exp_a_http_passed: int,
     exp_a_http_failed: int,
-    exp_b_scaling_cells: int,
-    exp_b_sweep_cells: int,
-    exp_c_rows: list[dict],
-    errors: list[str],
+    exp_b_planned_phys: int = 0,
+    exp_b_completed_phys: int = 0,
+    exp_b_failed_phys: int = 0,
+    exp_b_excluded_warmups: int = 0,
+    exp_b_modelled_evals: int = 0,
+    exp_b_raw_csv_rows: int = 0,
+    exp_b_planned_cells: int = 0,
+    exp_b_scaling_cells: int = 0,
+    exp_b_sweep_planned_runs: int = 0,
+    exp_b_sweep_completed_runs: int = 0,
+    exp_b_sweep_failed_runs: int = 0,
+    exp_b_sweep_excluded_warmups: int = 0,
+    exp_b_sweep_planned_cells: int = 0,
+    exp_b_sweep_cells: int = 0,
+    exp_b_sweep_csv_rows: int = 0,
+    exp_c_planned_profiles: int = 0,
+    exp_c_completed_profiles: int = 0,
+    exp_c_failed_profiles: int = 0,
+    exp_c_planned_loops: int = 0,
+    exp_c_completed_loops: int = 0,
+    exp_c_failed_loops: int = 0,
+    exp_c_excluded_warmups: int = 0,
+    exp_c_rows: list[dict] | None = None,
+    errors: list[str] | None = None,
 ) -> dict:
     """Build execution_summary.json distinguishing planned, completed, failed, and modelled counts."""
-    sweep_planned = len(SWEEP_TIERS_SPEC) * len(SWEEP_CODEC_LEVELS) * SWEEP_REPS
-    sweep_warmups = len(SWEEP_TIERS_SPEC) * len(SWEEP_CODEC_LEVELS) * SWEEP_WARMUPS
-    exp_c_loops = sum(int(r["cpu_loops"]) for r in exp_c_rows)
-    exp_c_warmups = len(exp_c_rows) * 3
-    all_ok = (exp_a_failed_phys == 0 and exp_a_http_failed == 0 and len(errors) == 0)
+    exp_c_rows = exp_c_rows or []
+    errors = errors or []
+    exp_a_planned_cells = exp_a_http_planned * len(NETWORK_NAMES)
+    exp_a_planned_model = exp_a_planned_phys * len(NETWORK_NAMES)
+    exp_b_planned_model = exp_b_planned_phys * len(NETWORK_NAMES)
+    all_ok = (
+        exp_a_failed_phys == 0
+        and exp_a_http_failed == 0
+        and exp_b_failed_phys == 0
+        and exp_b_sweep_failed_runs == 0
+        and exp_c_failed_profiles == 0
+        and exp_c_failed_loops == 0
+        and len(errors) == 0
+    )
     return {
         "status": "complete" if all_ok else "partial_with_errors",
         "completed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -197,14 +226,75 @@ def build_execution_summary(
         "exp_a_http_api_planned": exp_a_http_planned,
         "exp_a_http_api_passed": exp_a_http_passed,
         "exp_a_http_api_failed": exp_a_http_failed,
+        "exp_b_planned_physical_runs": exp_b_planned_phys,
+        "exp_b_completed_physical_runs": exp_b_completed_phys,
+        "exp_b_failed_physical_runs": exp_b_failed_phys,
+        "exp_b_excluded_warmups": exp_b_excluded_warmups,
+        "exp_b_modelled_network_evaluations": exp_b_modelled_evals,
+        "exp_b_raw_csv_rows": exp_b_raw_csv_rows,
+        "exp_b_planned_cells": exp_b_planned_cells,
         "exp_b_scaling_cells": exp_b_scaling_cells,
+        "exp_b_sweep_planned_cells": exp_b_sweep_planned_cells,
         "exp_b_sweep_cells": exp_b_sweep_cells,
-        "exp_b_sweep_planned_runs": sweep_planned,
-        "exp_b_sweep_completed_runs": exp_b_sweep_cells * SWEEP_REPS,
-        "exp_b_sweep_excluded_warmups": sweep_warmups,
+        "exp_b_sweep_planned_runs": exp_b_sweep_planned_runs,
+        "exp_b_sweep_completed_runs": exp_b_sweep_completed_runs,
+        "exp_b_sweep_failed_runs": exp_b_sweep_failed_runs,
+        "exp_b_sweep_excluded_warmups": exp_b_sweep_excluded_warmups,
+        "exp_b_sweep_csv_rows": exp_b_sweep_csv_rows,
+        "exp_c_planned_profiles": exp_c_planned_profiles,
+        "exp_c_completed_profiles": exp_c_completed_profiles,
+        "exp_c_failed_profiles": exp_c_failed_profiles,
         "exp_c_resource_profiles": len(exp_c_rows),
-        "exp_c_measured_roundtrip_loops": exp_c_loops,
-        "exp_c_excluded_warmups": exp_c_warmups,
+        "exp_c_planned_roundtrip_loops": exp_c_planned_loops,
+        "exp_c_measured_roundtrip_loops": exp_c_completed_loops,
+        "exp_c_failed_roundtrip_loops": exp_c_failed_loops,
+        "exp_c_excluded_warmups": exp_c_excluded_warmups,
+        "experiments": {
+            "exp_a": {
+                "planned_physical_runs": exp_a_planned_phys,
+                "completed_physical_runs": exp_a_completed_phys,
+                "failed_physical_runs": exp_a_failed_phys,
+                "excluded_warmups": exp_a_excluded_warmups,
+                "planned_modelled_network_evaluations": exp_a_planned_model,
+                "modelled_network_evaluations": exp_a_raw_csv_rows,
+                "generated_csv_rows": exp_a_raw_csv_rows,
+                "planned_cells": exp_a_planned_cells,
+                "completed_cells": exp_a_cell_summaries,
+                "http_api_planned": exp_a_http_planned,
+                "http_api_passed": exp_a_http_passed,
+                "http_api_failed": exp_a_http_failed,
+            },
+            "exp_b": {
+                "planned_physical_runs": exp_b_planned_phys,
+                "completed_physical_runs": exp_b_completed_phys,
+                "failed_physical_runs": exp_b_failed_phys,
+                "excluded_warmups": exp_b_excluded_warmups,
+                "planned_modelled_network_evaluations": exp_b_planned_model,
+                "modelled_network_evaluations": exp_b_modelled_evals,
+                "generated_csv_rows": exp_b_raw_csv_rows,
+                "planned_cells": exp_b_planned_cells,
+                "completed_cells": exp_b_scaling_cells,
+            },
+            "compression_sweep": {
+                "planned_physical_runs": exp_b_sweep_planned_runs,
+                "completed_physical_runs": exp_b_sweep_completed_runs,
+                "failed_physical_runs": exp_b_sweep_failed_runs,
+                "excluded_warmups": exp_b_sweep_excluded_warmups,
+                "generated_csv_rows": exp_b_sweep_csv_rows,
+                "planned_cells": exp_b_sweep_planned_cells,
+                "completed_cells": exp_b_sweep_cells,
+            },
+            "exp_c": {
+                "planned_profiles": exp_c_planned_profiles,
+                "completed_profiles": exp_c_completed_profiles,
+                "failed_profiles": exp_c_failed_profiles,
+                "excluded_warmups": exp_c_excluded_warmups,
+                "planned_measured_loops": exp_c_planned_loops,
+                "completed_measured_loops": exp_c_completed_loops,
+                "failed_measured_loops": exp_c_failed_loops,
+                "generated_csv_rows": len(exp_c_rows),
+            },
+        },
         "errors_count": len(errors),
         "errors": errors,
     }
@@ -261,401 +351,502 @@ def run_experiments():
     serializers = {fmt: get_serializer(fmt) for fmt in FORMATS}
     client = TestClient(app)
 
-    # ─────────────────────────────────────────────────────────────────────────
-    # EXPERIMENT A: 100-Dataset Benchmark Matrix + HTTP /data API Verification
-    # ─────────────────────────────────────────────────────────────────────────
+    def write_csv(path: Path, rows: list):
+        if not rows:
+            return
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(rows)
+
+    errors: list[str] = []
+    exp_a_raw_rows: list[dict] = []
+    exp_a_cell_rows: list[dict] = []
+    api_verify_rows: list[dict] = []
     planned_phys = len(datasets) * len(FORMATS) * REPETITIONS
     planned_model = planned_phys * len(NETWORK_NAMES)
     planned_http = len(datasets) * len(FORMATS)
-    logger.info(
-        f"[Exp A] Running {len(datasets)} datasets x {len(FORMATS)} formats x {REPETITIONS} reps "
-        f"({planned_phys} measured runs; {planned_model} modelled evaluations) + {planned_http} HTTP /data checks..."
-    )
-    exp_a_raw_rows = []
-    exp_a_cell_rows = []
-    api_verify_rows = []
-    errors = []
     exp_a_completed_phys = 0
     exp_a_failed_phys = 0
     exp_a_excluded_warmups = 0
     exp_a_http_passed = 0
     exp_a_http_failed = 0
 
-    for ds_idx, (ds_id, records) in enumerate(datasets, start=1):
-        raw_json_bytes = len(json.dumps(records, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+    exp_b_rows: list[dict] = []
+    all_tiers_50_rows: list[dict] = []
+    t7_50_rows: list[dict] = []
+    exp_b_planned_phys = 0
+    exp_b_completed_phys = 0
+    exp_b_failed_phys = 0
+    exp_b_excluded_warmups = 0
+    exp_b_modelled_evals = 0
+    exp_b_planned_cells = 0
 
-        for fmt in FORMATS:
-            ser = serializers[fmt]
+    sweep_rows: list[dict] = []
+    sweep_stats: dict = {
+        "planned_cells": len(SWEEP_TIERS_SPEC) * len(SWEEP_CODEC_LEVELS),
+        "completed_cells": 0,
+        "planned_physical_runs": len(SWEEP_TIERS_SPEC) * len(SWEEP_CODEC_LEVELS) * SWEEP_REPS,
+        "completed_physical_runs": 0,
+        "failed_physical_runs": 0,
+        "excluded_warmups": 0,
+        "sweep_csv_rows": 0,
+        "errors": [],
+    }
 
-            # Warmup
-            for _ in range(WARMUP_RUNS):
-                _ = measure_format_once(fmt, records, ser)
-                exp_a_excluded_warmups += 1
+    exp_c_rows: list[dict] = []
+    exp_c_planned_profiles = 0
+    exp_c_completed_profiles = 0
+    exp_c_failed_profiles = 0
+    exp_c_excluded_warmups = 0
+    exp_c_planned_loops = 0
+    exp_c_completed_loops = 0
+    exp_c_failed_loops = 0
 
-            # Repetitions
-            rep_measurements = []
-            last_wire_payload = b""
-            for rep in range(1, REPETITIONS + 1):
-                try:
-                    m = measure_format_once(fmt, records, ser)
-                    last_wire_payload = m.pop("wire_payload")
-                    if m["verified"]:
-                        exp_a_completed_phys += 1
-                        rep_measurements.append(m)
-                    else:
-                        exp_a_failed_phys += 1
-                        errors.append(f"Verification failed: {ds_id}, {fmt}, rep={rep}")
-                except Exception as e:
-                    exp_a_failed_phys += 1
-                    errors.append(f"Error in {ds_id}, {fmt}, rep={rep}: {e}")
+    try:
+        # ─────────────────────────────────────────────────────────────────────
+        # EXPERIMENT A: 100-Dataset Benchmark Matrix + HTTP /data API Verification
+        # ─────────────────────────────────────────────────────────────────────
+        logger.info(
+            f"[Exp A] Running {len(datasets)} datasets x {len(FORMATS)} formats x {REPETITIONS} reps "
+            f"({planned_phys} measured runs; {planned_model} modelled evaluations) + {planned_http} HTTP /data checks..."
+        )
+        try:
+            for ds_idx, (ds_id, records) in enumerate(datasets, start=1):
+                raw_json_bytes = len(json.dumps(records, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
 
-            # Verify HTTP POST /data ingestion once per (dataset, format)
-            if last_wire_payload:
-                try:
-                    t_http_0 = time.perf_counter_ns()
-                    resp = client.post(
-                        "/data",
-                        headers={
-                            "X-Serializer-Format": fmt,
-                            "X-Run-Index": str(ds_idx),
-                            "Content-Type": "application/octet-stream",
-                        },
-                        content=last_wire_payload,
-                    )
-                    t_http_ms = (time.perf_counter_ns() - t_http_0) / 1_000_000.0
-                    resp_json = resp.json()
-                    api_verify_rows.append({
-                        "dataset_id": ds_id,
-                        "format": fmt,
-                        "http_status": resp.status_code,
-                        "server_status": resp_json.get("status"),
-                        "payload_bytes": resp_json.get("payload_bytes"),
-                        "server_t_decomp_ms": resp_json.get("t_decomp_ms"),
-                        "server_t_deser_ms": resp_json.get("t_deser_ms"),
-                        "http_roundtrip_ms": round(t_http_ms, 4),
-                        "data_keys": resp_json.get("data_keys"),
-                    })
-                    if resp.status_code == 200 and resp_json.get("status") == "ok":
-                        exp_a_http_passed += 1
+                for fmt in FORMATS:
+                    ser = serializers[fmt]
+
+                    # Warmup
+                    for _ in range(WARMUP_RUNS):
+                        _ = measure_format_once(fmt, records, ser)
+                        exp_a_excluded_warmups += 1
+
+                    # Repetitions
+                    rep_measurements = []
+                    last_wire_payload = b""
+                    for rep in range(1, REPETITIONS + 1):
+                        try:
+                            m = measure_format_once(fmt, records, ser)
+                            last_wire_payload = m.pop("wire_payload")
+                            if m["verified"]:
+                                exp_a_completed_phys += 1
+                                rep_measurements.append(m)
+                            else:
+                                exp_a_failed_phys += 1
+                                errors.append(f"Verification failed: {ds_id}, {fmt}, rep={rep}")
+                        except Exception as e:
+                            exp_a_failed_phys += 1
+                            errors.append(f"Error in {ds_id}, {fmt}, rep={rep}: {e}")
+
+                    # Verify HTTP POST /data ingestion once per (dataset, format)
+                    if last_wire_payload:
+                        try:
+                            t_http_0 = time.perf_counter_ns()
+                            resp = client.post(
+                                "/data",
+                                headers={
+                                    "X-Serializer-Format": fmt,
+                                    "X-Run-Index": str(ds_idx),
+                                    "Content-Type": "application/octet-stream",
+                                },
+                                content=last_wire_payload,
+                            )
+                            t_http_ms = (time.perf_counter_ns() - t_http_0) / 1_000_000.0
+                            resp_json = resp.json()
+                            api_verify_rows.append({
+                                "dataset_id": ds_id,
+                                "format": fmt,
+                                "http_status": resp.status_code,
+                                "server_status": resp_json.get("status"),
+                                "payload_bytes": resp_json.get("payload_bytes"),
+                                "server_t_decomp_ms": resp_json.get("t_decomp_ms"),
+                                "server_t_deser_ms": resp_json.get("t_deser_ms"),
+                                "http_roundtrip_ms": round(t_http_ms, 4),
+                                "data_keys": resp_json.get("data_keys"),
+                            })
+                            if resp.status_code == 200 and resp_json.get("status") == "ok":
+                                exp_a_http_passed += 1
+                            else:
+                                exp_a_http_failed += 1
+                                errors.append(f"API /data error for {ds_id}/{fmt}: {resp.text}")
+                        except Exception as e:
+                            exp_a_http_failed += 1
+                            errors.append(f"API /data exception for {ds_id}/{fmt}: {e}")
                     else:
                         exp_a_http_failed += 1
-                        errors.append(f"API /data error for {ds_id}/{fmt}: {resp.text}")
-                except Exception as e:
-                    exp_a_http_failed += 1
-                    errors.append(f"API /data exception for {ds_id}/{fmt}: {e}")
-            else:
-                exp_a_http_failed += 1
-                errors.append(f"API /data skipped for {ds_id}/{fmt}: no verified payload")
+                        errors.append(f"API /data skipped for {ds_id}/{fmt}: no verified payload")
 
-            if not rep_measurements:
-                continue
+                    if not rep_measurements:
+                        continue
 
-            wire_bytes = rep_measurements[0]["wire_bytes"]
-            cr = wire_bytes / raw_json_bytes
-            reduction_pct = ((raw_json_bytes - wire_bytes) / raw_json_bytes) * 100.0
+                    wire_bytes = rep_measurements[0]["wire_bytes"]
+                    cr = wire_bytes / raw_json_bytes
+                    reduction_pct = ((raw_json_bytes - wire_bytes) / raw_json_bytes) * 100.0
 
-            # Cross with all 4 network profiles
-            for net_name in NETWORK_NAMES:
-                prof = PROFILES[net_name]
-                t_t_ms = prof.theoretical_transfer_time_sec(wire_bytes) * 1000.0
+                    # Cross with all 4 network profiles
+                    for net_name in NETWORK_NAMES:
+                        prof = PROFILES[net_name]
+                        t_t_ms = prof.theoretical_transfer_time_sec(wire_bytes) * 1000.0
 
-                e2e_list = []
-                ser_total_list = []
-                deser_total_list = []
+                        e2e_list = []
+                        ser_total_list = []
+                        deser_total_list = []
 
-                for rep_idx, m in enumerate(rep_measurements, start=1):
-                    t_ser_total = m["t_s_ms"] + m["t_c_ms"]
-                    t_deser_total = m["t_dc_ms"] + m["t_d_ms"]
-                    t_e2e = t_ser_total + t_t_ms + t_deser_total
-                    throughput_kbs = (raw_json_bytes / 1024.0) / (t_e2e / 1000.0) if t_e2e > 0 else 0.0
+                        for rep_idx, m in enumerate(rep_measurements, start=1):
+                            t_ser_total = m["t_s_ms"] + m["t_c_ms"]
+                            t_deser_total = m["t_dc_ms"] + m["t_d_ms"]
+                            t_e2e = t_ser_total + t_t_ms + t_deser_total
+                            throughput_kbs = (raw_json_bytes / 1024.0) / (t_e2e / 1000.0) if t_e2e > 0 else 0.0
 
-                    e2e_list.append(t_e2e)
-                    ser_total_list.append(t_ser_total)
-                    deser_total_list.append(t_deser_total)
+                            e2e_list.append(t_e2e)
+                            ser_total_list.append(t_ser_total)
+                            deser_total_list.append(t_deser_total)
 
-                    exp_a_raw_rows.append({
-                        "dataset_id": ds_id,
-                        "format": fmt,
-                        "network_profile": net_name,
-                        "repetition": rep_idx,
-                        "raw_bytes": raw_json_bytes,
-                        "wire_bytes": wire_bytes,
-                        "compression_ratio": round(cr, 6),
-                        "reduction_pct": round(reduction_pct, 4),
-                        "t_s_ms": round(m["t_s_ms"], 6),
-                        "t_c_ms": round(m["t_c_ms"], 6),
-                        "t_t_ms": round(t_t_ms, 6),
-                        "t_dc_ms": round(m["t_dc_ms"], 6),
-                        "t_d_ms": round(m["t_d_ms"], 6),
-                        "t_ser_total_ms": round(t_ser_total, 6),
-                        "t_deser_total_ms": round(t_deser_total, 6),
-                        "t_e2e_ms": round(t_e2e, 6),
-                        "throughput_kb_s": round(throughput_kbs, 4),
-                    })
+                            exp_a_raw_rows.append({
+                                "dataset_id": ds_id,
+                                "format": fmt,
+                                "network_profile": net_name,
+                                "repetition": rep_idx,
+                                "raw_bytes": raw_json_bytes,
+                                "wire_bytes": wire_bytes,
+                                "compression_ratio": round(cr, 6),
+                                "reduction_pct": round(reduction_pct, 4),
+                                "t_s_ms": round(m["t_s_ms"], 6),
+                                "t_c_ms": round(m["t_c_ms"], 6),
+                                "t_t_ms": round(t_t_ms, 6),
+                                "t_dc_ms": round(m["t_dc_ms"], 6),
+                                "t_d_ms": round(m["t_d_ms"], 6),
+                                "t_ser_total_ms": round(t_ser_total, 6),
+                                "t_deser_total_ms": round(t_deser_total, 6),
+                                "t_e2e_ms": round(t_e2e, 6),
+                                "throughput_kb_s": round(throughput_kbs, 4),
+                            })
 
-                exp_a_cell_rows.append({
-                    "dataset_id": ds_id,
-                    "format": fmt,
-                    "network_profile": net_name,
-                    "bandwidth_mbps": prof.bandwidth_mbps,
-                    "network_latency_ms": prof.latency_ms,
-                    "raw_bytes": raw_json_bytes,
-                    "wire_bytes": wire_bytes,
-                    "compression_ratio": round(cr, 6),
-                    "reduction_pct": round(reduction_pct, 4),
-                    "mean_t_s_ms": round(statistics.mean(m["t_s_ms"] for m in rep_measurements), 6),
-                    "mean_t_c_ms": round(statistics.mean(m["t_c_ms"] for m in rep_measurements), 6),
-                    "t_t_ms": round(t_t_ms, 6),
-                    "mean_t_dc_ms": round(statistics.mean(m["t_dc_ms"] for m in rep_measurements), 6),
-                    "mean_t_d_ms": round(statistics.mean(m["t_d_ms"] for m in rep_measurements), 6),
-                    "mean_t_ser_total_ms": round(statistics.mean(ser_total_list), 6),
-                    "mean_t_deser_total_ms": round(statistics.mean(deser_total_list), 6),
-                    "mean_t_e2e_ms": round(statistics.mean(e2e_list), 6),
-                    "median_t_e2e_ms": round(statistics.median(e2e_list), 6),
-                    "std_t_e2e_ms": round(statistics.stdev(e2e_list), 6) if len(e2e_list) > 1 else 0.0,
-                    "mean_throughput_kb_s": round((raw_json_bytes / 1024.0) / (statistics.mean(e2e_list) / 1000.0), 4),
-                })
+                        exp_a_cell_rows.append({
+                            "dataset_id": ds_id,
+                            "format": fmt,
+                            "network_profile": net_name,
+                            "bandwidth_mbps": prof.bandwidth_mbps,
+                            "network_latency_ms": prof.latency_ms,
+                            "raw_bytes": raw_json_bytes,
+                            "wire_bytes": wire_bytes,
+                            "compression_ratio": round(cr, 6),
+                            "reduction_pct": round(reduction_pct, 4),
+                            "mean_t_s_ms": round(statistics.mean(m["t_s_ms"] for m in rep_measurements), 6),
+                            "mean_t_c_ms": round(statistics.mean(m["t_c_ms"] for m in rep_measurements), 6),
+                            "t_t_ms": round(t_t_ms, 6),
+                            "mean_t_dc_ms": round(statistics.mean(m["t_dc_ms"] for m in rep_measurements), 6),
+                            "mean_t_d_ms": round(statistics.mean(m["t_d_ms"] for m in rep_measurements), 6),
+                            "mean_t_ser_total_ms": round(statistics.mean(ser_total_list), 6),
+                            "mean_t_deser_total_ms": round(statistics.mean(deser_total_list), 6),
+                            "mean_t_e2e_ms": round(statistics.mean(e2e_list), 6),
+                            "median_t_e2e_ms": round(statistics.median(e2e_list), 6),
+                            "std_t_e2e_ms": round(statistics.stdev(e2e_list), 6) if len(e2e_list) > 1 else 0.0,
+                            "mean_throughput_kb_s": round((raw_json_bytes / 1024.0) / (statistics.mean(e2e_list) / 1000.0), 4),
+                        })
 
-        if ds_idx % 25 == 0:
-            logger.info(f"  [Exp A] Processed {ds_idx}/100 datasets...")
+                if ds_idx % 25 == 0:
+                    logger.info(f"  [Exp A] Processed {ds_idx}/100 datasets...")
 
-    # Write Experiment A CSVs
-    def write_csv(path: Path, rows: list):
-        with open(path, "w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
-            writer.writeheader()
-            writer.writerows(rows)
+            write_csv(OUT_EXP / "exp_a_100_datasets_all_runs.csv", exp_a_raw_rows)
+            write_csv(OUT_EXP / "exp_a_100_datasets_cell_means.csv", exp_a_cell_rows)
+            write_csv(OUT_EXP / "exp_a_http_api_verification.csv", api_verify_rows)
+            logger.info(
+                f"[Exp A] Complete: {exp_a_completed_phys}/{planned_phys} physical measured runs completed "
+                f"({exp_a_failed_phys} failed, {exp_a_excluded_warmups} warmups excluded), "
+                f"{len(exp_a_raw_rows)} modelled evaluation rows, {len(exp_a_cell_rows)} cells, "
+                f"{exp_a_http_passed}/{planned_http} HTTP API checks passed."
+            )
+        except Exception as exc:
+            errors.append(f"Exp A stage error: {exc}")
+            logger.exception("[Exp A] Stage failed")
 
-    write_csv(OUT_EXP / "exp_a_100_datasets_all_runs.csv", exp_a_raw_rows)
-    write_csv(OUT_EXP / "exp_a_100_datasets_cell_means.csv", exp_a_cell_rows)
-    write_csv(OUT_EXP / "exp_a_http_api_verification.csv", api_verify_rows)
-    logger.info(
-        f"[Exp A] Complete: {exp_a_completed_phys}/{planned_phys} physical measured runs completed "
-        f"({exp_a_failed_phys} failed, {exp_a_excluded_warmups} warmups excluded), "
-        f"{len(exp_a_raw_rows)} modelled evaluation rows, {len(exp_a_cell_rows)} cells, "
-        f"{exp_a_http_passed}/{planned_http} HTTP API checks passed."
-    )
+        # ─────────────────────────────────────────────────────────────────────
+        # EXPERIMENT B: Workload Size Scaling (5 to 2000 records)
+        # ─────────────────────────────────────────────────────────────────────
+        logger.info("[Exp B] Running Workload Size Scaling across 7 tiers (5 to 2,000 records)...")
+        all_500_records = [rec for _, recs in datasets for rec in recs]
+        scaling_tiers = [
+            ("T1_5rec", all_500_records[:5]),
+            ("T2_25rec", all_500_records[:25]),
+            ("T3_50rec", all_500_records[:50]),
+            ("T4_125rec", all_500_records[:125]),
+            ("T5_250rec", all_500_records[:250]),
+            ("T6_500rec", all_500_records[:500]),
+            ("T7_2000rec", all_500_records * 4),
+        ]
 
-    # ─────────────────────────────────────────────────────────────────────────
-    # EXPERIMENT B: Workload Size Scaling (5 to 2000 records)
-    # ─────────────────────────────────────────────────────────────────────────
-    logger.info("[Exp B] Running Workload Size Scaling across 7 tiers (5 to 2,000 records)...")
-    all_500_records = [rec for _, recs in datasets for rec in recs]
-    scaling_tiers = [
-        ("T1_5rec", all_500_records[:5]),
-        ("T2_25rec", all_500_records[:25]),
-        ("T3_50rec", all_500_records[:50]),
-        ("T4_125rec", all_500_records[:125]),
-        ("T5_250rec", all_500_records[:250]),
-        ("T6_500rec", all_500_records[:500]),
-        ("T7_2000rec", all_500_records * 4),
-    ]
+        proc = psutil.Process(os.getpid())
+        try:
+            proc.nice(psutil.HIGH_PRIORITY_CLASS)
+        except Exception:
+            pass
+        try:
+            proc.cpu_affinity([0])
+        except Exception:
+            pass
 
-    exp_b_rows = []
-    all_tiers_50_rows = []
-    t7_50_rows = []
-    proc = psutil.Process(os.getpid())
-    try:
-        proc.nice(psutil.HIGH_PRIORITY_CLASS)
-    except Exception:
-        pass
-    try:
-        proc.cpu_affinity([0])
-    except Exception:
-        pass
+        EXP_B_WARMUP = 5
+        EXP_B_REPS = 50
+        exp_b_planned_phys = len(scaling_tiers) * len(FORMATS) * EXP_B_REPS
+        exp_b_planned_cells = len(scaling_tiers) * len(FORMATS) * len(NETWORK_NAMES)
+        rng_boot = np.random.default_rng(42)
 
-    EXP_B_WARMUP = 5
-    EXP_B_REPS = 50
-    rng_boot = np.random.default_rng(42)
+        try:
+            for tier_name, tier_records in scaling_tiers:
+                raw_bytes = len(json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+                for fmt in FORMATS:
+                    ser = serializers[fmt]
+                    for _ in range(EXP_B_WARMUP):
+                        _ = measure_format_once(fmt, tier_records, ser)
+                        exp_b_excluded_warmups += 1
 
-    for tier_name, tier_records in scaling_tiers:
-        raw_bytes = len(json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
-        for fmt in FORMATS:
-            ser = serializers[fmt]
-            for _ in range(EXP_B_WARMUP):
-                _ = measure_format_once(fmt, tier_records, ser)
+                    reps = []
+                    for rep_idx in range(1, EXP_B_REPS + 1):
+                        try:
+                            _ = psutil.cpu_percent(interval=None)
+                            m = measure_format_once(fmt, tier_records, ser)
+                            m.pop("wire_payload")
+                            bg_cpu = psutil.cpu_percent(interval=None)
+                            if m["verified"]:
+                                exp_b_completed_phys += 1
+                                reps.append(m)
+                                row_raw = {
+                                    "tier": tier_name,
+                                    "gc_mode": "gc_on",
+                                    "format": fmt,
+                                    "rep": rep_idx,
+                                    "wire_bytes": m["wire_bytes"],
+                                    "t_s_ms": round(m["t_s_ms"], 6),
+                                    "t_c_ms": round(m["t_c_ms"], 6),
+                                    "t_dc_ms": round(m["t_dc_ms"], 6),
+                                    "t_d_ms": round(m["t_d_ms"], 6),
+                                    "t_cpu_ms": round(m["t_s_ms"] + m["t_c_ms"] + m["t_dc_ms"] + m["t_d_ms"], 6),
+                                    "bg_cpu_pct": round(bg_cpu, 2),
+                                }
+                                all_tiers_50_rows.append(row_raw)
+                                if tier_name == "T7_2000rec":
+                                    t7_50_rows.append(row_raw)
+                            else:
+                                exp_b_failed_phys += 1
+                                errors.append(f"Exp B verification failed: {tier_name}, {fmt}, rep={rep_idx}")
+                        except Exception as e:
+                            exp_b_failed_phys += 1
+                            errors.append(f"Exp B error in {tier_name}, {fmt}, rep={rep_idx}: {e}")
 
-            reps = []
-            for rep_idx in range(1, EXP_B_REPS + 1):
-                _ = psutil.cpu_percent(interval=None)
-                m = measure_format_once(fmt, tier_records, ser)
-                m.pop("wire_payload")
-                bg_cpu = psutil.cpu_percent(interval=None)
-                reps.append(m)
-                row_raw = {
-                    "tier": tier_name,
-                    "gc_mode": "gc_on",
-                    "format": fmt,
-                    "rep": rep_idx,
-                    "wire_bytes": m["wire_bytes"],
-                    "t_s_ms": round(m["t_s_ms"], 6),
-                    "t_c_ms": round(m["t_c_ms"], 6),
-                    "t_dc_ms": round(m["t_dc_ms"], 6),
-                    "t_d_ms": round(m["t_d_ms"], 6),
-                    "t_cpu_ms": round(m["t_s_ms"] + m["t_c_ms"] + m["t_dc_ms"] + m["t_d_ms"], 6),
-                    "bg_cpu_pct": round(bg_cpu, 2),
-                }
-                all_tiers_50_rows.append(row_raw)
-                if tier_name == "T7_2000rec":
-                    t7_50_rows.append(row_raw)
+                    if not reps:
+                        continue
 
-            wire_bytes = reps[0]["wire_bytes"]
-            cr = wire_bytes / raw_bytes
-            red_pct = ((raw_bytes - wire_bytes) / raw_bytes) * 100.0
-            med_ts = statistics.median(r["t_s_ms"] for r in reps)
-            med_tc = statistics.median(r["t_c_ms"] for r in reps)
-            med_tdc = statistics.median(r["t_dc_ms"] for r in reps)
-            med_td = statistics.median(r["t_d_ms"] for r in reps)
-            cpu_vals = np.array([r["t_s_ms"] + r["t_c_ms"] + r["t_dc_ms"] + r["t_d_ms"] for r in reps], dtype=float)
-            med_cpu = float(np.median(cpu_vals))
-            q1_c, q3_c = np.percentile(cpu_vals, [25, 75])
-            iqr_cpu = float(q3_c - q1_c)
+                    wire_bytes = reps[0]["wire_bytes"]
+                    cr = wire_bytes / raw_bytes
+                    red_pct = ((raw_bytes - wire_bytes) / raw_bytes) * 100.0
+                    med_ts = statistics.median(r["t_s_ms"] for r in reps)
+                    med_tc = statistics.median(r["t_c_ms"] for r in reps)
+                    med_tdc = statistics.median(r["t_dc_ms"] for r in reps)
+                    med_td = statistics.median(r["t_d_ms"] for r in reps)
+                    cpu_vals = np.array([r["t_s_ms"] + r["t_c_ms"] + r["t_dc_ms"] + r["t_d_ms"] for r in reps], dtype=float)
+                    med_cpu = float(np.median(cpu_vals))
+                    q1_c, q3_c = np.percentile(cpu_vals, [25, 75])
+                    iqr_cpu = float(q3_c - q1_c)
 
-            for net_name in NETWORK_NAMES:
-                prof = PROFILES[net_name]
-                t_t_ms = prof.theoretical_transfer_time_sec(wire_bytes) * 1000.0
-                e2e_vals = np.array([c + t_t_ms for c in cpu_vals], dtype=float)
-                med_e2e = float(np.median(e2e_vals))
-                q1_e, q3_e = np.percentile(e2e_vals, [25, 75])
-                boot_meds = [np.median(rng_boot.choice(e2e_vals, size=len(e2e_vals), replace=True)) for _ in range(10000)]
-                ci_lo, ci_hi = np.percentile(boot_meds, [2.5, 97.5])
-                exp_b_rows.append({
-                    "tier": tier_name,
-                    "record_count": len(tier_records),
-                    "format": fmt,
-                    "network_profile": net_name,
-                    "bandwidth_mbps": prof.bandwidth_mbps,
-                    "network_latency_ms": prof.latency_ms,
-                    "raw_bytes": raw_bytes,
-                    "raw_kb": round(raw_bytes / 1024.0, 2),
-                    "wire_bytes": wire_bytes,
-                    "wire_kb": round(wire_bytes / 1024.0, 2),
-                    "compression_ratio": round(cr, 6),
-                    "reduction_pct": round(red_pct, 4),
-                    "mean_t_s_ms": round(med_ts, 6),
-                    "mean_t_c_ms": round(med_tc, 6),
-                    "mean_t_ser_total_ms": round(med_ts + med_tc, 6),
-                    "t_t_ms": round(t_t_ms, 6),
-                    "mean_t_dc_ms": round(med_tdc, 6),
-                    "mean_t_d_ms": round(med_td, 6),
-                    "mean_t_deser_total_ms": round(med_tdc + med_td, 6),
-                    "mean_t_e2e_ms": round(med_e2e, 6),
-                    "std_t_e2e_ms": round(float(np.std(e2e_vals, ddof=1)), 6),
-                    "iqr_t_e2e_ms": round(float(q3_e - q1_e), 6),
-                    "ci95_lo_ms": round(float(ci_lo), 6),
-                    "ci95_hi_ms": round(float(ci_hi), 6),
-                    "median_t_cpu_ms": round(med_cpu, 6),
-                    "iqr_t_cpu_ms": round(iqr_cpu, 6),
-                    "throughput_kb_s": round((raw_bytes / 1024.0) / (med_e2e / 1000.0), 4),
-                    "throughput_records_s": round(len(tier_records) / (med_e2e / 1000.0), 2),
-                })
+                    for net_name in NETWORK_NAMES:
+                        prof = PROFILES[net_name]
+                        t_t_ms = prof.theoretical_transfer_time_sec(wire_bytes) * 1000.0
+                        e2e_vals = np.array([c + t_t_ms for c in cpu_vals], dtype=float)
+                        exp_b_modelled_evals += len(e2e_vals)
+                        med_e2e = float(np.median(e2e_vals))
+                        q1_e, q3_e = np.percentile(e2e_vals, [25, 75])
+                        boot_meds = [np.median(rng_boot.choice(e2e_vals, size=len(e2e_vals), replace=True)) for _ in range(10000)]
+                        ci_lo, ci_hi = np.percentile(boot_meds, [2.5, 97.5])
+                        exp_b_rows.append({
+                            "tier": tier_name,
+                            "record_count": len(tier_records),
+                            "format": fmt,
+                            "network_profile": net_name,
+                            "bandwidth_mbps": prof.bandwidth_mbps,
+                            "network_latency_ms": prof.latency_ms,
+                            "raw_bytes": raw_bytes,
+                            "raw_kb": round(raw_bytes / 1024.0, 2),
+                            "wire_bytes": wire_bytes,
+                            "wire_kb": round(wire_bytes / 1024.0, 2),
+                            "compression_ratio": round(cr, 6),
+                            "reduction_pct": round(red_pct, 4),
+                            "mean_t_s_ms": round(med_ts, 6),
+                            "mean_t_c_ms": round(med_tc, 6),
+                            "mean_t_ser_total_ms": round(med_ts + med_tc, 6),
+                            "t_t_ms": round(t_t_ms, 6),
+                            "mean_t_dc_ms": round(med_tdc, 6),
+                            "mean_t_d_ms": round(med_td, 6),
+                            "mean_t_deser_total_ms": round(med_tdc + med_td, 6),
+                            "mean_t_e2e_ms": round(med_e2e, 6),
+                            "std_t_e2e_ms": round(float(np.std(e2e_vals, ddof=1)), 6),
+                            "iqr_t_e2e_ms": round(float(q3_e - q1_e), 6),
+                            "ci95_lo_ms": round(float(ci_lo), 6),
+                            "ci95_hi_ms": round(float(ci_hi), 6),
+                            "median_t_cpu_ms": round(med_cpu, 6),
+                            "iqr_t_cpu_ms": round(iqr_cpu, 6),
+                            "throughput_kb_s": round((raw_bytes / 1024.0) / (med_e2e / 1000.0), 4),
+                            "throughput_records_s": round(len(tier_records) / (med_e2e / 1000.0), 2),
+                        })
 
-    write_csv(OUT_EXP / "exp_b_workload_scaling.csv", exp_b_rows)
-    write_csv(OUT_EXP / "exp_b_all_tiers_50reps.csv", all_tiers_50_rows)
-    write_csv(OUT_EXP / "exp_b_t7_all_formats_50reps.csv", t7_50_rows)
-    logger.info(f"[Exp B] Complete: {len(exp_b_rows)} scaling combinations recorded (unified 50-rep medians).")
+            write_csv(OUT_EXP / "exp_b_workload_scaling.csv", exp_b_rows)
+            write_csv(OUT_EXP / "exp_b_all_tiers_50reps.csv", all_tiers_50_rows)
+            write_csv(OUT_EXP / "exp_b_t7_all_formats_50reps.csv", t7_50_rows)
+            logger.info(
+                f"[Exp B] Complete: {exp_b_completed_phys}/{exp_b_planned_phys} physical runs "
+                f"({exp_b_failed_phys} failed, {exp_b_excluded_warmups} warmups excluded), "
+                f"{len(exp_b_rows)}/{exp_b_planned_cells} scaling cells recorded."
+            )
+        except Exception as exc:
+            errors.append(f"Exp B stage error: {exc}")
+            logger.exception("[Exp B] Stage failed")
 
-    # Authoritative 50-rep (+5 warmup) compression-level sweep (1,050 measured runs, 105 warmups)
-    sweep_rows, gzip_sweep_rows = run_compression_sweep(out_dir=OUT_EXP, batches_dir=BATCHES_DIR)
-    logger.info(
-        f"[Exp B-Sweep] Complete: {len(sweep_rows)} sweep cells "
-        f"({len(SWEEP_TIERS_SPEC) * len(SWEEP_CODEC_LEVELS) * SWEEP_REPS} measured runs, "
-        f"{len(SWEEP_TIERS_SPEC) * len(SWEEP_CODEC_LEVELS) * SWEEP_WARMUPS} warmups)."
-    )
+        # Authoritative 50-rep (+5 warmup) compression-level sweep (1,050 measured runs, 105 warmups)
+        try:
+            sweep_rows, _gzip_sweep_rows = run_compression_sweep(
+                out_dir=OUT_EXP,
+                batches_dir=BATCHES_DIR,
+                stats_out=sweep_stats,
+            )
+            errors.extend(sweep_stats.get("errors", []))
+            logger.info(
+                f"[Exp B-Sweep] Complete: {sweep_stats['completed_cells']}/{sweep_stats['planned_cells']} sweep cells "
+                f"({sweep_stats['completed_physical_runs']}/{sweep_stats['planned_physical_runs']} measured runs, "
+                f"{sweep_stats['excluded_warmups']} warmups)."
+            )
+        except Exception as exc:
+            errors.append(f"Compression sweep stage error: {exc}")
+            logger.exception("[Exp B-Sweep] Stage failed")
 
-    # ─────────────────────────────────────────────────────────────────────────
-    # EXPERIMENT C: CPU & Memory Resource Profiling (RQ6)
-    # ─────────────────────────────────────────────────────────────────────────
-    logger.info("[Exp C] Running CPU Time & Peak Heap Memory Profiling across Small/Medium/Large tiers...")
-    resource_tiers = [
-        ("Small (5 records)", all_500_records[:5], 200),
-        ("Medium (125 records)", all_500_records[:125], 50),
-        ("Large (500 records)", all_500_records[:500], 30),
-    ]
-    exp_c_rows = []
+        # ─────────────────────────────────────────────────────────────────────
+        # EXPERIMENT C: CPU & Memory Resource Profiling (RQ6)
+        # ─────────────────────────────────────────────────────────────────────
+        logger.info("[Exp C] Running CPU Time & Peak Heap Memory Profiling across Small/Medium/Large tiers...")
+        resource_tiers = [
+            ("Small (5 records)", all_500_records[:5], 200),
+            ("Medium (125 records)", all_500_records[:125], 50),
+            ("Large (500 records)", all_500_records[:500], 30),
+        ]
+        EXP_C_WARMUPS = 3
+        exp_c_planned_profiles = len(resource_tiers) * len(FORMATS)
+        exp_c_planned_loops = sum(loops for _, _, loops in resource_tiers) * len(FORMATS)
 
-    for tier_label, tier_data, cpu_loops in resource_tiers:
-        raw_bytes = len(json.dumps(tier_data, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
-        for fmt in FORMATS:
-            ser = serializers[fmt]
+        try:
+            for tier_label, tier_data, cpu_loops in resource_tiers:
+                raw_bytes = len(json.dumps(tier_data, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+                for fmt in FORMATS:
+                    ser = serializers[fmt]
+                    try:
+                        # Warmup (3 iterations to stabilize allocator & caches)
+                        for _ in range(EXP_C_WARMUPS):
+                            p = ser.serialize(tier_data)
+                            _ = ser.deserialize(p)
+                            exp_c_excluded_warmups += 1
 
-            # Warmup (3 iterations to stabilize allocator & caches)
-            for _ in range(3):
-                p = ser.serialize(tier_data)
-                _ = ser.deserialize(p)
+                        # 1. Peak Heap via tracemalloc
+                        gc.collect()
+                        tracemalloc.start()
+                        wire_p = ser.serialize(tier_data)
+                        _, ser_peak_b = tracemalloc.get_traced_memory()
+                        tracemalloc.stop()
 
-            # 1. Peak Heap via tracemalloc
-            gc.collect()
-            tracemalloc.start()
-            wire_p = ser.serialize(tier_data)
-            _, ser_peak_b = tracemalloc.get_traced_memory()
-            tracemalloc.stop()
+                        gc.collect()
+                        tracemalloc.start()
+                        dec_obj = ser.deserialize(wire_p)
+                        _, deser_peak_b = tracemalloc.get_traced_memory()
+                        tracemalloc.stop()
+                        del dec_obj
 
-            gc.collect()
-            tracemalloc.start()
-            dec_obj = ser.deserialize(wire_p)
-            _, deser_peak_b = tracemalloc.get_traced_memory()
-            tracemalloc.stop()
-            del dec_obj
+                        # 2. CPU time (user + sys) over cpu_loops iterations
+                        gc.collect()
+                        ct_start = proc.cpu_times()
+                        wall_start = time.perf_counter_ns()
+                        loops_done = 0
+                        for _ in range(cpu_loops):
+                            w = ser.serialize(tier_data)
+                            _ = ser.deserialize(w)
+                            loops_done += 1
+                        wall_ms = (time.perf_counter_ns() - wall_start) / 1_000_000.0
+                        ct_end = proc.cpu_times()
+                        rss_after = proc.memory_info().rss
+                        exp_c_completed_loops += loops_done
 
-            # 2. CPU time (user + sys) over cpu_loops iterations
-            gc.collect()
-            rss_before = proc.memory_info().rss
-            ct_start = proc.cpu_times()
-            wall_start = time.perf_counter_ns()
-            for _ in range(cpu_loops):
-                w = ser.serialize(tier_data)
-                _ = ser.deserialize(w)
-            wall_ms = (time.perf_counter_ns() - wall_start) / 1_000_000.0
-            ct_end = proc.cpu_times()
-            rss_after = proc.memory_info().rss
+                        cpu_total_ms = ((ct_end.user + ct_end.system) - (ct_start.user + ct_start.system)) * 1000.0
+                        cpu_per_op_ms = cpu_total_ms / cpu_loops
+                        wall_per_op_ms = wall_ms / cpu_loops
+                        cpu_util_pct = min(100.0, (cpu_total_ms / wall_ms) * 100.0) if wall_ms > 0 else 0.0
 
-            cpu_total_ms = ((ct_end.user + ct_end.system) - (ct_start.user + ct_start.system)) * 1000.0
-            cpu_per_op_ms = cpu_total_ms / cpu_loops
-            wall_per_op_ms = wall_ms / cpu_loops
-            cpu_util_pct = min(100.0, (cpu_total_ms / wall_ms) * 100.0) if wall_ms > 0 else 0.0
+                        exp_c_rows.append({
+                            "workload_tier": tier_label,
+                            "record_count": len(tier_data),
+                            "raw_kb": round(raw_bytes / 1024.0, 2),
+                            "format": fmt,
+                            "wire_bytes": len(wire_p),
+                            "ser_peak_heap_kb": round(ser_peak_b / 1024.0, 2),
+                            "deser_peak_heap_kb": round(deser_peak_b / 1024.0, 2),
+                            "max_peak_heap_kb": round(max(ser_peak_b, deser_peak_b) / 1024.0, 2),
+                            "process_rss_mb": round(rss_after / (1024 * 1024), 2),
+                            "cpu_loops": cpu_loops,
+                            "cpu_time_per_roundtrip_ms": round(cpu_per_op_ms, 4),
+                            "wall_time_per_roundtrip_ms": round(wall_per_op_ms, 4),
+                            "cpu_utilization_pct": round(cpu_util_pct, 2),
+                        })
+                        exp_c_completed_profiles += 1
+                    except Exception as e:
+                        exp_c_failed_profiles += 1
+                        exp_c_failed_loops += cpu_loops
+                        errors.append(f"Exp C error in {tier_label}/{fmt}: {e}")
 
-            exp_c_rows.append({
-                "workload_tier": tier_label,
-                "record_count": len(tier_data),
-                "raw_kb": round(raw_bytes / 1024.0, 2),
-                "format": fmt,
-                "wire_bytes": len(wire_p),
-                "ser_peak_heap_kb": round(ser_peak_b / 1024.0, 2),
-                "deser_peak_heap_kb": round(deser_peak_b / 1024.0, 2),
-                "max_peak_heap_kb": round(max(ser_peak_b, deser_peak_b) / 1024.0, 2),
-                "process_rss_mb": round(rss_after / (1024 * 1024), 2),
-                "cpu_loops": cpu_loops,
-                "cpu_time_per_roundtrip_ms": round(cpu_per_op_ms, 4),
-                "wall_time_per_roundtrip_ms": round(wall_per_op_ms, 4),
-                "cpu_utilization_pct": round(cpu_util_pct, 2),
-            })
+            write_csv(OUT_EXP / "exp_c_resource_profiling.csv", exp_c_rows)
+            logger.info(f"[Exp C] Complete: {exp_c_completed_profiles}/{exp_c_planned_profiles} resource profiles recorded.")
+        except Exception as exc:
+            errors.append(f"Exp C stage error: {exc}")
+            logger.exception("[Exp C] Stage failed")
+    finally:
+        elapsed_total = time.time() - t_global_start
+        exec_summary = build_execution_summary(
+            elapsed_total=elapsed_total,
+            datasets_processed=len(datasets),
+            exp_a_planned_phys=planned_phys,
+            exp_a_completed_phys=exp_a_completed_phys,
+            exp_a_failed_phys=exp_a_failed_phys,
+            exp_a_excluded_warmups=exp_a_excluded_warmups,
+            exp_a_raw_csv_rows=len(exp_a_raw_rows),
+            exp_a_cell_summaries=len(exp_a_cell_rows),
+            exp_a_http_planned=planned_http,
+            exp_a_http_passed=exp_a_http_passed,
+            exp_a_http_failed=exp_a_http_failed,
+            exp_b_planned_phys=exp_b_planned_phys,
+            exp_b_completed_phys=exp_b_completed_phys,
+            exp_b_failed_phys=exp_b_failed_phys,
+            exp_b_excluded_warmups=exp_b_excluded_warmups,
+            exp_b_modelled_evals=exp_b_modelled_evals,
+            exp_b_raw_csv_rows=len(all_tiers_50_rows),
+            exp_b_planned_cells=exp_b_planned_cells,
+            exp_b_scaling_cells=len(exp_b_rows),
+            exp_b_sweep_planned_runs=sweep_stats["planned_physical_runs"],
+            exp_b_sweep_completed_runs=sweep_stats["completed_physical_runs"],
+            exp_b_sweep_failed_runs=sweep_stats["failed_physical_runs"],
+            exp_b_sweep_excluded_warmups=sweep_stats["excluded_warmups"],
+            exp_b_sweep_planned_cells=sweep_stats["planned_cells"],
+            exp_b_sweep_cells=sweep_stats["completed_cells"],
+            exp_b_sweep_csv_rows=sweep_stats["sweep_csv_rows"],
+            exp_c_planned_profiles=exp_c_planned_profiles,
+            exp_c_completed_profiles=exp_c_completed_profiles,
+            exp_c_failed_profiles=exp_c_failed_profiles,
+            exp_c_planned_loops=exp_c_planned_loops,
+            exp_c_completed_loops=exp_c_completed_loops,
+            exp_c_failed_loops=exp_c_failed_loops,
+            exp_c_excluded_warmups=exp_c_excluded_warmups,
+            exp_c_rows=exp_c_rows,
+            errors=errors,
+        )
+        with open(OUT_EXP / "execution_summary.json", "w", encoding="utf-8") as f:
+            json.dump(exec_summary, f, indent=2)
 
-    write_csv(OUT_EXP / "exp_c_resource_profiling.csv", exp_c_rows)
-    logger.info(f"[Exp C] Complete: {len(exp_c_rows)} resource profiles recorded.")
-
-    elapsed_total = time.time() - t_global_start
-    exec_summary = build_execution_summary(
-        elapsed_total=elapsed_total,
-        datasets_processed=len(datasets),
-        exp_a_planned_phys=planned_phys,
-        exp_a_completed_phys=exp_a_completed_phys,
-        exp_a_failed_phys=exp_a_failed_phys,
-        exp_a_excluded_warmups=exp_a_excluded_warmups,
-        exp_a_raw_csv_rows=len(exp_a_raw_rows),
-        exp_a_cell_summaries=len(exp_a_cell_rows),
-        exp_a_http_planned=planned_http,
-        exp_a_http_passed=exp_a_http_passed,
-        exp_a_http_failed=exp_a_http_failed,
-        exp_b_scaling_cells=len(exp_b_rows),
-        exp_b_sweep_cells=len(sweep_rows),
-        exp_c_rows=exp_c_rows,
-        errors=errors,
-    )
-    with open(OUT_EXP / "execution_summary.json", "w", encoding="utf-8") as f:
-        json.dump(exec_summary, f, indent=2)
-
-    logger.info(f"=== All Experiments Complete in {elapsed_total:.2f}s | Errors: {len(errors)} ===")
+        logger.info(f"=== All Experiments Complete in {elapsed_total:.2f}s | Status: {exec_summary['status']} | Errors: {len(errors)} ===")
 
 
 if __name__ == "__main__":

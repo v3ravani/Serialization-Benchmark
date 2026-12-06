@@ -3,17 +3,20 @@ Reproducibility checks validating authoritative experimental CSVs, paper tables,
 compression sweep configuration, and Experiment A execution accounting.
 """
 
+import json
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
+import scripts.run_phase1b_sweep as sweep_mod
 from scripts.run_full_experiments import build_execution_summary
 from scripts.run_phase1b_sweep import (
     SWEEP_CODEC_LEVELS,
     SWEEP_REPS,
     SWEEP_TIERS_SPEC,
     SWEEP_WARMUPS,
+    run_compression_sweep,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -45,9 +48,29 @@ class TestExperimentAccountingAndSweepConfig:
             exp_a_http_planned=600,
             exp_a_http_passed=599,
             exp_a_http_failed=1,
+            exp_b_planned_phys=2100,
+            exp_b_completed_phys=2098,
+            exp_b_failed_phys=2,
+            exp_b_excluded_warmups=210,
+            exp_b_modelled_evals=8392,
+            exp_b_raw_csv_rows=2098,
+            exp_b_planned_cells=168,
             exp_b_scaling_cells=168,
+            exp_b_sweep_planned_runs=1050,
+            exp_b_sweep_completed_runs=1049,
+            exp_b_sweep_failed_runs=1,
+            exp_b_sweep_excluded_warmups=105,
+            exp_b_sweep_planned_cells=21,
             exp_b_sweep_cells=21,
-            exp_c_rows=[{"cpu_loops": 200}] * 6 + [{"cpu_loops": 50}] * 6 + [{"cpu_loops": 30}] * 6,
+            exp_b_sweep_csv_rows=21,
+            exp_c_planned_profiles=18,
+            exp_c_completed_profiles=17,
+            exp_c_failed_profiles=1,
+            exp_c_planned_loops=1680,
+            exp_c_completed_loops=1650,
+            exp_c_failed_loops=30,
+            exp_c_excluded_warmups=54,
+            exp_c_rows=[{"cpu_loops": 200}] * 6 + [{"cpu_loops": 50}] * 6 + [{"cpu_loops": 30}] * 5,
             errors=["synthetic failure"],
         )
         assert summary["status"] == "partial_with_errors"
@@ -55,10 +78,106 @@ class TestExperimentAccountingAndSweepConfig:
         assert summary["exp_a_completed_physical_runs"] == 2995
         assert summary["exp_a_failed_physical_runs"] == 5
         assert summary["exp_a_modelled_network_evaluations"] == 11980
-        assert summary["exp_b_sweep_completed_runs"] == 1050
+        assert summary["exp_b_completed_physical_runs"] == 2098
+        assert summary["exp_b_failed_physical_runs"] == 2
+        assert summary["exp_b_excluded_warmups"] == 210
+        assert summary["exp_b_sweep_completed_runs"] == 1049
+        assert summary["exp_b_sweep_failed_runs"] == 1
         assert summary["exp_b_sweep_excluded_warmups"] == 105
-        assert summary["exp_c_measured_roundtrip_loops"] == 1680
+        assert summary["exp_c_completed_profiles"] == 17
+        assert summary["exp_c_failed_profiles"] == 1
+        assert summary["exp_c_measured_roundtrip_loops"] == 1650
+        assert summary["exp_c_failed_roundtrip_loops"] == 30
         assert summary["exp_c_excluded_warmups"] == 54
+        assert set(summary["experiments"].keys()) == {"exp_a", "exp_b", "compression_sweep", "exp_c"}
+
+    @pytest.mark.parametrize(
+        "failure_kwargs",
+        [
+            {"exp_b_failed_phys": 1},
+            {"exp_b_sweep_failed_runs": 1},
+            {"exp_c_failed_profiles": 1},
+            {"exp_c_failed_loops": 5},
+        ],
+    )
+    def test_execution_summary_reflects_non_exp_a_failures(self, failure_kwargs):
+        base = {
+            "elapsed_total": 1.0,
+            "datasets_processed": 100,
+            "exp_a_planned_phys": 3000,
+            "exp_a_completed_phys": 3000,
+            "exp_a_failed_phys": 0,
+            "exp_a_excluded_warmups": 600,
+            "exp_a_raw_csv_rows": 12000,
+            "exp_a_cell_summaries": 2400,
+            "exp_a_http_planned": 600,
+            "exp_a_http_passed": 600,
+            "exp_a_http_failed": 0,
+        }
+        base.update(failure_kwargs)
+        summary = build_execution_summary(**base)
+        assert summary["status"] == "partial_with_errors"
+
+    def test_run_compression_sweep_executes_50_reps_and_5_warmups_per_config(self, tmp_path, monkeypatch):
+        batches_dir = tmp_path / "batches"
+        batches_dir.mkdir()
+        for i in range(1, 101):
+            payload = {"batch_id": f"batch_{i:03d}", "records": [{"id": i * 5 + j} for j in range(5)]}
+            (batches_dir / f"batch_{i:03d}.json").write_text(json.dumps(payload), encoding="utf-8")
+
+        out_dir = tmp_path / "out"
+        out_dir.mkdir()
+
+        gzip_calls: list[tuple[int, int]] = []
+        zstd_calls: list[tuple[int, int]] = []
+        real_gzip_compress = sweep_mod.gzip.compress
+        real_zstd_compress = sweep_mod.zstd_compress
+
+        def spy_gzip(data, compresslevel=9, mtime=None):
+            if mtime is None:
+                gzip_calls.append((len(data), compresslevel))
+                return real_gzip_compress(data, compresslevel=compresslevel)
+            return real_gzip_compress(data, compresslevel=compresslevel, mtime=mtime)
+
+        def spy_zstd(data, level=3):
+            zstd_calls.append((len(data), level))
+            return real_zstd_compress(data, level=level)
+
+        monkeypatch.setattr(sweep_mod.gzip, "compress", spy_gzip)
+        monkeypatch.setattr(sweep_mod, "zstd_compress", spy_zstd)
+
+        stats: dict = {}
+        sweep_rows, gzip_rows = run_compression_sweep(
+            out_dir=out_dir,
+            batches_dir=batches_dir,
+            stats_out=stats,
+        )
+
+        # 3 tiers x 7 codec-level configs = 21 configs (12 gzip, 9 zstd)
+        assert len(sweep_rows) == 21
+        assert len(gzip_rows) == 12
+        assert stats["planned_cells"] == 21
+        assert stats["completed_cells"] == 21
+        assert stats["planned_physical_runs"] == 1050
+        assert stats["completed_physical_runs"] == 1050
+        assert stats["failed_physical_runs"] == 0
+        assert stats["planned_warmups"] == 105
+        assert stats["excluded_warmups"] == 105
+
+        # Each of the 21 configs executes exactly 5 warmups + 50 measured reps = 55 calls
+        assert len(gzip_calls) == 12 * (5 + 50)
+        assert len(zstd_calls) == 9 * (5 + 50)
+        assert len(gzip_calls) + len(zstd_calls) == 1050 + 105
+
+        # Every (tier_raw_bytes, level) combination has exactly 55 calls
+        for lvl in (1, 3, 6, 9):
+            lvl_calls = [c for c in gzip_calls if c[1] == lvl]
+            assert len(lvl_calls) == 3 * 55
+            assert len({c[0] for c in lvl_calls}) == 3
+        for lvl in (1, 3, 9):
+            lvl_calls = [c for c in zstd_calls if c[1] == lvl]
+            assert len(lvl_calls) == 3 * 55
+            assert len({c[0] for c in lvl_calls}) == 3
 
 
 @pytest.mark.skipif(not OUT_EXP.exists(), reason="research_experiment_outputs not present")
