@@ -549,6 +549,54 @@ class TestExperimentAccountingAndSweepConfig:
         assert stats["excluded_warmups"] == 35
         assert stats["completed_physical_runs"] == 350
 
+    @pytest.mark.parametrize(
+        ("failing_reps", "expected_reps"),
+        [
+            ([], [1, 2, 3, 4, 5]),
+            ([1, 2], [3, 4, 5]),
+            ([2, 4], [1, 3, 5]),
+            ([4, 5], [1, 2, 3]),
+        ],
+    )
+    def test_exp_a_preserves_original_repetition_numbers_on_failures(
+        self,
+        failing_reps,
+        expected_reps,
+    ):
+        class SelectiveFailSerializer:
+            def __init__(self, fail_set: set[int]) -> None:
+                self.calls = 0
+                self.fail_set = fail_set
+
+            def serialize(self, data):
+                self.calls += 1
+                # Call 1 is warmup; calls 2..6 correspond to repetitions 1..5
+                rep_num = self.calls - 1
+                if rep_num in self.fail_set:
+                    raise RuntimeError(f"injected failure on rep {rep_num}")
+                return b'[{"id":1}]'
+
+            def deserialize(self, payload):
+                return [{"id": 1}]
+
+        records = [{"id": 1}]
+        raw_bytes = len(json.dumps(records, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+        res = run_exp_a_dataset_format(
+            ds_id="batch_001",
+            records=records,
+            raw_json_bytes=raw_bytes,
+            fmt="json",
+            ser=SelectiveFailSerializer(set(failing_reps)),
+            repetitions=5,
+            warmups=1,
+        )
+
+        assert res["completed_phys"] == len(expected_reps)
+        assert res["failed_phys"] == len(failing_reps)
+        for net_name in ("FAST", "MODERATE", "SLOW", "VERY_SLOW"):
+            net_reps = [r["repetition"] for r in res["raw_rows"] if r["network_profile"] == net_name]
+            assert net_reps == expected_reps
+
 
 @pytest.mark.skipif(not OUT_EXP.exists(), reason="research_experiment_outputs not present")
 class TestPaperReproducibility:

@@ -191,6 +191,7 @@ def run_exp_a_dataset_format(
             last_wire_payload = m.pop("wire_payload")
             if m["verified"]:
                 completed_phys += 1
+                m["repetition"] = rep
                 rep_measurements.append(m)
             else:
                 failed_phys += 1
@@ -232,7 +233,8 @@ def run_exp_a_dataset_format(
             ser_total_list: list[float] = []
             deser_total_list: list[float] = []
 
-            for rep_idx, m in enumerate(rep_measurements, start=1):
+            for m in rep_measurements:
+                rep_idx = m["repetition"]
                 t_ser_total = m["t_s_ms"] + m["t_c_ms"]
                 t_deser_total = m["t_dc_ms"] + m["t_d_ms"]
                 t_e2e = t_ser_total + t_t_ms + t_deser_total
