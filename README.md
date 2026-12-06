@@ -8,7 +8,7 @@
 
 **Serialization-Benchmark** is a research benchmarking harness, statistical analysis pipeline, and interactive FastAPI web dashboard for evaluating **JSON**, **orjson**, **GZIP-JSON**, **Zstd-JSON**, **MessagePack**, and **MessagePack+GZIP** across synthetic enterprise-record datasets, multi-tier workload scaling, resource profiling, and analytic one-way network models.
 
-Smaller wire payloads do not guarantee lower end-to-end latency if compression and decompression processing overhead outweighs network transfer savings. This repository provides the codebase, synthetic datasets, experiment runners, statistical scripts, and recorded outputs used to measure per-stage CPU processing durations (`time.perf_counter_ns()`), wire payload size, Python heap allocation (`tracemalloc`), modelled one-way end-to-end latency, and analytic break-even bandwidth thresholds.
+Smaller wire payloads do not guarantee lower end-to-end latency if compression and decompression processing overhead outweighs network transfer savings. This repository provides the codebase, synthetic datasets, experiment runners, statistical scripts, and recorded outputs used to measure per-stage wall-clock processing durations (`time.perf_counter_ns()`), OS process CPU time (`psutil`), wire payload size, Python heap allocation (`tracemalloc`), modelled one-way end-to-end latency, and analytic break-even bandwidth thresholds.
 
 ## Research Paper
 

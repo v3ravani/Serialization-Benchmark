@@ -10,7 +10,7 @@ Serialization-Benchmark exposes a REST API built on **FastAPI** running on port 
 - **OpenAPI 3.1 JSON Schema**: `http://127.0.0.1:8765/openapi.json`
 
 ### 1.2 Serialization Header Conventions
-When dispatching binary or encoded payloads to transport endpoints (such as `POST /data`), the format must be specified via the `X-Serializer-Format` header. `SerializerRegistry` registers up to 6 formats depending on installed backends (`json`, `json_gzip`, `messagepack`, `messagepack_gzip`, `json_orjson`, `json_zstd`):
+When dispatching binary or encoded payloads to transport endpoints (such as `POST /data`), the optional `X-Serializer-Format` header defaults to `json`, or callers may explicitly provide another supported format. `SerializerRegistry` registers up to 6 formats depending on installed backends (`json`, `json_gzip`, `messagepack`, `messagepack_gzip`, `json_orjson`, `json_zstd`):
 - `X-Serializer-Format: json` -> Text UTF-8 JSON
 - `X-Serializer-Format: json_orjson` -> Native compiled `orjson` JSON
 - `X-Serializer-Format: json_gzip` -> GZIP-compressed JSON (DEFLATE level 6)
@@ -101,7 +101,7 @@ Liveness check returning server status and registered serializers.
 ### 3.2 Transport & Serialization Harness
 
 #### `POST /data`
-Receives a raw binary payload, deserializes it using the serializer specified in `X-Serializer-Format`, validates structure, and returns server-side deserialization timings.
+Receives a raw binary payload, deserializes it using the serializer selected by `X-Serializer-Format` (optional, defaulting to `json`), validates structure, and returns server-side deserialization timings.
 
 - **Headers**:
   - `Content-Type`: Optional (`application/octet-stream` or `application/json`).
