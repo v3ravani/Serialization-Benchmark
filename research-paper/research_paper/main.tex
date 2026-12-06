@@ -120,11 +120,13 @@ Native Python bindings such as \texttt{orjson}~\cite{orjson_repo} target the ser
 Sumaray \& Makki~\cite{sumaray2012comparison} & \checkmark & -- & -- & -- & \checkmark & -- & -- \\
 Maeda~\cite{maeda2012performance} & \checkmark & -- & -- & -- & \checkmark & -- & -- \\
 Langdale \& Lemire~\cite{langdale2019parsing} & \checkmark & \checkmark & -- & -- & \checkmark & -- & -- \\
-Proos \& Carlsson~\cite{proos2020performance} & \checkmark & -- & -- & -- & \checkmark & \checkmark & -- \\
+Proos \& Carlsson~\cite{proos2020performance} & -- & -- & -- & -- & \checkmark & \checkmark & -- \\
 Viotti \& Kinderkhedia~\cite{viotti2022survey} & \checkmark & -- & \checkmark & -- & -- & -- & -- \\
 \textbf{This Work} & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
 \bottomrule
 \end{tabular}}
+\vspace{1pt}
+{\scriptsize\raggedright\textit{Note:} Ref.~\cite{viotti2022survey} is a specification-oriented survey without an empirical benchmark. Ref.~\cite{proos2020performance} reports protocol-level E2E latency using Protobuf without cross-format E2E comparison.\par}
 \end{table}
 
 % ==============================================================================
@@ -253,13 +255,6 @@ Figure~\ref{fig:payload} shows log-log scaling from 5 to 2,000 records: at 500 u
 \label{fig:payload}
 \end{figure}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig5_compression.png}
-\caption{Per-dataset payload reduction relative to JSON across 100 datasets (left: mean $\pm$ SD; right: reduction vs.\ original dataset size).}
-\label{fig:compression}
-\end{figure}
-
 \subsection{Serialization and Deserialization Performance}
 Across the 100 datasets, stdlib JSON averaged $T_s = 0.1697$~ms and $T_d = 0.0947$~ms ($T_{\text{CPU}} = 0.2644$~ms). By contrast, \texttt{orjson} was fastest overall ($T_s = 0.0175$~ms, $-89.71\%$ / stdlib $9.71\times$ slower, $d = 2.04$; $T_d = 0.0306$~ms, $-67.70\%$ / stdlib $3.10\times$ slower, $d = 1.70$; $T_{\text{CPU}} = 0.0481$~ms), followed by MessagePack ($T_s = 0.0468$~ms, $-72.42\%$, $d = 1.52$; $T_d = 0.0588$~ms, $-37.89\%$, $d = 0.68$; $T_{\text{CPU}} = 0.1056$~ms). Among compressed formats, Zstd-JSON ($T_s + T_c = 0.2538$~ms, $+49.56\%$; $T_{dc} + T_d = 0.1335$~ms, $+40.94\%$; $T_{\text{CPU}} = 0.3873$~ms) and MessagePack+GZIP ($T_{\text{CPU}} = 0.4394$~ms) outperformed GZIP-JSON ($T_s + T_c = 0.3497$~ms, $+106.10\%$; $T_{dc} + T_d = 0.1558$~ms, $+64.52\%$; $T_{\text{CPU}} = 0.5055$~ms). All ten raw two-sided Wilcoxon timing comparisons versus stdlib JSON (covering both serialization and deserialization across the five non-baseline formats) yielded $p \le 1.79\times 10^{-11}$ (maximum: \texttt{messagepack\_gzip} deserialization, $p = 1.79\times 10^{-11}$). Figure~\ref{fig:serdeser} shows this ordering across scaling tiers. On $T_7$ (tiled, 50-rep unified medians), $T_{\text{CPU}}$ was 22.00~ms (IQR 1.48~ms) for \texttt{orjson}, 36.32~ms (IQR 1.90~ms) for MessagePack, 74.55~ms (IQR 2.04~ms) for MessagePack+GZIP, 76.38~ms (IQR 2.82~ms) for JSON, 86.83~ms (IQR 5.31~ms) for Zstd-JSON, and 113.67~ms (IQR 3.37~ms) for GZIP-JSON.
 
@@ -268,6 +263,13 @@ Across the 100 datasets, stdlib JSON averaged $T_s = 0.1697$~ms and $T_d = 0.094
 \includegraphics[width=\columnwidth]{fig4_ser_deser.png}
 \caption{Serialization time ($T_s + T_c$) across workload scaling tiers (left) and distribution across 100 datasets (right).}
 \label{fig:serdeser}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig5_compression.png}
+\caption{Per-dataset payload reduction relative to JSON across 100 datasets (left: mean $\pm$ SD; right: reduction vs.\ original dataset size).}
+\label{fig:compression}
 \end{figure}
 
 \subsection{Network and Modelled End-to-End Latency Performance}
@@ -371,16 +373,16 @@ $T_7$ (tiled) & MOD & Zstd-JSON & MessagePack+GZIP & MessagePack+GZIP \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig9_breakeven.png}
-\caption{Analytic bandwidth crossover curves computed from measured per-stage processing durations for Small ($T_1$, 4.3~KiB) and Large ($T_6$, 458.6~KiB) workloads.}
-\label{fig:breakeven}
+\includegraphics[width=\columnwidth]{fig8_pareto.png}
+\caption{Pareto trade-off between wire payload size and modelled one-way E2E latency across 100 datasets (stars denote 100-dataset means).}
+\label{fig:pareto}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig8_pareto.png}
-\caption{Pareto trade-off between wire payload size and modelled one-way E2E latency across 100 datasets (stars denote 100-dataset means).}
-\label{fig:pareto}
+\includegraphics[width=\columnwidth]{fig9_breakeven.png}
+\caption{Analytic bandwidth crossover curves computed from measured per-stage processing durations for Small ($T_1$, 4.3~KiB) and Large ($T_6$, 458.6~KiB) workloads.}
+\label{fig:breakeven}
 \end{figure}
 
 \begin{table*}[t]
