@@ -83,7 +83,7 @@ The scientific brain. Converts raw metric records into academic deliverables:
 - Emits CSV tables, Markdown summaries, publication charts, ReportLab PDFs, and LaTeX source files.
 
 ### 3.5 `src/api/`
-The communication interface. Exposes 33 endpoints via FastAPI, mounts the web dashboard, provides an embedded Swagger UI, and handles binary payload benchmarking.
+The communication interface. Exposes 37 REST API endpoints via FastAPI (`src/api/routes.py`), mounts the web dashboard and static/UI routes (`src/api/server.py`), provides an embedded Swagger UI, and handles binary payload benchmarking.
 
 ---
 

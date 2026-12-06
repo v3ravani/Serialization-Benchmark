@@ -29,8 +29,8 @@ flowchart TB
 
     subgraph API_Gateway ["API & Ingestion Gateway (FastAPI / Uvicorn - Port 8765)"]
         SERVER["FastAPI Lifespan Server<br/><i>src/api/server.py</i>"]
-        CORS["CORSMiddleware<br/>(Wildcard Origin/Headers/Methods)"]
-        ROUTER["REST API Router (33 Endpoints)<br/><i>src/api/routes.py</i>"]
+        CORS["CORSMiddleware<br/>(Wildcard Origin/Headers; GET/POST/DELETE/OPTIONS)"]
+        ROUTER["REST API Router (37 Endpoints)<br/><i>src/api/routes.py</i>"]
         CLIENT["Async HTTP Benchmark Client<br/><i>src/api/client.py (HTTPX Engine)</i>"]
     end
 
@@ -184,7 +184,7 @@ flowchart TB
 #### 3.2.1 FastAPI Server & Lifespan Controller (`src/api/server.py`)
 - Configured with non-blocking ASGI event loops via Uvicorn.
 - **Lifespan Manager**: An asynchronous lifespan context manager initializes shared resources and detects whether the server is launched interactively. In interactive mode, it spawns a background thread that awaits server readiness and automatically launches the user's default browser to `http://127.0.0.1:8765/dashboard/`.
-- **CORS Middleware**: Implements `CORSMiddleware` with `allow_origins=["*"]`, `allow_credentials=True`, `allow_methods=["*"]`, and `allow_headers=["*"]` to enable programmatic access from remote dashboards or notebooks.
+- **CORS Middleware**: Implements `CORSMiddleware` with `allow_origins=["*"]`, `allow_methods=["GET", "POST", "DELETE", "OPTIONS"]`, `allow_headers=["*"]`, and `allow_credentials=False` (Starlette default, omitted in config) to enable programmatic access from local dashboards or notebooks.
 - **Dual Operating Modes**:
   1. *Standalone Mode*: Invoked via `python -m uvicorn src.api.server:app --port 8765 --reload`.
   2. *Programmatic Mode*: Invoked in Python code via the `BenchmarkServer` class as a context manager:
@@ -195,7 +195,7 @@ flowchart TB
      ```
 
 #### 3.2.2 REST API Router (`src/api/routes.py`)
-Houses 33 production endpoints covering experiment orchestration, status polling, workload inspection, memory profiling, battery modeling, table generation, and history persistence.
+Houses 37 REST API endpoints covering experiment orchestration, status polling, workload inspection, memory profiling, battery modeling, table generation, and history persistence.
 
 #### 3.2.3 Asynchronous HTTP Client (`src/api/client.py`)
 - Employs `httpx.AsyncClient` with custom keep-alive connection pooling.
@@ -221,9 +221,9 @@ The primary execution orchestrator:
    - Streams the record immediately to disk via `ResultWriter`.
 
 #### 3.3.2 Precision Timer (`src/benchmark/timer.py`)
-- Wraps Python's `time.perf_counter_ns()` monotonic hardware clock.
-- Queries the CPU Timestamp Counter (TSC) or High-Precision Event Timer (HPET).
-- Eliminates clock drift, NTP stepping, and operating system scheduling jitter.
+- Wraps Python's `time.perf_counter_ns()` monotonic performance counter.
+- Uses the highest-resolution monotonic clock exposed by Python's timing implementation and the underlying OS/platform (rather than assuming a fixed hardware timer such as TSC or HPET).
+- Provides monotonic elapsed-time measurement immune to wall-clock adjustments and NTP stepping, though OS scheduling delays and context switches still affect measured wall-clock durations.
 
 ---
 

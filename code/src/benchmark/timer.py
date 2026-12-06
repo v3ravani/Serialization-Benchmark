@@ -1,9 +1,10 @@
 """
 High-resolution precision timer for sub-millisecond benchmark measurement.
 
-Uses time.perf_counter_ns() which provides nanosecond resolution on all
-modern operating systems. All public methods return values in the most
-useful unit for the caller (nanoseconds internally, milliseconds externally).
+Uses time.perf_counter_ns(), which returns elapsed monotonic time in nanosecond
+units; the actual underlying clock resolution is platform- and OS-dependent.
+All public methods return values in the most useful unit for the caller
+(nanoseconds internally, milliseconds externally).
 
 Usage:
     timer = PrecisionTimer()

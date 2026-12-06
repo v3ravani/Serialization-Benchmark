@@ -17,7 +17,7 @@ Using standard Python clock functions such as `time.time()` on Windows results i
 - A serialization operation taking 0.4ms may be reported as either `0.0ms` or `15.6ms`.
 - System time calls are subject to network time protocol (NTP) adjustments and clock stepping.
 
-### 2.2 Serialization-Benchmark Solution: Monotonic Hardware Clocks
+### 2.2 Serialization-Benchmark Solution: Monotonic Performance Counter
 Serialization-Benchmark isolates timing instrumentation inside `src/benchmark/timer.py:PrecisionTimer` using:
 
 ```python
@@ -25,7 +25,7 @@ time.perf_counter_ns()
 ```
 
 #### Why `time.perf_counter_ns` is Scientifically Superior:
-1. **Sub-Microsecond Resolution**: Directly queries the CPU Timestamp Counter (TSC) or the system High-Precision Event Timer (HPET), offering physical resolution $< 100\text{ nanoseconds}$.
+1. **Sub-Microsecond Resolution**: Uses the highest-resolution monotonic performance counter exposed by Python's timing implementation and the underlying platform (typically sub-microsecond resolution on modern systems, without assuming a specific hardware timer).
 2. **Strict Monotonicity**: The clock is guaranteed to never step backward or jump during daylight savings or NTP adjustments.
 3. **No Integer Truncation**: Nanosecond integer representation (`_ns`) avoids floating-point precision loss inherent in 64-bit float representations of epoch timestamps.
 
