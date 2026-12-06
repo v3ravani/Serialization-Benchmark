@@ -385,7 +385,7 @@ Computes the exact network speed threshold $B_{BE}$ (in Mbps, with payload sizes
 
 $$B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{alt}}) \times 8}{\Delta T_{cpu} \times 1{,}000{,}000}$$
 
-- In `scripts/run_statistical_analysis.py`, $\Delta T_{cpu}$ is the difference in total-CPU medians ($T_{\text{CPU},B} - T_{\text{CPU},A}$).
+- In `scripts/run_statistical_analysis.py`, $\Delta T_{cpu}$ is the difference in medians of summed stage processing time `t_cpu_ms` (`t_s_ms + t_c_ms + t_dc_ms + t_d_ms` measured via `time.perf_counter_ns()`), distinct from `psutil` process CPU time (`total_cpu_ms`).
 - In `src/api/routes.py` (`/api/decision/calculate`), $\Delta T_{cpu}$ uses $(T_{ser,\text{MP}} + T_{deser,\text{MP}}) - (T_{ser,\text{JSON}} + T_{deser,\text{JSON}})$ for `JSON vs. MessagePack` and isolated $(T_{comp,\text{GZIP}} + T_{decomp,\text{GZIP}})$ for `JSON vs. GZIP`.
 - In `src/analysis/breakeven.py`, `compute_breakeven_json_vs_gzip` uses `GzipJSONSerializer`'s folded $(T_{ser,\text{GZIP}} + T_{deser,\text{GZIP}})$.
 

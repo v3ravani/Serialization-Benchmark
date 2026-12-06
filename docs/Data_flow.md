@@ -362,7 +362,7 @@ flowchart LR
 | **Compression Ratio** | No | Yes | $\frac{S_{\text{JSON}}}{S_{payload}}$ |
 | **Payload Reduction %**| No | Yes | $\left(1 - \frac{S_{payload}}{S_{\text{JSON}}}\right) \times 100\%$ |
 | **Relative Gain %** | No | Yes | $\frac{T_{e2e,\text{JSON}} - T_{e2e,\text{alt}}}{T_{e2e,\text{JSON}}} \times 100\%$ |
-| **Break-Even Bandwidth**| No | Yes | $B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{alt}}) \times 8}{\Delta T_{cpu} \times 1{,}000{,}000}$ ($\Delta T_{cpu}$ in s; total-CPU diff in research scripts, isolated $T_{comp}+T_{decomp}$ for GZIP in interactive API) |
+| **Break-Even Bandwidth**| No | Yes | $B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{alt}}) \times 8}{\Delta T_{cpu} \times 1{,}000{,}000}$ ($\Delta T_{cpu}$ in s; summed stage duration `t_cpu_ms` diff in research scripts, isolated $T_{comp}+T_{decomp}$ for GZIP in interactive API) |
 | **Battery Energy** | No | Yes (Model) | $E_{cpu} + E_{radio} + E_{tail}$ |
 
 ---

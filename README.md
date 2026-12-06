@@ -137,7 +137,7 @@ All commands below run from `code/`:
 
 - **High bandwidth (`FAST`, 1000 Mbps):** `orjson` minimizes modelled end-to-end latency across all 7 workload tiers (up to 62.94% lower latency than stdlib JSON at 500 unique records, `T6`).
 - **Constrained bandwidth (`SLOW` 10 Mbps, `VERY_SLOW` 1 Mbps):** Fixed propagation latency sets the floor while wire size separates formats; Zstd-JSON (level 3) and GZIP-JSON (level 6) minimize modelled latency across unique-record tiers `T1` to `T6` (up to 81.85% lower latency at `T6`).
-- **Analytic break-even bandwidths (total `T_CPU` medians across `T1` to `T7`):** GZIP-JSON crosses stdlib JSON at 40.74-448.12 Mbps, `orjson` at 30.96-141.94 Mbps, and MessagePack at 32.58-160.11 Mbps.
+- **Analytic break-even bandwidths (medians of summed stage processing time `t_cpu_ms` across `T1` to `T7`):** GZIP-JSON crosses stdlib JSON at 40.74-448.12 Mbps, `orjson` at 30.96-141.94 Mbps, and MessagePack at 32.58-160.11 Mbps.
 
 ## Documentation
 

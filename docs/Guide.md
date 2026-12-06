@@ -82,7 +82,7 @@ The Serialization-Benchmark web dashboard is divided into three functional zones
 ### Tutorial 1: Running Your First 3-Cell Benchmark
 1. In the **Workloads** list, check `flat_small_low` (10 KB flat dictionary, low redundancy).
 2. Under **Serialization Formats**, check all three: `JSON`, `JSON + GZIP`, and `MessagePack`.
-3. Under **Network Profiles**, check `SLOW` (10.0 Mbps bandwidth, 50.0 ms one-way latency).
+3. Under **Network Profiles**, check `SLOW` (10.0 Mbps bandwidth, 50.0 ms configured one-way latency in `src/network/profiles.py`; note that the dashboard dropdown label displays `50ms RTT`, though `NetworkController` injects the 50.0 ms `latency_ms` value as one-way propagation latency).
 4. Set **Repetitions** to `3` and **Warmup** to `1`.
 5. Set **Worker Threads** to `4`.
 6. Click the green **Start Benchmark** button.
@@ -123,7 +123,7 @@ The Serialization-Benchmark web dashboard is divided into three functional zones
      $$B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{MP}}) \times 8}{\left((T_{ser,\text{MP}} + T_{deser,\text{MP}}) - (T_{ser,\text{JSON}} + T_{deser,\text{JSON}})\right) \times 1{,}000{,}000}$$
    - For `JSON vs. Gzip` (isolated compression and decompression stages `t_comp_g + t_decomp_g`):
      $$B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{GZIP}}) \times 8}{(T_{comp,\text{GZIP}} + T_{decomp,\text{GZIP}}) \times 1{,}000{,}000}$$
-   *(Note: the offline research analysis in `scripts/run_statistical_analysis.py` uses total-CPU medians $T_{\text{CPU},B} - T_{\text{CPU},A}$ across all stages.)*
+   *(Note: the offline research analysis in `scripts/run_statistical_analysis.py` uses medians of the summed stage processing time `t_cpu_ms` = `t_s_ms + t_c_ms + t_dc_ms + t_d_ms` measured via `time.perf_counter_ns()`, rather than `psutil` process CPU time `total_cpu_ms`.)*
 5. **How to Interpret the Result**:
    - If your network speed is **below $B_{BE}$**: Network transmission is the bottleneck; payload reduction dominates; **MessagePack or Gzip is faster**.
    - If your network speed is **above $B_{BE}$**: Network transfer is nearly instantaneous; CPU encoding overhead dominates; **Uncompressed JSON is faster**.
