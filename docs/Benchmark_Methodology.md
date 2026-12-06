@@ -23,7 +23,7 @@ Where:
 ```mermaid
 flowchart TD
     subgraph Independent_Variables ["Independent Variables (Controlled Factors)"]
-        F["Serialization Format<br/>(JSON, JSON+GZIP, MessagePack)"]
+        F["Serialization Format<br/>(Interactive default: JSON, GZIP-JSON, MessagePack;<br/>Research suite: + orjson, Zstd-JSON, MessagePack+GZIP)"]
         S["Data Structure Type<br/>(Flat, Nested, Text-Heavy, Numeric)"]
         Z["Target Payload Size<br/>(10 KB, 500 KB, 5000 KB)"]
         E["Data Redundancy / Entropy<br/>(Low, Medium, High)"]
@@ -73,11 +73,11 @@ flowchart TD
    - Small ($10\text{ KB}$), Medium ($500\text{ KB}$), Large ($5000\text{ KB}$).
 4. **Redundancy Level ($\mathcal{E}$)**:
    - Low (vocabulary pool $= 500$ tokens), Medium (pool $= 50$), High (pool $= 5$).
-5. **Network Profile ($\mathcal{N}$)** *(one-way latency $\equiv \text{RTT}/2$)*:
-   - `FAST`: $1000.0\text{ Mbps}$, $1.0\text{ ms}$ one-way latency ($2.0\text{ ms RTT}$).
-   - `MODERATE`: $100.0\text{ Mbps}$, $15.0\text{ ms}$ one-way latency ($30.0\text{ ms RTT}$).
-   - `SLOW`: $10.0\text{ Mbps}$, $50.0\text{ ms}$ one-way latency ($100.0\text{ ms RTT}$).
-   - `VERY_SLOW`: $1.0\text{ Mbps}$, $150.0\text{ ms}$ one-way latency ($300.0\text{ ms RTT}$).
+5. **Network Profile ($\mathcal{N}$)** *(one-way propagation `latency_ms`)*:
+   - `FAST`: $1000.0\text{ Mbps}$, $1.0\text{ ms}$ one-way latency.
+   - `MODERATE`: $100.0\text{ Mbps}$, $15.0\text{ ms}$ one-way latency.
+   - `SLOW`: $10.0\text{ Mbps}$, $50.0\text{ ms}$ one-way latency.
+   - `VERY_SLOW`: $1.0\text{ Mbps}$, $150.0\text{ ms}$ one-way latency.
 
 ### 3.2 Dependent Variables
 - **$T_{ser}$**: Serialization CPU time (ms).
@@ -112,7 +112,7 @@ To minimize confounding variables and experimental bias, Serialization-Benchmark
 ### 5.1 End-to-End Latency
 $$T_{e2e} = T_{ser} + T_{net} + T_{deser}$$
 
-Where (with one-way `latency_ms` $\equiv \text{RTT}/2$):
+Where (with one-way propagation `latency_ms`):
 $$T_{net} = \text{latency\_ms} + \left( \frac{S_{payload} \times 8}{\text{Bandwidth (bps)}} \right) \times 1000\text{ ms}$$
 
 ### 5.2 Relative Latency Gain

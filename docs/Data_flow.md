@@ -55,7 +55,7 @@ sequenceDiagram
 
         Note over Runner,Net: Step B: Network Simulation & Pacing
         Runner->>Net: with controller.active(profile):
-        Net->>Net: Injected latency: time.sleep(RTT / 2)
+        Net->>Net: Injected latency: time.sleep(latency_sec)
         Net->>Net: Token bucket pacing: time.sleep(bytes * 8 / bps)
         Net-->>Runner: payload_bytes transmitted -> t_net_ms
 
@@ -227,7 +227,7 @@ TIMING WINDOWS FOR A SINGLE TRIAL:
    │   ├── T_json_dump ────┤                       │                             │   ├── T_decomp ────┤
    │   └── T_comp (Gzip) ──┤                       │                             │   └── T_json_load ─┤
    │                       │                       │                             │                    │
-   │                       └─── T_net (Pacing + RTT/2) ──────────────────────────┘                    │
+   │                       └─── T_net (Pacing + latency_ms) ──────────────────────┘                    │
    │                                                                                                  │
    └──────────────────────────────────────── T_e2e (Round-Trip) ──────────────────────────────────────┘
    │                                                                                                  │
@@ -237,7 +237,7 @@ TIMING WINDOWS FOR A SINGLE TRIAL:
 ### 4.1 Latency Equations
 1. **Serialization Time ($T_{ser}$)**:
    $$T_{ser} = \frac{t_{\text{ser\_stop}} - t_{\text{ser\_start}}}{1,000,000}\text{ ms}$$
-2. **Network Transit Time ($T_{net}$)** *(with one-way `latency_ms` $\equiv \text{RTT}/2$)*:
+2. **Network Transit Time ($T_{net}$)** *(with one-way propagation `latency_ms`)*:
    $$T_{net} = \text{latency\_ms} + \left( \frac{S_{payload} \times 8}{\text{Bandwidth (bps)}} \right) \times 1000\text{ ms}$$
 3. **Deserialization Time ($T_{deser}$)**:
    $$T_{deser} = \frac{t_{\text{deser\_stop}} - t_{\text{deser\_start}}}{1,000,000}\text{ ms}$$
@@ -356,7 +356,7 @@ flowchart LR
 | **$S_{\text{JSON}}$** | Yes | No | `len(json.dumps(obj).encode('utf-8'))` |
 | **Peak Heap** | Yes | No | `tracemalloc.get_traced_memory()[1]` |
 | **Process RSS** | Yes | No | `psutil.Process().memory_info().rss` |
-| **$T_{net}$** | Simulated | Yes | $\frac{\text{RTT}}{2} + \frac{S_{payload} \times 8}{\text{Bandwidth (bps)}} \times 1000\text{ ms}$ |
+| **$T_{net}$** | Simulated | Yes | $\text{latency\_ms} + \frac{S_{payload} \times 8}{\text{Bandwidth (bps)}} \times 1000\text{ ms}$ |
 | **$T_{e2e}$** | No | Yes | $T_{ser} + T_{net} + T_{deser}$ |
 | **$T_{processing}$** | No | Yes | $T_{ser} + T_{deser}$ |
 | **Compression Ratio** | No | Yes | $\frac{S_{\text{JSON}}}{S_{payload}}$ |

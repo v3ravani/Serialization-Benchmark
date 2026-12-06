@@ -60,7 +60,7 @@ flowchart TB
         NET_CTRL["Network Controller Context Manager<br/><i>src/network/controller.py</i>"]
         PROFILES["Network Profile Registry<br/><i>src/network/profiles.py</i><br/>(FAST, MODERATE, SLOW, VERY_SLOW)"]
         TOKEN_BUCKET["_TokenBucket Rate Limiter<br/>(Thread-Safe Pacing)"]
-        LATENCY_INJECT["Propagation Latency Injector<br/><i>time.sleep(RTT / 2)</i>"]
+        LATENCY_INJECT["Propagation Latency Injector<br/><i>time.sleep(latency_sec)</i>"]
         OVERHEAD["SimulationOverhead Tracker<br/>(Tracks & Isolates Sleep Delay)"]
     end
 
@@ -300,8 +300,8 @@ To maintain cross-platform reproducibility across Windows, Linux, and macOS with
 
 ```mermaid
 flowchart TD
-    START["Enter with controller.active(profile):"] --> INJECT_LAT["Latency Injection Phase<br/>time.sleep(RTT / 2)"]
-    INJECT_LAT --> RECORD_LAT["overhead.total_latency_injected_sec += RTT / 2"]
+    START["Enter with controller.active(profile):"] --> INJECT_LAT["Latency Injection Phase<br/>time.sleep(profile.latency_sec)"]
+    INJECT_LAT --> RECORD_LAT["overhead.total_latency_injected_sec += latency_sleep"]
     RECORD_LAT --> SEND["throttle_send(payload_bytes)"]
 
     subgraph Token_Bucket_Loop ["Token-Bucket Rate Limiter"]

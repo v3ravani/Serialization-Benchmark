@@ -244,12 +244,12 @@ class MetricRecord:
 | `target_size_kb` | `float`| KB | Sizing target in kilobytes. |
 | `redundancy` | `str` | - | Redundancy level (`"low"`, `"medium"`, `"high"`). |
 | `network_profile` | `str` | - | Network profile key (`"FAST"`, `"MODERATE"`, `"SLOW"`, `"VERY_SLOW"`). |
-| `format_name` | `str` | - | Evaluated serializer format (`"json"`, `"json_gzip"`, `"messagepack"`). |
+| `format_name` | `str` | - | Evaluated serializer format (interactive default: `"json"`, `"json_gzip"`, `"messagepack"`; research suite also includes `"json_orjson"`, `"json_zstd"`, `"messagepack_gzip"`). |
 | `run_index` | `int` | - | 1-based repetition index within the active cell. |
 | `seed` | `int` | - | Random seed used to generate the dataset. |
 | `t_ser_ms` | `float`| ms | CPU time spent encoding the object to bytes. |
 | `t_comp_ms` | `float`| ms | Isolated Gzip compression time (subcomponent of $T_{ser}$). |
-| `t_net_ms` | `float`| ms | Simulated network transit time (pacing + RTT/2). |
+| `t_net_ms` | `float`| ms | Simulated one-way network transit time (pacing + `latency_ms`). |
 | `t_decomp_ms` | `float`| ms | Isolated Gzip decompression time (subcomponent of $T_{deser}$). |
 | `t_deser_ms` | `float`| ms | CPU time spent decoding bytes back into Python objects. |
 | `t_e2e_ms` | `float`| ms | Total round-trip latency ($T_{ser} + T_{net} + T_{deser}$). |

@@ -270,7 +270,7 @@ Computes the 3-Zone Decision and break-even crossover speed using live empirical
 Generates a 2D mesh grid across payload sizes ($10 - 5000\text{ KB}$) and bandwidths ($1 - 250\text{ Mbps}$) for 3D decision manifold rendering.
 
 #### `GET /api/decision/radar`
-Returns 5-axis normalized scores (Serialization Speed, Deserialization Speed, Wire Compression, Memory Efficiency, Battery Efficiency) comparing JSON, JSON + Gzip, and MessagePack.
+Returns 5-axis normalized scores (Serialization Speed, Deserialization Speed, Wire Compression, Memory Efficiency, Battery Efficiency) comparing the three interactive default formats (`json`, `json_gzip`, `messagepack`).
 
 #### `GET /api/energy/calculate`
 Calculates electrical energy (Joules) and battery depletion percentage.
