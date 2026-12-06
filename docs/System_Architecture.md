@@ -223,7 +223,7 @@ The primary execution orchestrator:
 #### 3.3.2 Precision Timer (`src/benchmark/timer.py`)
 - Wraps Python's `time.perf_counter_ns()` monotonic performance counter.
 - Uses the highest-resolution monotonic clock exposed by Python's timing implementation and the underlying OS/platform (rather than assuming a fixed hardware timer such as TSC or HPET).
-- Eliminates clock drift, NTP stepping, and operating system scheduling jitter.
+- Provides monotonic elapsed-time measurement immune to wall-clock adjustments and NTP stepping, though OS scheduling delays and context switches still affect measured wall-clock durations.
 
 ---
 
