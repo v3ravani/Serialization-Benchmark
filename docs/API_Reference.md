@@ -101,7 +101,7 @@ Liveness check returning server status and registered serializers.
 ### 3.2 Transport & Serialization Harness
 
 #### `POST /data`
-Receives a raw binary payload, deserializes it using the serializer selected by `X-Serializer-Format` (optional, defaulting to `json`), validates structure, and returns server-side deserialization timings.
+Receives a raw binary payload, deserializes it using the serializer selected by `X-Serializer-Format` (optional, defaulting to `json`), and returns server-side deserialization timings, payload size, and top-level item count (`data_keys`).
 
 - **Headers**:
   - `Content-Type`: Optional (`application/octet-stream` or `application/json`).

@@ -3,9 +3,9 @@ FastAPI server routes for the benchmark communication harness.
 
 Endpoints:
     GET  /health  — Liveness check. Returns server status and timestamp.
-    POST /data    — Receive a binary payload, deserialize it using the
-                    format specified in the X-Serializer-Format header,
-                    validate the data, and return timing + size metrics.
+    POST /data    — Receive a serialized payload, deserialize it using the
+                    format specified in the X-Serializer-Format header, and
+                    return timing, payload size, and top-level item count metrics.
 
 Content-Type and format header conventions:
     X-Serializer-Format: json              → JSONSerializer
