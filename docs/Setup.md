@@ -135,7 +135,7 @@ Expected JSON Response:
 {
   "status": "ok",
   "server": "serialization-benchmark",
-  "serializers": ["json", "json_gzip", "messagepack"],
+  "serializers": ["json", "json_gzip", "json_orjson", "json_zstd", "messagepack", "messagepack_gzip"],
   "timestamp_ns": 1793382555120000000
 }
 ```
