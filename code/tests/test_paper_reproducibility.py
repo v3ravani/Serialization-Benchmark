@@ -11,7 +11,11 @@ import pandas as pd
 import pytest
 
 import scripts.run_phase1b_sweep as sweep_mod
-from scripts.run_full_experiments import build_execution_summary, run_exp_c_profile
+from scripts.run_full_experiments import (
+    build_execution_summary,
+    run_exp_a_dataset_format,
+    run_exp_c_profile,
+)
 from scripts.run_phase1b_sweep import (
     SWEEP_CODEC_LEVELS,
     SWEEP_REPS,
@@ -355,6 +359,195 @@ class TestExperimentAccountingAndSweepConfig:
         http_mismatch = build_execution_summary(**{**complete_kwargs, "exp_a_http_passed": 590, "exp_a_http_failed": 0})
         assert http_mismatch["status"] == "partial_with_errors"
         assert http_mismatch["reconciliation"]["exp_a_http_reconciled"] is False
+
+    @pytest.mark.parametrize(
+        (
+            "fail_count",
+            "expected_status",
+            "expected_full",
+            "expected_partial",
+            "expected_zero",
+            "expected_cell_rows",
+            "expected_raw_rows",
+        ),
+        [
+            (0, "complete", 4, 0, 0, 4, 20),
+            (1, "partial", 0, 4, 0, 4, 16),
+            (3, "partial", 0, 4, 0, 4, 8),
+            (5, "zero_success", 0, 0, 4, 0, 0),
+        ],
+    )
+    def test_exp_a_cell_classification_and_network_expansion(
+        self,
+        fail_count,
+        expected_status,
+        expected_full,
+        expected_partial,
+        expected_zero,
+        expected_cell_rows,
+        expected_raw_rows,
+    ):
+        class FlakySerializer:
+            def __init__(self, fail_first_n_measured: int) -> None:
+                self.ser_calls = 0
+                self.fail_first_n_measured = fail_first_n_measured
+
+            def serialize(self, data):
+                self.ser_calls += 1
+                # Call 1 is warmup; calls 2..(1 + fail_first_n_measured) fail
+                if 1 < self.ser_calls <= 1 + self.fail_first_n_measured:
+                    raise RuntimeError("injected Exp A failure")
+                return b'[{"id":1}]'
+
+            def deserialize(self, payload):
+                return [{"id": 1}]
+
+        records = [{"id": 1}]
+        raw_bytes = len(json.dumps(records, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+        res = run_exp_a_dataset_format(
+            ds_id="batch_001",
+            records=records,
+            raw_json_bytes=raw_bytes,
+            fmt="json",
+            ser=FlakySerializer(fail_count),
+            repetitions=5,
+            warmups=1,
+        )
+
+        assert res["excluded_warmups"] == 1
+        assert res["completed_phys"] == 5 - fail_count
+        assert res["failed_phys"] == fail_count
+        assert res["completed_phys"] + res["failed_phys"] == 5
+        assert res["cell_status"] == expected_status
+        assert res["full_cells"] == expected_full
+        assert res["partial_cells"] == expected_partial
+        assert res["zero_success_cells"] == expected_zero
+        assert res["full_cells"] + res["partial_cells"] + res["zero_success_cells"] == 4
+        assert len(res["cell_rows"]) == expected_cell_rows
+        assert len(res["raw_rows"]) == expected_raw_rows
+        for row in res["cell_rows"]:
+            assert row["planned_reps"] == 5
+            assert row["successful_reps"] == 5 - fail_count
+            assert row["cell_status"] == expected_status
+
+    def test_exp_a_partial_and_zero_success_cells_reconciliation_in_summary(self):
+        base = {
+            "elapsed_total": 12.0,
+            "datasets_processed": 100,
+            "exp_a_planned_phys": 3000,
+            "exp_a_completed_phys": 3000,
+            "exp_a_failed_phys": 0,
+            "exp_a_excluded_warmups": 600,
+            "exp_a_raw_csv_rows": 12000,
+            "exp_a_cell_summaries": 2400,
+            "exp_a_planned_cells": 2400,
+            "exp_a_completed_cells": 2400,
+            "exp_a_partial_cells": 0,
+            "exp_a_zero_success_cells": 0,
+            "exp_a_http_planned": 600,
+            "exp_a_http_passed": 600,
+            "exp_a_http_failed": 0,
+            "exp_b_planned_phys": 2100,
+            "exp_b_completed_phys": 2100,
+            "exp_b_failed_phys": 0,
+            "exp_b_excluded_warmups": 210,
+            "exp_b_modelled_evals": 8400,
+            "exp_b_raw_csv_rows": 2100,
+            "exp_b_planned_cells": 168,
+            "exp_b_scaling_cells": 168,
+            "exp_b_partial_cells": 0,
+            "exp_b_zero_rep_cells": 0,
+            "exp_b_sweep_planned_runs": 1050,
+            "exp_b_sweep_completed_runs": 1050,
+            "exp_b_sweep_failed_runs": 0,
+            "exp_b_sweep_excluded_warmups": 105,
+            "exp_b_sweep_planned_cells": 21,
+            "exp_b_sweep_cells": 21,
+            "exp_b_sweep_partial_cells": 0,
+            "exp_b_sweep_zero_rep_cells": 0,
+            "exp_b_sweep_csv_rows": 21,
+            "exp_c_planned_profiles": 18,
+            "exp_c_completed_profiles": 18,
+            "exp_c_failed_profiles": 0,
+            "exp_c_planned_loops": 1680,
+            "exp_c_completed_loops": 1680,
+            "exp_c_failed_loops": 0,
+            "exp_c_excluded_warmups": 54,
+            "exp_c_rows": [{"cpu_loops": 200}] * 6 + [{"cpu_loops": 50}] * 6 + [{"cpu_loops": 30}] * 6,
+            "errors": [],
+        }
+
+        # Partial Exp A cells must prevent "complete" status even if 2,400 CSV rows exist
+        partial_a = build_execution_summary(
+            **{
+                **base,
+                "exp_a_completed_phys": 2999,
+                "exp_a_failed_phys": 1,
+                "exp_a_raw_csv_rows": 11996,
+                "exp_a_completed_cells": 2396,
+                "exp_a_partial_cells": 4,
+            }
+        )
+        assert partial_a["status"] == "partial_with_errors"
+        assert partial_a["reconciliation"]["exp_a_cells_reconciled"] is True
+        assert partial_a["experiments"]["exp_a"]["partial_cells"] == 4
+
+        # Zero-success Exp A cells must prevent "complete" status
+        zero_a = build_execution_summary(
+            **{
+                **base,
+                "exp_a_completed_phys": 2995,
+                "exp_a_failed_phys": 5,
+                "exp_a_raw_csv_rows": 11980,
+                "exp_a_cell_summaries": 2396,
+                "exp_a_completed_cells": 2396,
+                "exp_a_zero_success_cells": 4,
+            }
+        )
+        assert zero_a["status"] == "partial_with_errors"
+        assert zero_a["reconciliation"]["exp_a_cells_reconciled"] is True
+
+        # Missing cells with exp_a_cell_summaries == 2400 must fail reconciliation
+        unreconciled_a = build_execution_summary(
+            **{
+                **base,
+                "exp_a_completed_cells": 2390,
+                "exp_a_partial_cells": 0,
+                "exp_a_zero_success_cells": 0,
+            }
+        )
+        assert unreconciled_a["status"] == "partial_with_errors"
+        assert unreconciled_a["reconciliation"]["exp_a_cells_reconciled"] is False
+
+    def test_compression_sweep_preserves_stats_on_stage_exception(self, tmp_path, monkeypatch):
+        batches_dir = tmp_path / "batches"
+        batches_dir.mkdir()
+        for i in range(1, 101):
+            payload = {"batch_id": f"batch_{i:03d}", "records": [{"id": i * 5 + j} for j in range(5)]}
+            (batches_dir / f"batch_{i:03d}.json").write_text(json.dumps(payload), encoding="utf-8")
+
+        out_dir = tmp_path / "out"
+        out_dir.mkdir()
+
+        # Raise an unexpected stage-level exception on the 2nd tier (125 records)
+        real_dumps = sweep_mod.json.dumps
+
+        def abort_on_t4(obj, *args, **kwargs):
+            if isinstance(obj, list) and len(obj) == 125:
+                raise RuntimeError("unexpected stage abort at T4")
+            return real_dumps(obj, *args, **kwargs)
+
+        monkeypatch.setattr(sweep_mod.json, "dumps", abort_on_t4)
+
+        stats: dict = {}
+        with pytest.raises(RuntimeError, match="unexpected stage abort at T4"):
+            run_compression_sweep(out_dir=out_dir, batches_dir=batches_dir, stats_out=stats)
+
+        # T1_5rec (7 configs x 5 warmups + 50 reps = 35 warmups + 350 runs, 7 cells) is preserved
+        assert stats["planned_cells"] == 21
+        assert stats["completed_cells"] == 7
+        assert stats["excluded_warmups"] == 35
+        assert stats["completed_physical_runs"] == 350
 
 
 @pytest.mark.skipif(not OUT_EXP.exists(), reason="research_experiment_outputs not present")
