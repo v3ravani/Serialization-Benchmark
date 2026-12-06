@@ -6,12 +6,12 @@ authors:
   - family-names: Kharje
     given-names: Prithvi
     email: prithvi.kharje@somaiya.edu
-    affiliation: Department of Computer Engineering
+    affiliation: Somaiya Vidyavihar University
   - family-names: Ravani
     given-names: Viraj
     email: viraj.ravani@somaiya.edu
-    affiliation: Department of Computer Engineering
+    affiliation: Shah and Anchor Kutchhi Engineering College
 repository-code: "https://github.com/v3ravani/Serialization-Benchmark"
 license: MIT
-version: "2.1-reproducible"
+version: "v1.0.0"
 date-released: "2026-12-05"

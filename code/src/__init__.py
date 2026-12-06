@@ -1,3 +1,3 @@
 """
-Sterilization Benchmark Core Package.
+Serialization-Benchmark Core Package.
 """
