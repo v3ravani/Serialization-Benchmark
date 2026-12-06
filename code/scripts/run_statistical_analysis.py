@@ -25,6 +25,16 @@ REPO_ROOT = PROJECT_ROOT.parent
 OUT_EXP = REPO_ROOT / "research-paper" / "research_experiment_outputs" / "experimental_results"
 OUT_STATS = REPO_ROOT / "research-paper" / "research_experiment_outputs" / "statistical_reports"
 OUT_TABLES = REPO_ROOT / "research-paper" / "final_research_paper" / "tables"
+OUT_TABLES_MIRROR = REPO_ROOT / "research-paper" / "research_experiment_outputs" / "tables"
+
+DISPLAY_NAMES = {
+    "json": "JSON",
+    "json_orjson": "orjson",
+    "messagepack": "MessagePack",
+    "json_gzip": "GZIP-JSON",
+    "json_zstd": "Zstd-JSON",
+    "messagepack_gzip": "MessagePack+GZIP",
+}
 
 FORMATS = ["json", "json_gzip", "messagepack"]
 NETWORK_NAMES = ["FAST", "MODERATE", "SLOW", "VERY_SLOW"]
@@ -215,16 +225,15 @@ def run_analysis():
     df_hyp.to_csv(OUT_STATS / "hypothesis_tests_paired_100_datasets.csv", index=False)
 
     # ─────────────────────────────────────────────────────────────────────────
-    # 3. Break-Even Bandwidth Analysis (across 100 datasets + Scaling Tiers)
+    # 3. Break-Even Bandwidth Analysis (Authoritative Exp B 50-Rep Total-T_CPU Medians)
     # ─────────────────────────────────────────────────────────────────────────
-    be_rows = []
-    # For each tier in scaling experiment (using FAST compute times, which are network-independent)
-    sc_fast = df_scaling[df_scaling["network_profile"] == "FAST"]
-    for tier in sc_fast["tier"].unique():
-        t_sub = sc_fast[sc_fast["tier"] == tier]
-        rows_by_fmt = {f: t_sub[t_sub["format"] == f].iloc[0] for f in active_formats if not t_sub[t_sub["format"] == f].empty}
-        row_j = rows_by_fmt["json"]
+    all_reps_path = OUT_EXP / "exp_b_all_tiers_50reps.csv"
+    df_all_reps = pd.read_csv(all_reps_path) if all_reps_path.exists() else None
 
+    be_rows = []
+    if df_all_reps is not None:
+        tiers_order = list(df_all_reps["tier"].unique())
+        sc_fast = df_scaling[df_scaling["network_profile"] == "FAST"]
         pairs = [
             ("json_vs_json_gzip", "json", "json_gzip"),
             ("json_vs_messagepack", "json", "messagepack"),
@@ -235,44 +244,52 @@ def run_analysis():
             ("json_orjson_vs_json_zstd", "json_orjson", "json_zstd"),
             ("json_orjson_vs_messagepack_gzip", "json_orjson", "messagepack_gzip"),
         ]
-        for label, fa, fb in pairs:
-            if fa not in rows_by_fmt or fb not in rows_by_fmt:
-                continue
-            a_row = rows_by_fmt[fa]
-            b_row = rows_by_fmt[fb]
-            s_diff_bytes = float(a_row["wire_bytes"] - b_row["wire_bytes"])
-            cpu_a_ms = float(a_row["mean_t_ser_total_ms"] + a_row["mean_t_deser_total_ms"])
-            cpu_b_ms = float(b_row["mean_t_ser_total_ms"] + b_row["mean_t_deser_total_ms"])
-            t_diff_ms = cpu_b_ms - cpu_a_ms
-
-            if s_diff_bytes > 0 and t_diff_ms > 0:
-                b_be_bps = s_diff_bytes / (t_diff_ms / 1000.0)
-                b_be_mbps = (b_be_bps * 8.0) / 1_000_000.0
-                status = "VALID_CROSSOVER"
-            elif s_diff_bytes > 0 and t_diff_ms <= 0:
-                b_be_bps = None
-                b_be_mbps = None
-                status = "DOMINANT_B (smaller & faster CPU)"
-            else:
-                b_be_bps = None
-                b_be_mbps = None
-                status = "NO_CROSSOVER"
-
-            be_rows.append({
-                "tier": tier,
-                "record_count": int(row_j["record_count"]),
-                "raw_kb": float(row_j["raw_kb"]),
-                "pair": label,
-                "size_saved_bytes": round(s_diff_bytes, 1),
-                "extra_cpu_ms": round(t_diff_ms, 4),
-                "breakeven_bandwidth_mbps": round(b_be_mbps, 2) if b_be_mbps is not None else None,
-                "status": status,
-            })
+        for tier in tiers_order:
+            t_reps = df_all_reps[df_all_reps["tier"] == tier]
+            sc_row_j = sc_fast[(sc_fast["tier"] == tier) & (sc_fast["format"] == "json")]
+            rec_count = int(sc_row_j["record_count"].iloc[0]) if not sc_row_j.empty else int(tier.split("_")[1].replace("rec", ""))
+            raw_kb = float(sc_row_j["raw_kb"].iloc[0]) if not sc_row_j.empty else round(float(t_reps[t_reps["format"] == "json"]["wire_bytes"].iloc[0]) / 1024.0, 2)
+            med_by_fmt = {
+                f: {
+                    "wire_bytes": int(t_reps[t_reps["format"] == f]["wire_bytes"].iloc[0]),
+                    "t_cpu_ms": float(t_reps[t_reps["format"] == f]["t_cpu_ms"].median()),
+                }
+                for f in active_formats
+                if not t_reps[t_reps["format"] == f].empty
+            }
+            for label, fa, fb in pairs:
+                if fa not in med_by_fmt or fb not in med_by_fmt:
+                    continue
+                s_diff_bytes = float(med_by_fmt[fa]["wire_bytes"] - med_by_fmt[fb]["wire_bytes"])
+                t_diff_ms = float(med_by_fmt[fb]["t_cpu_ms"] - med_by_fmt[fa]["t_cpu_ms"])
+                if s_diff_bytes > 0 and t_diff_ms > 0:
+                    b_be_bps = s_diff_bytes / (t_diff_ms / 1000.0)
+                    b_be_mbps = (b_be_bps * 8.0) / 1_000_000.0
+                    status = "VALID_CROSSOVER"
+                elif s_diff_bytes > 0 and t_diff_ms <= 0:
+                    b_be_mbps = None
+                    status = "DOMINANT_B (smaller & faster processing)"
+                else:
+                    b_be_mbps = None
+                    status = "NO_CROSSOVER"
+                be_rows.append({
+                    "tier": tier,
+                    "record_count": rec_count,
+                    "raw_kb": raw_kb,
+                    "pair": f"{DISPLAY_NAMES[fa]} vs {DISPLAY_NAMES[fb]}",
+                    "pair_id": label,
+                    "size_saved_bytes": round(s_diff_bytes, 1),
+                    "extra_processing_ms": round(t_diff_ms, 4),
+                    "breakeven_bandwidth_mbps": round(b_be_mbps, 2) if b_be_mbps is not None else None,
+                    "status": status,
+                })
 
     df_be = pd.DataFrame(be_rows)
     df_be.to_csv(OUT_STATS / "breakeven_bandwidth_analysis.csv", index=False)
     df_be.to_csv(OUT_TABLES / "table_05_breakeven_analysis.csv", index=False)
-    save_md_table(df_be, OUT_TABLES / "table_05_breakeven_analysis.md", "Table 5: Empirical Break-Even Bandwidth Analysis Across Workload Tiers")
+    df_be.to_csv(OUT_TABLES_MIRROR / "table_05_breakeven_analysis.csv", index=False)
+    save_md_table(df_be, OUT_TABLES / "table_05_breakeven_analysis.md", "Table 5: Analytic Break-Even Bandwidth Analysis Across Workload Tiers (Total-T_CPU Medians)")
+    save_md_table(df_be, OUT_TABLES_MIRROR / "table_05_breakeven_analysis.md", "Table 5: Analytic Break-Even Bandwidth Analysis Across Workload Tiers (Total-T_CPU Medians)")
 
     # ─────────────────────────────────────────────────────────────────────────
     # 4. Decision Matrix & Format-Selection Counts (All 100 Datasets x 4 Networks + Scaling Tiers)
@@ -359,74 +376,71 @@ def run_analysis():
     df_tally.to_csv(OUT_TABLES / "table_06_100_dataset_winner_tally.csv", index=False)
     save_md_table(df_tally, OUT_TABLES / "table_06_100_dataset_winner_tally.md", "Table 6: Format Win Counts and 3-Zone Decisions Across 100 Datasets")
 
-    # 4b. Scaling Tier x Network Decision Matrix (Table 7) with Paired Bootstrap 95% CI Tie Detection
-    all_reps_path = OUT_EXP / "exp_b_all_tiers_50reps.csv"
-    df_all_reps = pd.read_csv(all_reps_path) if all_reps_path.exists() else None
+    # 4b. Scaling Tier x Network Decision Matrix (Table 7) from Authoritative 50-Rep Medians + Paired Bootstrap
     rng_tie = np.random.default_rng(123)
-
     dm_rows = []
-    for tier in df_scaling["tier"].unique():
+    tiers_iter = list(df_all_reps["tier"].unique()) if df_all_reps is not None else list(df_scaling["tier"].unique())
+    for tier in tiers_iter:
+        t_reps = df_all_reps[df_all_reps["tier"] == tier] if df_all_reps is not None else None
+        raw_kb = round(float(t_reps[t_reps["format"] == "json"]["wire_bytes"].iloc[0]) / 1024.0, 2) if t_reps is not None else float(df_scaling[df_scaling["tier"] == tier]["raw_kb"].iloc[0])
         for net in NETWORK_NAMES:
-            sub = df_scaling[(df_scaling["tier"] == tier) & (df_scaling["network_profile"] == net)]
-            best_row = sub.loc[sub["mean_t_e2e_ms"].idxmin()]
-            json_row = sub[sub["format"] == "json"].iloc[0]
-
-            # Secondary: overlapping individual 95% CIs
-            if "ci95_lo_ms" in sub.columns and "ci95_hi_ms" in sub.columns:
-                best_hi = float(best_row["ci95_hi_ms"])
-                overlap_fmts = sub[sub["ci95_lo_ms"] <= best_hi].sort_values("mean_t_e2e_ms")["format"].tolist()
-            else:
-                overlap_fmts = [best_row["format"]]
-
-            # Primary (Phase 1C): Paired bootstrap on matched repetition differences in T_E2E
-            paired_tied_fmts = [str(best_row["format"])]
-            if df_all_reps is not None:
-                t_reps = df_all_reps[df_all_reps["tier"] == tier]
+            prof = PROFILES[net]
+            if t_reps is not None:
                 piv_cpu = t_reps.pivot(index="rep", columns="format", values="t_cpu_ms")
-                best_fmt = str(best_row["format"])
-                best_tt = float(best_row["t_t_ms"])
-                best_e2e_reps = piv_cpu[best_fmt].to_numpy() + best_tt
-                for alt_fmt in sub.sort_values("mean_t_e2e_ms")["format"]:
+                wb_by_fmt = {f: int(t_reps[t_reps["format"] == f]["wire_bytes"].iloc[0]) for f in active_formats}
+                tt_by_fmt = {f: prof.theoretical_transfer_time_sec(wb_by_fmt[f]) * 1000.0 for f in active_formats}
+                e2e_by_fmt = {f: piv_cpu[f].to_numpy() + tt_by_fmt[f] for f in active_formats}
+                med_e2e = {f: float(np.median(e2e_by_fmt[f])) for f in active_formats}
+                best_fmt = min(med_e2e, key=med_e2e.get)
+                best_e2e_reps = e2e_by_fmt[best_fmt]
+                boot_best = [np.median(rng_tie.choice(best_e2e_reps, size=len(best_e2e_reps), replace=True)) for _ in range(10000)]
+                ci_lo, ci_hi = np.percentile(boot_best, [2.5, 97.5])
+                paired_tied_fmts = [best_fmt]
+                for alt_fmt in sorted(active_formats, key=lambda f: med_e2e[f]):
                     if alt_fmt == best_fmt:
                         continue
-                    alt_tt = float(sub[sub["format"] == alt_fmt]["t_t_ms"].iloc[0])
-                    alt_e2e_reps = piv_cpu[alt_fmt].to_numpy() + alt_tt
-                    diffs = alt_e2e_reps - best_e2e_reps
+                    diffs = e2e_by_fmt[alt_fmt] - best_e2e_reps
                     boot_d = [np.median(rng_tie.choice(diffs, size=len(diffs), replace=True)) for _ in range(10000)]
                     d_lo, d_hi = np.percentile(boot_d, [2.5, 97.5])
                     if d_lo <= 0.0 <= d_hi:
-                        paired_tied_fmts.append(str(alt_fmt))
+                        paired_tied_fmts.append(alt_fmt)
+                is_tie = len(paired_tied_fmts) > 1
+                tied_display = ", ".join(DISPLAY_NAMES[f] for f in paired_tied_fmts)
+                pref_label = f"Tie ({tied_display})" if is_tie else DISPLAY_NAMES[best_fmt]
+                best_e2e_val = med_e2e[best_fmt]
+                json_e2e_val = med_e2e["json"]
+                gain_pct = ((json_e2e_val - best_e2e_val) / json_e2e_val) * 100.0
+                net_saved = tt_by_fmt["json"] - tt_by_fmt[best_fmt]
+                cpu_over = float(np.median(piv_cpu[best_fmt]) - np.median(piv_cpu["json"]))
+            else:
+                continue
 
-            is_tie = len(paired_tied_fmts) > 1
-            pref_label = f"Tie ({'/'.join(paired_tied_fmts)})" if is_tie else str(best_row["format"])
-
-            gain_pct = ((json_row["mean_t_e2e_ms"] - best_row["mean_t_e2e_ms"]) / json_row["mean_t_e2e_ms"]) * 100.0
-            net_saved = json_row["t_t_ms"] - best_row["t_t_ms"]
-            cpu_over = (best_row["mean_t_ser_total_ms"] + best_row["mean_t_deser_total_ms"]) - (json_row["mean_t_ser_total_ms"] + json_row["mean_t_deser_total_ms"])
-            if best_row["format"] == "json":
+            if best_fmt == "json":
                 regime = "baseline_optimal"
             elif abs(net_saved) > abs(cpu_over) * 2:
                 regime = "network_bound"
             elif abs(cpu_over) > abs(net_saved) * 2:
-                regime = "cpu_bound"
+                regime = "processing_bound"
             else:
                 regime = "balanced"
             dm_rows.append({
                 "Workload_Tier": tier,
-                "Raw_KB": float(json_row["raw_kb"]),
+                "Raw_KB": raw_kb,
                 "Network": net,
-                "Best_Format": pref_label,
+                "Preferred_Format_or_Tie_Set": pref_label,
                 "Is_Tie": is_tie,
-                "Overlapping_CI_Tied_Formats": "/".join(overlap_fmts),
-                "Best_E2E_ms": round(float(best_row["mean_t_e2e_ms"]), 4),
-                "CI95_Best_ms": f"[{round(float(best_row['ci95_lo_ms']), 4)}, {round(float(best_row['ci95_hi_ms']), 4)}]" if "ci95_lo_ms" in sub.columns else "",
-                "JSON_E2E_ms": round(float(json_row["mean_t_e2e_ms"]), 4),
-                "Gain_vs_JSON_Pct": round(float(gain_pct), 2),
+                "Tie_Basis": "10,000-resample paired bootstrap on 50 matched reps",
+                "Best_E2E_ms": round(best_e2e_val, 4),
+                "CI95_Best_ms": f"[{round(float(ci_lo), 4)}, {round(float(ci_hi), 4)}]",
+                "JSON_E2E_ms": round(json_e2e_val, 4),
+                "Gain_vs_JSON_Pct": round(gain_pct, 2),
                 "Regime": regime,
             })
     df_dm = pd.DataFrame(dm_rows)
     df_dm.to_csv(OUT_TABLES / "table_07_decision_matrix_scaling.csv", index=False)
-    save_md_table(df_dm, OUT_TABLES / "table_07_decision_matrix_scaling.md", "Table 7: Context-Aware Format Selection Decision Matrix Across Workload & Network Conditions")
+    df_dm.to_csv(OUT_TABLES_MIRROR / "table_07_decision_matrix_scaling.csv", index=False)
+    save_md_table(df_dm, OUT_TABLES / "table_07_decision_matrix_scaling.md", "Table 7: Format Selection Decision Matrix Across Workload Tiers and Analytic Network Profiles")
+    save_md_table(df_dm, OUT_TABLES_MIRROR / "table_07_decision_matrix_scaling.md", "Table 7: Format Selection Decision Matrix Across Workload Tiers and Analytic Network Profiles")
 
     # 4c. Phase 1F: Overlap-Model Sensitivity Analysis (Eq. 2 vs Streaming Pipelined)
     overlap_rows = []
@@ -464,7 +478,7 @@ def run_analysis():
         {"Category": "Network", "Variable": "MODERATE", "Values": "100.0 Mbps bandwidth, 15.0 ms one-way latency, 0% loss"},
         {"Category": "Network", "Variable": "SLOW", "Values": "10.0 Mbps bandwidth, 50.0 ms one-way latency, 0% loss"},
         {"Category": "Network", "Variable": "VERY_SLOW", "Values": "1.0 Mbps bandwidth, 150.0 ms one-way latency, 0% loss"},
-        {"Category": "Runtime", "Variable": "Repetitions / Warmup", "Values": "Exp A: 5 (+1); Exp B T1-T7: 50 (+5, pinned); Sweep: 20 (+3)"},
+        {"Category": "Runtime", "Variable": "Repetitions / Warmup", "Values": "Exp A: 5 (+1); Exp B T1-T7: 50 (+5, pinned); Sweep: 50 (+5, pinned); Exp C: 200/50/30 loops (+3)"},
     ]
     df_t2 = pd.DataFrame(t2_rows)
     df_t2.to_csv(OUT_TABLES / "table_02_experimental_variables.csv", index=False)
@@ -475,8 +489,8 @@ def run_analysis():
         {"Experiment": "Exp A: 100-Dataset Matrix", "Formats": n_fmts, "Datasets_or_Tiers": 100, "Networks": 4, "Repetitions": 5, "Physical_Runs": 100 * n_fmts * 5, "Modelled_Evaluations": 100 * n_fmts * 4 * 5, "Total_Runs": 100 * n_fmts * 4 * 5},
         {"Experiment": "Exp A2: HTTP /data Verification", "Formats": n_fmts, "Datasets_or_Tiers": 100, "Networks": 1, "Repetitions": 1, "Physical_Runs": 100 * n_fmts, "Modelled_Evaluations": 0, "Total_Runs": 100 * n_fmts},
         {"Experiment": "Exp B: Unified Scaling (T1-T7)", "Formats": n_fmts, "Datasets_or_Tiers": 7, "Networks": 4, "Repetitions": 50, "Physical_Runs": 7 * n_fmts * 50, "Modelled_Evaluations": 7 * n_fmts * 4 * 50, "Total_Runs": 7 * n_fmts * 4 * 50},
-        {"Experiment": "Exp B-Sweep: GZIP/Zstd Levels", "Formats": 7, "Datasets_or_Tiers": 3, "Networks": 1, "Repetitions": 20, "Physical_Runs": 3 * 7 * 20, "Modelled_Evaluations": 0, "Total_Runs": 3 * 7 * 20},
-        {"Experiment": "Exp C: CPU & Memory Profiling", "Formats": n_fmts, "Datasets_or_Tiers": 3, "Networks": 1, "Repetitions": 1, "Physical_Runs": 3 * n_fmts, "Modelled_Evaluations": 0, "Total_Runs": 3 * n_fmts},
+        {"Experiment": "Exp B-Sweep: GZIP/Zstd Levels", "Formats": 7, "Datasets_or_Tiers": 3, "Networks": 1, "Repetitions": 50, "Physical_Runs": 3 * 7 * 50, "Modelled_Evaluations": 0, "Total_Runs": 3 * 7 * 50},
+        {"Experiment": "Exp C: Resource Profiling", "Formats": n_fmts, "Datasets_or_Tiers": 3, "Networks": 1, "Repetitions": 1, "Physical_Runs": 1680, "Modelled_Evaluations": 0, "Total_Runs": 1680},
     ]
     df_t3 = pd.DataFrame(t3_rows)
     df_t3.to_csv(OUT_TABLES / "table_03_experimental_matrix.csv", index=False)

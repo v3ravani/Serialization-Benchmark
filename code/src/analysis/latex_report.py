@@ -58,14 +58,12 @@ def generate_latex_source(
 }
 
 \author{\IEEEauthorblockN{1\textsuperscript{st} Prithvi Kharje}
-\IEEEauthorblockA{\textit{Department of Computer Engineering} \\
-\textit{Research Systems Laboratory}\\
-prithvi.kharje@example.edu}
+\IEEEauthorblockA{\textit{Somaiya Vidyavihar University} \\
+prithvi.kharje@somaiya.edu}
 \and
 \IEEEauthorblockN{2\textsuperscript{nd} Viraj Ravani}
-\IEEEauthorblockA{\textit{Department of Computer Engineering} \\
-\textit{Distributed Computing Group}\\
-viraj.ravani@example.edu}
+\IEEEauthorblockA{\textit{Shah and Anchor Kutchhi Engineering College} \\
+viraj.ravani26@sakec.ac.in}
 }
 
 \maketitle

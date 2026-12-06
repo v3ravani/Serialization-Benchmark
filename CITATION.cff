@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software or benchmark dataset, please cite it as below."
-title: "Serialization-Benchmark: Evaluating Serialization Formats Across Workload Scales and Network Conditions"
+title: "Evaluating Serialization Formats Across Workload Scales and Analytic Network Models"
 type: software
 authors:
   - family-names: Kharje
@@ -9,9 +9,9 @@ authors:
     affiliation: Somaiya Vidyavihar University
   - family-names: Ravani
     given-names: Viraj
-    email: viraj.ravani@somaiya.edu
+    email: viraj.ravani26@sakec.ac.in
     affiliation: Shah and Anchor Kutchhi Engineering College
 repository-code: "https://github.com/v3ravani/Serialization-Benchmark"
 license: MIT
 version: "v1.0.0"
-date-released: "2026-12-05"
+date-released: "2026-12-06"

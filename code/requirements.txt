@@ -17,5 +17,6 @@ reportlab==5.0.1
 pyyaml==6.0.3
 pytest==9.1.1
 requests==2.34.2
-rich==installed
 tabulate==0.10.0
+# Zstandard: Python 3.14 uses stdlib compression.zstd (PEP 784);
+# for Python 3.11-3.13, install zstandard>=0.23.0.
