@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "serialization-benchmark"
 version = "1.0.0"
 description = "Evaluating Serialization Formats Across Workload Scales and Analytic Network Models"
+# Note: repository README.md lives at ../README.md (outside setuptools root_dir code/).
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.100.0",

@@ -2,18 +2,18 @@
 
 ## 1. Overview & Verification Summary
 
-Serialization-Benchmark features a multi-layered test suite comprising **479 automated tests** across **12 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, and end-to-end integration workflows.
+Serialization-Benchmark features a multi-layered test suite comprising **484 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, paper reproducibility checks, and end-to-end integration workflows.
 
 ### 1.1 Verified Test Execution Status
-All 479 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
+All 484 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
 
-```
-============================= 471 passed in 48.32s ==============================
+```text
+======================= 484 passed, 1 warning in 49.01s =======================
 ```
 
 | Test Module | Test Count | Category | Primary Focus | Status |
 | :--- | :---: | :--- | :--- | :---: |
-| `tests/test_serialization.py` | 43 | Unit | Serializer contracts, edge cases, binary packing, round-trip fidelity | **PASS** |
+| `tests/test_serialization.py` | 45 | Unit | Serializer contracts, Zstd stdlib/fallback, binary packing, round-trip fidelity | **PASS** |
 | `tests/test_data.py` | 97 | Unit | Workload catalog, synthetic generator types, entropy scaling | **PASS** |
 | `tests/test_network.py` | 68 | Unit / Component | Token-bucket pacer, latency injection, overhead isolation | **PASS** |
 | `tests/test_pipeline.py` | 122 | Integration | Cartesian matrix execution, timers, result writing, crash safety | **PASS** |
@@ -25,7 +25,8 @@ All 479 tests have been executed and verified from `code/` (`Python 3.14.6` on W
 | `tests/test_new_features.py` | 14 | Integration | Memory profiler, battery energy model, custom workload upload | **PASS** |
 | `tests/test_research_api.py` | 6 | API / Integration | Research 5-record batch API and saved results retrieval | **PASS** |
 | `tests/test_integration.py` | 29 | End-to-End | Full lifecycle from CLI/API to final PDF/LaTeX publication outputs | **PASS** |
-| **Total** | **477** | | | **100% PASS** |
+| `tests/test_paper_reproducibility.py` | 5 | Reproducibility | Validates authoritative Exp A/B/Sweep/C CSVs and paper tables | **PASS** |
+| **Total** | **484** | | **484 passed, 0 skipped, 0 failed** | **PASS** |
 
 ---
 
@@ -85,7 +86,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
 
 ## 4. Detailed Module-by-Module Test Breakdown
 
-### 4.1 Serialization Correctness (`tests/test_serialization.py` — 43 Tests)
+### 4.1 Serialization Correctness (`tests/test_serialization.py`: 45 Tests)
 - **Objective**: Verify that `JSONSerializer`, `GzipJSONSerializer`, and `MessagePackSerializer` satisfy the `BaseSerializer` interface and preserve lossless round-trip data fidelity.
 - **Key Checks**:
   - `test_json_roundtrip_scalar`: Validates integers, floats, booleans, and null values.

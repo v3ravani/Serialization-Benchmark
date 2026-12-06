@@ -30,7 +30,11 @@ BATCHES_DIR = PROJECT_ROOT / "dataset-research" / "batches"
 OUT_EXP = REPO_ROOT / "research-paper" / "research_experiment_outputs" / "experimental_results"
 
 
-def main():
+def run_compression_sweep(
+    out_dir: Path = OUT_EXP,
+    batches_dir: Path = BATCHES_DIR,
+) -> tuple[list[dict], list[dict]]:
+    """Run the authoritative 50-rep (+5 warmup) GZIP/Zstd level sweep on T1, T4, T6."""
     proc = psutil.Process(os.getpid())
     try:
         proc.nice(psutil.HIGH_PRIORITY_CLASS)
@@ -43,7 +47,7 @@ def main():
 
     all_500 = []
     for i in range(1, 101):
-        with open(BATCHES_DIR / f"batch_{i:03d}.json", "r", encoding="utf-8") as f:
+        with open(batches_dir / f"batch_{i:03d}.json", "r", encoding="utf-8") as f:
             all_500.extend(json.load(f)["records"])
 
     # 1. Verify GZIP level 6 vs 9 determinism and zlib raw size on T6
@@ -127,15 +131,20 @@ def main():
                     "mean_t_cpu_ms": row_sw["median_t_cpu_ms"],
                 })
 
-    with open(OUT_EXP / "exp_b_compression_level_sweep.csv", "w", newline="", encoding="utf-8") as f:
+    with open(out_dir / "exp_b_compression_level_sweep.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(sweep_rows[0].keys()))
         w.writeheader()
         w.writerows(sweep_rows)
-    with open(OUT_EXP / "exp_b_gzip_level_sweep.csv", "w", newline="", encoding="utf-8") as f:
+    with open(out_dir / "exp_b_gzip_level_sweep.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(gzip_rows[0].keys()))
         w.writeheader()
         w.writerows(gzip_rows)
     print("\nSaved 50-rep compression level sweep CSVs.")
+    return sweep_rows, gzip_rows
+
+
+def main():
+    run_compression_sweep(OUT_EXP, BATCHES_DIR)
 
 
 if __name__ == "__main__":

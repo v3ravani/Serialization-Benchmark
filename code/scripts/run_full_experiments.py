@@ -39,6 +39,7 @@ from src.api.server import app
 from src.network.profiles import PROFILES, PROFILE_ORDER
 from src.serialization import get_serializer, list_serializers, HAS_ORJSON, HAS_ZSTD
 from src.serialization.zstd_json import zstd_compress, zstd_decompress
+from scripts.run_phase1b_sweep import run_compression_sweep
 
 REPO_ROOT = PROJECT_ROOT.parent
 BATCHES_DIR = PROJECT_ROOT / "dataset-research" / "batches"
@@ -349,7 +350,13 @@ def run_experiments():
     write_csv(OUT_EXP / "exp_a_100_datasets_all_runs.csv", exp_a_raw_rows)
     write_csv(OUT_EXP / "exp_a_100_datasets_cell_means.csv", exp_a_cell_rows)
     write_csv(OUT_EXP / "exp_a_http_api_verification.csv", api_verify_rows)
-    logger.info(f"[Exp A] Complete: {len(exp_a_raw_rows)} raw runs, {len(exp_a_cell_rows)} cells, {len(api_verify_rows)} HTTP API checks.")
+    exp_a_phys_runs = len(datasets) * len(FORMATS) * REPETITIONS
+    exp_a_warmups = len(datasets) * len(FORMATS) * WARMUP_RUNS
+    logger.info(
+        f"[Exp A] Complete: {exp_a_phys_runs} physical measured runs ({exp_a_warmups} warmups excluded), "
+        f"{len(exp_a_raw_rows)} modelled evaluation rows, {len(exp_a_cell_rows)} cells, "
+        f"{len(api_verify_rows)} HTTP API checks."
+    )
 
     # ─────────────────────────────────────────────────────────────────────────
     # EXPERIMENT B: Workload Size Scaling (5 to 2000 records)
@@ -470,75 +477,9 @@ def run_experiments():
     write_csv(OUT_EXP / "exp_b_t7_all_formats_50reps.csv", t7_50_rows)
     logger.info(f"[Exp B] Complete: {len(exp_b_rows)} scaling combinations recorded (unified 50-rep medians).")
 
-    # Compression level sweep: GZIP (1, 3, 6, 9) and Zstd (1, 3, 9) on T1, T4, T6
-    sweep_rows = []
-    gzip_sweep_rows = []
-    sweep_tiers = [
-        ("T1_5rec", all_500_records[:5]),
-        ("T4_125rec", all_500_records[:125]),
-        ("T6_500rec", all_500_records[:500]),
-    ]
-    for tier_name, tier_records in sweep_tiers:
-        raw_bytes = len(json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
-        for codec, lvl in [("gzip", 1), ("gzip", 3), ("gzip", 6), ("gzip", 9), ("zstd", 1), ("zstd", 3), ("zstd", 9)]:
-            for _ in range(3):
-                jb = json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-                wb = gzip.compress(jb, compresslevel=lvl) if codec == "gzip" else zstd_compress(jb, level=lvl)
-                dc = gzip.decompress(wb) if codec == "gzip" else zstd_decompress(wb)
-                _ = json.loads(dc.decode("utf-8"))
-            ts_list, tc_list, tdc_list, td_list = [], [], [], []
-            wire_len = 0
-            for _ in range(20):
-                t0 = time.perf_counter_ns()
-                jb = json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-                ts_list.append((time.perf_counter_ns() - t0) / 1e6)
-                t0 = time.perf_counter_ns()
-                wb = gzip.compress(jb, compresslevel=lvl) if codec == "gzip" else zstd_compress(jb, level=lvl)
-                tc_list.append((time.perf_counter_ns() - t0) / 1e6)
-                wire_len = len(wb)
-                t0 = time.perf_counter_ns()
-                dc = gzip.decompress(wb) if codec == "gzip" else zstd_decompress(wb)
-                tdc_list.append((time.perf_counter_ns() - t0) / 1e6)
-                t0 = time.perf_counter_ns()
-                _ = json.loads(dc.decode("utf-8"))
-                td_list.append((time.perf_counter_ns() - t0) / 1e6)
-            med_ts = statistics.median(ts_list)
-            med_tc = statistics.median(tc_list)
-            med_tdc = statistics.median(tdc_list)
-            med_td = statistics.median(td_list)
-            med_cpu = statistics.median(ts_list[i] + tc_list[i] + tdc_list[i] + td_list[i] for i in range(20))
-            row_sw = {
-                "tier": tier_name,
-                "record_count": len(tier_records),
-                "codec": codec,
-                "level": lvl,
-                "raw_bytes": raw_bytes,
-                "wire_bytes": wire_len,
-                "reduction_pct": round((raw_bytes - wire_len) / raw_bytes * 100.0, 4),
-                "median_t_s_ms": round(med_ts, 6),
-                "median_t_c_ms": round(med_tc, 6),
-                "median_t_dc_ms": round(med_tdc, 6),
-                "median_t_d_ms": round(med_td, 6),
-                "median_t_cpu_ms": round(med_cpu, 6),
-            }
-            sweep_rows.append(row_sw)
-            if codec == "gzip":
-                gzip_sweep_rows.append({
-                    "tier": tier_name,
-                    "record_count": len(tier_records),
-                    "gzip_level": lvl,
-                    "raw_bytes": raw_bytes,
-                    "wire_bytes": wire_len,
-                    "reduction_pct": row_sw["reduction_pct"],
-                    "mean_t_s_ms": row_sw["median_t_s_ms"],
-                    "mean_t_c_ms": row_sw["median_t_c_ms"],
-                    "mean_t_dc_ms": row_sw["median_t_dc_ms"],
-                    "mean_t_d_ms": row_sw["median_t_d_ms"],
-                    "mean_t_cpu_ms": row_sw["median_t_cpu_ms"],
-                })
-    write_csv(OUT_EXP / "exp_b_compression_level_sweep.csv", sweep_rows)
-    write_csv(OUT_EXP / "exp_b_gzip_level_sweep.csv", gzip_sweep_rows)
-    logger.info(f"[Exp B-Sweep] Complete: {len(sweep_rows)} compression level sweep rows recorded.")
+    # Authoritative 50-rep (+5 warmup) compression-level sweep (1,050 measured runs, 105 warmups)
+    sweep_rows, gzip_sweep_rows = run_compression_sweep(out_dir=OUT_EXP, batches_dir=BATCHES_DIR)
+    logger.info(f"[Exp B-Sweep] Complete: {len(sweep_rows)} compression level sweep rows recorded (50 reps/cell, 1,050 measured runs).")
 
     # ─────────────────────────────────────────────────────────────────────────
     # EXPERIMENT C: CPU & Memory Resource Profiling (RQ6)
@@ -616,11 +557,17 @@ def run_experiments():
         "completed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "total_duration_seconds": round(elapsed_total, 2),
         "datasets_processed": len(datasets),
-        "exp_a_total_runs": len(exp_a_raw_rows),
+        "exp_a_physical_measured_runs": exp_a_phys_runs,
+        "exp_a_excluded_warmups": exp_a_warmups,
+        "exp_a_modelled_network_evaluations": len(exp_a_raw_rows),
         "exp_a_cell_summaries": len(exp_a_cell_rows),
         "exp_a_http_api_checks": len(api_verify_rows),
         "exp_b_scaling_cells": len(exp_b_rows),
+        "exp_b_sweep_measured_runs": len(sweep_rows) * 50,
+        "exp_b_sweep_excluded_warmups": len(sweep_rows) * 5,
         "exp_c_resource_profiles": len(exp_c_rows),
+        "exp_c_measured_roundtrip_loops": sum(r["cpu_loops"] for r in exp_c_rows),
+        "exp_c_excluded_warmups": len(exp_c_rows) * 3,
         "errors_count": len(errors),
         "errors": errors,
     }

@@ -205,7 +205,7 @@ python experiments/reproduce.py --workload flat_medium_high --format messagepack
 To regenerate the paper's experimental datasets, statistical tables (`../research-paper/research_paper/tables/`), and 300 DPI figures (`../research-paper/research_paper/figures/`), use the scripts under `scripts/`:
 
 ```bash
-python scripts/run_full_experiments.py
+python scripts/run_full_experiments.py   # Runs Exp A, Exp B (incl. authoritative 50-rep sweep), and Exp C
 python scripts/run_statistical_analysis.py
 python scripts/generate_research_visuals.py
 ```
