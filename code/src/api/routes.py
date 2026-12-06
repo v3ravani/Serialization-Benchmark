@@ -584,6 +584,8 @@ def _run_benchmark_worker(req: BenchmarkRunRequest) -> None:
             _benchmark_state["description"] = f"Complete: {summary.valid_runs}/{summary.total_runs} valid runs in {summary.duration_sec:.1f}s"
             _benchmark_state["summary"] = {
                 "experiment_id": summary.experiment_id,
+                "total_cells": summary.total_cells,
+                "repetitions": config.repetitions,
                 "total_runs": summary.total_runs,
                 "valid_runs": summary.valid_runs,
                 "failed_runs": summary.failed_runs,
@@ -1527,6 +1529,30 @@ async def get_pdf_report():
         media_type="application/pdf",
         headers={
             "Content-Disposition": f'attachment; filename="{filename}"; filename*=UTF-8\'\'{filename}',
+            "Cache-Control": "no-cache",
+        },
+    )
+
+
+@router.get("/api/reports/research-paper", summary="Download or view the compiled IEEE research paper PDF", tags=["Research Publication Generator"])
+async def get_published_research_paper(download: bool = Query(default=False, description="Download as attachment instead of inline view")):
+    """
+    Serve the compiled research manuscript PDF from research-paper/research_paper/research_paper.pdf.
+    """
+    from pathlib import Path as FilePath
+    from fastapi.responses import FileResponse
+
+    repo_root = FilePath(__file__).resolve().parent.parent.parent.parent
+    paper_pdf = repo_root / "research-paper" / "research_paper" / "research_paper.pdf"
+    if not paper_pdf.exists():
+        raise HTTPException(status_code=404, detail="Compiled research_paper.pdf not found in repository.")
+
+    disposition = "attachment" if download else "inline"
+    return FileResponse(
+        path=str(paper_pdf),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'{disposition}; filename="research_paper.pdf"',
             "Cache-Control": "no-cache",
         },
     )

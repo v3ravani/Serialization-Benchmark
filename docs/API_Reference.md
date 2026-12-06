@@ -57,6 +57,7 @@ When dispatching binary or encoded payloads to transport endpoints (such as `POS
 │   ├── GET    /api/plots/list
 │   ├── POST   /api/reports/generate
 │   ├── GET    /api/reports/pdf
+│   ├── GET    /api/reports/research-paper
 │   ├── GET    /api/reports/latex
 │   └── GET    /api/reports/latex/zip
 ├── Research & Batch Testing
@@ -310,6 +311,9 @@ Triggers immediate compilation of all 7 tables and 10 research charts from raw r
 
 #### `GET /api/reports/pdf`
 Streams the compiled ReportLab PDF report (`benchmark_report_<id>.pdf`).
+
+#### `GET /api/reports/research-paper`
+Streams the compiled 10-page IEEE research manuscript PDF (`research-paper/research_paper/research_paper.pdf`). Supports `?download=true` for attachment download.
 
 #### `GET /api/reports/latex`
 Returns the raw IEEEtran LaTeX source code (`serialization_benchmark_paper.tex`).

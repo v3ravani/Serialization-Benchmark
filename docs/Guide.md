@@ -80,9 +80,9 @@ The Serialization-Benchmark web dashboard is divided into three functional zones
 ## 4. Step-by-Step Practical Tutorials
 
 ### Tutorial 1: Running Your First 3-Cell Benchmark
-1. In the **Workloads** list, check `flat_small_low` (10 KB flat dictionary, low redundancy).
-2. Under **Serialization Formats**, check all three: `JSON`, `JSON + GZIP`, and `MessagePack`.
-3. Under **Network Profiles**, check `SLOW` (10.0 Mbps bandwidth, 50.0 ms configured one-way latency in `src/network/profiles.py`; note that the dashboard dropdown label displays `50ms RTT`, though `NetworkController` injects the 50.0 ms `latency_ms` value as one-way propagation latency).
+1. In the **Workload Preset** dropdown, select `flat_small_low` (10 KB flat dictionary, low redundancy).
+2. Under **Serialization Formats**, select the formats to compare (for example: `JSON (Baseline)`, `JSON + GZIP`, and `MessagePack (Binary)`).
+3. Under **Network Profile**, select `SLOW (10 Mbps, 50ms latency)` (10.0 Mbps bandwidth, 50.0 ms one-way propagation latency `latency_ms` in `src/network/profiles.py`, injected by `NetworkController` on the simulated send path).
 4. Set **Repetitions** to `3` and **Warmup** to `1`.
 5. Set **Worker Threads** to `4`.
 6. Click the green **Start Benchmark** button.
@@ -103,9 +103,14 @@ The Serialization-Benchmark web dashboard is divided into three functional zones
 3. The server validates the JSON syntax via `POST /api/workloads/upload` and measures its baseline size:
    ```json
    {
-     "status": "success",
-     "workload_name": "custom_telemetry_batch",
-     "size_kb": 845.2
+     "status": "ok",
+     "message": "Custom workload 'custom_telemetry_batch' successfully registered.",
+     "workload": {
+       "name": "custom_telemetry_batch",
+       "filename": "telemetry_batch.json",
+       "target_size_kb": 845.2,
+       "size_label": "845.2 KB"
+     }
    }
    ```
 4. The custom workload automatically appears selected in the workload list.

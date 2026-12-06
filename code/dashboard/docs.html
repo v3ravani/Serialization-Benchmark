@@ -559,7 +559,7 @@
       </p>
       <div class="docs-meta-row">
         <span class="docs-meta-pill">Base URL: <strong>http://127.0.0.1:8765</strong></span>
-        <span class="docs-meta-pill">Formats: <strong>JSON, JSON+GZIP, MessagePack</strong></span>
+        <span class="docs-meta-pill">Formats: <strong>JSON, orjson, JSON+GZIP, JSON+Zstd, MessagePack, MessagePack+GZIP</strong></span>
         <span class="docs-meta-pill">Spec: <strong>OpenAPI 3.1 REST API</strong></span>
         <span class="docs-meta-pill">Live Execution: <strong>Interactive In-Browser</strong></span>
       </div>
@@ -631,7 +631,7 @@
       </div>
 
       <div class="docs-categories-row" id="docs-cat-filters">
-        <button type="button" class="docs-cat-btn active" data-cat="all">All (25)</button>
+        <button type="button" class="docs-cat-btn active" data-cat="all" id="docs-cat-all-btn">All (26)</button>
         <button type="button" class="docs-cat-btn" data-cat="Execution">Execution</button>
         <button type="button" class="docs-cat-btn" data-cat="Workloads">Workloads</button>
         <button type="button" class="docs-cat-btn" data-cat="Tables">Tables</button>
@@ -826,7 +826,7 @@
         params: [
           { name: 'payload_kb', in: 'query', default: '250', desc: 'Target payload size in KB (10 - 10000)' },
           { name: 'bandwidth_mbps', in: 'query', default: '50', desc: 'Simulated network bandwidth in Mbps' },
-          { name: 'rtt_ms', in: 'query', default: '15', desc: 'Base RTT latency in milliseconds' },
+          { name: 'rtt_ms', in: 'query', default: '15', desc: 'Base RTT latency in ms (divided by 2 internally for one-way propagation delay)' },
           { name: 'structure', in: 'query', default: 'nested', desc: 'Structure type: nested, flat, text, numeric' }
         ]
       },
@@ -919,7 +919,7 @@
         summary: 'Generate 3D Break-Even Decision Surface Grid',
         description: 'Generates a 12x12 discrete grid across Payload Size and Bandwidth mapping end-to-end latency and protocol winner zones.',
         params: [
-          { name: 'rtt_ms', in: 'query', default: '15.0', desc: 'Base network RTT latency in milliseconds' }
+          { name: 'rtt_ms', in: 'query', default: '15.0', desc: 'Base network RTT latency in ms (divided by 2 internally for one-way propagation delay)' }
         ]
       },
       {
@@ -932,12 +932,14 @@
         params: [
           { name: 'payload_kb', in: 'query', default: '250', desc: 'Payload size in KB' },
           { name: 'bandwidth_mbps', in: 'query', default: '50', desc: 'Bandwidth in Mbps' },
-          { name: 'rtt_ms', in: 'query', default: '15', desc: 'Base RTT latency in ms' }
+          { name: 'rtt_ms', in: 'query', default: '15', desc: 'Base RTT latency in ms (divided by 2 internally for one-way propagation delay)' }
         ]
       }
     ];
 
     document.addEventListener('DOMContentLoaded', () => {
+      const allBtn = document.getElementById('docs-cat-all-btn');
+      if (allBtn) allBtn.textContent = `All (${ENDPOINTS.length})`;
       renderEndpoints(ENDPOINTS);
       setupFilters();
     });
