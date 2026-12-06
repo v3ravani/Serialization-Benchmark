@@ -1,10 +1,10 @@
-# SerialBench: Comprehensive Entity & Data Structure Relationships
+# Serialization-Benchmark: Entity & Data Structure Relationships
 
 ## 1. Overview
 
-**SerialBench** does **not** employ a traditional relational SQL database (e.g., PostgreSQL, MySQL, SQLite) or an external key-value daemon. Instead, the architecture is built on strongly typed Python dataclasses, immutable in-memory runtime objects, and thread-safe, atomic file persistence (columnar CSV, line-delimited JSON, persistent JSON history, Markdown tables, and binary plot images).
+**Serialization-Benchmark** does **not** employ a traditional relational SQL database (e.g., PostgreSQL, MySQL, SQLite) or an external key-value daemon. Instead, the architecture is built on Python dataclasses, immutable in-memory runtime objects, and thread-safe, atomic file persistence (columnar CSV, line-delimited JSON, persistent JSON history, Markdown tables, and binary plot images).
 
-This document provides definitive specifications for all runtime entities, configuration objects, measurement containers, analytical models, and persistent storage files that compose the SerialBench architecture.
+This document provides specifications for runtime entities, configuration objects, measurement containers, analytical models, and persistent storage files in the Serialization-Benchmark architecture.
 
 ---
 
@@ -194,7 +194,7 @@ class NetworkProfile:
 | `key` | `str` | No | Short profile key identifier | `"FAST"`, `"MODERATE"`, `"SLOW"`, `"VERY_SLOW"` |
 | `name` | `str` | No | Descriptive network label | e.g., `"Fast Local Network / LAN"` |
 | `bandwidth_mbps`| `float` | No | Bandwidth throughput cap in Mbps | $> 0$ (e.g., `1000.0`, `100.0`, `10.0`, `1.0`) |
-| `latency_ms` | `float` | No | Simulated round-trip latency (RTT) | $\ge 0$ (e.g., `1.0`, `15.0`, `50.0`, `150.0`) |
+| `latency_ms` | `float` | No | Simulated one-way network latency (ms) | $\ge 0$ (e.g., `1.0`, `15.0`, `50.0`, `150.0`) |
 
 ---
 
@@ -376,7 +376,7 @@ Persisted structure stored in `data/history/benchmark_history.json`.
 
 ## 4. File-Based Storage Entities & Formats
 
-SerialBench manages its persistence across four dedicated directory trees:
+Serialization-Benchmark manages its persistence across four dedicated directory trees:
 
 ```
 data/
@@ -389,8 +389,8 @@ data/
 
 results/
 ├── reports/
-│   ├── SerialBench_Report.pdf      # Publication-grade multi-page ReportLab PDF
-│   └── serialbench_manuscript.tex  # IEEEtran-compliant LaTeX manuscript
+│   ├── benchmark_report_<id>.pdf           # Compiled ReportLab PDF report
+│   └── serialization_benchmark_paper.tex   # IEEEtran-compliant LaTeX manuscript
 └── tables/
     ├── table1_config_summary.csv & .md
     ├── table2_encoding_decoding.csv & .md

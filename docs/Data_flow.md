@@ -1,8 +1,8 @@
-# SerialBench: Comprehensive End-to-End Data Flow
+# Serialization-Benchmark: Comprehensive End-to-End Data Flow
 
 ## 1. Overview
 
-This document specifies the complete, end-to-end data lifecycle within **SerialBench**. It details how benchmark configurations are transformed into execution matrices, how synthetic datasets are generated and scaled, how serialization and network emulation occur, how hardware metrics are sampled, and how raw measurements are validated, persisted, aggregated, and compiled into publication artifacts.
+This document specifies the end-to-end data lifecycle within **Serialization-Benchmark**'s interactive `BenchmarkPipeline`. It details how benchmark configurations are transformed into execution matrices, how synthetic datasets are generated and scaled, how serialization and network emulation occur, how hardware metrics are sampled, and how raw measurements are validated, persisted, aggregated, and compiled into publication artifacts. (The research scripts under `code/scripts/run_full_experiments.py` run a separate high-repetition loop using per-experiment warmups and decoded `list`/`len` checks.)
 
 ---
 
@@ -90,7 +90,7 @@ sequenceDiagram
 ## 3. Synthetic Workload Generation & Payload Sizing
 
 ### 3.1 Structural Data Archetypes
-SerialBench synthesizes data across four structural archetypes implemented in `src/data/generator.py`:
+Serialization-Benchmark synthesizes data across four structural archetypes implemented in `src/data/generator.py`:
 
 ```mermaid
 flowchart TD
@@ -197,7 +197,7 @@ flowchart TD
 ```
 
 #### Why Approximate Sizing is Necessary:
-In distributed systems, objects cannot be cut at arbitrary byte offsets (e.g., cutting a JSON string at byte 10,240 would truncate a field name mid-token, producing a syntax error). SerialBench scales objects until the serialized size **meets or slightly exceeds** the configured target.
+In distributed systems, objects cannot be cut at arbitrary byte offsets (e.g., cutting a JSON string at byte 10,240 would truncate a field name mid-token, producing a syntax error). Serialization-Benchmark scales objects until the serialized size **meets or slightly exceeds** the configured target.
 
 | Workload Tier | Target Sizing | Measured JSON Range | Measured MessagePack Range | Measured Gzip (Med) Range |
 | :--- | :---: | :---: | :---: | :---: |
@@ -213,7 +213,7 @@ In distributed systems, objects cannot be cut at arbitrary byte offsets (e.g., c
 
 ## 4. Latency Taxonomy & Timing Windows
 
-SerialBench establishes strict timing boundaries using `time.perf_counter_ns`. The diagram below illustrates the exact start and stop triggers for each latency component:
+Serialization-Benchmark establishes strict timing boundaries using `time.perf_counter_ns`. The diagram below illustrates the exact start and stop triggers for each latency component:
 
 ```
 ────────────────────────────────────────────────────────────────────────────────────────
@@ -237,8 +237,8 @@ TIMING WINDOWS FOR A SINGLE TRIAL:
 ### 4.1 Latency Equations
 1. **Serialization Time ($T_{ser}$)**:
    $$T_{ser} = \frac{t_{\text{ser\_stop}} - t_{\text{ser\_start}}}{1,000,000}\text{ ms}$$
-2. **Network Transit Time ($T_{net}$)**:
-   $$T_{net} = \frac{\text{RTT}}{2} + \left( \frac{S_{payload} \times 8}{\text{Bandwidth (bps)}} \right) \times 1000\text{ ms}$$
+2. **Network Transit Time ($T_{net}$)** *(with one-way `latency_ms` $\equiv \text{RTT}/2$)*:
+   $$T_{net} = \text{latency\_ms} + \left( \frac{S_{payload} \times 8}{\text{Bandwidth (bps)}} \right) \times 1000\text{ ms}$$
 3. **Deserialization Time ($T_{deser}$)**:
    $$T_{deser} = \frac{t_{\text{deser\_stop}} - t_{\text{deser\_start}}}{1,000,000}\text{ ms}$$
 4. **Processing Time ($T_{processing}$)**:
@@ -277,7 +277,7 @@ flowchart TD
 
 ## 6. Round-Trip Semantic Validation Pipeline
 
-To guarantee benchmark integrity, every trial undergoes deep semantic equality verification in `src/data/validator.py`:
+In the interactive `BenchmarkPipeline`, every trial undergoes deep semantic equality verification in `src/data/validator.py`:
 
 ```mermaid
 flowchart TD
@@ -339,8 +339,8 @@ flowchart LR
     subgraph Final_Artifacts ["Publication Artifacts"]
         TGEN --> TABLES["results/tables/ (Tables 1-7 CSV & MD)"]
         PGEN --> PLOTS["plots/ (Charts 1-10 PNG)"]
-        PDF --> PDF_DOC["results/reports/SerialBench_Report.pdf"]
-        LATEX --> TEX_DOC["results/reports/serialbench_manuscript.tex"]
+        PDF --> PDF_DOC["results/reports/benchmark_report_<id>.pdf"]
+        LATEX --> TEX_DOC["results/reports/serialization_benchmark_paper.tex"]
     end
 ```
 

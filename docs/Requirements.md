@@ -1,8 +1,8 @@
-# SerialBench: Requirements Specification
+# Serialization-Benchmark: Requirements Specification
 
 ## 1. Overview
 
-This document details the functional and non-functional requirements for **SerialBench**. It establishes the benchmark specifications, execution boundaries, architectural constraints, and verification criteria for evaluating JSON, JSON + Gzip, and MessagePack formats.
+This document details the functional and non-functional requirements for **Serialization-Benchmark**. It establishes the benchmark specifications, execution boundaries, architectural constraints, and verification criteria for the interactive benchmark harness and API.
 
 ---
 

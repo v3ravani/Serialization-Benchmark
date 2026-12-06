@@ -96,7 +96,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_serializer_registry_lookup`: Asserts that `SerializerRegistry.get("json")`, `.get("json_gzip")`, and `.get("messagepack")` return singleton serializer instances.
   - `test_deserialize_corrupt_payload_raises`: Asserts that passing truncated or random bytes raises a `ValueError` rather than crashing the process.
 
-### 4.2 Workload & Payload Generation (`tests/test_data.py` — 97 Tests)
+### 4.2 Workload & Payload Generation (`tests/test_data.py`: 97 Tests)
 - **Objective**: Verify that synthetic data generation is deterministic, conforms to target sizes, and scales entropy correctly.
 - **Key Checks**:
   - `test_flat_generator_sizing`: Verifies that generated flat datasets meet or exceed `target_size_kb * 1024` bytes within a 15% tolerance window.
@@ -105,7 +105,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_seed_determinism`: Asserts that two calls to `generate()` with the same seed produce byte-for-byte identical objects.
   - `test_canonical_workload_catalog`: Asserts that all 30 canonical workloads in `WORKLOADS` are valid and loadable.
 
-### 4.3 Network Simulation (`tests/test_network.py` — 68 Tests)
+### 4.3 Network Simulation (`tests/test_network.py`: 68 Tests)
 - **Objective**: Verify that the application-layer `NetworkController` enforces bandwidth caps and latency injection accurately.
 - **Key Checks**:
   - `test_token_bucket_rate_limiting`: Sends 100 KB through a 1 Mbps profile and verifies that elapsed time is approximately 800ms ($\pm 10\%$).
@@ -113,7 +113,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_simulation_overhead_tracking`: Asserts that `SimulationOverhead.total_overhead_sec` captures exact sleep durations for subtraction from raw metrics.
   - `test_context_manager_reset`: Asserts that exiting `with controller.active(profile):` automatically restores normal unthrottled conditions.
 
-### 4.4 Benchmark Pipeline & Concurrency (`tests/test_pipeline.py` — 122 Tests)
+### 4.4 Benchmark Pipeline & Concurrency (`tests/test_pipeline.py`: 122 Tests)
 - **Objective**: Verify matrix generation, warm-up runs, monotonic timing, multi-threading, and atomic result persistence.
 - **Key Checks**:
   - `test_matrix_cartesian_product`: Asserts that 2 workloads $\times$ 3 formats $\times$ 2 profiles $\times$ 3 repetitions yields exactly 36 measured trials.
@@ -122,7 +122,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_atomic_csv_writing`: Verifies that `ResultWriter` writes to a temporary file before renaming, preventing partial files on abort.
   - `test_precision_timer_monotonicity`: Asserts that `PrecisionTimer.elapsed_ms` is strictly non-negative and sub-microsecond resolved.
 
-### 4.5 Analytical Decision Framework (`tests/test_decision_model.py` — 82 Tests)
+### 4.5 Analytical Decision Framework (`tests/test_decision_model.py`: 82 Tests)
 - **Objective**: Verify the 3-Zone classification, regime bounds, and break-even mathematics.
 - **Key Checks**:
   - `test_zone1_no_switch_threshold`: Asserts that relative gains $< 5\%$ map to `Zone.NO_SWITCH`.
@@ -132,19 +132,19 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_regime_cpu_bound`: Asserts that when compute overhead exceeds network savings by $2\times$, `Regime.CPU_BOUND` is assigned.
   - `test_breakeven_formula_exact`: Validates calculated $B_{BE}$ against manual arithmetic proofs.
 
-### 4.6 Reporting & Publication Engines (`tests/test_tables.py`, `test_plots.py` — 5 Tests)
+### 4.6 Reporting & Publication Engines (`tests/test_tables.py`, `test_plots.py`: 5 Tests)
 - **Objective**: Verify that tables and plots are automatically generated without headless display errors.
 - **Key Checks**:
   - `test_generate_all_tables`: Asserts that Tables 1 through 7 are created in `results/tables/` as valid CSV and GitHub-flavored Markdown.
   - `test_generate_all_plots`: Asserts that Charts 1 through 10 are generated in `plots/` as readable PNG files with valid headers.
 
-### 4.7 History Persistence (`tests/test_history.py` — 2 Tests)
+### 4.7 History Persistence (`tests/test_history.py`: 2 Tests)
 - **Objective**: Verify thread-safe persistence and retrieval of benchmark history.
 - **Key Checks**:
   - `test_save_and_retrieve_history`: Asserts that saved suite entries appear in `get_history()` with UUIDs and timestamps.
   - `test_atomic_lock_concurrency`: Asserts that concurrent writes from multiple threads do not corrupt `benchmark_history.json`.
 
-### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py` — 9 Tests)
+### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py`: 9 Tests)
 - **Objective**: Verify that FastAPI HTTP endpoints handle requests, validate headers, and return accurate status codes.
 - **Key Checks**:
   - `test_health_endpoint`: Asserts `GET /health` returns HTTP 200 with active profiles.
@@ -152,14 +152,14 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_data_ingest_endpoint`: Asserts `POST /data` accepts binary payloads and returns deserialization metrics.
   - `test_benchmark_status_lifecycle`: Asserts `POST /api/benchmark/run` transitions state to `running` and `POST /api/benchmark/stop` cancels execution.
 
-### 4.9 Advanced Features (`tests/test_new_features.py` — 14 Tests)
+### 4.9 Advanced Features (`tests/test_new_features.py`: 14 Tests)
 - **Objective**: Verify memory profiling via `tracemalloc`, physical battery modeling, and custom dataset uploads.
 - **Key Checks**:
   - `test_memory_profile_format`: Asserts that heap peak allocations and RSS deltas are measured per format.
   - `test_battery_energy_model`: Asserts that electrical energy (Joules) and battery depletion (%) scale appropriately with payload size and radio wattage.
   - `test_custom_workload_upload`: Uploads a custom JSON dataset via `POST /api/workloads/upload` and asserts it appears in the custom workload catalog.
 
-### 4.10 Full Integration Workflows (`tests/test_integration.py` — 29 Tests)
+### 4.10 Full Integration Workflows (`tests/test_integration.py`: 29 Tests)
 - **Objective**: Validate the full end-to-end integration lifecycle from raw data execution through table compilation, plot rendering, ReportLab PDF generation, and LaTeX source generation.
 
 ---

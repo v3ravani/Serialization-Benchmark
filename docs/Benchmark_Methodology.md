@@ -1,10 +1,10 @@
-# SerialBench: Scientific Benchmark Methodology
+# Serialization-Benchmark: Scientific Benchmark Methodology
 
 ## 1. Overview & Research Objective
 
-In modern distributed architectures (microservices, IoT edge computing, cloud-native RPC, mobile backends), serialization format selection represents a fundamental trade-off between **compute cost** (CPU time spent serializing and deserializing) and **network transmission cost** (latency and bandwidth consumption over physical links).
+In distributed architectures (microservices, IoT edge computing, cloud-native RPC, mobile backends), serialization format selection involves a trade-off between **compute cost** (CPU time spent serializing and deserializing) and **network transmission cost** (latency and bandwidth consumption over physical links).
 
-**SerialBench** implements a rigorous, reproducible experimental methodology designed to characterize this trade-off under controlled conditions. This protocol is structured for publication in peer-reviewed computer systems research and distributed systems conferences (e.g., IEEE ICDE, ACM SIGMOD, USENIX ATC).
+**Serialization-Benchmark** implements a reproducible experimental methodology designed to characterize this trade-off under controlled conditions across both interactive `BenchmarkPipeline` runs and the full research suite (`code/scripts/run_full_experiments.py`).
 
 ---
 
@@ -15,10 +15,10 @@ The benchmark evaluates an exhaustive multi-factorial Cartesian matrix:
 $$\mathcal{M} = \mathcal{W} \times \mathcal{F} \times \mathcal{N} \times \mathcal{R}$$
 
 Where:
-- $\mathcal{W}$: Set of 30 Workload Configurations (4 data structures $\times$ 3 sizes $\times$ 3 redundancies + custom uploads).
-- $\mathcal{F}$: Set of 3 Serialization Formats (`json`, `json_gzip`, `messagepack`).
-- $\mathcal{N}$: Set of 4 Network Profiles (`FAST`, `MODERATE`, `SLOW`, `VERY_SLOW`).
-- $\mathcal{R}$: Number of Measured Repetitions per cell ($N = 5$ for Experiment A; $N = 20$ for Experiment B).
+- $\mathcal{W}$: Workload configurations (30 synthetic catalog presets in `src/data/workloads.py` + custom uploads for interactive runs; 100 enterprise-record datasets in `dataset-research/batches/` for Experiment A and 7 scaling tiers $T_1$–$T_7$ for Experiment B).
+- $\mathcal{F}$: Serialization formats (`json`, `json_gzip`, `messagepack` by default in `config/experiment.yaml`; all 6 formats including `json_orjson`, `json_zstd`, and `messagepack_gzip` in `SerializerRegistry` and `scripts/run_full_experiments.py`).
+- $\mathcal{N}$: 4 Network Profiles (`FAST`, `MODERATE`, `SLOW`, `VERY_SLOW`).
+- $\mathcal{R}$: Measured repetitions per cell ($N = 5$ for Experiment A; $N = 50$ for Experiment B and the compression-level sweep).
 
 ```mermaid
 flowchart TD
@@ -59,8 +59,11 @@ flowchart TD
 ### 3.1 Independent Variables
 1. **Serialization Format ($\mathcal{F}$)**:
    - `json`: Uncompressed UTF-8 JSON text baseline (`ensure_ascii=False`, compact separators).
+   - `json_orjson`: Native compiled `orjson` UTF-8 JSON serializer.
    - `json_gzip`: Standard RFC 1952 DEFLATE compression at level 6 applied to UTF-8 JSON bytes.
+   - `json_zstd`: Zstandard compression at level 3 applied to UTF-8 JSON bytes.
    - `messagepack`: Schema-free binary format utilizing type tags and binary byte enforcement.
+   - `messagepack_gzip`: DEFLATE compression at level 6 applied to packed MessagePack bytes.
 2. **Data Structure ($\mathcal{S}$)**:
    - `flat`: Scalar key-value pairs (simulating REST APIs).
    - `nested`: Deeply branched tree structures with metadata arrays.
@@ -91,15 +94,15 @@ flowchart TD
 
 ## 4. Controlled Variables & Experimental Rigor
 
-To eliminate confounding variables and experimental bias, SerialBench enforces strict controls:
+To minimize confounding variables and experimental bias, Serialization-Benchmark enforces these controls:
 
 | Controlled Factor | Experimental Control Mechanism |
 | :--- | :--- |
 | **Object Uniformity** | All serializers receive the exact same in-memory Python object generated from the identical random seed. |
-| **Cold-Start Elimination** | The first 1–2 iterations of every cell are executed as **warm-up runs** and discarded from statistics. |
+| **Cold-Start Elimination** | Warm-up iterations are executed and discarded before statistics (Exp A: 1, Exp B: 5, Sweep: 5, Exp C: 3; interactive `BenchmarkPipeline`: configurable, default 2). |
 | **Clock Stability** | High-resolution monotonic clock (`time.perf_counter_ns`) is used exclusively to eliminate system clock step drift. |
 | **Simulation Isolation** | Injected network sleeps and token-bucket delays are measured separately and never added to pure CPU timings. |
-| **Lossless Verification** | Every deserialized object is checked for deep semantic equality against the input object (`validate_data()`). |
+| **Deserialization Verification** | `BenchmarkPipeline` checks deep semantic equality (`validate_data()`); the hot loop in `run_full_experiments.py` checks decoded `list` type and record count (`len`), while full `==` round-trip equality is verified in the test suite. |
 | **Headless Visualization** | Matplotlib is locked to the non-GUI `Agg` backend to avoid display server thread contention. |
 
 ---
@@ -109,8 +112,8 @@ To eliminate confounding variables and experimental bias, SerialBench enforces s
 ### 5.1 End-to-End Latency
 $$T_{e2e} = T_{ser} + T_{net} + T_{deser}$$
 
-Where:
-$$T_{net} = \frac{\text{RTT}}{2} + \left( \frac{S_{payload} \times 8}{\text{Bandwidth (bps)}} \right) \times 1000\text{ ms}$$
+Where (with one-way `latency_ms` $\equiv \text{RTT}/2$):
+$$T_{net} = \text{latency\_ms} + \left( \frac{S_{payload} \times 8}{\text{Bandwidth (bps)}} \right) \times 1000\text{ ms}$$
 
 ### 5.2 Relative Latency Gain
 $$\text{Relative Gain (\%)} = \frac{T_{e2e,\text{JSON}} - T_{e2e,\text{alt}}}{T_{e2e,\text{JSON}}} \times 100\%$$
@@ -177,11 +180,11 @@ For each experimental cell across $N$ measured repetitions ($x_1, x_2, \dots, x_
 ## 8. Threats to Validity
 
 ### 8.1 Internal Validity
-- **OS Clock Resolution**: Windows standard thread quantum is 15.6ms. SerialBench mitigates this by querying the hardware HPET via `time.perf_counter_ns` (sub-microsecond precision).
-- **CPython Global Interpreter Lock (GIL)**: Concurrent multi-threading shares the GIL. SerialBench benchmarks each cell within thread workers while isolating CPU counters via `psutil`.
+- **OS Clock Resolution**: Windows standard thread quantum is 15.6ms. Serialization-Benchmark mitigates this by querying the hardware HPET via `time.perf_counter_ns` (sub-microsecond precision).
+- **CPython Global Interpreter Lock (GIL)**: Concurrent multi-threading shares the GIL. Serialization-Benchmark benchmarks each cell within thread workers while isolating CPU counters via `psutil`.
 
 ### 8.2 External Validity
-- **Synthetic vs. Production Data**: Synthetic structures approximate real workloads. SerialBench mitigates this by providing custom JSON dataset uploads (`POST /api/workloads/upload`).
+- **Synthetic vs. Production Data**: Synthetic structures approximate real workloads. Serialization-Benchmark mitigates this by providing custom JSON dataset uploads (`POST /api/workloads/upload`).
 - **Application-Layer vs. Kernel Pacing**: Token-bucket pacing accurately models link transit times without requiring Linux root permissions, but does not simulate OS TCP stack retransmissions.
 
 ---

@@ -35,7 +35,7 @@ Serialization-Benchmark/
 │   ├── tests/                       # Complete test suite (508 automated tests across 13 modules)
 │   ├── pyproject.toml               # Python packaging and build configuration
 │   ├── pyrightconfig.json           # Static type-checking configuration
-│   ├── README.md                    # Package-local README for wheel metadata
+│   ├── README.md                    # Component README for local setup and usage
 │   └── requirements.txt             # Pinned project dependencies
 │
 ├── research-paper/                  # Research paper manuscripts, figures, tables & outputs

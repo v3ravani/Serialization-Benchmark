@@ -60,21 +60,21 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### Step 3: Upgrade Core Packaging Tools
+### Step 3: Upgrade `pip`
 ```bash
-python -m pip install --upgrade pip setuptools wheel
+python -m pip install --upgrade pip
 ```
 
 ### Step 4: Install Dependencies
-Install all required dependencies listed in `requirements.txt`:
+Install dependencies locally using `pyproject.toml` (works on Python 3.11-3.14, including test dependencies):
 
 ```bash
-pip install -r requirements.txt
+pip install -e ".[dev]"
 ```
 
-Alternatively, install the package in editable mode using `pyproject.toml`:
+Alternatively, on Python 3.14.6, you can install the pinned dependency list from `requirements.txt`:
 ```bash
-pip install -e .
+pip install -r requirements.txt
 ```
 
 #### Core Dependencies Installed:
@@ -191,8 +191,8 @@ Outputs generated:
 - `plots/performance/*.png`
 - `plots/resources/*.png`
 - `plots/breakeven/*.png`
-- `results/reports/SerialBench_Report.pdf`
-- `results/reports/serialbench_manuscript.tex`
+- `results/reports/benchmark_report_<id>.pdf`
+- `results/reports/serialization_benchmark_paper.tex`
 
 ### 5.3 Reproduce a Single Benchmark Configuration
 To reproduce a specific `(workload, format, profile)` combination:

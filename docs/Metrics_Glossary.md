@@ -1,8 +1,8 @@
-# SerialBench: Comprehensive Metrics Glossary
+# Serialization-Benchmark: Comprehensive Metrics Glossary
 
 ## 1. Overview
 
-This document provides definitive specifications for every physical measurement, derived metric, statistical aggregation, and decision threshold utilized across **SerialBench**.
+This document provides specifications for every physical measurement, derived metric, statistical aggregation, and decision threshold utilized across **Serialization-Benchmark**.
 
 ---
 
@@ -14,7 +14,7 @@ All latency components are recorded in milliseconds (**ms**) with sub-microsecon
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | `t_ser_ms` | **Serialization Time** ($T_{ser}$) | ms | Monotonic clock before/after `serialize()` | $\frac{t_{stop} - t_{start}}{1,000,000}$ | CPU time required to encode the Python object into wire bytes. For Gzip, includes DEFLATE compression. |
 | `t_comp_ms` | **Compression Time** ($T_{comp}$) | ms | Monotonic clock around Gzip compression | $\frac{t_{comp\_stop} - t_{comp\_start}}{1,000,000}$ | Pure compression phase time within Gzip serializer. Zero for JSON and MessagePack. |
-| `t_net_ms` | **Network Transit Time** ($T_{net}$) | ms | Simulated via Token-Bucket byte pacing + sleep | $\frac{\text{RTT}}{2} + \left( \frac{S_{payload} \times 8}{\text{Bandwidth}} \right) \times 1000$ | Simulated link propagation and wire transmission delay. |
+| `t_net_ms` | **Network Transit Time** ($T_{net}$) | ms | Simulated via Token-Bucket byte pacing + sleep | $\text{latency\_ms} + \left( \frac{S_{payload} \times 8}{\text{Bandwidth}} \right) \times 1000$ | Simulated one-way link propagation (`latency_ms = RTT/2`) and wire transmission delay. |
 | `t_decomp_ms` | **Decompression Time** ($T_{decomp}$) | ms | Monotonic clock around Gzip decompression | $\frac{t_{decomp\_stop} - t_{decomp\_start}}{1,000,000}$ | Pure Gzip inflation time before JSON parsing. Zero for uncompressed formats. |
 | `t_deser_ms` | **Deserialization Time** ($T_{deser}$) | ms | Monotonic clock before/after `deserialize()` | $\frac{t_{stop} - t_{start}}{1,000,000}$ | CPU time required to decode wire bytes back into an in-memory Python object. |
 | `t_processing_ms` | **Processing Time** ($T_{proc}$) | ms | Derived sum | $T_{ser} + T_{deser}$ | Total end-to-end CPU compute cost on client and server excluding network delay. |

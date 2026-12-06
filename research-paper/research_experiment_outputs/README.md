@@ -56,16 +56,18 @@ This directory contains all genuine experimental data, statistical analyses, pub
 
 ## Reproducibility
 
-```powershell
-# 1. Dataset Analysis (100 datasets)
-.\venv\Scripts\python scripts/analyze_datasets.py
+The files in this directory are the recorded outputs from the paper study. To regenerate statistical reports, figures, or fresh hardware measurements, run the following commands from `code/`:
 
-# 2. Full Experimental Matrix (Exp A, B, C)
-.\venv\Scripts\python scripts/run_full_experiments.py
+```bash
+# 1. Dataset Analysis (100 datasets)
+python scripts/analyze_datasets.py
+
+# 2. Full Experimental Matrix (Exp A, B, compression sweep, and C; overwrites raw CSVs)
+python scripts/run_full_experiments.py
 
 # 3. Statistical Analysis, Hypothesis Tests & Break-Even Modeling
-.\venv\Scripts\python scripts/run_statistical_analysis.py
+python scripts/run_statistical_analysis.py
 
 # 4. Generate All 300 DPI Visuals
-.\venv\Scripts\python scripts/generate_research_visuals.py
+python scripts/generate_research_visuals.py
 ```

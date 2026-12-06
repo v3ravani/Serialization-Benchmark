@@ -1,25 +1,22 @@
-# SerialBench: Comprehensive System Architecture
+# Serialization-Benchmark: System Architecture
 
 ## 1. Executive Architectural Overview
 
-**SerialBench** is an empirical benchmarking, performance profiling, and decision-analysis platform engineered to quantify the trade-offs of data serialization formats in distributed systems.
+**Serialization-Benchmark** is an empirical benchmarking, performance profiling, and decision-analysis suite for quantifying data serialization trade-offs in distributed systems.
 
-Modern distributed architectures (cloud-native microservices, IoT telemetry meshes, edge-to-cloud gateways, and mobile applications) face a critical performance trade-off:
+Modern distributed architectures (cloud-native microservices, IoT telemetry meshes, edge-to-cloud gateways, and mobile applications) face a trade-off between:
 - **Compute Cost**: The CPU cycles, instruction cache footprint, and memory allocations required to encode in-memory application objects into bytes and decode them upon arrival.
-- **Network Transmission Cost**: The wire byte overhead, latency, packet serialization delay, and financial bandwidth costs incurred while transferring payloads across physical or virtual network links.
+- **Network Transmission Cost**: The wire byte overhead, latency, packet serialization delay, and bandwidth costs incurred while transferring payloads across network links.
 
-SerialBench specifically evaluates three canonical serialization paradigms:
-1. **JSON (`json`)**: Uncompressed, human-readable UTF-8 text serialization serving as the ubiquitous distributed systems baseline.
-2. **JSON + Gzip (`json_gzip`)**: UTF-8 JSON compressed via DEFLATE with RFC 1952 Gzip container framing at standard compression level 6.
-3. **MessagePack (`messagepack`)**: Binary, schema-free serialization encoding primitive types, maps, and arrays into compact binary frames.
+The interactive `BenchmarkPipeline` defaults to three canonical formats (`json`, `json_gzip`, `messagepack`), while `SerializerRegistry` and the research experiment suite (`code/scripts/run_full_experiments.py`) evaluate all six formats: `json`, `json_orjson`, `json_gzip`, `json_zstd`, `messagepack`, and `messagepack_gzip`.
 
-To evaluate these formats scientifically and cross-platform without requiring root/administrator OS privileges (such as Linux `tc`/`netem` or Windows kernel packet-filter drivers), SerialBench implements an **in-process, application-layer Token-Bucket Network Simulation Controller**, hardware-level monotonic timing (`time.perf_counter_ns`), memory arena tracing (`tracemalloc`), OS-level process accounting (`psutil`), and a formal **3-Zone Decision Framework** backed by closed-form break-even mathematics and physical battery energy modeling.
+To evaluate these formats cross-platform without requiring root/administrator OS privileges (such as Linux `tc`/`netem` or Windows kernel packet-filter drivers), Serialization-Benchmark implements an **in-process, application-layer Token-Bucket Network Simulation Controller**, monotonic timing (`time.perf_counter_ns`), memory tracing (`tracemalloc`), process accounting (`psutil`), and a **3-Zone Decision Framework** backed by closed-form break-even mathematics and physical battery energy modeling.
 
 ---
 
 ## 2. End-to-End System Architecture
 
-The following diagram maps every active subsystem, component, interface, and storage entity across SerialBench:
+The following diagram maps every active subsystem, component, interface, and storage entity across Serialization-Benchmark:
 
 ```mermaid
 flowchart TB
@@ -293,13 +290,13 @@ classDiagram
 - **Decoding**: Invokes `msgpack.unpackb(payload, raw=False)` reconstructing native Python types.
 
 #### 3.4.4 Serializer Registry (`src/serialization/registry.py`)
-Thread-safe singleton factory enabling dynamic lookup by format name (`json`, `json_gzip`, `messagepack`) or MIME type (`application/json`, `application/gzip`, `application/x-msgpack`).
+Thread-safe singleton factory enabling dynamic lookup by format name (`json`, `json_gzip`, `messagepack`, `messagepack_gzip`, `json_orjson`, `json_zstd`) or MIME type (`application/json`, `application/gzip`, `application/x-msgpack`, `application/zstd`).
 
 ---
 
 ### 3.5 Network Simulation Subsystem (`src/network/`)
 
-To guarantee strict scientific reproducibility across Windows, Linux, and macOS without requiring OS-level kernel modules or root access, SerialBench implements an **application-layer token-bucket simulation engine**.
+To maintain cross-platform reproducibility across Windows, Linux, and macOS without requiring OS-level kernel modules or root access, Serialization-Benchmark implements an **application-layer token-bucket simulation engine**.
 
 ```mermaid
 flowchart TD
@@ -339,7 +336,7 @@ flowchart TD
 
 ### 3.6 Metrics & Hardware Profiling Subsystem (`src/metrics/`)
 
-SerialBench collects fine-grained telemetry through four specialized collectors aggregated by `MetricsCollector`:
+Serialization-Benchmark collects fine-grained telemetry through four specialized collectors aggregated by `MetricsCollector`:
 
 1. **Latency Tracker (`src/metrics/latency.py`)**: Records $T_{ser}$, $T_{comp}$, $T_{net}$, $T_{decomp}$, $T_{deser}$, and $T_{e2e}$.
 2. **Size Tracker (`src/metrics/size.py`)**: Measures raw payload bytes, uncompressed baseline bytes, compression ratio, byte savings, and payload reduction percentage.
@@ -419,7 +416,7 @@ Combines CPU processing power and RF transceiver electrical dissipation across d
    - Generates Charts 1 through 10 in `plots/` under the non-interactive `Agg` Matplotlib backend.
 5. **Publication Compilers (`src/analysis/pdf_report.py`, `latex_report.py`)**:
    - Compiles full multi-page PDF research manuscripts via ReportLab.
-   - Generates IEEEtran-compliant LaTeX manuscript bundles (`serialbench_manuscript.tex` with embedded tables and BibTeX citations).
+   - Generates IEEEtran-compliant LaTeX manuscript bundles (`main.tex` / `serialization_benchmark_paper.tex` with embedded tables and BibTeX citations).
 
 ---
 
@@ -437,7 +434,7 @@ Combines CPU processing power and RF transceiver electrical dissipation across d
 
 ## 5. Directly Measured vs. Derived / Estimated Metrics
 
-SerialBench maintains strict boundaries between physical observations and mathematical models:
+Serialization-Benchmark maintains strict boundaries between physical observations and mathematical models:
 
 | Classification | Metrics Included | Measurement Technique |
 | :--- | :--- | :--- |

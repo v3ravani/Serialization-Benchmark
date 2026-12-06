@@ -1,8 +1,8 @@
-# SerialBench: REST API Reference
+# Serialization-Benchmark: REST API Reference
 
 ## 1. Overview
 
-SerialBench exposes a high-performance REST API built on **FastAPI** running on port **8765** by default.
+Serialization-Benchmark exposes a REST API built on **FastAPI** running on port **8765** by default.
 
 ### 1.1 Base URL & Interactive Documentation
 - **Base URL**: `http://127.0.0.1:8765`
@@ -10,10 +10,13 @@ SerialBench exposes a high-performance REST API built on **FastAPI** running on 
 - **OpenAPI 3.1 JSON Schema**: `http://127.0.0.1:8765/openapi.json`
 
 ### 1.2 Serialization Header Conventions
-When dispatching binary or encoded payloads to transport endpoints (such as `POST /data`), the format must be specified via the `X-Serializer-Format` header:
-- `X-Serializer-Format: json` $\to$ Text UTF-8 JSON
-- `X-Serializer-Format: json_gzip` $\to$ Compressed JSON (RFC 1952 Gzip stream)
-- `X-Serializer-Format: messagepack` $\to$ MessagePack binary buffer
+When dispatching binary or encoded payloads to transport endpoints (such as `POST /data`), the format must be specified via the `X-Serializer-Format` header. `SerializerRegistry` registers up to 6 formats depending on installed backends (`json`, `json_gzip`, `messagepack`, `messagepack_gzip`, `json_orjson`, `json_zstd`):
+- `X-Serializer-Format: json` -> Text UTF-8 JSON
+- `X-Serializer-Format: json_orjson` -> Native compiled `orjson` JSON
+- `X-Serializer-Format: json_gzip` -> GZIP-compressed JSON (DEFLATE level 6)
+- `X-Serializer-Format: json_zstd` -> Zstandard-compressed JSON (level 3)
+- `X-Serializer-Format: messagepack` -> MessagePack binary buffer
+- `X-Serializer-Format: messagepack_gzip` -> GZIP-compressed MessagePack (DEFLATE level 6)
 
 ---
 
@@ -101,7 +104,7 @@ Receives a raw binary payload, deserializes it using the serializer specified in
 
 - **Headers**:
   - `Content-Type`: `application/octet-stream` (or matching MIME type)
-  - `X-Serializer-Format`: `json` | `json_gzip` | `messagepack` (Required)
+  - `X-Serializer-Format`: Any registered format (`json`, `json_gzip`, `messagepack`, `messagepack_gzip`, `json_orjson`, `json_zstd`; Required)
 - **Request Body**: Raw bytes.
 - **Response**: `200 OK`
   ```json
@@ -306,10 +309,10 @@ Runs isolated Python heap profiling via `tracemalloc` and process RSS monitoring
 Triggers immediate compilation of all 7 tables and 10 research charts from raw results.
 
 #### `GET /api/reports/pdf`
-Streams the compiled ReportLab PDF publication manuscript (`SerialBench_Report.pdf`).
+Streams the compiled ReportLab PDF report (`benchmark_report_<id>.pdf`).
 
 #### `GET /api/reports/latex`
-Returns the raw IEEEtran LaTeX source code (`serialbench_manuscript.tex`).
+Returns the raw IEEEtran LaTeX source code (`serialization_benchmark_paper.tex`).
 
 #### `GET /api/reports/latex/zip`
 Downloads a complete ZIP bundle containing the LaTeX source, embedded CSV tables, and BibTeX citations ready for Overleaf or `pdflatex`.

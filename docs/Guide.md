@@ -1,14 +1,14 @@
-# SerialBench: User & Operator Guide
+# Serialization-Benchmark: User & Operator Guide
 
 ## 1. Introduction
 
-Welcome to **SerialBench**, an empirical benchmarking, performance profiling, and decision-analysis suite engineered to evaluate and compare data serialization formats: **JSON**, **JSON + Gzip**, and **MessagePack**.
+Welcome to **Serialization-Benchmark**, an empirical benchmarking, performance profiling, and decision-analysis suite for evaluating data serialization formats (**JSON**, **orjson**, **GZIP-JSON**, **Zstd-JSON**, **MessagePack**, and **MessagePack+GZIP**; with `json`, `json_gzip`, and `messagepack` selected by default in the interactive dashboard).
 
-This comprehensive user manual provides end-to-end operational instructions for launching the application, configuring experimental matrices, monitoring live execution telemetry, interpreting performance metrics, utilizing analytical calculators, and exporting publication-ready research artifacts.
+This user manual provides operational instructions for launching the application, configuring experimental matrices, monitoring live execution telemetry, interpreting performance metrics, utilizing analytical calculators, and exporting research artifacts.
 
 ---
 
-## 2. Launching SerialBench
+## 2. Launching Serialization-Benchmark
 
 ### 2.1 Starting the Interactive Web Dashboard
 From the `code/` directory, execute:
@@ -32,11 +32,11 @@ python -m uvicorn src.api.server:app --host 127.0.0.1 --port 8765 --reload
 
 ## 3. Web Dashboard Layout & Interface Architecture
 
-The SerialBench web dashboard is divided into three functional zones designed for efficient experiment orchestration:
+The Serialization-Benchmark web dashboard is divided into three functional zones:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ [LOGO] SERIALBENCH | Distributed Serialization Benchmark Suite           [Status: Connected]    │
+│ [LOGO] SERIALIZATION-BENCHMARK | Serialization Benchmark Suite     [Status: Connected]    │
 │ [Dashboard] [Tables 1-7] [3-Zone Decision] [Break-Even] [Battery] [Memory] [History] [Docs]    │
 ├───────────────────────────────────┬─────────────────────────────────────────────────────────────┤
 │ 1. EXPERIMENT CONFIGURATION PANEL │ 2. LIVE EXECUTION & TELEMETRY PANEL                         │
@@ -82,7 +82,7 @@ The SerialBench web dashboard is divided into three functional zones designed fo
 ### Tutorial 1: Running Your First 3-Cell Benchmark
 1. In the **Workloads** list, check `flat_small_low` (10 KB flat dictionary, low redundancy).
 2. Under **Serialization Formats**, check all three: `JSON`, `JSON + GZIP`, and `MessagePack`.
-3. Under **Network Profiles**, check `SLOW` (10.0 Mbps bandwidth, 50.0 ms RTT).
+3. Under **Network Profiles**, check `SLOW` (10.0 Mbps bandwidth, 50.0 ms one-way latency).
 4. Set **Repetitions** to `3` and **Warmup** to `1`.
 5. Set **Worker Threads** to `4`.
 6. Click the green **Start Benchmark** button.
@@ -110,7 +110,7 @@ The SerialBench web dashboard is divided into three functional zones designed fo
    ```
 4. The custom workload automatically appears selected in the workload list.
 5. Select your desired network profiles (e.g., `MODERATE` and `SLOW`), set repetitions to `5`, and click **Start Benchmark**.
-6. SerialBench evaluates your actual production data against JSON, Gzip, and MessagePack under exact network link constraints.
+6. Serialization-Benchmark evaluates your actual production data against JSON, Gzip, and MessagePack under exact network link constraints.
 
 ---
 
@@ -163,7 +163,7 @@ The SerialBench web dashboard is divided into three functional zones designed fo
 ---
 
 ### Tutorial 6: Exporting Publication Deliverables
-SerialBench allows 1-click generation of academic publication deliverables:
+Serialization-Benchmark allows 1-click generation of academic publication deliverables:
 
 #### 1. Download Structured Tables (Tables 1–7)
 - Click **Export Tables** to download CSV or Markdown versions of:
@@ -189,8 +189,8 @@ SerialBench allows 1-click generation of academic publication deliverables:
   - `Chart 10`: 2D Decision Boundary Contour (`plots/breakeven/`).
 
 #### 3. Download PDF Report & IEEE LaTeX Package
-- Click **Download PDF Report** to download the compiled ReportLab PDF publication manuscript (`SerialBench_Report.pdf`).
-- Click **Download LaTeX Package** to download an IEEEtran-compliant ZIP package (`serialbench_manuscript.tex` with embedded tables and BibTeX bibliography ready for Overleaf).
+- Click **Download PDF Report** to download the compiled ReportLab PDF report (`benchmark_report_<id>.pdf`).
+- Click **Download LaTeX Package** to download a single `.tex` file (`serialization_benchmark_paper.tex`) or an IEEEtran-compliant ZIP archive (`main.tex`, `references.bib`, tables, and figures).
 
 ---
 
