@@ -15,8 +15,9 @@ Content-Type and format header conventions:
     X-Serializer-Format: json_orjson       → OrjsonSerializer
     X-Serializer-Format: json_zstd         → ZstdJSONSerializer
 
-The server measures deserialization time (T_deser) and decompression time
-(T_decomp, compressed formats only) on its side and returns them in the JSON response.
+The server measures deserialization time (T_deser) and, for json_gzip only,
+separate decompression time (T_decomp; other compressed formats decompress
+within serializer.deserialize() and report T_decomp = 0.0) in the JSON response.
 """
 
 import logging
