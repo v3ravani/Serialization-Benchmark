@@ -1,3 +1,3 @@
 """
-Tests package for the Sterilization Benchmark.
+Tests package for the Serialization Benchmark.
 """

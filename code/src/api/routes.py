@@ -47,7 +47,7 @@ async def health() -> dict:
     from src.serialization import list_serializers
     return {
         "status":      "ok",
-        "server":      "sterilization-benchmark",
+        "server":      "serialization-benchmark",
         "serializers": list_serializers(),
         "timestamp_ns": time.perf_counter_ns(),
     }
