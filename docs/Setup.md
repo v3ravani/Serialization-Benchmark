@@ -133,7 +133,7 @@ Expected JSON Response:
 ```json
 {
   "status": "ok",
-  "server": "sterilization-benchmark",
+  "server": "serialization-benchmark",
   "serializers": ["json", "json_gzip", "messagepack"],
   "timestamp_ns": 1793382555120000000
 }

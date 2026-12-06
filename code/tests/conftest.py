@@ -1,5 +1,5 @@
 """
-Shared pytest fixtures for the Sterilization Benchmark test suite.
+Shared pytest fixtures for the Serialization Benchmark test suite.
 
 Provides:
   - sample_data: Standard test payload dict.
