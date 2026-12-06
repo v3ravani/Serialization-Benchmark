@@ -1,19 +1,19 @@
-# SerialBench: Testing Strategy & Test Suite Specification
+# Serialization-Benchmark: Testing Strategy & Test Suite Specification
 
 ## 1. Overview & Verification Summary
 
-SerialBench features a comprehensive, multi-layered test suite comprising **477 automated tests** across **12 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, and end-to-end integration workflows.
+Serialization-Benchmark features a multi-layered test suite comprising **508 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, paper reproducibility checks, and end-to-end integration workflows.
 
 ### 1.1 Verified Test Execution Status
-All 477 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
+All 508 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
 
-```
-============================= 471 passed in 48.32s ==============================
+```text
+======================= 508 passed, 1 warning in ~55s =======================
 ```
 
 | Test Module | Test Count | Category | Primary Focus | Status |
 | :--- | :---: | :--- | :--- | :---: |
-| `tests/test_serialization.py` | 43 | Unit | Serializer contracts, edge cases, binary packing, round-trip fidelity | **PASS** |
+| `tests/test_serialization.py` | 45 | Unit | Serializer contracts, Zstd stdlib/fallback, binary packing, round-trip fidelity | **PASS** |
 | `tests/test_data.py` | 97 | Unit | Workload catalog, synthetic generator types, entropy scaling | **PASS** |
 | `tests/test_network.py` | 68 | Unit / Component | Token-bucket pacer, latency injection, overhead isolation | **PASS** |
 | `tests/test_pipeline.py` | 122 | Integration | Cartesian matrix execution, timers, result writing, crash safety | **PASS** |
@@ -25,7 +25,8 @@ All 477 tests have been executed and verified from `code/` (`Python 3.14.6` on W
 | `tests/test_new_features.py` | 14 | Integration | Memory profiler, battery energy model, custom workload upload | **PASS** |
 | `tests/test_research_api.py` | 6 | API / Integration | Research 5-record batch API and saved results retrieval | **PASS** |
 | `tests/test_integration.py` | 29 | End-to-End | Full lifecycle from CLI/API to final PDF/LaTeX publication outputs | **PASS** |
-| **Total** | **477** | | | **100% PASS** |
+| `tests/test_paper_reproducibility.py` | 29 | Reproducibility | Validates sweep protocol, Exp A/B/C/Sweep accounting & reconciliation, B_BE math, and authoritative CSVs | **PASS** |
+| **Total** | **508** | | **508 passed, 0 skipped, 0 failed** | **PASS** |
 
 ---
 
@@ -85,7 +86,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
 
 ## 4. Detailed Module-by-Module Test Breakdown
 
-### 4.1 Serialization Correctness (`tests/test_serialization.py` — 43 Tests)
+### 4.1 Serialization Correctness (`tests/test_serialization.py`: 45 Tests)
 - **Objective**: Verify that `JSONSerializer`, `GzipJSONSerializer`, and `MessagePackSerializer` satisfy the `BaseSerializer` interface and preserve lossless round-trip data fidelity.
 - **Key Checks**:
   - `test_json_roundtrip_scalar`: Validates integers, floats, booleans, and null values.
@@ -165,12 +166,17 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
 
 ## 5. Performance-Testing Protocol & Fairness Guarantees
 
-To guarantee that JSON, JSON + Gzip, and MessagePack are evaluated fairly:
+To guarantee that all active serialization formats are evaluated fairly:
 1. **Identical In-Memory Object**: The exact same in-memory Python dictionary or list is passed to each serializer.
-2. **Warm-Up Execution**: The first 1-2 iterations are executed and discarded to allow Python VM memory pools and CPU instruction caches to stabilize.
+2. **Warm-Up Execution**: Warmup iterations are executed and excluded from measured statistics so Python VM memory pools and CPU instruction caches stabilize:
+   - **Experiment A (100-dataset matrix)**: 1 warmup per `(dataset, format)` combination.
+   - **Experiment B (workload scaling)**: 5 warmups per `(tier, format)` combination.
+   - **Compression-level sweep**: 5 warmups per `(tier, codec, level)` configuration (105 warmups total).
+   - **Experiment C (resource profiling)**: 3 warmups per `(tier, format)` profile (54 warmups total).
+   - Interactive `BenchmarkPipeline` runs (`src/pipeline/runner.py`) use a configurable warmup count.
 3. **Hardware Monotonicity**: Timings are collected using `time.perf_counter_ns` across the exact serialization boundary.
-4. **Isolated Garbage Collection**: For dedicated memory profiling (`src/metrics/memory_profile.py`), explicit garbage collection (`gc.collect()`) is forced before and after each format measurement.
-5. **Lossless Semantic Validation**: Every deserialized object is checked for deep semantic equivalence (`validate_data()`). If data is lost or altered, the run is invalidated.
+4. **Isolated Garbage Collection**: For dedicated memory profiling (`src/metrics/memory_profile.py` and Experiment C `tracemalloc` passes), explicit garbage collection (`gc.collect()`) is forced before and after each format measurement.
+5. **Deserialization Validation**: In the research benchmark runners (`measure_format_once()` in `code/scripts/run_full_experiments.py` and `run_compression_sweep()` in `code/scripts/run_phase1b_sweep.py`), each measured repetition verifies successful decoding plus decoded container type (`list`) and record count (`len(decoded) == len(data)`), rather than performing a deep `validate_data()` traversal in the hot timing loop. Full value-level round-trip equivalence (`==`) across all formats is verified by the automated test suite (`tests/test_serialization.py`, `tests/test_pipeline.py`).
 
 ---
 

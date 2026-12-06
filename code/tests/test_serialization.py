@@ -232,13 +232,14 @@ class TestGzipCompressionEffectiveness:
             f"Expected compression ratio < 0.5, got {compression_ratio:.3f}"
         )
 
-    def test_gzip_compresslevel_effect(self, redundant_dict):
+    def test_gzip_compresslevel_effect(self, large_data):
         low = GzipJSONSerializer(compresslevel=1)
         high = GzipJSONSerializer(compresslevel=9)
-        payload_low = low.serialize(redundant_dict)
-        payload_high = high.serialize(redundant_dict)
-        # Higher compression level should produce smaller or equal payload
-        assert len(payload_high) <= len(payload_low)
+        payload_low = low.serialize(large_data)
+        payload_high = high.serialize(large_data)
+        # On a realistic ~50 KB mixed-redundancy payload, level 9 should be smaller than level 1
+        assert len(payload_high) < len(payload_low)
+        assert high.deserialize(payload_high) == large_data
 
 
 # ---------------------------------------------------------------------------
@@ -373,3 +374,48 @@ class TestPayloadSizeComparison:
         for serializer in all_serializers:
             payload = serializer.serialize(nested_dict)
             assert len(payload) > 0, f"{serializer.name} produced empty payload"
+
+
+# ---------------------------------------------------------------------------
+# Tests: Zstandard compatibility (stdlib compression.zstd & zstandard fallback)
+# ---------------------------------------------------------------------------
+
+class TestZstdCompatibility:
+    def test_zstd_stdlib_roundtrip(self, nested_dict):
+        from src.serialization.zstd_json import HAS_ZSTD, ZstdJSONSerializer, zstd_compress, zstd_decompress
+        if not HAS_ZSTD:
+            pytest.skip("No Zstandard backend available")
+        raw = b'{"hello":"world"}'
+        comp = zstd_compress(raw, level=3)
+        assert zstd_decompress(comp) == raw
+        ser = ZstdJSONSerializer(level=3)
+        assert ser.deserialize(ser.serialize(nested_dict)) == nested_dict
+
+    def test_zstd_package_fallback_dispatch(self, monkeypatch):
+        import src.serialization.zstd_json as zmod
+
+        class FakeCompressor:
+            def __init__(self, level=3):
+                self.level = level
+
+            def compress(self, raw: bytes) -> bytes:
+                return b"FAKEZSTD:" + raw
+
+        class FakeDecompressor:
+            def decompress(self, payload: bytes) -> bytes:
+                assert payload.startswith(b"FAKEZSTD:")
+                return payload[len(b"FAKEZSTD:"):]
+
+        class FakeZstandardModule:
+            ZstdCompressor = FakeCompressor
+            ZstdDecompressor = FakeDecompressor
+
+        monkeypatch.setattr(zmod, "_zstd_mode", "zstandard")
+        monkeypatch.setattr(zmod, "_zstd_mod", FakeZstandardModule)
+        monkeypatch.setattr(zmod, "HAS_ZSTD", True)
+
+        comp = zmod.zstd_compress(b"abc", level=3)
+        assert comp == b"FAKEZSTD:abc"
+        assert zmod.zstd_decompress(comp) == b"abc"
+        ser = zmod.ZstdJSONSerializer(level=3)
+        assert ser.deserialize(ser.serialize({"k": 1})) == {"k": 1}

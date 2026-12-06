@@ -291,7 +291,7 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
     # ── Fig 14: Format Selection Heatmap (Workload Tier x Network) ───────────
     tiers_ord = ["T1_5rec", "T2_25rec", "T3_50rec", "T4_125rec", "T5_250rec", "T6_500rec", "T7_2000rec"]
     tier_labels = ["5 rec (4.3 KiB)", "25 rec (22.9 KiB)", "50 rec (45.6 KiB)", "125 rec (113.0 KiB)", "250 rec (228.1 KiB)", "500 rec (458.6 KiB)", "2000 rec (1,834 KiB)"]
-    df_dm = pd.read_csv(PROJECT_ROOT.parent / "research-paper" / "final_research_paper" / "tables" / "table_07_decision_matrix_scaling.csv")
+    df_dm = pd.read_csv(PROJECT_ROOT.parent / "research-paper" / "research_paper" / "tables" / "table_07_decision_matrix_scaling.csv")
     tie_idx = len(active_fmts)
     fmt_code_map = {f: idx for idx, f in enumerate(active_fmts)}
 
@@ -332,7 +332,7 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
     plt.close(fig)
 
     # ── Fig 15: Break-Even Bandwidth Crossover Analysis ──────────────────────
-    df_be = pd.read_csv(PROJECT_ROOT.parent / "research-paper" / "final_research_paper" / "tables" / "table_05_breakeven_analysis.csv")
+    df_be = pd.read_csv(PROJECT_ROOT.parent / "research-paper" / "research_paper" / "tables" / "table_05_breakeven_analysis.csv")
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.2), dpi=DPI)
     bw_grid = np.logspace(np.log10(0.5), np.log10(1000.0), 400)
 
@@ -574,7 +574,7 @@ def main():
     generate_wire_illustration()
 
     # Sync paper figures directory
-    paper_figs = PROJECT_ROOT.parent / "research-paper" / "final_research_paper" / "figures"
+    paper_figs = PROJECT_ROOT.parent / "research-paper" / "research_paper" / "figures"
     paper_figs.mkdir(parents=True, exist_ok=True)
     copy_map = {
         OUT_SCHEM / "fig_02_benchmark_framework_architecture.png": paper_figs / "fig1_architecture.png",
@@ -589,7 +589,7 @@ def main():
     }
     for src, dst in copy_map.items():
         shutil.copy2(src, dst)
-    print("[✓] All research visuals generated and synced to final_research_paper/figures/ at 300 DPI!")
+    print("[✓] All research visuals generated and synced to research_paper/figures/ at 300 DPI!")
 
 
 if __name__ == "__main__":

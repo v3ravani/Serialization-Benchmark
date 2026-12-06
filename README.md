@@ -30,7 +30,7 @@ Smaller wire payloads do not guarantee lower modelled end-to-end latency if comp
 ## Repository Structure
 
 - `code/`: Python package (`src/`), FastAPI web dashboard (`dashboard/`), synthetic datasets (`dataset-research/`), experiment and analysis scripts (`scripts/`), and test suite (`tests/`).
-- `research-paper/final_research_paper/`: Final PDF (`final_paper.pdf`), LaTeX source (`main.tex`, `references.bib`), publication figures (`figures/`), and reconciled summary tables (`tables/`).
+- `research-paper/research_paper/`: Compiled PDF (`research_paper.pdf`), LaTeX source (`main.tex`, `references.bib`), publication figures (`figures/`), and reconciled summary tables (`tables/`).
 - `research-paper/research_experiment_outputs/`: Raw experimental CSVs (`experimental_results/`), statistical reports (`statistical_reports/`), and dataset profiles (`dataset_analysis/`).
 - `docs/`: Architecture, API reference, setup, methodology, and troubleshooting documentation.
 
@@ -58,7 +58,7 @@ python -c "import fastapi, uvicorn, httpx, psutil, numpy, pandas, scipy, matplot
 
 ## Research Paper and Citation
 
-- **Paper PDF:** [final_paper.pdf](research-paper/final_research_paper/final_paper.pdf) ([LaTeX Source](research-paper/final_research_paper/main.tex))
+- **Paper PDF:** [research_paper.pdf](research-paper/research_paper/research_paper.pdf) ([LaTeX Source](research-paper/research_paper/main.tex))
 - **Citation:** See [CITATION.cff](CITATION.cff).
 
 ## Authors

@@ -6,8 +6,13 @@ build-backend = "setuptools.build_meta"
 name = "serialization-benchmark"
 version = "1.0.0"
 description = "Evaluating Serialization Formats Across Workload Scales and Analytic Network Models"
-readme = "../README.md"
+readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
+authors = [
+    {name = "Prithvi Kharje", email = "prithvi.kharje@somaiya.edu"},
+    {name = "Viraj Ravani", email = "viraj.ravani26@sakec.ac.in"},
+]
 dependencies = [
     "fastapi>=0.100.0",
     "uvicorn>=0.22.0",
@@ -25,6 +30,15 @@ dependencies = [
     "tabulate>=0.9.0",
     "zstandard>=0.23.0; python_version < '3.14'",
 ]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.21.0",
+]
+
+[project.urls]
+Repository = "https://github.com/v3ravani/Serialization-Benchmark"
 
 [tool.pytest.ini_options]
 minversion = "7.0"
