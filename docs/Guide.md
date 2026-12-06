@@ -56,7 +56,7 @@ The Serialization-Benchmark web dashboard is divided into three functional zones
 │ [ ] FAST      (1000 Mbps, 1ms)    │                                                             │
 │ [ ] MODERATE  (100 Mbps, 15ms)    │ [ START BENCHMARK ]               [ STOP EXECUTION ]        │
 │ [x] SLOW      (10 Mbps, 50ms)     │                                                             │
-│ [ ] VERY_SLOW (1 Mbps, 150ms)     │                                                             │
+│                                   │                                                             │
 │                                   │                                                             │
 │ ── Execution Controls ─────────── │                                                             │
 │ Repetitions: [ 3 ]  Warmup: [ 1 ] │                                                             │
@@ -118,11 +118,12 @@ The Serialization-Benchmark web dashboard is divided into three functional zones
 1. Click the **Break-Even** tab in the analytical suite.
 2. Adjust the **Payload Size Slider** (from 10 KB to 5000 KB).
 3. Adjust the **Network Bandwidth Slider** (from 1 Mbps to 1000 Mbps).
-4. The engine instantly computes the closed-form **Break-Even Bandwidth ($B_{BE}$ in Mbps, with payload sizes in bytes and times in seconds)**:
-   - For `JSON vs. MessagePack`:
+4. The interactive calculator (`GET /api/decision/calculate` in `src/api/routes.py`) computes the closed-form **Break-Even Bandwidth ($B_{BE}$ in Mbps, with payload sizes in bytes and times in seconds)**:
+   - For `JSON vs. MessagePack` (full encode/decode CPU difference):
      $$B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{MP}}) \times 8}{\left((T_{ser,\text{MP}} + T_{deser,\text{MP}}) - (T_{ser,\text{JSON}} + T_{deser,\text{JSON}})\right) \times 1{,}000{,}000}$$
-   - For `JSON vs. Gzip`:
+   - For `JSON vs. Gzip` (isolated compression and decompression stages `t_comp_g + t_decomp_g`):
      $$B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{GZIP}}) \times 8}{(T_{comp,\text{GZIP}} + T_{decomp,\text{GZIP}}) \times 1{,}000{,}000}$$
+   *(Note: the offline research analysis in `scripts/run_statistical_analysis.py` uses total-CPU medians $T_{\text{CPU},B} - T_{\text{CPU},A}$ across all stages.)*
 5. **How to Interpret the Result**:
    - If your network speed is **below $B_{BE}$**: Network transmission is the bottleneck; payload reduction dominates; **MessagePack or Gzip is faster**.
    - If your network speed is **above $B_{BE}$**: Network transfer is nearly instantaneous; CPU encoding overhead dominates; **Uncompressed JSON is faster**.

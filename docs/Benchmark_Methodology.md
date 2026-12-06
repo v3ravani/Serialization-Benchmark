@@ -129,6 +129,11 @@ Solving for $B_{BE}$ in bytes per second and converting to megabits per second (
 
 $$B_{BE}\text{ (bytes/s)} = \frac{S_{\text{JSON}} - S_{\text{alt}}}{\Delta T_{cpu}}, \qquad B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{alt}}) \times 8}{\Delta T_{cpu} \times 1{,}000{,}000}$$
 
+*Implementation conventions for $\Delta T_{cpu}$:*
+- **Research statistical analysis (`scripts/run_statistical_analysis.py`):** Uses the difference of total-CPU medians $T_{\text{CPU},B} - T_{\text{CPU},A}$, where $T_{\text{CPU}} = T_s + T_c + T_{dc} + T_d$.
+- **Interactive API (`GET /api/decision/calculate` in `src/api/routes.py`):** Uses $(T_{ser,\text{MP}} + T_{deser,\text{MP}}) - (T_{ser,\text{JSON}} + T_{deser,\text{JSON}})$ for `JSON vs. MessagePack`, and isolated $(T_{comp,\text{GZIP}} + T_{decomp,\text{GZIP}})$ for `JSON vs. GZIP`.
+- **Pipeline batch analyzer (`src/analysis/breakeven.py`):** Uses mean $(T_{ser} + T_{deser})$ differences for `JSON vs. MessagePack`, and `GzipJSONSerializer`'s folded $(T_{ser,\text{GZIP}} + T_{deser,\text{GZIP}})$ for `JSON vs. GZIP`.
+
 - If the actual network bandwidth $B < B_{BE}$: The network is slow; payload compression dominates; **Alternative format is faster**.
 - If the actual network bandwidth $B > B_{BE}$: The network is fast; CPU compute dominates; **Uncompressed JSON is faster**.
 
