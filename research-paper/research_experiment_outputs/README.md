@@ -12,11 +12,11 @@ This directory contains all genuine experimental data, statistical analyses, pub
   - `all_100_datasets_profile.csv`: Per-dataset structural, size, nesting depth, data type, Shannon entropy, and data quality profile across all 100 datasets (500 total records).
   - `dataset_summary_statistics.json`: Aggregate summary statistics and quality verification results.
 - **`experimental_results/`**
-  - `exp_a_100_datasets_all_runs.csv`: All 6,000 individual experimental runs (`100 datasets × 3 formats × 4 network profiles × 5 repetitions`).
-  - `exp_a_100_datasets_cell_means.csv`: Aggregated cell means, medians, and standard deviations for all 1,200 `(dataset, format, network)` cells.
-  - `exp_a_http_api_verification.csv`: 300 real FastAPI `POST /data` HTTP ingestion verification results across all 100 datasets × 3 formats.
-  - `exp_b_workload_scaling.csv`: 84 workload scaling combinations across 7 tiers (`5` to `2,000` records; `4.59 KB` to `1,834.76 KB`).
-  - `exp_c_resource_profiling.csv`: CPU utilization (`psutil`) and Python peak heap allocation (`tracemalloc`) across Small, Medium, and Large tiers.
+  - `exp_a_100_datasets_all_runs.csv`: All 12,000 modelled evaluations from 3,000 measured format runs (`100 datasets × 6 formats × 5 repetitions`, excluding 600 warmups) × 4 network profiles.
+  - `exp_a_100_datasets_cell_means.csv`: Aggregated cell means, medians, and standard deviations for all 2,400 `(dataset, format, network)` cells.
+  - `exp_a_http_api_verification.csv`: 600 FastAPI `POST /data` HTTP ingestion verification results across all 100 datasets × 6 formats.
+  - `exp_b_workload_scaling.csv`: 168 workload scaling combinations across 7 tiers (`5` to `2,000` records; `4.26 KiB` to `1,834.37 KiB`) × 6 formats × 4 network profiles (from 2,100 measured format runs, excluding 210 warmups, in `exp_b_all_tiers_50reps.csv`, plus 1,050 measured sweep runs excluding 105 warmups in `exp_b_compression_level_sweep.csv`).
+  - `exp_c_resource_profiling.csv`: CPU utilization (`psutil`) and Python peak heap allocation (`tracemalloc`) across `Tier-5`, `Tier-125`, and `Tier-500` (18 profile cells; 1,680 measured roundtrip loops, excluding 54 warmups).
   - `environment_parameters.json`, `execution_summary.json`, `experiment_execution.log`: Complete hardware/software environment metadata and execution logs.
 - **`statistical_reports/`**
   - `descriptive_statistics_100_datasets.csv`: Mean, median (P50), P95, SD, min, max, 95% CI, and IQR outlier counts per format and network profile.
@@ -25,7 +25,7 @@ This directory contains all genuine experimental data, statistical analyses, pub
 - **`tables/`**
   - `table_01_dataset_characteristics.{csv,md}`: Dataset characteristics across size tertiles and overall catalog.
   - `table_02_experimental_variables.{csv,md}`: Experimental variables and network profile parameters.
-  - `table_03_experimental_matrix.{csv,md}`: Total experimental run matrix (6,729 total measured runs/checks).
+  - `table_03_experimental_matrix.{csv,md}`: Experimental run matrix (6,150 measured format runs, 1,680 Exp C loops across 18 cells, 600 HTTP checks, 20,400 modelled evaluations; 969 warmups excluded).
   - `table_04_benchmark_summary_100_datasets.{csv,md}`: Summary benchmark results with 95% CIs across all 100 datasets.
   - `table_05_breakeven_analysis.{csv,md}`: Break-even bandwidth thresholds across scaling tiers.
   - `table_06_100_dataset_winner_tally.{csv,md}`: Win counts and 3-Zone Decision Framework classifications across all 100 datasets.

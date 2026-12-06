@@ -12,12 +12,15 @@ Asking which serialization format is "fastest" in isolation is misleading: small
 
 - **Serialization Formats:**
   - `json` — Standard UTF-8 compact JSON (`json.dumps` / `json.loads`).
+  - `json_orjson` — Native compiled `orjson` (`orjson` 3.13.0).
   - `json_gzip` — GZIP-compressed JSON (DEFLATE level 6, `gzip.compress` / `gzip.decompress`).
-  - `messagepack` — Schema-less binary MessagePack (`msgpack` 1.2.3).
+  - `json_zstd` — Zstandard-compressed JSON (level 3 via Python 3.14 `compression.zstd`).
+  - `messagepack` — Schema-less binary MessagePack (`msgpack` 1.2.2).
+  - `messagepack_gzip` — GZIP-compressed MessagePack (GZIP level 6 over packed MessagePack bytes).
 - **Benchmark Dimensions:**
-  - **Experiment A (100-Dataset Matrix):** 100 synthetic nested JSON datasets (`batch_001.json`–`batch_100.json`, 5 records each, 500 unique records total) × 3 formats × 5 measured repetitions (+1 warmup), plus 300 FastAPI `POST /data` HTTP ingestion checks.
-  - **Experiment B (Workload Scaling):** 7 workload tiers ($T_1$–$T_7$: 5 to 2,000 tiled records, 4.26 KiB to 1,834.37 KiB) × 3 formats × 20 measured repetitions (+3 warmups).
-  - **Experiment C (Resource Profiling):** Tight-loop wall-clock roundtrip time, `tracemalloc` Python peak heap allocation, and `psutil` process CPU across `Tier-5`, `Tier-125`, and `Tier-500`.
+  - **Experiment A (100-Dataset Matrix):** 100 synthetic nested JSON datasets (`batch_001.json`–`batch_100.json`, 5 records each, 500 unique records total) × 6 formats × 5 measured repetitions (+1 warmup = 3,000 measured runs, 600 warmups excluded; 12,000 modelled evaluations), plus 600 FastAPI `POST /data` HTTP ingestion checks.
+  - **Experiment B (Workload Scaling & Level Sweep):** 7 workload tiers ($T_1$–$T_7$: 5 to 2,000 tiled records, 4.26 KiB to 1,834.37 KiB) × 6 formats × 50 measured repetitions (+5 warmups = 2,100 measured runs, 210 warmups excluded; 8,400 modelled evaluations), plus a compression-level sweep on $T_1, T_4, T_6$ (7 codec-levels × 3 tiers × 50 measured reps + 5 warmups = 1,050 measured runs, 105 warmups excluded).
+  - **Experiment C (Resource Profiling):** Tight-loop wall-clock roundtrip time, `tracemalloc` Python peak heap allocation, and `psutil` process CPU across `Tier-5` ($T_1$), `Tier-125` ($T_4$), and `Tier-500` ($T_6$) (18 profile cells; 1,680 measured roundtrip loops, 54 warmups excluded).
   - **Network Profiles:** Deterministic one-way latency and bandwidth modelling across `FAST` (1000 Mbps, 1 ms), `MODERATE` (100 Mbps, 15 ms), `SLOW` (10 Mbps, 50 ms), and `VERY_SLOW` (1 Mbps, 150 ms).
 
 ---
@@ -33,7 +36,7 @@ Asking which serialization format is "fastest" in isolation is misleading: small
 ## Setup and Installation
 
 ### Prerequisites
-- **Python 3.11+** (experiments were recorded on CPython 3.13.7, Windows 10 64-bit)
+- **Python 3.11+** (experiments were recorded on CPython 3.14.6, Windows 11 64-bit, AMD64 12 cores, 7.33 GB RAM)
 - **Git** and **pip**
 
 ### 1. Clone the Repository
