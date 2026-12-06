@@ -8,12 +8,15 @@ Endpoints:
                     validate the data, and return timing + size metrics.
 
 Content-Type and format header conventions:
-    X-Serializer-Format: json         → JSONSerializer
-    X-Serializer-Format: json_gzip    → GzipJSONSerializer
-    X-Serializer-Format: messagepack  → MessagePackSerializer
+    X-Serializer-Format: json              → JSONSerializer
+    X-Serializer-Format: json_gzip         → GzipJSONSerializer
+    X-Serializer-Format: messagepack       → MessagePackSerializer
+    X-Serializer-Format: messagepack_gzip  → MessagePackGzipSerializer
+    X-Serializer-Format: json_orjson       → OrjsonSerializer
+    X-Serializer-Format: json_zstd         → ZstdJSONSerializer
 
 The server measures deserialization time (T_deser) and decompression time
-(T_decomp, GZIP only) on its side and returns them in the JSON response.
+(T_decomp, compressed formats only) on its side and returns them in the JSON response.
 """
 
 import logging
