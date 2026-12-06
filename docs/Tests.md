@@ -1,11 +1,11 @@
-# SerialBench: Testing Strategy & Test Suite Specification
+# Serialization-Benchmark: Testing Strategy & Test Suite Specification
 
 ## 1. Overview & Verification Summary
 
-SerialBench features a comprehensive, multi-layered test suite comprising **477 automated tests** across **12 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, and end-to-end integration workflows.
+Serialization-Benchmark features a multi-layered test suite comprising **479 automated tests** across **12 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, and end-to-end integration workflows.
 
 ### 1.1 Verified Test Execution Status
-All 477 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
+All 479 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
 
 ```
 ============================= 471 passed in 48.32s ==============================

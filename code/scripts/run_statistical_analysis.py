@@ -24,7 +24,7 @@ from src.analysis.decision_model import classify_regime, classify_zone
 REPO_ROOT = PROJECT_ROOT.parent
 OUT_EXP = REPO_ROOT / "research-paper" / "research_experiment_outputs" / "experimental_results"
 OUT_STATS = REPO_ROOT / "research-paper" / "research_experiment_outputs" / "statistical_reports"
-OUT_TABLES = REPO_ROOT / "research-paper" / "final_research_paper" / "tables"
+OUT_TABLES = REPO_ROOT / "research-paper" / "research_paper" / "tables"
 OUT_TABLES_MIRROR = REPO_ROOT / "research-paper" / "research_experiment_outputs" / "tables"
 
 DISPLAY_NAMES = {

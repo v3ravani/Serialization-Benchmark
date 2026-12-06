@@ -23,6 +23,24 @@ except ImportError:
 HAS_ZSTD = _zstd_mode is not None
 
 
+def zstd_compress(raw: bytes, level: int = 3) -> bytes:
+    """Compress bytes with Zstandard via stdlib compression.zstd or zstandard fallback."""
+    if not HAS_ZSTD:
+        raise ImportError("Neither compression.zstd nor zstandard is available")
+    if _zstd_mode == "stdlib":
+        return _zstd_mod.compress(raw, level=level)
+    return _zstd_mod.ZstdCompressor(level=level).compress(raw)
+
+
+def zstd_decompress(payload: bytes) -> bytes:
+    """Decompress Zstandard bytes via stdlib compression.zstd or zstandard fallback."""
+    if not HAS_ZSTD:
+        raise ImportError("Neither compression.zstd nor zstandard is available")
+    if _zstd_mode == "stdlib":
+        return _zstd_mod.decompress(payload)
+    return _zstd_mod.ZstdDecompressor().decompress(payload)
+
+
 class ZstdJSONSerializer(BaseSerializer):
     """
     Zstandard-compressed UTF-8 JSON serializer (default level 3).
@@ -41,15 +59,10 @@ class ZstdJSONSerializer(BaseSerializer):
         if data is None:
             raise ValueError("Cannot serialize None")
         raw = json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-        if _zstd_mode == "stdlib":
-            return _zstd_mod.compress(raw, level=self.level)
-        return _zstd_mod.ZstdCompressor(level=self.level).compress(raw)
+        return zstd_compress(raw, level=self.level)
 
     def deserialize(self, payload: bytes) -> Union[Dict[str, Any], list]:
         if not payload:
             raise ValueError("Cannot deserialize empty payload")
-        if _zstd_mode == "stdlib":
-            decomp = _zstd_mod.decompress(payload)
-        else:
-            decomp = _zstd_mod.ZstdDecompressor().decompress(payload)
+        decomp = zstd_decompress(payload)
         return json.loads(decomp.decode("utf-8"))

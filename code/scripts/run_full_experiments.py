@@ -1,14 +1,15 @@
 """
-Master Experimental Runner for Serialization Benchmark Research.
+Master Experimental Runner for Serialization-Benchmark Research.
 
 Executes:
-  - Experiment A: Full 100-dataset matrix (100 datasets x 3 formats x 4 networks x 5 repetitions = 6,000 runs)
-                  plus HTTP /data API verification across all 100 datasets x 3 formats (300 API calls).
-  - Experiment B: Workload Size Scaling (7 tiers from 5 to 2000 records x 3 formats x 4 networks x 5 repetitions).
-  - Experiment C: CPU & Memory Resource Profiling (tracemalloc peak heap + psutil CPU time) across Small/Medium/Large tiers.
+  - Experiment A: 100-dataset matrix (100 datasets x up to 6 formats x 5 measured repetitions = 3,000 runs,
+                  evaluated across 4 analytic network profiles = 12,000 modelled evaluations)
+                  plus HTTP /data API verification (100 datasets x up to 6 formats = 600 API checks).
+  - Experiment B: Workload scaling (7 tiers x up to 6 formats, 50-rep T7 and compression-level sweep).
+  - Experiment C: Resource profiling (tracemalloc peak heap + wall-clock roundtrip + psutil CPU) across 3 tiers.
 
-Outputs all raw measurements, aggregated CSVs, and execution logs to:
-  research_experiment_outputs/experimental_results/
+Outputs raw measurements, aggregated CSVs, and execution logs to:
+  research-paper/research_experiment_outputs/experimental_results/
 """
 
 import csv
@@ -37,6 +38,7 @@ from fastapi.testclient import TestClient
 from src.api.server import app
 from src.network.profiles import PROFILES, PROFILE_ORDER
 from src.serialization import get_serializer, list_serializers, HAS_ORJSON, HAS_ZSTD
+from src.serialization.zstd_json import zstd_compress, zstd_decompress
 
 REPO_ROOT = PROJECT_ROOT.parent
 BATCHES_DIR = PROJECT_ROOT / "dataset-research" / "batches"
@@ -119,17 +121,16 @@ def measure_format_once(fmt: str, data: list, serializer) -> dict:
         t_d_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
 
     elif fmt == "json_zstd":
-        from compression import zstd as _stdlib_zstd
         t0 = time.perf_counter_ns()
         json_bytes = json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         t_s_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
 
         t0 = time.perf_counter_ns()
-        wire_bytes = _stdlib_zstd.compress(json_bytes, level=3)
+        wire_bytes = zstd_compress(json_bytes, level=3)
         t_c_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
 
         t0 = time.perf_counter_ns()
-        decomp_bytes = _stdlib_zstd.decompress(wire_bytes)
+        decomp_bytes = zstd_decompress(wire_bytes)
         t_dc_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
 
         t0 = time.perf_counter_ns()
@@ -202,9 +203,15 @@ def run_experiments():
     client = TestClient(app)
 
     # ─────────────────────────────────────────────────────────────────────────
-    # EXPERIMENT A: Full 100-Dataset Benchmark Matrix (6,000 runs) + 300 HTTP API checks
+    # EXPERIMENT A: 100-Dataset Benchmark Matrix + HTTP /data API Verification
     # ─────────────────────────────────────────────────────────────────────────
-    logger.info("[Exp A] Running 100 datasets x 3 formats x 4 networks x 5 repetitions (6,000 runs) + 300 HTTP /data verifications...")
+    planned_phys = len(datasets) * len(FORMATS) * REPETITIONS
+    planned_model = planned_phys * len(NETWORK_NAMES)
+    planned_http = len(datasets) * len(FORMATS)
+    logger.info(
+        f"[Exp A] Running {len(datasets)} datasets x {len(FORMATS)} formats x {REPETITIONS} reps "
+        f"({planned_phys} measured runs; {planned_model} modelled evaluations) + {planned_http} HTTP /data checks..."
+    )
     exp_a_raw_rows = []
     exp_a_cell_rows = []
     api_verify_rows = []
@@ -471,14 +478,13 @@ def run_experiments():
         ("T4_125rec", all_500_records[:125]),
         ("T6_500rec", all_500_records[:500]),
     ]
-    from compression import zstd as _stdlib_zstd
     for tier_name, tier_records in sweep_tiers:
         raw_bytes = len(json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
         for codec, lvl in [("gzip", 1), ("gzip", 3), ("gzip", 6), ("gzip", 9), ("zstd", 1), ("zstd", 3), ("zstd", 9)]:
             for _ in range(3):
                 jb = json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-                wb = gzip.compress(jb, compresslevel=lvl) if codec == "gzip" else _stdlib_zstd.compress(jb, level=lvl)
-                dc = gzip.decompress(wb) if codec == "gzip" else _stdlib_zstd.decompress(wb)
+                wb = gzip.compress(jb, compresslevel=lvl) if codec == "gzip" else zstd_compress(jb, level=lvl)
+                dc = gzip.decompress(wb) if codec == "gzip" else zstd_decompress(wb)
                 _ = json.loads(dc.decode("utf-8"))
             ts_list, tc_list, tdc_list, td_list = [], [], [], []
             wire_len = 0
@@ -487,11 +493,11 @@ def run_experiments():
                 jb = json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
                 ts_list.append((time.perf_counter_ns() - t0) / 1e6)
                 t0 = time.perf_counter_ns()
-                wb = gzip.compress(jb, compresslevel=lvl) if codec == "gzip" else _stdlib_zstd.compress(jb, level=lvl)
+                wb = gzip.compress(jb, compresslevel=lvl) if codec == "gzip" else zstd_compress(jb, level=lvl)
                 tc_list.append((time.perf_counter_ns() - t0) / 1e6)
                 wire_len = len(wb)
                 t0 = time.perf_counter_ns()
-                dc = gzip.decompress(wb) if codec == "gzip" else _stdlib_zstd.decompress(wb)
+                dc = gzip.decompress(wb) if codec == "gzip" else zstd_decompress(wb)
                 tdc_list.append((time.perf_counter_ns() - t0) / 1e6)
                 t0 = time.perf_counter_ns()
                 _ = json.loads(dc.decode("utf-8"))

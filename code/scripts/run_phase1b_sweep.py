@@ -14,13 +14,17 @@ import statistics
 import sys
 import time
 import zlib
-from compression import zstd as stdlib_zstd
 from pathlib import Path
 
 import numpy as np
 import psutil
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.serialization.zstd_json import zstd_compress, zstd_decompress
+
 REPO_ROOT = PROJECT_ROOT.parent
 BATCHES_DIR = PROJECT_ROOT / "dataset-research" / "batches"
 OUT_EXP = REPO_ROOT / "research-paper" / "research_experiment_outputs" / "experimental_results"
@@ -67,8 +71,8 @@ def main():
         for codec, lvl in [("gzip", 1), ("gzip", 3), ("gzip", 6), ("gzip", 9), ("zstd", 1), ("zstd", 3), ("zstd", 9)]:
             for _ in range(5):
                 jb = json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-                wb = gzip.compress(jb, compresslevel=lvl) if codec == "gzip" else stdlib_zstd.compress(jb, level=lvl)
-                dc = gzip.decompress(wb) if codec == "gzip" else stdlib_zstd.decompress(wb)
+                wb = gzip.compress(jb, compresslevel=lvl) if codec == "gzip" else zstd_compress(jb, level=lvl)
+                dc = gzip.decompress(wb) if codec == "gzip" else zstd_decompress(wb)
                 _ = json.loads(dc.decode("utf-8"))
 
             ts_l, tc_l, tdc_l, td_l, cpu_l = [], [], [], [], []
@@ -78,11 +82,11 @@ def main():
                 jb = json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
                 ts = (time.perf_counter_ns() - t0) / 1e6
                 t0 = time.perf_counter_ns()
-                wb = gzip.compress(jb, compresslevel=lvl) if codec == "gzip" else stdlib_zstd.compress(jb, level=lvl)
+                wb = gzip.compress(jb, compresslevel=lvl) if codec == "gzip" else zstd_compress(jb, level=lvl)
                 tc = (time.perf_counter_ns() - t0) / 1e6
                 wire_len = len(wb)
                 t0 = time.perf_counter_ns()
-                dc = gzip.decompress(wb) if codec == "gzip" else stdlib_zstd.decompress(wb)
+                dc = gzip.decompress(wb) if codec == "gzip" else zstd_decompress(wb)
                 tdc = (time.perf_counter_ns() - t0) / 1e6
                 t0 = time.perf_counter_ns()
                 _ = json.loads(dc.decode("utf-8"))

@@ -1,15 +1,15 @@
-# SerialBench: Project Directory & Codebase Structure
+# Serialization-Benchmark: Project Directory & Codebase Structure
 
 ## 1. Overview
 
-This document provides a comprehensive structural walkthrough of the **SerialBench** repository. It details the purpose, architectural role, and inter-dependencies of all directories, source packages, modules, assets, configuration files, and scripts.
+This document provides a structural walkthrough of the **Serialization-Benchmark** repository. It details the purpose, architectural role, and inter-dependencies of all directories, source packages, modules, assets, configuration files, and scripts.
 
 ---
 
 ## 2. Repository Directory Tree
 
 ```
-SerialBench/
+Serialization-Benchmark/
 ├── code/                            # Application, webapp, datasets, benchmarks & tests
 │   ├── assets/                      # Root branding assets
 │   ├── config/                      # Declarative system configuration files
@@ -29,16 +29,16 @@ SerialBench/
 │   ├── experiments/                 # CLI execution harnesses and report generators
 │   ├── plots/                       # Generated research figures (PNG format)
 │   ├── research-results/            # 100 batch benchmark JSON results & manifest.json
-│   ├── results/                     # Generated research tables (.csv/.md) and reports
-│   ├── scripts/                     # Research experiment, analysis, and audit scripts
+│   ├── results/                     # Local dashboard/CLI tables (.csv/.md) and reports
+│   ├── scripts/                     # Research experiment, statistical analysis, and figure scripts
 │   ├── src/                         # Core Python application source code (analysis, api, benchmark, data, metrics, network, serialization)
-│   ├── tests/                       # Complete test suite (477 automated tests across 12 modules)
+│   ├── tests/                       # Complete test suite (479 automated tests across 12 modules)
 │   ├── pyproject.toml               # Python packaging and build configuration
 │   ├── pyrightconfig.json           # Static type-checking configuration
 │   └── requirements.txt             # Pinned project dependencies
 │
 ├── research-paper/                  # Research paper manuscripts, figures, tables & outputs
-│   ├── final_research_paper/        # Compiled final_paper.pdf, main.tex, references.bib, figures/, tables/
+│   ├── research_paper/              # Compiled research_paper.pdf, main.tex, references.bib, figures/, tables/
 │   └── research_experiment_outputs/ # Dataset profiles, experimental CSVs, figures & statistical reports
 │
 ├── docs/                            # Complete technical documentation suite

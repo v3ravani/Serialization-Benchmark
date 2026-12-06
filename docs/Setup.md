@@ -1,10 +1,10 @@
-# SerialBench: Installation & Setup Guide
+# Serialization-Benchmark: Installation & Setup Guide
 
 ## 1. Overview
 
-This document provides a comprehensive, step-by-step installation and environment setup guide for **SerialBench**. It covers system prerequisites, dependency management, service startup, connectivity verification, running benchmarks, generating reports, troubleshooting common setup pitfalls, and cleaning test artifacts.
+This document provides a comprehensive, step-by-step installation and environment setup guide for **Serialization-Benchmark**. It covers system prerequisites, dependency management, service startup, connectivity verification, running benchmarks, generating reports, troubleshooting common setup pitfalls, and cleaning test artifacts.
 
-SerialBench does **not** require any external relational database (e.g., PostgreSQL, MySQL) or caching daemon (e.g., Redis). All runtime persistence is managed via atomic, thread-safe local file storage.
+Serialization-Benchmark does **not** require any external relational database (e.g., PostgreSQL, MySQL) or caching daemon (e.g., Redis). All runtime persistence is managed via atomic, thread-safe local file storage.
 
 ---
 
@@ -84,6 +84,7 @@ pip install -e .
 | `uvicorn` | `0.22.0` | Production-grade ASGI web server |
 | `httpx` | `0.24.0` | Async HTTP client for benchmark dispatch |
 | `msgpack` | `1.0.5` | Fast C-accelerated MessagePack binary serialization |
+| `orjson` | `3.10.0` | Compiled native JSON serializer |
 | `psutil` | `5.9.0` | Process CPU, memory RSS, and resource monitoring |
 | `numpy` | `1.24.0` | High-performance array operations and statistics |
 | `pandas` | `2.0.0` | Result tabulation, CSV processing, and dataframes |
@@ -92,14 +93,14 @@ pip install -e .
 | `reportlab` | `5.0.0` | PDF research report compilation |
 | `pyyaml` | `6.0` | YAML configuration file parsing |
 | `pytest` | `7.3.0` | Unit and integration test runner |
-| `rich` | `13.0.0` | Terminal styling and progress display |
 | `tabulate` | `0.9.0` | Clean terminal table formatting |
+| `zstandard` | `0.23.0` | Fallback Zstandard backend on Python 3.11–3.13 (3.14+ uses stdlib `compression.zstd`) |
 
 ---
 
 ## 4. Starting the Application
 
-SerialBench can be operated in two modes:
+Serialization-Benchmark can be operated in two modes:
 1. **Interactive Web Dashboard Mode** (FastAPI server + Browser UI).
 2. **Headless CLI Mode** (Terminal experiment runner and report generator).
 
@@ -200,11 +201,22 @@ To reproduce a specific `(workload, format, profile)` combination:
 python experiments/reproduce.py --workload flat_medium_high --format messagepack --profile SLOW --reps 5
 ```
 
+### 5.4 Reproduce the Paper Experiments and Analysis
+To regenerate the paper's experimental datasets, statistical tables (`../research-paper/research_paper/tables/`), and 300 DPI figures (`../research-paper/research_paper/figures/`), use the scripts under `scripts/`:
+
+```bash
+python scripts/run_full_experiments.py
+python scripts/run_statistical_analysis.py
+python scripts/generate_research_visuals.py
+```
+
+Note: `results/tables/` stores interactive dashboard and `experiments/generate_reports.py` exports, whereas `../research-paper/research_paper/tables/` and `../research-paper/research_experiment_outputs/` hold the authoritative 6-format paper outputs.
+
 ---
 
 ## 6. Running the Test Suite
 
-SerialBench includes a comprehensive test suite covering all modules:
+Serialization-Benchmark includes a comprehensive test suite covering all modules:
 
 ```bash
 # Run all tests with standard output
@@ -228,7 +240,7 @@ python -m pytest tests/test_dashboard_api.py
 | :--- | :--- | :--- | :--- |
 | **Port 8765 Already in Use** | Another Uvicorn instance or background service is occupying port 8765. | Windows: `netstat -ano \| findstr :8765`<br/>Linux: `lsof -i :8765` | Kill the PID holding the port (`taskkill /PID <PID> /F` on Windows or `kill -9 <PID>` on Linux), or specify `--port 8766`. |
 | **`msgpack` or `psutil` Compilation Errors** | Missing Microsoft C++ Build Tools on Windows when building from sdist. | Pip output shows `error: Microsoft Visual C++ 14.0 or greater is required`. | Upgrade pip (`pip install --upgrade pip`) to ensure pre-compiled binary wheels are pulled, or install *Visual Studio Build Tools* with "Desktop development with C++". |
-| **`Matplotlib` GUI Warning / Hang** | Headless server attempting to launch an interactive GUI window. | Logs show `UserWarning: Matplotlib is currently using agg, which is a non-GUI backend`. | Normal behavior. SerialBench explicitly forces `matplotlib.use("Agg")` across all modules to guarantee headless server stability. |
+| **`Matplotlib` GUI Warning / Hang** | Headless server attempting to launch an interactive GUI window. | Logs show `UserWarning: Matplotlib is currently using agg, which is a non-GUI backend`. | Normal behavior. Serialization-Benchmark explicitly forces `matplotlib.use("Agg")` across all modules to guarantee headless server stability. |
 | **PowerShell Script Execution Error** | Execution policy prevents running `.venv\Scripts\Activate.ps1`. | Error message: `File cannot be loaded because running scripts is disabled`. | Execute: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in the current PowerShell terminal. |
 | **ModuleNotFoundError: No module named 'src'** | Terminal current working directory is not `code/`. | Check `pwd` / `cd`. | Always execute commands from the `code/` directory where `src/` is a direct child folder. |
 | **ReportLab Font Missing Warning** | Missing Helvetica standard font metrics on minimal Docker images. | Warning during PDF compilation: `Font Helvetica not found`. | Install system font packages (e.g., `apt-get install fontconfig` on Ubuntu) or use the LaTeX export alternative. |
@@ -237,7 +249,7 @@ python -m pytest tests/test_dashboard_api.py
 
 ## 8. Resetting the Environment & Cleaning Artifacts
 
-To reset SerialBench to a clean pristine state without deleting source code:
+To reset Serialization-Benchmark to a clean pristine state without deleting source code:
 
 ### 8.1 Automated Directory Cleanup
 Delete generated benchmark runs, temporary tables, plots, and history logs:

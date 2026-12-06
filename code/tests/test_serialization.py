@@ -373,3 +373,48 @@ class TestPayloadSizeComparison:
         for serializer in all_serializers:
             payload = serializer.serialize(nested_dict)
             assert len(payload) > 0, f"{serializer.name} produced empty payload"
+
+
+# ---------------------------------------------------------------------------
+# Tests: Zstandard compatibility (stdlib compression.zstd & zstandard fallback)
+# ---------------------------------------------------------------------------
+
+class TestZstdCompatibility:
+    def test_zstd_stdlib_roundtrip(self, nested_dict):
+        from src.serialization.zstd_json import HAS_ZSTD, ZstdJSONSerializer, zstd_compress, zstd_decompress
+        if not HAS_ZSTD:
+            pytest.skip("No Zstandard backend available")
+        raw = b'{"hello":"world"}'
+        comp = zstd_compress(raw, level=3)
+        assert zstd_decompress(comp) == raw
+        ser = ZstdJSONSerializer(level=3)
+        assert ser.deserialize(ser.serialize(nested_dict)) == nested_dict
+
+    def test_zstd_package_fallback_dispatch(self, monkeypatch):
+        import src.serialization.zstd_json as zmod
+
+        class FakeCompressor:
+            def __init__(self, level=3):
+                self.level = level
+
+            def compress(self, raw: bytes) -> bytes:
+                return b"FAKEZSTD:" + raw
+
+        class FakeDecompressor:
+            def decompress(self, payload: bytes) -> bytes:
+                assert payload.startswith(b"FAKEZSTD:")
+                return payload[len(b"FAKEZSTD:"):]
+
+        class FakeZstandardModule:
+            ZstdCompressor = FakeCompressor
+            ZstdDecompressor = FakeDecompressor
+
+        monkeypatch.setattr(zmod, "_zstd_mode", "zstandard")
+        monkeypatch.setattr(zmod, "_zstd_mod", FakeZstandardModule)
+        monkeypatch.setattr(zmod, "HAS_ZSTD", True)
+
+        comp = zmod.zstd_compress(b"abc", level=3)
+        assert comp == b"FAKEZSTD:abc"
+        assert zmod.zstd_decompress(comp) == b"abc"
+        ser = zmod.ZstdJSONSerializer(level=3)
+        assert ser.deserialize(ser.serialize({"k": 1})) == {"k": 1}

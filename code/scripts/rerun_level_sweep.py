@@ -17,7 +17,6 @@ import statistics
 import sys
 import time
 import zlib
-from compression import zstd as stdlib_zstd
 from pathlib import Path
 
 import psutil
@@ -31,6 +30,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.serialization.registry import SerializerRegistry
+from src.serialization.zstd_json import zstd_compress, zstd_decompress
 
 
 def set_controlled_env() -> None:
@@ -87,8 +87,8 @@ def main() -> None:
                     c = gzip.compress(reg.get("json").serialize(tier_data), compresslevel=lvl, mtime=0)
                     _ = reg.get("json").deserialize(gzip.decompress(c))
                 else:
-                    c = stdlib_zstd.compress(reg.get("json").serialize(tier_data), level=lvl)
-                    _ = reg.get("json").deserialize(stdlib_zstd.decompress(c))
+                    c = zstd_compress(reg.get("json").serialize(tier_data), level=lvl)
+                    _ = reg.get("json").deserialize(zstd_decompress(c))
 
         timings = {spec: [] for spec in codec_specs}
         wire_sizes = {}
@@ -102,8 +102,8 @@ def main() -> None:
                     c = gzip.compress(jb, compresslevel=lvl, mtime=0)
                     d = gzip.decompress(c)
                 else:
-                    c = stdlib_zstd.compress(jb, level=lvl)
-                    d = stdlib_zstd.decompress(c)
+                    c = zstd_compress(jb, level=lvl)
+                    d = zstd_decompress(c)
                 _ = reg.get("json").deserialize(d)
                 elapsed_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
                 timings[(codec, lvl)].append(elapsed_ms)
