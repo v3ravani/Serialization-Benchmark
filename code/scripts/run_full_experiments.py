@@ -39,7 +39,13 @@ from src.api.server import app
 from src.network.profiles import PROFILES, PROFILE_ORDER
 from src.serialization import get_serializer, list_serializers, HAS_ORJSON, HAS_ZSTD
 from src.serialization.zstd_json import zstd_compress, zstd_decompress
-from scripts.run_phase1b_sweep import run_compression_sweep
+from scripts.run_phase1b_sweep import (
+    SWEEP_CODEC_LEVELS,
+    SWEEP_REPS,
+    SWEEP_TIERS_SPEC,
+    SWEEP_WARMUPS,
+    run_compression_sweep,
+)
 
 REPO_ROOT = PROJECT_ROOT.parent
 BATCHES_DIR = PROJECT_ROOT / "dataset-research" / "batches"
@@ -152,6 +158,58 @@ def measure_format_once(fmt: str, data: list, serializer) -> dict:
     }
 
 
+def build_execution_summary(
+    *,
+    elapsed_total: float,
+    datasets_processed: int,
+    exp_a_planned_phys: int,
+    exp_a_completed_phys: int,
+    exp_a_failed_phys: int,
+    exp_a_excluded_warmups: int,
+    exp_a_raw_csv_rows: int,
+    exp_a_cell_summaries: int,
+    exp_a_http_planned: int,
+    exp_a_http_passed: int,
+    exp_a_http_failed: int,
+    exp_b_scaling_cells: int,
+    exp_b_sweep_cells: int,
+    exp_c_rows: list[dict],
+    errors: list[str],
+) -> dict:
+    """Build execution_summary.json distinguishing planned, completed, failed, and modelled counts."""
+    sweep_planned = len(SWEEP_TIERS_SPEC) * len(SWEEP_CODEC_LEVELS) * SWEEP_REPS
+    sweep_warmups = len(SWEEP_TIERS_SPEC) * len(SWEEP_CODEC_LEVELS) * SWEEP_WARMUPS
+    exp_c_loops = sum(int(r["cpu_loops"]) for r in exp_c_rows)
+    exp_c_warmups = len(exp_c_rows) * 3
+    all_ok = (exp_a_failed_phys == 0 and exp_a_http_failed == 0 and len(errors) == 0)
+    return {
+        "status": "complete" if all_ok else "partial_with_errors",
+        "completed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "total_duration_seconds": round(elapsed_total, 2),
+        "datasets_processed": datasets_processed,
+        "exp_a_planned_physical_runs": exp_a_planned_phys,
+        "exp_a_completed_physical_runs": exp_a_completed_phys,
+        "exp_a_failed_physical_runs": exp_a_failed_phys,
+        "exp_a_excluded_warmups": exp_a_excluded_warmups,
+        "exp_a_modelled_network_evaluations": exp_a_raw_csv_rows,
+        "exp_a_raw_csv_rows": exp_a_raw_csv_rows,
+        "exp_a_cell_summaries": exp_a_cell_summaries,
+        "exp_a_http_api_planned": exp_a_http_planned,
+        "exp_a_http_api_passed": exp_a_http_passed,
+        "exp_a_http_api_failed": exp_a_http_failed,
+        "exp_b_scaling_cells": exp_b_scaling_cells,
+        "exp_b_sweep_cells": exp_b_sweep_cells,
+        "exp_b_sweep_planned_runs": sweep_planned,
+        "exp_b_sweep_completed_runs": exp_b_sweep_cells * SWEEP_REPS,
+        "exp_b_sweep_excluded_warmups": sweep_warmups,
+        "exp_c_resource_profiles": len(exp_c_rows),
+        "exp_c_measured_roundtrip_loops": exp_c_loops,
+        "exp_c_excluded_warmups": exp_c_warmups,
+        "errors_count": len(errors),
+        "errors": errors,
+    }
+
+
 def run_experiments():
     OUT_EXP.mkdir(parents=True, exist_ok=True)
     logger = setup_logger(OUT_EXP / "experiment_execution.log")
@@ -217,6 +275,11 @@ def run_experiments():
     exp_a_cell_rows = []
     api_verify_rows = []
     errors = []
+    exp_a_completed_phys = 0
+    exp_a_failed_phys = 0
+    exp_a_excluded_warmups = 0
+    exp_a_http_passed = 0
+    exp_a_http_failed = 0
 
     for ds_idx, (ds_id, records) in enumerate(datasets, start=1):
         raw_json_bytes = len(json.dumps(records, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
@@ -227,6 +290,7 @@ def run_experiments():
             # Warmup
             for _ in range(WARMUP_RUNS):
                 _ = measure_format_once(fmt, records, ser)
+                exp_a_excluded_warmups += 1
 
             # Repetitions
             rep_measurements = []
@@ -235,41 +299,56 @@ def run_experiments():
                 try:
                     m = measure_format_once(fmt, records, ser)
                     last_wire_payload = m.pop("wire_payload")
-                    if not m["verified"]:
+                    if m["verified"]:
+                        exp_a_completed_phys += 1
+                        rep_measurements.append(m)
+                    else:
+                        exp_a_failed_phys += 1
                         errors.append(f"Verification failed: {ds_id}, {fmt}, rep={rep}")
-                    rep_measurements.append(m)
                 except Exception as e:
+                    exp_a_failed_phys += 1
                     errors.append(f"Error in {ds_id}, {fmt}, rep={rep}: {e}")
 
             # Verify HTTP POST /data ingestion once per (dataset, format)
-            try:
-                t_http_0 = time.perf_counter_ns()
-                resp = client.post(
-                    "/data",
-                    headers={
-                        "X-Serializer-Format": fmt,
-                        "X-Run-Index": str(ds_idx),
-                        "Content-Type": "application/octet-stream",
-                    },
-                    content=last_wire_payload,
-                )
-                t_http_ms = (time.perf_counter_ns() - t_http_0) / 1_000_000.0
-                resp_json = resp.json()
-                api_verify_rows.append({
-                    "dataset_id": ds_id,
-                    "format": fmt,
-                    "http_status": resp.status_code,
-                    "server_status": resp_json.get("status"),
-                    "payload_bytes": resp_json.get("payload_bytes"),
-                    "server_t_decomp_ms": resp_json.get("t_decomp_ms"),
-                    "server_t_deser_ms": resp_json.get("t_deser_ms"),
-                    "http_roundtrip_ms": round(t_http_ms, 4),
-                    "data_keys": resp_json.get("data_keys"),
-                })
-                if resp.status_code != 200 or resp_json.get("status") != "ok":
-                    errors.append(f"API /data error for {ds_id}/{fmt}: {resp.text}")
-            except Exception as e:
-                errors.append(f"API /data exception for {ds_id}/{fmt}: {e}")
+            if last_wire_payload:
+                try:
+                    t_http_0 = time.perf_counter_ns()
+                    resp = client.post(
+                        "/data",
+                        headers={
+                            "X-Serializer-Format": fmt,
+                            "X-Run-Index": str(ds_idx),
+                            "Content-Type": "application/octet-stream",
+                        },
+                        content=last_wire_payload,
+                    )
+                    t_http_ms = (time.perf_counter_ns() - t_http_0) / 1_000_000.0
+                    resp_json = resp.json()
+                    api_verify_rows.append({
+                        "dataset_id": ds_id,
+                        "format": fmt,
+                        "http_status": resp.status_code,
+                        "server_status": resp_json.get("status"),
+                        "payload_bytes": resp_json.get("payload_bytes"),
+                        "server_t_decomp_ms": resp_json.get("t_decomp_ms"),
+                        "server_t_deser_ms": resp_json.get("t_deser_ms"),
+                        "http_roundtrip_ms": round(t_http_ms, 4),
+                        "data_keys": resp_json.get("data_keys"),
+                    })
+                    if resp.status_code == 200 and resp_json.get("status") == "ok":
+                        exp_a_http_passed += 1
+                    else:
+                        exp_a_http_failed += 1
+                        errors.append(f"API /data error for {ds_id}/{fmt}: {resp.text}")
+                except Exception as e:
+                    exp_a_http_failed += 1
+                    errors.append(f"API /data exception for {ds_id}/{fmt}: {e}")
+            else:
+                exp_a_http_failed += 1
+                errors.append(f"API /data skipped for {ds_id}/{fmt}: no verified payload")
+
+            if not rep_measurements:
+                continue
 
             wire_bytes = rep_measurements[0]["wire_bytes"]
             cr = wire_bytes / raw_json_bytes
@@ -350,12 +429,11 @@ def run_experiments():
     write_csv(OUT_EXP / "exp_a_100_datasets_all_runs.csv", exp_a_raw_rows)
     write_csv(OUT_EXP / "exp_a_100_datasets_cell_means.csv", exp_a_cell_rows)
     write_csv(OUT_EXP / "exp_a_http_api_verification.csv", api_verify_rows)
-    exp_a_phys_runs = len(datasets) * len(FORMATS) * REPETITIONS
-    exp_a_warmups = len(datasets) * len(FORMATS) * WARMUP_RUNS
     logger.info(
-        f"[Exp A] Complete: {exp_a_phys_runs} physical measured runs ({exp_a_warmups} warmups excluded), "
+        f"[Exp A] Complete: {exp_a_completed_phys}/{planned_phys} physical measured runs completed "
+        f"({exp_a_failed_phys} failed, {exp_a_excluded_warmups} warmups excluded), "
         f"{len(exp_a_raw_rows)} modelled evaluation rows, {len(exp_a_cell_rows)} cells, "
-        f"{len(api_verify_rows)} HTTP API checks."
+        f"{exp_a_http_passed}/{planned_http} HTTP API checks passed."
     )
 
     # ─────────────────────────────────────────────────────────────────────────
@@ -479,7 +557,11 @@ def run_experiments():
 
     # Authoritative 50-rep (+5 warmup) compression-level sweep (1,050 measured runs, 105 warmups)
     sweep_rows, gzip_sweep_rows = run_compression_sweep(out_dir=OUT_EXP, batches_dir=BATCHES_DIR)
-    logger.info(f"[Exp B-Sweep] Complete: {len(sweep_rows)} compression level sweep rows recorded (50 reps/cell, 1,050 measured runs).")
+    logger.info(
+        f"[Exp B-Sweep] Complete: {len(sweep_rows)} sweep cells "
+        f"({len(SWEEP_TIERS_SPEC) * len(SWEEP_CODEC_LEVELS) * SWEEP_REPS} measured runs, "
+        f"{len(SWEEP_TIERS_SPEC) * len(SWEEP_CODEC_LEVELS) * SWEEP_WARMUPS} warmups)."
+    )
 
     # ─────────────────────────────────────────────────────────────────────────
     # EXPERIMENT C: CPU & Memory Resource Profiling (RQ6)
@@ -553,24 +635,23 @@ def run_experiments():
     logger.info(f"[Exp C] Complete: {len(exp_c_rows)} resource profiles recorded.")
 
     elapsed_total = time.time() - t_global_start
-    exec_summary = {
-        "completed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "total_duration_seconds": round(elapsed_total, 2),
-        "datasets_processed": len(datasets),
-        "exp_a_physical_measured_runs": exp_a_phys_runs,
-        "exp_a_excluded_warmups": exp_a_warmups,
-        "exp_a_modelled_network_evaluations": len(exp_a_raw_rows),
-        "exp_a_cell_summaries": len(exp_a_cell_rows),
-        "exp_a_http_api_checks": len(api_verify_rows),
-        "exp_b_scaling_cells": len(exp_b_rows),
-        "exp_b_sweep_measured_runs": len(sweep_rows) * 50,
-        "exp_b_sweep_excluded_warmups": len(sweep_rows) * 5,
-        "exp_c_resource_profiles": len(exp_c_rows),
-        "exp_c_measured_roundtrip_loops": sum(r["cpu_loops"] for r in exp_c_rows),
-        "exp_c_excluded_warmups": len(exp_c_rows) * 3,
-        "errors_count": len(errors),
-        "errors": errors,
-    }
+    exec_summary = build_execution_summary(
+        elapsed_total=elapsed_total,
+        datasets_processed=len(datasets),
+        exp_a_planned_phys=planned_phys,
+        exp_a_completed_phys=exp_a_completed_phys,
+        exp_a_failed_phys=exp_a_failed_phys,
+        exp_a_excluded_warmups=exp_a_excluded_warmups,
+        exp_a_raw_csv_rows=len(exp_a_raw_rows),
+        exp_a_cell_summaries=len(exp_a_cell_rows),
+        exp_a_http_planned=planned_http,
+        exp_a_http_passed=exp_a_http_passed,
+        exp_a_http_failed=exp_a_http_failed,
+        exp_b_scaling_cells=len(exp_b_rows),
+        exp_b_sweep_cells=len(sweep_rows),
+        exp_c_rows=exp_c_rows,
+        errors=errors,
+    )
     with open(OUT_EXP / "execution_summary.json", "w", encoding="utf-8") as f:
         json.dump(exec_summary, f, indent=2)
 

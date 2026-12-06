@@ -32,9 +32,10 @@ Serialization-Benchmark/
 │   ├── results/                     # Local dashboard/CLI tables (.csv/.md) and reports
 │   ├── scripts/                     # Research experiment, statistical analysis, and figure scripts
 │   ├── src/                         # Core Python application source code (analysis, api, benchmark, data, metrics, network, serialization)
-│   ├── tests/                       # Complete test suite (484 automated tests across 13 modules)
+│   ├── tests/                       # Complete test suite (487 automated tests across 13 modules)
 │   ├── pyproject.toml               # Python packaging and build configuration
 │   ├── pyrightconfig.json           # Static type-checking configuration
+│   ├── README.md                    # Package-local README for wheel metadata
 │   └── requirements.txt             # Pinned project dependencies
 │
 ├── research-paper/                  # Research paper manuscripts, figures, tables & outputs

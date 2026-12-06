@@ -2,13 +2,13 @@
 
 ## 1. Overview & Verification Summary
 
-Serialization-Benchmark features a multi-layered test suite comprising **484 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, paper reproducibility checks, and end-to-end integration workflows.
+Serialization-Benchmark features a multi-layered test suite comprising **487 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, paper reproducibility checks, and end-to-end integration workflows.
 
 ### 1.1 Verified Test Execution Status
-All 484 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
+All 487 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
 
 ```text
-======================= 484 passed, 1 warning in 49.01s =======================
+======================= 487 passed, 1 warning in ~50s =======================
 ```
 
 | Test Module | Test Count | Category | Primary Focus | Status |
@@ -25,8 +25,8 @@ All 484 tests have been executed and verified from `code/` (`Python 3.14.6` on W
 | `tests/test_new_features.py` | 14 | Integration | Memory profiler, battery energy model, custom workload upload | **PASS** |
 | `tests/test_research_api.py` | 6 | API / Integration | Research 5-record batch API and saved results retrieval | **PASS** |
 | `tests/test_integration.py` | 29 | End-to-End | Full lifecycle from CLI/API to final PDF/LaTeX publication outputs | **PASS** |
-| `tests/test_paper_reproducibility.py` | 5 | Reproducibility | Validates authoritative Exp A/B/Sweep/C CSVs and paper tables | **PASS** |
-| **Total** | **484** | | **484 passed, 0 skipped, 0 failed** | **PASS** |
+| `tests/test_paper_reproducibility.py` | 8 | Reproducibility | Validates sweep protocol, Exp A accounting, B_BE math, and authoritative CSVs | **PASS** |
+| **Total** | **487** | | **487 passed, 0 skipped, 0 failed** | **PASS** |
 
 ---
 

@@ -29,6 +29,14 @@ REPO_ROOT = PROJECT_ROOT.parent
 BATCHES_DIR = PROJECT_ROOT / "dataset-research" / "batches"
 OUT_EXP = REPO_ROOT / "research-paper" / "research_experiment_outputs" / "experimental_results"
 
+SWEEP_TIERS_SPEC = [("T1_5rec", 5), ("T4_125rec", 125), ("T6_500rec", 500)]
+SWEEP_CODEC_LEVELS = [
+    ("gzip", 1), ("gzip", 3), ("gzip", 6), ("gzip", 9),
+    ("zstd", 1), ("zstd", 3), ("zstd", 9),
+]
+SWEEP_REPS = 50
+SWEEP_WARMUPS = 5
+
 
 def run_compression_sweep(
     out_dir: Path = OUT_EXP,
@@ -63,17 +71,13 @@ def run_compression_sweep(
     print(f"zlib L6: {len(z6)} B | L9: {len(z9)} B | diff(L9-L6)={len(z9)-len(z6):+d} B")
 
     # 2. 50-rep + 5-warmup sweep
-    sweep_tiers = [
-        ("T1_5rec", all_500[:5]),
-        ("T4_125rec", all_500[:125]),
-        ("T6_500rec", all_500[:500]),
-    ]
+    sweep_tiers = [(name, all_500[:count]) for name, count in SWEEP_TIERS_SPEC]
     sweep_rows = []
     gzip_rows = []
     for tier_name, tier_records in sweep_tiers:
         raw_bytes = len(json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
-        for codec, lvl in [("gzip", 1), ("gzip", 3), ("gzip", 6), ("gzip", 9), ("zstd", 1), ("zstd", 3), ("zstd", 9)]:
-            for _ in range(5):
+        for codec, lvl in SWEEP_CODEC_LEVELS:
+            for _ in range(SWEEP_WARMUPS):
                 jb = json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
                 wb = gzip.compress(jb, compresslevel=lvl) if codec == "gzip" else zstd_compress(jb, level=lvl)
                 dc = gzip.decompress(wb) if codec == "gzip" else zstd_decompress(wb)
@@ -81,7 +85,7 @@ def run_compression_sweep(
 
             ts_l, tc_l, tdc_l, td_l, cpu_l = [], [], [], [], []
             wire_len = 0
-            for _ in range(50):
+            for _ in range(SWEEP_REPS):
                 t0 = time.perf_counter_ns()
                 jb = json.dumps(tier_records, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
                 ts = (time.perf_counter_ns() - t0) / 1e6
