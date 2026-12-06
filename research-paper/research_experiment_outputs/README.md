@@ -1,6 +1,6 @@
 # Research Experimentation Outputs
 
-This directory contains the recorded experimental data, statistical analyses, 300 DPI figures, tables, schematics, and network diagrams generated from the **Serialization-Benchmark** serialization study across **100 datasets** (`dataset-research/batches/batch_001.json` through `batch_100.json`).
+This directory contains the recorded experimental data, statistical analyses, 300 DPI figures, tables, schematics, and network diagrams generated from the **Serialization-Benchmark** serialization study across **100 datasets** (`code/dataset-research/batches/batch_001.json` through `code/dataset-research/batches/batch_100.json`).
 
 ---
 

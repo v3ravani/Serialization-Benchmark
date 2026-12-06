@@ -381,9 +381,9 @@ Classifies format comparisons against the JSON baseline into three definitive zo
 - **Zone 3: Switch** ($\text{Relative Gain} \ge 20\%$): Significant latency and throughput advantage ($\ge 20\%$); format switch is strongly recommended.
 
 #### 3.7.2 Break-Even Bandwidth Engine
-Computes the exact network speed threshold $B_{BE}$ where network transfer savings equal CPU overhead:
+Computes the exact network speed threshold $B_{BE}$ (in Mbps, with payload sizes in bytes and $\Delta T_{cpu} = \Delta T_{cpu,\text{ms}} / 1000$ in seconds) where network transfer savings equal CPU overhead:
 
-$$B_{BE} = \frac{S_{\text{JSON}} - S_{\text{alt}}}{\Delta T_{cpu}}$$
+$$B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{alt}}) \times 8}{\Delta T_{cpu} \times 1{,}000{,}000}$$
 
 - When actual bandwidth $B < B_{BE}$: The network link is slow; payload compression dominates; **Alternative format is faster**.
 - When actual bandwidth $B > B_{BE}$: The network link is fast; CPU compute dominates; **Uncompressed JSON is faster**.

@@ -74,7 +74,7 @@ Metrics that govern architectural format selection.
 | Metric | Unit | Mathematical Definition | Decision Significance |
 | :--- | :---: | :--- | :--- |
 | **Relative Gain** | % | $\frac{T_{e2e,\text{JSON}} - T_{e2e,\text{alt}}}{T_{e2e,\text{JSON}}} \times 100\%$ | Key decision variable. $> 0\%$ means alternative is faster; $< 0\%$ means JSON is faster. |
-| **Break-Even Bandwidth ($B_{BE}$)** | Mbps | $\frac{S_{\text{JSON}} - S_{\text{alt}}}{\Delta T_{cpu}}$ | Crossover speed. If network link $< B_{BE}$, alternative format wins. |
+| **Break-Even Bandwidth ($B_{BE}$)** | Mbps | $\frac{(S_{\text{JSON}} - S_{\text{alt}}) \times 8}{\Delta T_{cpu} \times 1{,}000{,}000}$ ($\Delta T_{cpu}$ in s; or $\times 1{,}000$ for ms) | Crossover speed (bytes/s converted to Mbps). If network link $< B_{BE}$, alternative format wins. |
 | **Break-Even Payload ($S_{BE}$)** | Bytes | Linear interpolation to 5% gain | Minimum payload size needed for format switch to be justified. |
 | **Decision Zone** | Enum | Thresholds: $<5\%$, $5-20\%$, $\ge 20\%$ | Zone 1 (No Switch), Zone 2 (Evaluate), Zone 3 (Switch). |
 | **Workload Regime** | Enum | $|T_{net,\text{saved}}| \text{ vs } |T_{cpu,\text{overhead}}| \times 2$ | Classifies bottleneck as Network-Bound, CPU-Bound, or Balanced. |

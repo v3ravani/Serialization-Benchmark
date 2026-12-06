@@ -118,11 +118,11 @@ The Serialization-Benchmark web dashboard is divided into three functional zones
 1. Click the **Break-Even** tab in the analytical suite.
 2. Adjust the **Payload Size Slider** (from 10 KB to 5000 KB).
 3. Adjust the **Network Bandwidth Slider** (from 1 Mbps to 1000 Mbps).
-4. The engine instantly computes the closed-form **Break-Even Bandwidth ($B_{BE}$)**:
+4. The engine instantly computes the closed-form **Break-Even Bandwidth ($B_{BE}$ in Mbps, with payload sizes in bytes and times in seconds)**:
    - For `JSON vs. MessagePack`:
-     $$B_{BE} = \frac{S_{\text{JSON}} - S_{\text{MP}}}{(T_{ser,\text{MP}} + T_{deser,\text{MP}}) - (T_{ser,\text{JSON}} + T_{deser,\text{JSON}})}$$
+     $$B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{MP}}) \times 8}{\left((T_{ser,\text{MP}} + T_{deser,\text{MP}}) - (T_{ser,\text{JSON}} + T_{deser,\text{JSON}})\right) \times 1{,}000{,}000}$$
    - For `JSON vs. Gzip`:
-     $$B_{BE} = \frac{S_{\text{JSON}} - S_{\text{GZIP}}}{T_{comp,\text{GZIP}} + T_{decomp,\text{GZIP}}}$$
+     $$B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{GZIP}}) \times 8}{(T_{comp,\text{GZIP}} + T_{decomp,\text{GZIP}}) \times 1{,}000{,}000}$$
 5. **How to Interpret the Result**:
    - If your network speed is **below $B_{BE}$**: Network transmission is the bottleneck; payload reduction dominates; **MessagePack or Gzip is faster**.
    - If your network speed is **above $B_{BE}$**: Network transfer is nearly instantaneous; CPU encoding overhead dominates; **Uncompressed JSON is faster**.

@@ -15,7 +15,7 @@ The benchmark evaluates an exhaustive multi-factorial Cartesian matrix:
 $$\mathcal{M} = \mathcal{W} \times \mathcal{F} \times \mathcal{N} \times \mathcal{R}$$
 
 Where:
-- $\mathcal{W}$: Workload configurations (30 synthetic catalog presets in `src/data/workloads.py` + custom uploads for interactive runs; 100 enterprise-record datasets in `dataset-research/batches/` for Experiment A and 7 scaling tiers $T_1$–$T_7$ for Experiment B).
+- $\mathcal{W}$: Workload configurations (30 synthetic catalog presets in `src/data/workloads.py` + custom uploads for interactive runs; 100 enterprise-record datasets in `code/dataset-research/batches/` for Experiment A and 7 scaling tiers $T_1$–$T_7$ for Experiment B).
 - $\mathcal{F}$: Serialization formats (`json`, `json_gzip`, `messagepack` by default in `config/experiment.yaml`; all 6 formats including `json_orjson`, `json_zstd`, and `messagepack_gzip` in `SerializerRegistry` and `scripts/run_full_experiments.py`).
 - $\mathcal{N}$: 4 Network Profiles (`FAST`, `MODERATE`, `SLOW`, `VERY_SLOW`).
 - $\mathcal{R}$: Measured repetitions per cell ($N = 5$ for Experiment A; $N = 50$ for Experiment B and the compression-level sweep).
@@ -125,9 +125,9 @@ $$\Delta T_{net} = \Delta T_{cpu}$$
 
 $$\frac{S_{\text{JSON}} - S_{\text{alt}}}{B_{BE}} = (T_{ser,\text{alt}} + T_{deser,\text{alt}}) - (T_{ser,\text{JSON}} + T_{deser,\text{JSON}})$$
 
-Solving for $B_{BE}$ (in bytes per second):
+Solving for $B_{BE}$ in bytes per second and converting to megabits per second (with payload sizes in bytes and $\Delta T_{cpu} = \Delta T_{cpu,\text{ms}} / 1000$ in seconds):
 
-$$B_{BE} = \frac{S_{\text{JSON}} - S_{\text{alt}}}{\Delta T_{cpu}}$$
+$$B_{BE}\text{ (bytes/s)} = \frac{S_{\text{JSON}} - S_{\text{alt}}}{\Delta T_{cpu}}, \qquad B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{alt}}) \times 8}{\Delta T_{cpu} \times 1{,}000{,}000}$$
 
 - If the actual network bandwidth $B < B_{BE}$: The network is slow; payload compression dominates; **Alternative format is faster**.
 - If the actual network bandwidth $B > B_{BE}$: The network is fast; CPU compute dominates; **Uncompressed JSON is faster**.
