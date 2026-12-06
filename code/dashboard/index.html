@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Serialization Benchmark | Research Suite</title>
   <meta name="description"
-    content="Research control dashboard for benchmarking JSON, GZIP, and MessagePack across synthetic network profiles.">
+    content="Research control dashboard for benchmarking JSON, orjson, JSON+GZIP, JSON+Zstd, MessagePack, and MessagePack+GZIP across synthetic network profiles.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -531,7 +531,7 @@
                     <h3 class="chart-title">
                       <span>Latency Breakdown by Format (ms)</span>
                       <button type="button" class="info-help-btn" data-info-title="Latency Breakdown"
-                        data-info-text="Decomposes total end-to-end latency into Serialization CPU time (T_ser), simulated Network wire transit time (T_net), and Deserialization CPU time (T_deser)."
+                        data-info-text="Decomposes modelled end-to-end latency into Serialization stage duration (T_ser), simulated one-way Network transit time (T_net), and Deserialization stage duration (T_deser) measured via time.perf_counter_ns()."
                         aria-label="Learn about Latency Breakdown">?</button>
                     </h3>
                     <p class="chart-subtitle">Serialization (T_ser) + Network (T_net) + Deserialization (T_deser)</p>
@@ -565,12 +565,12 @@
               <div class="card-header">
                 <div>
                   <h3 class="chart-title">
-                    <span>Computational Trade-Off: CPU Processing vs Network Transfer Time</span>
+                    <span>Computational Trade-Off: Processing Latency vs Network Transfer Time</span>
                     <button type="button" class="info-help-btn" data-info-title="Computational Trade-Off"
-                      data-info-text="Evaluates whether the CPU time spent on compression or binary encoding is offset by time saved during network transport. If network savings exceed CPU penalty, the alternative format wins."
+                      data-info-text="Evaluates whether the wall-clock processing time spent on serialization or compression is offset by time saved during network transport. If network savings exceed processing overhead, the alternative format wins."
                       aria-label="Learn about Computational Trade-Off">?</button>
                   </h3>
-                  <p class="chart-subtitle">Evaluates if CPU overhead is justified by network time savings</p>
+                  <p class="chart-subtitle">Evaluates if processing overhead is justified by network time savings</p>
                 </div>
               </div>
               <div class="chart-container" style="height: 250px;">
@@ -853,7 +853,7 @@
               <label for="calc-rtt-select" class="form-label">
                 <span>Network Base Latency (RTT)</span>
                 <button type="button" class="info-help-btn" data-info-title="Network Base Latency (RTT)"
-                  data-info-text="Round-trip propagation delay added by physical network distance, routers, and transport handshakes."
+                  data-info-text="Round-trip propagation delay (RTT) added by physical network distance; the one-way transfer model injects RTT/2 ms of propagation latency per message."
                   aria-label="Learn about Network RTT">?</button>
               </label>
               <select id="calc-rtt-select" class="form-select">
@@ -954,7 +954,7 @@
                     <th>Format</th>
                     <th>Wire Size</th>
                     <th>Reduction</th>
-                    <th>CPU Proc</th>
+                    <th>Proc Time</th>
                     <th>Net Time</th>
                     <th>Total E2E</th>
                     <th>Gain vs JSON</th>
@@ -972,7 +972,7 @@
                 <div class="calc-be-label">
                   <span>B_BE (JSON vs MessagePack)</span>
                   <button type="button" class="info-help-btn" data-info-title="Break-Even Bandwidth (MessagePack)"
-                    data-info-text="The critical network speed threshold where binary encoding CPU overhead matches wire transfer savings. Below this bandwidth, MessagePack is faster than JSON."
+                    data-info-text="The critical network speed threshold where binary encoding processing overhead matches wire transfer savings. Below this bandwidth, MessagePack is faster than JSON."
                     aria-label="Learn about Break-Even Bandwidth">?</button>
                 </div>
                 <div class="calc-be-val" id="calc-bbe-mp">142.5 Mbps</div>
@@ -982,11 +982,11 @@
                 <div class="calc-be-label">
                   <span>B_BE (JSON vs GZIP)</span>
                   <button type="button" class="info-help-btn" data-info-title="Break-Even Bandwidth (GZIP)"
-                    data-info-text="The critical network speed threshold where GZIP compression CPU overhead matches wire transfer savings. Below this bandwidth, GZIP's size reduction outweighs its compression cost."
+                    data-info-text="The critical network speed threshold where GZIP compression processing overhead matches wire transfer savings. Below this bandwidth, GZIP's size reduction outweighs its compression cost."
                     aria-label="Learn about Break-Even Bandwidth">?</button>
                 </div>
                 <div class="calc-be-val" id="calc-bbe-gzip">48.2 Mbps</div>
-                <div class="calc-be-sub">Below this bandwidth, GZIP's size savings outweigh compression CPU cost.</div>
+                <div class="calc-be-sub">Below this bandwidth, GZIP's size savings outweigh compression processing cost.</div>
               </div>
             </div>
 
@@ -1186,14 +1186,15 @@
           <div class="paper-abstract-box">
             <h4 class="paper-section-title">Abstract & Key Contributions</h4>
             <p class="paper-abstract-text">
-              Data serialization directly governs transmitted payload size, CPU encoding overhead, and end-to-end latency in
-              distributed systems and microservice APIs. This study presents a reproducible, context-aware benchmark evaluating six
-              representations (stdlib JSON, orjson, GZIP-JSON, Zstd-JSON, MessagePack, and MessagePack+GZIP) across 100 synthetic
-              enterprise-record datasets, 7 workload scaling tiers, resource profiling, and four analytic one-way network profiles
-              (FAST, MODERATE, SLOW, VERY_SLOW), complemented by HTTP ingestion verification and compression-level sweeps.
-              Experimental results confirm that no single format is universally optimal: on high-bandwidth links where computation
-              dominates, orjson achieves the lowest modelled end-to-end latency, whereas on bandwidth-constrained links Zstd-JSON
-              and GZIP-JSON minimize latency, formalized via closed-form break-even bandwidth thresholds (B_BE).
+              Data serialization directly governs transmitted payload size, serialization/compression processing overhead, and
+              end-to-end latency in distributed systems and microservice APIs. This study presents a reproducible, context-aware
+              benchmark evaluating six representations (stdlib JSON, orjson, GZIP-JSON, Zstd-JSON, MessagePack, and MessagePack+GZIP)
+              across 100 synthetic enterprise-record datasets, 7 workload scaling tiers, resource profiling, and four analytic one-way
+              network profiles (FAST, MODERATE, SLOW, VERY_SLOW), complemented by HTTP ingestion verification and compression-level
+              sweeps. Experimental results confirm that no single format is universally optimal: on high-bandwidth links where
+              computation dominates, orjson achieves the lowest modelled end-to-end latency, whereas on bandwidth-constrained links
+              Zstd-JSON and GZIP-JSON minimize latency, formalized via closed-form break-even bandwidth thresholds (B_BE) computed
+              from measured per-stage wall-clock processing durations.
             </p>
           </div>
 

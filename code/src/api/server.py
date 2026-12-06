@@ -513,8 +513,9 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="Serialization Benchmark API",
         description=(
-            "Lightweight HTTP transport harness for end-to-end serialization "
-            "benchmarking across JSON, JSON+GZIP, and MessagePack formats."
+            "Lightweight HTTP transport harness and analysis API for end-to-end "
+            "serialization benchmarking across JSON, orjson, JSON+GZIP, JSON+Zstd, "
+            "MessagePack, and MessagePack+GZIP formats."
         ),
         version="1.0.0",
         docs_url=None,

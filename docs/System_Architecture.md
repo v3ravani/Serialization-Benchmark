@@ -442,7 +442,7 @@ Serialization-Benchmark maintains strict boundaries between physical observation
 
 | Classification | Metrics Included | Measurement Technique |
 | :--- | :--- | :--- |
-| **Directly Measured** | $T_{ser}$, $T_{deser}$, Payload Bytes, Original Bytes, Peak Heap Memory, Process RSS, CPU Time | Physical monotonic clocks (`time.perf_counter_ns`), `tracemalloc`, and `psutil` |
+| **Directly Measured** | $T_{ser}$, $T_{deser}$ (stage wall-clock durations), Payload Bytes, Original Bytes, Peak Heap Memory, Process RSS, OS Process CPU Time (`total_cpu_ms`) | High-resolution monotonic clocks (`time.perf_counter_ns`), `tracemalloc`, and OS process probes (`psutil`) |
 | **Simulated (Direct)**| $T_{net}$ (Network Delay) | Application-layer token-bucket byte pacing + injected sleep latency |
 | **Derived / Calculated** | $T_{e2e}$, $T_{proc}$, Relative Gain (%), Compression Ratio, Bytes Saved | Mathematical summation, ratios, and percentages |
 | **Mathematical Models** | Break-Even Bandwidth ($B_{BE}$), Break-Even Payload ($S_{BE}$) | Closed-form calculus balancing compute cost against network transit |

@@ -2,13 +2,13 @@
 
 ## 1. Overview & Verification Summary
 
-Serialization-Benchmark features a multi-layered test suite comprising **512 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, dashboard/calculator consistency, paper reproducibility checks, and end-to-end integration workflows.
+Serialization-Benchmark features a multi-layered test suite comprising **516 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, dashboard/calculator behavior, paper reproducibility checks, and end-to-end integration workflows.
 
 ### 1.1 Verified Test Execution Status
-All 512 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
+All 516 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
 
 ```text
-512 passed in ~79s
+516 passed in ~85s
 ```
 
 | Test Module | Test Count | Category | Primary Focus | Status |
@@ -21,12 +21,12 @@ All 512 tests have been executed and verified from `code/` (`Python 3.14.6` on W
 | `tests/test_tables.py` | 2 | Integration | Automated generation of Tables 1-7 in CSV and Markdown | **PASS** |
 | `tests/test_plots.py` | 3 | Integration | Automated generation of Charts 1-10 in PNG format | **PASS** |
 | `tests/test_history.py` | 2 | Unit | Thread-safe atomic history persistence and retrieval | **PASS** |
-| `tests/test_dashboard_api.py` | 13 | API / Integration | FastAPI endpoints, dashboard/UI integrity, calculator one-way math, benchmark control routes | **PASS** |
+| `tests/test_dashboard_api.py` | 17 | API / Integration | FastAPI endpoints, 6-format `/data` harness, behavioral JS calculator/error/stale-response tests, `/docs` route parity | **PASS** |
 | `tests/test_new_features.py` | 14 | Integration | Memory profiler, battery energy model, custom workload upload | **PASS** |
 | `tests/test_research_api.py` | 6 | API / Integration | Research 5-record batch API and saved results retrieval | **PASS** |
 | `tests/test_integration.py` | 29 | End-to-End | Full lifecycle from CLI/API to final PDF/LaTeX publication outputs | **PASS** |
 | `tests/test_paper_reproducibility.py` | 29 | Reproducibility | Validates sweep protocol, Exp A/B/C/Sweep accounting & reconciliation, B_BE math, and authoritative CSVs | **PASS** |
-| **Total** | **512** | | **512 passed, 0 skipped, 0 failed** | **PASS** |
+| **Total** | **516** | | **516 passed, 0 skipped, 0 failed** | **PASS** |
 
 ---
 
@@ -144,15 +144,15 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_save_and_retrieve_history`: Asserts that saved suite entries appear in `get_history()` with UUIDs and timestamps.
   - `test_atomic_lock_concurrency`: Asserts that concurrent writes from multiple threads do not corrupt `benchmark_history.json`.
 
-### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py`: 13 Tests)
-- **Objective**: Verify that FastAPI HTTP endpoints handle requests, serve accurate dashboard HTML/JS/API docs without placeholders or RTT/one-way unit mismatches, and return expected status codes.
+### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py`: 17 Tests)
+- **Objective**: Verify that FastAPI HTTP endpoints handle requests, validate `/data` across all registered formats and error paths, serve accurate dashboard HTML/JS/API docs without placeholders or RTT/one-way mismatches, and run behavioral frontend JavaScript checks cleanly.
 - **Key Checks**:
-  - `test_get_options`: Asserts `GET /api/options` returns workloads, formats, and profiles.
-  - `test_dashboard_static_page_served`: Asserts `GET /dashboard/` serves the control panel HTML.
-  - `test_research_paper_pdf_endpoint`: Asserts `GET /api/reports/research-paper` streams valid PDF bytes.
-  - `test_dashboard_no_placeholders_and_one_way_labels`: Asserts real authors, real paper links, and one-way latency profile labels.
-  - `test_dashboard_script_and_api_calculator_consistency`: Asserts JS and `/api/decision/calculate` both apply `rtt_ms / 2.0` one-way propagation latency and synchronize empirical metrics.
-  - `test_docs_html_endpoint_count_matches_catalog`: Asserts `/docs` catalog badge matches `ENDPOINTS` count.
+  - `test_get_options` & `test_data_endpoint_supports_all_registered_formats_and_errors`: Asserts `/api/options`, `/health`, and `POST /data` across all registered serializers plus 400/422 error paths.
+  - `test_research_paper_pdf_endpoint`: Asserts `GET /api/reports/research-paper` streams valid PDF bytes inline or as attachment.
+  - `test_dashboard_no_placeholders_and_consistent_labels`: Asserts real authors, real paper links, one-way latency profile labels, and consistent stage-processing labels.
+  - `test_api_decision_calculate_formats_breakeven_and_boundaries` & `test_one_way_latency_conversion_across_decision_endpoints`: Tests JSON/GZIP/MessagePack calculations, break-even math, clamping/422 bounds, and RTT/2 propagation conversion across calculator, surface, and radar endpoints.
+  - `test_docs_html_covers_all_api_routes_and_validates_syntax`: Parses `ENDPOINTS` in `docs.html` and verifies parity with all FastAPI `/health`, `/data`, and `/api/*` operations.
+  - `test_frontend_script_behavior_calculator_errors_and_out_of_order`: Validates `script.js` syntax via `node --check` and executes real calculator, out-of-order async fetch suppression, network fallback, and zero-warmup handling in Node.js.
 
 ### 4.9 Advanced Features (`tests/test_new_features.py`: 14 Tests)
 - **Objective**: Verify memory profiling via `tracemalloc`, physical battery modeling, and custom dataset uploads.

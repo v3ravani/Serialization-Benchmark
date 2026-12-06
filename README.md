@@ -28,7 +28,7 @@ Serialization-Benchmark/
 │   ├── experiments/                           # Interactive CLI runners (run_experiment.py, reproduce.py, generate_reports.py)
 │   ├── scripts/                               # Research experiment, statistical analysis, and figure scripts
 │   ├── src/                                   # Core Python modules (analysis, api, benchmark, data, metrics, network, serialization)
-│   ├── tests/                                 # Automated pytest suite (512 tests across 13 modules)
+│   ├── tests/                                 # Automated pytest suite (516 tests across 13 modules)
 │   ├── pyproject.toml                         # Dependency metadata, editable install, and pytest configuration
 │   └── requirements.txt                       # Pinned dependencies verified on Python 3.14.6
 ├── research-paper/
@@ -92,7 +92,7 @@ The repository separates **committed study outputs** from **fresh local executio
 
 All commands below run from `code/`:
 
-- **Run the automated test suite (512 tests, including CSV/table reproducibility checks):**
+- **Run the automated test suite (516 tests, including CSV/table reproducibility checks):**
   ```bash
   python -m pytest tests -q
   ```

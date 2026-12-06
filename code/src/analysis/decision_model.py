@@ -5,7 +5,7 @@ Classifies each format comparison into one of three decision zones:
 
     Zone 1 — No Switch (Relative Gain < 5%):
         End-to-end latency improvement is negligible. JSON's universality
-        and zero CPU overhead make it the optimal choice.
+        and low encode/decode processing overhead make it the optimal choice.
 
     Zone 2 — Evaluate (5% ≤ Gain < 20%):
         Marginal improvement. Decision depends on the workload regime:
@@ -80,7 +80,7 @@ class DecisionResult:
         regime:            Workload regime (NETWORK_BOUND / CPU_BOUND / BALANCED).
         relative_gain_pct: End-to-end latency gain over JSON (%).
         network_time_saved_ms: Network transmission time saved (ms).
-        compute_overhead_ms:   Extra CPU processing time (ms).
+        compute_overhead_ms:   Extra processing duration vs JSON baseline (ms).
         payload_reduction_pct: Payload size reduction (%).
         recommendation:    One-line action recommendation.
         reasoning:         Multi-sentence reasoning behind the decision.
@@ -188,9 +188,9 @@ def _build_recommendation(
         rec = f"Stay with JSON. {fmt!r} offers <5% gain ({gain_pct:+.2f}%)."
         reasoning = (
             f"The end-to-end latency improvement of {gain_pct:.2f}% is below the 5% "
-            f"significance threshold. JSON's broad compatibility, zero extra CPU cost, "
+            f"significance threshold. JSON's broad compatibility, zero added processing cost, "
             f"and negligible payload difference make it the optimal choice for this workload. "
-            f"Network time saved: {net_saved_ms:+.3f}ms; CPU overhead: {cpu_overhead_ms:+.3f}ms; "
+            f"Network time saved: {net_saved_ms:+.3f}ms; processing overhead: {cpu_overhead_ms:+.3f}ms; "
             f"Payload reduction: {payload_red_pct:.2f}%."
         )
 
@@ -203,19 +203,19 @@ def _build_recommendation(
             reasoning = (
                 f"The {gain_pct:.2f}% latency gain is in the evaluate zone (5–20%) and the "
                 f"workload is network-bound (net_saved={net_saved_ms:+.3f}ms >> "
-                f"cpu_overhead={cpu_overhead_ms:+.3f}ms). Switching to {fmt!r} is "
+                f"proc_overhead={cpu_overhead_ms:+.3f}ms). Switching to {fmt!r} is "
                 f"likely beneficial in bandwidth-constrained environments. "
-                f"Verify that the extra CPU overhead ({cpu_overhead_ms:+.3f}ms) is "
+                f"Verify that the extra processing overhead ({cpu_overhead_ms:+.3f}ms) is "
                 f"acceptable for your throughput targets."
             )
         elif regime == Regime.CPU_BOUND:
             rec = (
-                f"Stay with JSON. CPU overhead of {fmt!r} negates network savings "
+                f"Stay with JSON. Processing overhead of {fmt!r} negates network savings "
                 f"({gain_pct:+.2f}% gain, CPU-bound regime)."
             )
             reasoning = (
                 f"Although {fmt!r} saves {net_saved_ms:+.3f}ms in network time, the "
-                f"CPU overhead ({cpu_overhead_ms:+.3f}ms) dominates, resulting in a "
+                f"processing overhead ({cpu_overhead_ms:+.3f}ms) dominates, resulting in a "
                 f"marginal {gain_pct:.2f}% e2e gain. For CPU-bound workloads the extra "
                 f"serialization cost erodes bandwidth savings. JSON is preferred unless "
                 f"network bandwidth is severely constrained."
@@ -223,11 +223,11 @@ def _build_recommendation(
         else:  # BALANCED
             rec = (
                 f"Evaluate {fmt!r} for your environment: "
-                f"{gain_pct:+.2f}% gain, balanced network/CPU trade-off."
+                f"{gain_pct:+.2f}% gain, balanced network/processing trade-off."
             )
             reasoning = (
                 f"{fmt!r} delivers a {gain_pct:.2f}% latency gain (evaluate zone) with "
-                f"balanced network ({net_saved_ms:+.3f}ms) and CPU ({cpu_overhead_ms:+.3f}ms) "
+                f"balanced network ({net_saved_ms:+.3f}ms) and processing ({cpu_overhead_ms:+.3f}ms) "
                 f"trade-offs. Switching is worthwhile if payload bandwidth cost dominates "
                 f"your operational profile (e.g. high-volume, low-latency APIs). "
                 f"Payload reduction: {payload_red_pct:.2f}%."
@@ -242,7 +242,7 @@ def _build_recommendation(
             f"{fmt!r} achieves a {gain_pct:.2f}% end-to-end latency improvement (≥20% "
             f"switch threshold), driven by {payload_red_pct:.2f}% smaller payloads and "
             f"{net_saved_ms:+.3f}ms network time savings. Regime: {regime.value}. "
-            f"Additional CPU overhead ({cpu_overhead_ms:+.3f}ms) is outweighed by "
+            f"Additional processing overhead ({cpu_overhead_ms:+.3f}ms) is outweighed by "
             f"the network gains at this payload size and network profile."
         )
 

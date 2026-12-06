@@ -57,7 +57,7 @@ class BreakEvenResult:
                               None if cannot be estimated from available data.
         formula_used:         Human-readable label for which formula was applied.
         size_diff_bytes:      Numerator: size saved by switching (bytes).
-        time_diff_ms:         Denominator: extra CPU time required (ms).
+        time_diff_ms:         Denominator: extra wall-clock processing time required (ms).
         is_valid:             True if B_BE could be computed and is positive.
         note:                 Optional explanatory note (e.g. why B_BE is None).
     """
@@ -136,7 +136,7 @@ def _build_result(
             note=(
                 "Cannot compute B_BE: denominator <= 0 "
                 f"(time_diff_ms={time_diff_ms:.6f}). "
-                "This means the alternative format has no extra CPU cost — "
+                "This means the alternative format has no extra processing cost — "
                 "the format is strictly better in all network conditions."
             ),
         )
@@ -159,7 +159,7 @@ def _build_result(
             ),
         )
 
-    # B_BE [bytes/sec] = bytes_saved / (extra_cpu_time_sec)
+    # B_BE [bytes/sec] = bytes_saved / (extra_processing_time_sec)
     bps  = size_diff_bytes / (time_diff_ms / 1000.0)
     mbps = _bps_to_mbps(bps)
 

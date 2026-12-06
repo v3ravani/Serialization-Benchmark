@@ -99,7 +99,7 @@ Serialization-Benchmark's in-process **Token-Bucket Controller** provides three 
 
 ### Q2: Why is JSON + Gzip slower than uncompressed JSON on high-speed LAN networks?
 **Answer**:
-On a 1 Gbps LAN (`FAST` profile), network transmission time is virtually instantaneous ($< 1\text{ ms}$). In this regime, the system is strictly **CPU-Bound**. The CPU time required to compress data via Gzip DEFLATE ($15 - 50\text{ ms}$) and decompress it on the receiver vastly exceeds the negligible fraction of a millisecond saved on the network link. Gzip only becomes advantageous when network bandwidth drops below the break-even threshold ($B_{BE}$).
+On a 1 Gbps LAN (`FAST` profile), network transmission time is virtually instantaneous ($< 1\text{ ms}$). In this regime, the system is strictly **CPU-Bound** (processing overhead dominates). The wall-clock processing time required to compress data via Gzip DEFLATE ($15 - 50\text{ ms}$ on larger payloads) and decompress it on the receiver vastly exceeds the negligible fraction of a millisecond saved on the network link. Gzip only becomes advantageous when network bandwidth drops below the break-even threshold ($B_{BE}$).
 
 ### Q3: When should an engineering team switch to MessagePack over JSON?
 **Answer**:

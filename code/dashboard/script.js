@@ -1281,7 +1281,7 @@ function renderAccurateCharts(metricsMap, rawRecords) {
       labels: labels,
       datasets: [
         {
-          label: 'CPU Compute Overhead (T_ser + T_deser)',
+          label: 'Processing Time (T_ser + T_deser)',
           data: cpuTimes,
           backgroundColor: '#dc2626',
           borderRadius: 4
@@ -1436,9 +1436,9 @@ const PLOT_DESCRIPTIONS = {
   chart2_ser_deser_time: 'Chart 2: Serialization & Deserialization Time vs Payload Size',
   chart3_e2e_latency_scaling: 'Chart 3: End-to-End Latency vs Payload Size Scaling',
   chart4_latency_vs_bandwidth: 'Chart 4: Latency vs Network Bandwidth (10 Mbps to 1 Gbps)',
-  chart5_latency_vs_rtt: 'Chart 5: Latency vs Network Latency (RTT Sensitivity)',
-  chart6_resource_usage: 'Chart 6: CPU and Memory Overhead during Serialization',
-  chart7_compute_vs_network_tradeoff: 'Chart 7: Network Time Saved vs Computational CPU Cost',
+  chart5_latency_vs_rtt: 'Chart 5: Latency vs Network Latency (One-Way Sensitivity)',
+  chart6_resource_usage: 'Chart 6: Process CPU Utilization and Peak Memory Usage',
+  chart7_compute_vs_network_tradeoff: 'Chart 7: Network Time Saved vs Additional Processing Cost',
   chart8_relative_gain_thresholds: 'Chart 8: Relative Gain vs Payload Size with Decision Thresholds',
   chart9_breakeven_crossover: 'Chart 9: Payload and Network Break-Even Crossover Boundary',
   chart10_decision_surface_2d: 'Chart 10: 2D Decision Boundary (Payload Size vs Bandwidth)'
@@ -1956,12 +1956,12 @@ function runCalculatorSimulation(immediateSave = false, saveToHistory = false) {
     zoneClass = 'zone-no-switch';
     zoneLabel = 'ZONE 1: NO SWITCH';
     recName = 'JSON (Baseline)';
-    rationale = `At ${payload_kb} KB and ${bw_mbps} Mbps, the maximum latency gain over JSON is only ${maxGain.toFixed(1)}% (< 5%). Stay with baseline JSON to retain full human-readability and eliminate CPU compression overhead.`;
+    rationale = `At ${payload_kb} KB and ${bw_mbps} Mbps, the maximum latency gain over JSON is only ${maxGain.toFixed(1)}% (< 5%). Stay with baseline JSON to retain full human-readability and eliminate compression processing overhead.`;
   } else if (maxGain < 20.0) {
     zoneClass = 'zone-evaluate';
     zoneLabel = 'ZONE 2: EVALUATE';
     recName = bestFmt.key === 'json' ? 'JSON (Baseline)' : bestFmt.name;
-    rationale = `At ${payload_kb} KB and ${bw_mbps} Mbps, an observable latency gain of ${maxGain.toFixed(1)}% is achieved with ${bestFmt.name}. Evaluate whether this improvement justifies the tooling, debugging, and CPU cost in your environment.`;
+    rationale = `At ${payload_kb} KB and ${bw_mbps} Mbps, an observable latency gain of ${maxGain.toFixed(1)}% is achieved with ${bestFmt.name}. Evaluate whether this improvement justifies the tooling, debugging, and processing cost in your environment.`;
   } else {
     zoneClass = 'zone-switch';
     zoneLabel = 'ZONE 3: SWITCH';
@@ -2064,7 +2064,7 @@ function runCalculatorSimulation(immediateSave = false, saveToHistory = false) {
         const srvRecName = data.formats[data.recommended_format]?.name || recName;
         const srvBbeMp = data.breakeven?.bbe_json_vs_mp_mbps !== null && data.breakeven?.bbe_json_vs_mp_mbps !== undefined
           ? `${data.breakeven.bbe_json_vs_mp_mbps.toFixed(1)} Mbps`
-          : 'Always faster (lower CPU & wire size)';
+          : 'Always faster (lower proc & wire size)';
         const srvBbeGzip = data.breakeven?.bbe_json_vs_gzip_mbps !== null && data.breakeven?.bbe_json_vs_gzip_mbps !== undefined
           ? `${data.breakeven.bbe_json_vs_gzip_mbps.toFixed(1)} Mbps`
           : 'N/A';
@@ -2904,9 +2904,9 @@ function renderBenchmarkSuiteDetailHTML(entry) {
                   <th>Format</th>
                   <th class="num">Wire Size</th>
                   <th class="num">Reduction</th>
-                  <th class="num">T_ser (CPU)</th>
+                  <th class="num">T_ser (Proc)</th>
                   <th class="num">T_net</th>
-                  <th class="num">T_deser (CPU)</th>
+                  <th class="num">T_deser (Proc)</th>
                   <th class="num">Total E2E</th>
                 </tr>
               </thead>
@@ -3032,7 +3032,7 @@ function renderCalculatorDetailHTML(entry) {
                 <th>Format</th>
                 <th class="num">Wire Size</th>
                 <th class="num">Reduction</th>
-                <th class="num">CPU Processing</th>
+                <th class="num">Proc Time</th>
                 <th class="num">Net Transfer</th>
                 <th class="num">Total E2E</th>
                 <th class="num">Gain vs JSON</th>
@@ -3054,7 +3054,7 @@ function renderCalculatorDetailHTML(entry) {
           <div class="calc-be-card">
             <div class="calc-be-label">B_BE (JSON vs GZIP)</div>
             <div class="calc-be-val">${escapeHtml(res.bbe_gzip || '-')}</div>
-            <div class="calc-be-sub">Below this bandwidth, GZIP size savings outweigh compression CPU cost.</div>
+            <div class="calc-be-sub">Below this bandwidth, GZIP size savings outweigh compression processing cost.</div>
           </div>
         </div>
       </div>
@@ -3742,9 +3742,9 @@ function renderHistoryComparison(entriesInput) {
               <td><span class="history-winner-pill">Calc ${smallest.letter} (${sizePct}% Smaller)</span></td>
             </tr>
             <tr>
-              <td><strong>CPU Processing Time (T_ser + T_deser)</strong></td>
+              <td><strong>Processing Time (T_ser + T_deser)</strong></td>
               ${tdCpu}
-              <td><span class="history-winner-pill">Calc ${lowestCpu.letter} (Lowest CPU)</span></td>
+              <td><span class="history-winner-pill">Calc ${lowestCpu.letter} (Lowest Proc)</span></td>
             </tr>
             <tr>
               <td><strong>Network Wire Transit (T_net)</strong></td>
@@ -3820,7 +3820,7 @@ function renderCompareChartInstances(summaries) {
   // Collect format labels
   let labels = [...new Set(summaries.flatMap(s => s.formatsList.map(f => f.name)))];
   if (labels.length === 0) {
-    labels = ['Fastest Latency', 'CPU Overhead', 'Net Transit'];
+    labels = ['Fastest Latency', 'Proc Time', 'Net Transit'];
   }
 
   const lightScales = {
@@ -3843,7 +3843,7 @@ function renderCompareChartInstances(summaries) {
         const match = s.formatsList.find(x => x.name === lbl);
         if (match) return Number(match.e2e.toFixed(3));
         if (lbl === 'Fastest Latency') return s.minLatency;
-        if (lbl === 'CPU Overhead') return s.cpuTime;
+        if (lbl === 'Proc Time') return s.cpuTime;
         if (lbl === 'Net Transit') return s.netTime;
         return 0;
       });

@@ -247,13 +247,13 @@ class MetricRecord:
 | `format_name` | `str` | - | Evaluated serializer format (interactive default: `"json"`, `"json_gzip"`, `"messagepack"`; research suite also includes `"json_orjson"`, `"json_zstd"`, `"messagepack_gzip"`). |
 | `run_index` | `int` | - | 1-based repetition index within the active cell. |
 | `seed` | `int` | - | Random seed used to generate the dataset. |
-| `t_ser_ms` | `float`| ms | CPU time spent encoding the object to bytes. |
-| `t_comp_ms` | `float`| ms | Isolated Gzip compression time (subcomponent of $T_{ser}$). |
+| `t_ser_ms` | `float`| ms | Wall-clock stage duration (`time.perf_counter_ns()`) spent encoding the object to bytes. |
+| `t_comp_ms` | `float`| ms | Isolated compression stage wall-clock duration (subcomponent of $T_{ser}$ where recorded separately). |
 | `t_net_ms` | `float`| ms | Simulated one-way network transit time (pacing + `latency_ms`). |
-| `t_decomp_ms` | `float`| ms | Isolated Gzip decompression time (subcomponent of $T_{deser}$). |
-| `t_deser_ms` | `float`| ms | CPU time spent decoding bytes back into Python objects. |
-| `t_e2e_ms` | `float`| ms | Total end-to-end request-path latency ($T_{ser} + T_{net} + T_{deser}$). |
-| `t_processing_ms` | `float`| ms | Pure compute processing time ($T_{ser} + T_{deser}$). |
+| `t_decomp_ms` | `float`| ms | Isolated decompression stage wall-clock duration (subcomponent of $T_{deser}$ where recorded separately). |
+| `t_deser_ms` | `float`| ms | Wall-clock stage duration (`time.perf_counter_ns()`) spent decoding bytes back into Python objects. |
+| `t_e2e_ms` | `float`| ms | Total one-way end-to-end request-path latency ($T_{ser} + T_{net} + T_{deser}$). |
+| `t_processing_ms` | `float`| ms | Summed wall-clock encode/decode stage duration ($T_{ser} + T_{deser}$). |
 | `original_size_bytes`| `int` | Bytes | Baseline JSON UTF-8 byte length. |
 | `payload_size_bytes` | `int` | Bytes | Transmitted wire payload length. |
 | `json_baseline_bytes`| `int` | Bytes | Reference JSON size for comparison. |

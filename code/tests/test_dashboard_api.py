@@ -2,10 +2,35 @@
 Tests for Stage 10: Control Dashboard REST API and Static Serving.
 """
 
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
 from src.api.server import app
+from src.serialization import get_serializer, list_serializers
+
+CODE_DIR = Path(__file__).resolve().parent.parent
+DASHBOARD_DIR = CODE_DIR / "dashboard"
+
+
+def _run_node(script_body: str) -> dict:
+    """Execute a JavaScript snippet with Node.js and parse JSON stdout."""
+    node_bin = shutil.which("node")
+    assert node_bin is not None, "Node.js binary must be available for behavioral frontend checks"
+    proc = subprocess.run(
+        [node_bin, "-e", script_body],
+        cwd=str(CODE_DIR),
+        capture_output=True,
+        text=True,
+        timeout=20,
+        check=False,
+    )
+    assert proc.returncode == 0, f"Node check failed:\nSTDERR: {proc.stderr}\nSTDOUT: {proc.stdout}"
+    return json.loads(proc.stdout)
 
 
 @pytest.fixture
@@ -80,24 +105,27 @@ class TestDashboardAPI:
         assert resp.status_code == 200
         assert resp.headers["content-type"] == "application/pdf"
         assert resp.content.startswith(b"%PDF")
+        assert "inline" in resp.headers.get("content-disposition", "")
 
         resp_dl = client.get("/api/reports/research-paper?download=true")
         assert resp_dl.status_code == 200
+        assert resp_dl.headers["content-type"] == "application/pdf"
         assert "attachment" in resp_dl.headers.get("content-disposition", "")
 
-    def test_dashboard_no_placeholders_and_one_way_labels(self, client):
+    def test_dashboard_no_placeholders_and_consistent_labels(self, client):
         resp = client.get("/dashboard/")
         assert resp.status_code == 200
         html = resp.text
 
-        # Real authors and paper links
+        # Real authors, 6-format description, and paper links
         assert "Prithvi Kharje" in html
         assert "Viraj Ravani" in html
         assert "2 Authors" in html
         assert "/api/reports/research-paper" in html
         assert "Evaluating Serialization Formats Across Workload Scales and Analytic Network Models" in html
+        assert "Proc Time" in html
 
-        # No fabricated contributors or mock Google Drive URL
+        # No fabricated contributors, mock Google Drive URL, or RTT/CPU mislabels on stage durations
         for forbidden in [
             "Alex Chen",
             "Elena Rostova",
@@ -108,6 +136,9 @@ class TestDashboardAPI:
             "1ms RTT",
             "15ms RTT",
             "50ms RTT",
+            "<th>CPU Proc</th>",
+            "Serialization CPU time",
+            "Deserialization CPU time",
         ]:
             assert forbidden not in html
 
@@ -116,28 +147,312 @@ class TestDashboardAPI:
         assert "15ms latency" in html
         assert "50ms latency" in html
 
-    def test_dashboard_script_and_api_calculator_consistency(self, client):
-        # Verify frontend JS uses one-way propagation latency (rtt_ms / 2.0) and consumes empirical formats/breakeven
-        resp_js = client.get("/dashboard/script.js")
-        assert resp_js.status_code == 200
-        js = resp_js.text
-        assert "const one_way_ms = rtt_ms / 2.0;" in js
-        assert "data.formats" in js
-        assert "data.breakeven" in js
-        assert "renderCalculatorOutputs" in js
+    def test_api_decision_calculate_formats_breakeven_and_boundaries(self, client):
+        resp = client.get(
+            "/api/decision/calculate?payload_kb=500&bandwidth_mbps=20&rtt_ms=15&structure=text"
+        )
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["status"] == "ok"
+        assert set(data["formats"].keys()) == {"json", "json_gzip", "messagepack"}
 
-        # Verify backend /api/decision/calculate uses rtt_ms / 2.0 one-way latency
+        # Check e2e == cpu_proc_ms + net_time_ms and gain calculation for all 3 formats
+        json_fmt = data["formats"]["json"]
+        gzip_fmt = data["formats"]["json_gzip"]
+        mp_fmt = data["formats"]["messagepack"]
+        for fmt in (json_fmt, gzip_fmt, mp_fmt):
+            assert fmt["e2e_ms"] == pytest.approx(fmt["cpu_proc_ms"] + fmt["net_time_ms"], abs=0.02)
+
+        assert gzip_fmt["wire_bytes"] < json_fmt["wire_bytes"]
+        expected_gain_gzip = (json_fmt["e2e_ms"] - gzip_fmt["e2e_ms"]) / json_fmt["e2e_ms"] * 100.0
+        assert gzip_fmt["gain_pct"] == pytest.approx(expected_gain_gzip, abs=0.1)
+
+        # Verify break-even bandwidth formula unit consistency (bytes -> bits / sec -> Mbps)
+        bbe_gzip = data["breakeven"]["bbe_json_vs_gzip_mbps"]
+        assert bbe_gzip is not None and bbe_gzip > 0
+
+        # Boundary clamping in /api/decision/calculate (out-of-range inputs clamped, unknown structure normalized)
+        clamped_low = client.get(
+            "/api/decision/calculate?payload_kb=-5&bandwidth_mbps=0&rtt_ms=0&structure=unknown_kind"
+        )
+        assert clamped_low.status_code == 200
+        assert clamped_low.json()["inputs"]["payload_kb"] == 10.0
+        assert clamped_low.json()["inputs"]["bandwidth_mbps"] == 1.0
+        assert clamped_low.json()["inputs"]["rtt_ms"] == 0.1
+
+        clamped_high = client.get("/api/decision/calculate?payload_kb=999999&bandwidth_mbps=9999&rtt_ms=9999")
+        assert clamped_high.status_code == 200
+        assert clamped_high.json()["inputs"]["payload_kb"] == 10000.0
+        assert clamped_high.json()["inputs"]["bandwidth_mbps"] == 1000.0
+        assert clamped_high.json()["inputs"]["rtt_ms"] == 500.0
+
+        # Validation rejection (422) on bounded endpoints
+        assert client.get("/api/decision/surface?rtt_ms=-1").status_code == 422
+        assert client.get("/api/decision/radar?bandwidth_mbps=0").status_code == 422
+        assert client.get("/api/energy/calculate?payload_kb=0").status_code == 422
+
+    def test_one_way_latency_conversion_across_decision_endpoints(self, client):
         res_10 = client.get("/api/decision/calculate?payload_kb=100&bandwidth_mbps=100&rtt_ms=10&structure=nested")
         res_110 = client.get("/api/decision/calculate?payload_kb=100&bandwidth_mbps=100&rtt_ms=110&structure=nested")
         assert res_10.status_code == 200 and res_110.status_code == 200
-        net_10 = res_10.json()["formats"]["json"]["net_time_ms"]
-        net_110 = res_110.json()["formats"]["json"]["net_time_ms"]
-        assert net_110 - net_10 == pytest.approx(50.0, abs=0.01)
+        for fmt in ("json", "json_gzip", "messagepack"):
+            net_10 = res_10.json()["formats"][fmt]["net_time_ms"]
+            net_110 = res_110.json()["formats"][fmt]["net_time_ms"]
+            assert net_110 - net_10 == pytest.approx(50.0, abs=0.01)
 
-    def test_docs_html_endpoint_count_matches_catalog(self, client):
-        resp = client.get("/docs")
+        surf_10 = client.get("/api/decision/surface?rtt_ms=10").json()["surface"]["matrix_json"][0][0]
+        surf_50 = client.get("/api/decision/surface?rtt_ms=50").json()["surface"]["matrix_json"][0][0]
+        assert surf_50 - surf_10 == pytest.approx(20.0, abs=0.02)
+
+    def test_data_endpoint_supports_all_registered_formats_and_errors(self, client):
+        expected_formats = set(list_serializers())
+        assert {"json", "json_gzip", "messagepack", "messagepack_gzip"}.issubset(expected_formats)
+
+        health_data = client.get("/health").json()
+        assert set(health_data["serializers"]) == expected_formats
+
+        sample = {"records": [{"id": 1, "value": 42.5}]}
+        for fmt in sorted(expected_formats):
+            payload = get_serializer(fmt).serialize(sample)
+            resp = client.post(
+                "/data",
+                content=payload,
+                headers={"X-Serializer-Format": fmt, "X-Run-Index": "7"},
+            )
+            assert resp.status_code == 200
+            body = resp.json()
+            assert body["status"] == "ok"
+            assert body["format"] == fmt
+            assert body["run_index"] == 7
+            assert body["payload_bytes"] == len(payload)
+
+        # Error cases
+        bad_fmt = client.post("/data", content=b"{}", headers={"X-Serializer-Format": "unsupported_fmt"})
+        assert bad_fmt.status_code == 400
+        for fmt in expected_formats:
+            assert fmt in bad_fmt.json()["detail"]
+
+        empty_body = client.post("/data", content=b"", headers={"X-Serializer-Format": "json"})
+        assert empty_body.status_code == 400
+
+        corrupt_gzip = client.post("/data", content=b"\x1f\x8bcorrupt", headers={"X-Serializer-Format": "json_gzip"})
+        assert corrupt_gzip.status_code == 422
+
+    def test_plots_list_has_one_way_chart5_metadata(self, client):
+        resp = client.get("/api/plots/list")
         assert resp.status_code == 200
-        assert "All (26)" in resp.text
-        assert "All (25)" not in resp.text
+        plots = {p["id"]: p for p in resp.json()["plots"]}
+        assert "RTT" not in plots["chart5"]["title"]
+        assert "round-trip" not in plots["chart5"]["description"].lower()
+
+    def test_docs_html_covers_all_api_routes_and_validates_syntax(self, client):
+        docs_path = (DASHBOARD_DIR / "docs.html").as_posix()
+        script = f"""
+        const fs = require('fs');
+        const vm = require('vm');
+        const html = fs.readFileSync({json.dumps(docs_path)}, 'utf8');
+        const m = html.match(/const ENDPOINTS = \\[[\\s\\S]*?\\n    \\];/);
+        if (!m) throw new Error('ENDPOINTS array not found');
+        const sandbox = {{ JSON }};
+        vm.runInNewContext(m[0].replace('const ENDPOINTS', 'var ENDPOINTS'), sandbox);
+        const eps = sandbox.ENDPOINTS.map(e => ({{ id: e.id, method: e.method, path: e.path }}));
+        console.log(JSON.stringify({{ count: eps.length, endpoints: eps, hasBadge: html.includes('All (' + eps.length + ')') }}));
+        """
+        result = _run_node(script)
+        assert result["hasBadge"] is True
+
+        documented_ops = {(e["method"], e["path"]) for e in result["endpoints"]}
+        api_ops = set()
+        for route in app.routes:
+            path = getattr(route, "path", "")
+            methods = getattr(route, "methods", set())
+            if path in ("/health", "/data") or path.startswith("/api/"):
+                for method in methods:
+                    if method not in ("HEAD", "OPTIONS"):
+                        api_ops.add((method, path))
+
+        missing = api_ops - documented_ops
+        assert not missing, f"Undocumented API routes in docs.html: {missing}"
+
+    def test_frontend_script_behavior_calculator_errors_and_out_of_order(self):
+        script_path = (DASHBOARD_DIR / "script.js").as_posix()
+        # Syntax check entire script.js
+        node_bin = shutil.which("node")
+        assert node_bin is not None
+        syntax = subprocess.run([node_bin, "--check", script_path], capture_output=True, text=True, check=False)
+        assert syntax.returncode == 0, f"script.js syntax error: {syntax.stderr}"
+
+        # Behavioral execution of runCalculatorSimulation, stale-response guard, error handling, and warmup=0
+        js_harness = f"""
+        const fs = require('fs');
+        const vm = require('vm');
+
+        const code = fs.readFileSync({json.dumps(script_path)}, 'utf8');
+        const elements = {{}};
+        function makeEl(id, extra = {{}}) {{
+          const el = Object.assign({{
+            id,
+            value: '',
+            textContent: '',
+            innerHTML: '',
+            className: '',
+            style: {{}},
+            classList: {{ add() {{}}, remove() {{}}, contains() {{ return false; }} }},
+            addEventListener() {{}},
+            appendChild() {{}},
+            querySelector() {{ return null; }},
+            querySelectorAll() {{ return []; }},
+            scrollIntoView() {{}},
+          }}, extra);
+          elements[id] = el;
+          return el;
+        }}
+
+        makeEl('calc-payload-slider', {{ value: '50' }});
+        makeEl('calc-bandwidth-slider', {{ value: '50' }});
+        makeEl('calc-structure-select', {{ value: 'nested' }});
+        makeEl('calc-rtt-select', {{ value: '1' }});
+        ['calc-zone-badge', 'calc-rec-format', 'calc-gain-display', 'calc-regime-badge',
+         'calc-metrics-tbody', 'calc-bbe-mp', 'calc-bbe-gzip', 'calc-rationale-text',
+         'calc-val-json', 'calc-val-gzip', 'calc-val-mp',
+         'bar-proc-json', 'bar-net-json', 'bar-proc-gzip', 'bar-net-gzip', 'bar-proc-mp', 'bar-net-mp',
+         'error-message'
+        ].forEach(id => makeEl(id));
+
+        makeEl('workload-select', {{ value: 'flat_small_low' }});
+        makeEl('network-profile', {{ value: 'SLOW' }});
+        makeEl('iterations-count', {{ value: '5' }});
+        makeEl('warmup-count', {{ value: '0' }});
+        makeEl('workers-count', {{ value: '2' }});
+
+        let pendingTimers = [];
+        const fetchCalls = [];
+        let fetchHandler = async () => ({{ ok: false, status: 500, json: async () => ({{}}) }});
+
+        const sandbox = {{
+          console: {{ log() {{}}, warn() {{}}, error() {{}} }},
+          localStorage: {{ getItem() {{ return null; }}, setItem() {{}}, removeItem() {{}} }},
+          document: {{
+            getElementById: (id) => elements[id] || makeEl(id),
+            querySelectorAll: (sel) => sel.includes('input[name="format"]:checked') ? [{{ value: 'json' }}] : [],
+            addEventListener() {{}},
+            createElement: () => makeEl('_tmp'),
+          }},
+          window: {{ addEventListener() {{}} }},
+          fetch: (url, opts) => {{
+            fetchCalls.push({{ url, opts }});
+            return fetchHandler(url, opts);
+          }},
+          setTimeout: (fn, ms) => {{ pendingTimers.push(fn); return pendingTimers.length; }},
+          clearTimeout: () => {{}},
+          setInterval: () => 1,
+          clearInterval: () => {{}},
+          alert: (m) => {{ throw new Error('Unexpected alert: ' + m); }},
+        }};
+
+        vm.runInNewContext(
+          code + '; globalThis.__exports = {{ runCalculatorSimulation, handleRunBenchmark, setCurrentParams: (p, b) => {{ currentPayloadKb = p; currentBwMbps = b; }} }};',
+          sandbox
+        );
+
+        const api = sandbox.__exports;
+        api.setCurrentParams(100, 100);
+
+        // 1. Verify one-way propagation latency (rtt_ms=1 -> 101 shifts immediate preview by +50.00 ms)
+        elements['calc-rtt-select'].value = '1';
+        api.runCalculatorSimulation(false, false);
+        const e2eRtt1 = parseFloat(elements['calc-val-json'].textContent);
+
+        elements['calc-rtt-select'].value = '101';
+        api.runCalculatorSimulation(false, false);
+        const e2eRtt101 = parseFloat(elements['calc-val-json'].textContent);
+
+        // 2. Out-of-order async fetch: req1 resolves AFTER req2 -> stale req1 must be ignored
+        let resolvers = [];
+        fetchHandler = (url) => new Promise((resolve) => resolvers.push({{ url, resolve }}));
+
+        elements['calc-rtt-select'].value = '15';
+        api.runCalculatorSimulation(false, false);
+        const timerReq1 = pendingTimers.pop();
+        timerReq1();
+
+        elements['calc-rtt-select'].value = '50';
+        api.runCalculatorSimulation(false, false);
+        const timerReq2 = pendingTimers.pop();
+        timerReq2();
+
+        // Execute microtasks via async wrapper
+        (async () => {{
+          const mkPayload = (rec, zoneLabel, e2eJson, bbeMp) => ({{
+            ok: true,
+            status: 200,
+            json: async () => ({{
+              status: 'ok',
+              zone: 'ZONE_3',
+              zone_label: zoneLabel,
+              zone_desc: 'desc ' + zoneLabel,
+              regime_label: 'Network-Bound',
+              best_performance_format: rec,
+              recommended_format: rec,
+              best_gain_pct: 42.0,
+              formats: {{
+                json: {{ name: 'JSON (Baseline)', wire_bytes: 100000, reduction_pct: 0, cpu_proc_ms: 1.0, net_time_ms: e2eJson - 1.0, e2e_ms: e2eJson, gain_pct: 0 }},
+                json_gzip: {{ name: 'JSON + GZIP', wire_bytes: 30000, reduction_pct: 70.0, cpu_proc_ms: 3.0, net_time_ms: e2eJson - 4.0, e2e_ms: e2eJson - 1.0, gain_pct: 10 }},
+                messagepack: {{ name: 'MessagePack (Binary)', wire_bytes: 75000, reduction_pct: 25.0, cpu_proc_ms: 1.5, net_time_ms: e2eJson - 10.0, e2e_ms: e2eJson - 8.5, gain_pct: 42 }},
+              }},
+              breakeven: {{ bbe_json_vs_mp_mbps: bbeMp, bbe_json_vs_gzip_mbps: 55.5 }},
+            }})
+          }});
+
+          // Resolve req2 FIRST (newer) with distinct marker values
+          resolvers[1].resolve(mkPayload('messagepack', 'ZONE 3: NEWER', 99.0, 222.2));
+          await new Promise(r => setTimeout(r, 0));
+
+          // Now resolve stale req1 LATER with old marker values
+          resolvers[0].resolve(mkPayload('json', 'ZONE 1: STALE', 12.0, 11.1));
+          await new Promise(r => setTimeout(r, 0));
+
+          const afterOutOfOrder = {{
+            zoneText: elements['calc-zone-badge'].textContent,
+            recText: elements['calc-rec-format'].textContent,
+            jsonVal: elements['calc-val-json'].textContent,
+            bbeMp: elements['calc-bbe-mp'].textContent,
+          }};
+
+          // 3. Fetch failure fallback preserves client-side calculation
+          fetchHandler = async () => {{ throw new Error('Simulated network failure'); }};
+          elements['calc-rtt-select'].value = '150';
+          api.runCalculatorSimulation(false, false);
+          const fallbackPreview = elements['calc-val-json'].textContent;
+          const timerErr = pendingTimers.pop();
+          await timerErr();
+          const afterError = elements['calc-val-json'].textContent;
+
+          // 4. Zero warmup preservation in handleRunBenchmark
+          let runBody = null;
+          fetchHandler = async (_url, opts) => {{
+            runBody = JSON.parse(opts.body);
+            return {{ ok: true, status: 200, json: async () => ({{ status: 'started' }}) }};
+          }};
+          elements['warmup-count'].value = '0';
+          await api.handleRunBenchmark();
+
+          console.log(JSON.stringify({{
+            e2eDelta: Number((e2eRtt101 - e2eRtt1).toFixed(2)),
+            afterOutOfOrder,
+            fallbackPreview,
+            afterError,
+            warmupRunsSent: runBody ? runBody.warmup_runs : null,
+          }}));
+        }})();
+        """
+        out = _run_node(js_harness)
+        assert out["e2eDelta"] == pytest.approx(50.0, abs=0.02)
+        assert out["afterOutOfOrder"]["zoneText"] == "ZONE 3: NEWER"
+        assert out["afterOutOfOrder"]["recText"] == "MessagePack (Binary)"
+        assert out["afterOutOfOrder"]["jsonVal"] == "99.00 ms"
+        assert out["afterOutOfOrder"]["bbeMp"] == "222.2 Mbps"
+        assert out["fallbackPreview"] == out["afterError"] and "ms" in out["afterError"]
+        assert out["warmupRunsSent"] == 0
 
 

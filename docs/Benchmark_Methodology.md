@@ -2,7 +2,7 @@
 
 ## 1. Overview & Research Objective
 
-In distributed architectures (microservices, IoT edge computing, cloud-native RPC, mobile backends), serialization format selection involves a trade-off between **compute cost** (CPU time spent serializing and deserializing) and **network transmission cost** (latency and bandwidth consumption over physical links).
+In distributed architectures (microservices, IoT edge computing, cloud-native RPC, mobile backends), serialization format selection involves a trade-off between **processing overhead** (wall-clock time spent serializing, compressing, decompressing, and deserializing) and **network transmission cost** (latency and bandwidth consumption over physical links).
 
 **Serialization-Benchmark** implements a reproducible experimental methodology designed to characterize this trade-off under controlled conditions across both interactive `BenchmarkPipeline` runs and the full research suite (`code/scripts/run_full_experiments.py`).
 
@@ -38,12 +38,12 @@ flowchart TD
     end
 
     subgraph Dependent_Variables ["Dependent Variables (Observed Metrics)"]
-        TSER["T_ser (CPU Serialization Time)"]
-        TDESER["T_deser (CPU Deserialization Time)"]
+        TSER["T_ser (Serialization Stage Duration)"]
+        TDESER["T_deser (Deserialization Stage Duration)"]
         SIZE["Payload Wire Size (Bytes)"]
         TNET["T_net (Network Transfer Time)"]
         TE2E["T_e2e (End-to-End Latency)"]
-        CPU["Process CPU Time & %"]
+        CPU["Process CPU Time & % (psutil)"]
         MEM["Heap Peak Allocation & RSS"]
         ENERGY["Physical Energy (Joules)"]
     end
@@ -80,8 +80,8 @@ flowchart TD
    - `VERY_SLOW`: $1.0\text{ Mbps}$, $150.0\text{ ms}$ one-way latency.
 
 ### 3.2 Dependent Variables
-- **$T_{ser}$**: Serialization CPU time (ms).
-- **$T_{deser}$**: Deserialization CPU time (ms).
+- **$T_{ser}$**: Serialization wall-clock stage duration via `time.perf_counter_ns()` (ms).
+- **$T_{deser}$**: Deserialization wall-clock stage duration via `time.perf_counter_ns()` (ms).
 - **$S_{payload}$**: Wire payload size (bytes).
 - **$T_{net}$**: Simulated network transit latency (ms).
 - **$T_{e2e}$**: End-to-end latency ($T_{ser} + T_{net} + T_{deser}$) (ms).
@@ -101,7 +101,7 @@ To minimize confounding variables and experimental bias, Serialization-Benchmark
 | **Object Uniformity** | All serializers receive the exact same in-memory Python object generated from the identical random seed. |
 | **Cold-Start Elimination** | Warm-up iterations are executed and discarded before statistics (Exp A: 1, Exp B: 5, Sweep: 5, Exp C: 3; interactive `BenchmarkPipeline`: configurable, default 2). |
 | **Clock Stability** | High-resolution monotonic clock (`time.perf_counter_ns`) is used exclusively to eliminate system clock step drift. |
-| **Simulation Isolation** | Injected network sleeps and token-bucket delays are measured separately and never added to pure CPU timings. |
+| **Simulation Isolation** | Injected network sleeps and token-bucket delays are measured separately and never added to stage serialization/deserialization durations. |
 | **Deserialization Verification** | `BenchmarkPipeline` checks deep semantic equality (`validate_data()`); the hot loop in `run_full_experiments.py` checks decoded `list` type and record count (`len`), while full `==` round-trip equality is verified in the test suite. |
 | **Headless Visualization** | Matplotlib is locked to the non-GUI `Agg` backend to avoid display server thread contention. |
 

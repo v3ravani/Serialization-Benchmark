@@ -12,11 +12,11 @@ All latency components are recorded in milliseconds (**ms**) with sub-microsecon
 
 | Metric Symbol / Key | Display Name | Unit | Measurement Method | Mathematical Definition / Calculation | Practical Interpretation |
 | :--- | :--- | :---: | :--- | :--- | :--- |
-| `t_ser_ms` | **Serialization Time** ($T_{ser}$) | ms | Monotonic clock before/after `serialize()` | $\frac{t_{stop} - t_{start}}{1,000,000}$ | CPU time required to encode the Python object into wire bytes. For Gzip, includes DEFLATE compression. |
+| `t_ser_ms` | **Serialization Time** ($T_{ser}$) | ms | Monotonic clock (`time.perf_counter_ns()`) before/after `serialize()` | $\frac{t_{stop} - t_{start}}{1,000,000}$ | Wall-clock duration required to encode the Python object into wire bytes. For Gzip/Zstd serializers, includes compression. |
 | `t_comp_ms` | **Compression Time** ($T_{comp}$) | ms | Monotonic clock around Gzip compression | $\frac{t_{comp\_stop} - t_{comp\_start}}{1,000,000}$ | Pure compression phase time within Gzip serializer. Zero for JSON and MessagePack. |
 | `t_net_ms` | **Network Transit Time** ($T_{net}$) | ms | Simulated via Token-Bucket byte pacing + sleep | $\text{latency\_ms} + \left( \frac{S_{payload} \times 8}{\text{Bandwidth}} \right) \times 1000$ | Simulated one-way link propagation (`latency_ms`) and wire transmission delay. |
 | `t_decomp_ms` | **Decompression Time** ($T_{decomp}$) | ms | Monotonic clock around Gzip decompression | $\frac{t_{decomp\_stop} - t_{decomp\_start}}{1,000,000}$ | Pure Gzip inflation time before JSON parsing. Zero for uncompressed formats. |
-| `t_deser_ms` | **Deserialization Time** ($T_{deser}$) | ms | Monotonic clock before/after `deserialize()` | $\frac{t_{stop} - t_{start}}{1,000,000}$ | CPU time required to decode wire bytes back into an in-memory Python object. |
+| `t_deser_ms` | **Deserialization Time** ($T_{deser}$) | ms | Monotonic clock (`time.perf_counter_ns()`) before/after `deserialize()` | $\frac{t_{stop} - t_{start}}{1,000,000}$ | Wall-clock duration required to decode wire bytes back into an in-memory Python object. |
 | `t_processing_ms` | **Processing Time** ($T_{proc}$) | ms | Derived sum (`BenchmarkPipeline`) | $T_{ser} + T_{deser}$ | Summed encode and decode stage wall-clock duration (`time.perf_counter_ns()`) excluding network delay. |
 | `t_cpu_ms` | **Summed Stage Processing Time** ($T_{\text{CPU}}$) | ms | Derived sum (`run_full_experiments.py`) | $t_s + t_c + t_{dc} + t_d$ | Sum of measured stage wall-clock durations (`time.perf_counter_ns()`); distinct from `total_cpu_ms`. |
 | `t_e2e_ms` | **End-to-End Latency** ($T_{e2e}$) | ms | Derived sum | $T_{ser} + T_{net} + T_{deser}$ | Total one-way end-to-end request-path latency (client encode, one-way link transit, and decode). |
