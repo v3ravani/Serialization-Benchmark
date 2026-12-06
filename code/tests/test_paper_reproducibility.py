@@ -5,12 +5,13 @@ compression sweep configuration, and Experiment A execution accounting.
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
 
 import scripts.run_phase1b_sweep as sweep_mod
-from scripts.run_full_experiments import build_execution_summary
+from scripts.run_full_experiments import build_execution_summary, run_exp_c_profile
 from scripts.run_phase1b_sweep import (
     SWEEP_CODEC_LEVELS,
     SWEEP_REPS,
@@ -178,6 +179,182 @@ class TestExperimentAccountingAndSweepConfig:
             lvl_calls = [c for c in zstd_calls if c[1] == lvl]
             assert len(lvl_calls) == 3 * 55
             assert len({c[0] for c in lvl_calls}) == 3
+
+    def test_exp_c_partial_loop_accounting_on_mid_loop_exception(self):
+        class FailingAfterNLoopsSerializer:
+            def __init__(self, fail_on_measured_loop: int) -> None:
+                self.calls = 0
+                self.fail_on_call = 3 + 1 + fail_on_measured_loop  # 3 warmups + 1 tracemalloc + N measured
+
+            def serialize(self, data):
+                self.calls += 1
+                if self.calls == self.fail_on_call:
+                    raise RuntimeError("mid-loop failure")
+                return b"ok"
+
+            def deserialize(self, payload):
+                return [{"id": 1}]
+
+        class DummyProc:
+            def cpu_times(self):
+                return SimpleNamespace(user=0.01, system=0.0)
+
+            def memory_info(self):
+                return SimpleNamespace(rss=1024 * 1024)
+
+        res = run_exp_c_profile(
+            tier_label="Small (5 records)",
+            tier_data=[{"id": 1}],
+            cpu_loops=20,
+            fmt="json",
+            ser=FailingAfterNLoopsSerializer(fail_on_measured_loop=8),
+            proc=DummyProc(),
+            warmups=3,
+        )
+        assert res["profile_completed"] is False
+        assert res["row"] is None
+        assert res["excluded_warmups"] == 3
+        assert res["completed_loops"] == 7
+        assert res["failed_loops"] == 13
+        assert res["completed_loops"] + res["failed_loops"] == 20
+        assert res["error"] is not None
+
+    @pytest.mark.parametrize(
+        ("fail_count", "expected_full", "expected_partial", "expected_zero", "expected_csv_rows"),
+        [
+            (0, 21, 0, 0, 21),
+            (1, 20, 1, 0, 21),
+            (10, 20, 1, 0, 21),
+            (50, 20, 0, 1, 20),
+        ],
+    )
+    def test_compression_sweep_cell_classification_cases(
+        self,
+        tmp_path,
+        monkeypatch,
+        fail_count,
+        expected_full,
+        expected_partial,
+        expected_zero,
+        expected_csv_rows,
+    ):
+        batches_dir = tmp_path / "batches"
+        batches_dir.mkdir()
+        for i in range(1, 101):
+            payload = {"batch_id": f"batch_{i:03d}", "records": [{"id": i * 5 + j} for j in range(5)]}
+            (batches_dir / f"batch_{i:03d}.json").write_text(json.dumps(payload), encoding="utf-8")
+
+        out_dir = tmp_path / "out"
+        out_dir.mkdir()
+
+        t1_raw_len = len(json.dumps([{"id": 5 + j} for j in range(5)], separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+        real_gzip_compress = sweep_mod.gzip.compress
+        t1_l1_calls = 0
+
+        def failing_gzip(data, compresslevel=9, mtime=None):
+            nonlocal t1_l1_calls
+            if mtime is None and compresslevel == 1 and len(data) == t1_raw_len:
+                t1_l1_calls += 1
+                # First 5 calls are warmups; inject failures in measured reps
+                if 5 < t1_l1_calls <= 5 + fail_count:
+                    raise RuntimeError("injected compression failure")
+                return real_gzip_compress(data, compresslevel=compresslevel)
+            if mtime is None:
+                return real_gzip_compress(data, compresslevel=compresslevel)
+            return real_gzip_compress(data, compresslevel=compresslevel, mtime=mtime)
+
+        monkeypatch.setattr(sweep_mod.gzip, "compress", failing_gzip)
+
+        stats: dict = {}
+        sweep_rows, _gzip_rows = run_compression_sweep(
+            out_dir=out_dir,
+            batches_dir=batches_dir,
+            stats_out=stats,
+        )
+
+        assert stats["planned_cells"] == 21
+        assert stats["completed_cells"] == expected_full
+        assert stats["partial_cells"] == expected_partial
+        assert stats["zero_rep_cells"] == expected_zero
+        assert stats["completed_cells"] + stats["partial_cells"] + stats["zero_rep_cells"] == 21
+        assert stats["planned_physical_runs"] == 1050
+        assert stats["completed_physical_runs"] == 1050 - fail_count
+        assert stats["failed_physical_runs"] == fail_count
+        assert len(sweep_rows) == expected_csv_rows
+
+        t1_l1 = next(c for c in stats["cell_details"] if c["tier"] == "T1_5rec" and c["codec"] == "gzip" and c["level"] == 1)
+        assert t1_l1["completed_reps"] == 50 - fail_count
+        assert t1_l1["failed_reps"] == fail_count
+
+    def test_execution_summary_reconciliation_scenarios(self):
+        complete_kwargs = {
+            "elapsed_total": 12.0,
+            "datasets_processed": 100,
+            "exp_a_planned_phys": 3000,
+            "exp_a_completed_phys": 3000,
+            "exp_a_failed_phys": 0,
+            "exp_a_excluded_warmups": 600,
+            "exp_a_raw_csv_rows": 12000,
+            "exp_a_cell_summaries": 2400,
+            "exp_a_http_planned": 600,
+            "exp_a_http_passed": 600,
+            "exp_a_http_failed": 0,
+            "exp_b_planned_phys": 2100,
+            "exp_b_completed_phys": 2100,
+            "exp_b_failed_phys": 0,
+            "exp_b_excluded_warmups": 210,
+            "exp_b_modelled_evals": 8400,
+            "exp_b_raw_csv_rows": 2100,
+            "exp_b_planned_cells": 168,
+            "exp_b_scaling_cells": 168,
+            "exp_b_partial_cells": 0,
+            "exp_b_zero_rep_cells": 0,
+            "exp_b_sweep_planned_runs": 1050,
+            "exp_b_sweep_completed_runs": 1050,
+            "exp_b_sweep_failed_runs": 0,
+            "exp_b_sweep_excluded_warmups": 105,
+            "exp_b_sweep_planned_cells": 21,
+            "exp_b_sweep_cells": 21,
+            "exp_b_sweep_partial_cells": 0,
+            "exp_b_sweep_zero_rep_cells": 0,
+            "exp_b_sweep_csv_rows": 21,
+            "exp_c_planned_profiles": 18,
+            "exp_c_completed_profiles": 18,
+            "exp_c_failed_profiles": 0,
+            "exp_c_planned_loops": 1680,
+            "exp_c_completed_loops": 1680,
+            "exp_c_failed_loops": 0,
+            "exp_c_excluded_warmups": 54,
+            "exp_c_rows": [{"cpu_loops": 200}] * 6 + [{"cpu_loops": 50}] * 6 + [{"cpu_loops": 30}] * 6,
+            "errors": [],
+        }
+
+        # 1. Fully reconciled successful execution
+        ok_summary = build_execution_summary(**complete_kwargs)
+        assert ok_summary["status"] == "complete"
+        assert ok_summary["reconciliation"]["all_reconciled"] is True
+
+        # 2. Recorded failure
+        fail_summary = build_execution_summary(**{**complete_kwargs, "exp_a_completed_phys": 2999, "exp_a_failed_phys": 1, "errors": ["err"]})
+        assert fail_summary["status"] == "partial_with_errors"
+        assert fail_summary["reconciliation"]["all_reconciled"] is True
+
+        # 3. Unaccounted work with zero failure counters
+        missing_summary = build_execution_summary(**{**complete_kwargs, "exp_b_completed_phys": 2050, "exp_b_failed_phys": 0})
+        assert missing_summary["status"] == "partial_with_errors"
+        assert missing_summary["reconciliation"]["exp_b_runs_reconciled"] is False
+        assert missing_summary["reconciliation"]["all_reconciled"] is False
+
+        # 4. Partial cells in Exp B or sweep
+        partial_b = build_execution_summary(**{**complete_kwargs, "exp_b_scaling_cells": 164, "exp_b_partial_cells": 4})
+        assert partial_b["status"] == "partial_with_errors"
+        partial_sw = build_execution_summary(**{**complete_kwargs, "exp_b_sweep_cells": 20, "exp_b_sweep_partial_cells": 1})
+        assert partial_sw["status"] == "partial_with_errors"
+
+        # 5. HTTP checks that do not reconcile
+        http_mismatch = build_execution_summary(**{**complete_kwargs, "exp_a_http_passed": 590, "exp_a_http_failed": 0})
+        assert http_mismatch["status"] == "partial_with_errors"
+        assert http_mismatch["reconciliation"]["exp_a_http_reconciled"] is False
 
 
 @pytest.mark.skipif(not OUT_EXP.exists(), reason="research_experiment_outputs not present")

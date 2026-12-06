@@ -158,6 +158,90 @@ def measure_format_once(fmt: str, data: list, serializer) -> dict:
     }
 
 
+def run_exp_c_profile(
+    *,
+    tier_label: str,
+    tier_data: list,
+    cpu_loops: int,
+    fmt: str,
+    ser,
+    proc,
+    warmups: int = 3,
+) -> dict:
+    """Execute one Experiment C resource profile with per-iteration loop accounting."""
+    raw_bytes = len(json.dumps(tier_data, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+    excluded_warmups = 0
+    completed_loops = 0
+    try:
+        for _ in range(warmups):
+            p = ser.serialize(tier_data)
+            _ = ser.deserialize(p)
+            excluded_warmups += 1
+
+        gc.collect()
+        tracemalloc.start()
+        wire_p = ser.serialize(tier_data)
+        _, ser_peak_b = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+
+        gc.collect()
+        tracemalloc.start()
+        dec_obj = ser.deserialize(wire_p)
+        _, deser_peak_b = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+        del dec_obj
+
+        gc.collect()
+        ct_start = proc.cpu_times()
+        wall_start = time.perf_counter_ns()
+        for _ in range(cpu_loops):
+            w = ser.serialize(tier_data)
+            _ = ser.deserialize(w)
+            completed_loops += 1
+        wall_ms = (time.perf_counter_ns() - wall_start) / 1_000_000.0
+        ct_end = proc.cpu_times()
+        rss_after = proc.memory_info().rss
+
+        cpu_total_ms = ((ct_end.user + ct_end.system) - (ct_start.user + ct_start.system)) * 1000.0
+        cpu_per_op_ms = cpu_total_ms / cpu_loops
+        wall_per_op_ms = wall_ms / cpu_loops
+        cpu_util_pct = min(100.0, (cpu_total_ms / wall_ms) * 100.0) if wall_ms > 0 else 0.0
+
+        return {
+            "row": {
+                "workload_tier": tier_label,
+                "record_count": len(tier_data),
+                "raw_kb": round(raw_bytes / 1024.0, 2),
+                "format": fmt,
+                "wire_bytes": len(wire_p),
+                "ser_peak_heap_kb": round(ser_peak_b / 1024.0, 2),
+                "deser_peak_heap_kb": round(deser_peak_b / 1024.0, 2),
+                "max_peak_heap_kb": round(max(ser_peak_b, deser_peak_b) / 1024.0, 2),
+                "process_rss_mb": round(rss_after / (1024 * 1024), 2),
+                "cpu_loops": cpu_loops,
+                "cpu_time_per_roundtrip_ms": round(cpu_per_op_ms, 4),
+                "wall_time_per_roundtrip_ms": round(wall_per_op_ms, 4),
+                "cpu_utilization_pct": round(cpu_util_pct, 2),
+            },
+            "profile_completed": True,
+            "completed_loops": completed_loops,
+            "failed_loops": 0,
+            "excluded_warmups": excluded_warmups,
+            "error": None,
+        }
+    except Exception as exc:
+        if tracemalloc.is_tracing():
+            tracemalloc.stop()
+        return {
+            "row": None,
+            "profile_completed": False,
+            "completed_loops": completed_loops,
+            "failed_loops": cpu_loops - completed_loops,
+            "excluded_warmups": excluded_warmups,
+            "error": f"Exp C error in {tier_label}/{fmt}: {exc}",
+        }
+
+
 def build_execution_summary(
     *,
     elapsed_total: float,
@@ -179,12 +263,17 @@ def build_execution_summary(
     exp_b_raw_csv_rows: int = 0,
     exp_b_planned_cells: int = 0,
     exp_b_scaling_cells: int = 0,
+    exp_b_partial_cells: int = 0,
+    exp_b_zero_rep_cells: int = 0,
+    exp_b_scaling_csv_rows: int | None = None,
     exp_b_sweep_planned_runs: int = 0,
     exp_b_sweep_completed_runs: int = 0,
     exp_b_sweep_failed_runs: int = 0,
     exp_b_sweep_excluded_warmups: int = 0,
     exp_b_sweep_planned_cells: int = 0,
     exp_b_sweep_cells: int = 0,
+    exp_b_sweep_partial_cells: int = 0,
+    exp_b_sweep_zero_rep_cells: int = 0,
     exp_b_sweep_csv_rows: int = 0,
     exp_c_planned_profiles: int = 0,
     exp_c_completed_profiles: int = 0,
@@ -196,21 +285,41 @@ def build_execution_summary(
     exp_c_rows: list[dict] | None = None,
     errors: list[str] | None = None,
 ) -> dict:
-    """Build execution_summary.json distinguishing planned, completed, failed, and modelled counts."""
+    """Build execution_summary.json distinguishing planned, completed, partial, failed, and modelled counts."""
     exp_c_rows = exp_c_rows or []
     errors = errors or []
+    if exp_b_scaling_csv_rows is None:
+        exp_b_scaling_csv_rows = exp_b_scaling_cells + exp_b_partial_cells
     exp_a_planned_cells = exp_a_http_planned * len(NETWORK_NAMES)
     exp_a_planned_model = exp_a_planned_phys * len(NETWORK_NAMES)
     exp_b_planned_model = exp_b_planned_phys * len(NETWORK_NAMES)
-    all_ok = (
+
+    reconciliation = {
+        "exp_a_runs_reconciled": exp_a_planned_phys > 0 and (exp_a_completed_phys + exp_a_failed_phys == exp_a_planned_phys),
+        "exp_a_http_reconciled": exp_a_http_planned > 0 and (exp_a_http_passed + exp_a_http_failed == exp_a_http_planned),
+        "exp_a_cells_reconciled": exp_a_planned_cells > 0 and (exp_a_cell_summaries == exp_a_planned_cells),
+        "exp_b_runs_reconciled": exp_b_planned_phys > 0 and (exp_b_completed_phys + exp_b_failed_phys == exp_b_planned_phys),
+        "exp_b_cells_reconciled": exp_b_planned_cells > 0 and (exp_b_scaling_cells + exp_b_partial_cells + exp_b_zero_rep_cells == exp_b_planned_cells),
+        "sweep_runs_reconciled": exp_b_sweep_planned_runs > 0 and (exp_b_sweep_completed_runs + exp_b_sweep_failed_runs == exp_b_sweep_planned_runs),
+        "sweep_cells_reconciled": exp_b_sweep_planned_cells > 0 and (exp_b_sweep_cells + exp_b_sweep_partial_cells + exp_b_sweep_zero_rep_cells == exp_b_sweep_planned_cells),
+        "exp_c_profiles_reconciled": exp_c_planned_profiles > 0 and (exp_c_completed_profiles + exp_c_failed_profiles == exp_c_planned_profiles),
+        "exp_c_loops_reconciled": exp_c_planned_loops > 0 and (exp_c_completed_loops + exp_c_failed_loops == exp_c_planned_loops),
+    }
+    all_reconciled = all(reconciliation.values())
+    no_failures = (
         exp_a_failed_phys == 0
         and exp_a_http_failed == 0
         and exp_b_failed_phys == 0
+        and exp_b_partial_cells == 0
+        and exp_b_zero_rep_cells == 0
         and exp_b_sweep_failed_runs == 0
+        and exp_b_sweep_partial_cells == 0
+        and exp_b_sweep_zero_rep_cells == 0
         and exp_c_failed_profiles == 0
         and exp_c_failed_loops == 0
         and len(errors) == 0
     )
+    all_ok = all_reconciled and no_failures
     return {
         "status": "complete" if all_ok else "partial_with_errors",
         "completed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -234,8 +343,13 @@ def build_execution_summary(
         "exp_b_raw_csv_rows": exp_b_raw_csv_rows,
         "exp_b_planned_cells": exp_b_planned_cells,
         "exp_b_scaling_cells": exp_b_scaling_cells,
+        "exp_b_partial_cells": exp_b_partial_cells,
+        "exp_b_zero_rep_cells": exp_b_zero_rep_cells,
+        "exp_b_scaling_csv_rows": exp_b_scaling_csv_rows,
         "exp_b_sweep_planned_cells": exp_b_sweep_planned_cells,
         "exp_b_sweep_cells": exp_b_sweep_cells,
+        "exp_b_sweep_partial_cells": exp_b_sweep_partial_cells,
+        "exp_b_sweep_zero_rep_cells": exp_b_sweep_zero_rep_cells,
         "exp_b_sweep_planned_runs": exp_b_sweep_planned_runs,
         "exp_b_sweep_completed_runs": exp_b_sweep_completed_runs,
         "exp_b_sweep_failed_runs": exp_b_sweep_failed_runs,
@@ -249,6 +363,7 @@ def build_execution_summary(
         "exp_c_measured_roundtrip_loops": exp_c_completed_loops,
         "exp_c_failed_roundtrip_loops": exp_c_failed_loops,
         "exp_c_excluded_warmups": exp_c_excluded_warmups,
+        "reconciliation": {**reconciliation, "all_reconciled": all_reconciled},
         "experiments": {
             "exp_a": {
                 "planned_physical_runs": exp_a_planned_phys,
@@ -272,8 +387,11 @@ def build_execution_summary(
                 "planned_modelled_network_evaluations": exp_b_planned_model,
                 "modelled_network_evaluations": exp_b_modelled_evals,
                 "generated_csv_rows": exp_b_raw_csv_rows,
+                "scaling_csv_rows": exp_b_scaling_csv_rows,
                 "planned_cells": exp_b_planned_cells,
                 "completed_cells": exp_b_scaling_cells,
+                "partial_cells": exp_b_partial_cells,
+                "zero_rep_cells": exp_b_zero_rep_cells,
             },
             "compression_sweep": {
                 "planned_physical_runs": exp_b_sweep_planned_runs,
@@ -283,6 +401,8 @@ def build_execution_summary(
                 "generated_csv_rows": exp_b_sweep_csv_rows,
                 "planned_cells": exp_b_sweep_planned_cells,
                 "completed_cells": exp_b_sweep_cells,
+                "partial_cells": exp_b_sweep_partial_cells,
+                "zero_rep_cells": exp_b_sweep_zero_rep_cells,
             },
             "exp_c": {
                 "planned_profiles": exp_c_planned_profiles,
@@ -381,11 +501,16 @@ def run_experiments():
     exp_b_excluded_warmups = 0
     exp_b_modelled_evals = 0
     exp_b_planned_cells = 0
+    exp_b_full_cells = 0
+    exp_b_partial_cells = 0
+    exp_b_zero_rep_cells = 0
 
     sweep_rows: list[dict] = []
     sweep_stats: dict = {
         "planned_cells": len(SWEEP_TIERS_SPEC) * len(SWEEP_CODEC_LEVELS),
         "completed_cells": 0,
+        "partial_cells": 0,
+        "zero_rep_cells": 0,
         "planned_physical_runs": len(SWEEP_TIERS_SPEC) * len(SWEEP_CODEC_LEVELS) * SWEEP_REPS,
         "completed_physical_runs": 0,
         "failed_physical_runs": 0,
@@ -636,6 +761,13 @@ def run_experiments():
                             exp_b_failed_phys += 1
                             errors.append(f"Exp B error in {tier_name}, {fmt}, rep={rep_idx}: {e}")
 
+                    if len(reps) == EXP_B_REPS:
+                        exp_b_full_cells += len(NETWORK_NAMES)
+                    elif len(reps) > 0:
+                        exp_b_partial_cells += len(NETWORK_NAMES)
+                    else:
+                        exp_b_zero_rep_cells += len(NETWORK_NAMES)
+
                     if not reps:
                         continue
 
@@ -735,69 +867,26 @@ def run_experiments():
 
         try:
             for tier_label, tier_data, cpu_loops in resource_tiers:
-                raw_bytes = len(json.dumps(tier_data, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
                 for fmt in FORMATS:
-                    ser = serializers[fmt]
-                    try:
-                        # Warmup (3 iterations to stabilize allocator & caches)
-                        for _ in range(EXP_C_WARMUPS):
-                            p = ser.serialize(tier_data)
-                            _ = ser.deserialize(p)
-                            exp_c_excluded_warmups += 1
-
-                        # 1. Peak Heap via tracemalloc
-                        gc.collect()
-                        tracemalloc.start()
-                        wire_p = ser.serialize(tier_data)
-                        _, ser_peak_b = tracemalloc.get_traced_memory()
-                        tracemalloc.stop()
-
-                        gc.collect()
-                        tracemalloc.start()
-                        dec_obj = ser.deserialize(wire_p)
-                        _, deser_peak_b = tracemalloc.get_traced_memory()
-                        tracemalloc.stop()
-                        del dec_obj
-
-                        # 2. CPU time (user + sys) over cpu_loops iterations
-                        gc.collect()
-                        ct_start = proc.cpu_times()
-                        wall_start = time.perf_counter_ns()
-                        loops_done = 0
-                        for _ in range(cpu_loops):
-                            w = ser.serialize(tier_data)
-                            _ = ser.deserialize(w)
-                            loops_done += 1
-                        wall_ms = (time.perf_counter_ns() - wall_start) / 1_000_000.0
-                        ct_end = proc.cpu_times()
-                        rss_after = proc.memory_info().rss
-                        exp_c_completed_loops += loops_done
-
-                        cpu_total_ms = ((ct_end.user + ct_end.system) - (ct_start.user + ct_start.system)) * 1000.0
-                        cpu_per_op_ms = cpu_total_ms / cpu_loops
-                        wall_per_op_ms = wall_ms / cpu_loops
-                        cpu_util_pct = min(100.0, (cpu_total_ms / wall_ms) * 100.0) if wall_ms > 0 else 0.0
-
-                        exp_c_rows.append({
-                            "workload_tier": tier_label,
-                            "record_count": len(tier_data),
-                            "raw_kb": round(raw_bytes / 1024.0, 2),
-                            "format": fmt,
-                            "wire_bytes": len(wire_p),
-                            "ser_peak_heap_kb": round(ser_peak_b / 1024.0, 2),
-                            "deser_peak_heap_kb": round(deser_peak_b / 1024.0, 2),
-                            "max_peak_heap_kb": round(max(ser_peak_b, deser_peak_b) / 1024.0, 2),
-                            "process_rss_mb": round(rss_after / (1024 * 1024), 2),
-                            "cpu_loops": cpu_loops,
-                            "cpu_time_per_roundtrip_ms": round(cpu_per_op_ms, 4),
-                            "wall_time_per_roundtrip_ms": round(wall_per_op_ms, 4),
-                            "cpu_utilization_pct": round(cpu_util_pct, 2),
-                        })
+                    res = run_exp_c_profile(
+                        tier_label=tier_label,
+                        tier_data=tier_data,
+                        cpu_loops=cpu_loops,
+                        fmt=fmt,
+                        ser=serializers[fmt],
+                        proc=proc,
+                        warmups=EXP_C_WARMUPS,
+                    )
+                    exp_c_excluded_warmups += res["excluded_warmups"]
+                    exp_c_completed_loops += res["completed_loops"]
+                    exp_c_failed_loops += res["failed_loops"]
+                    if res["profile_completed"] and res["row"] is not None:
+                        exp_c_rows.append(res["row"])
                         exp_c_completed_profiles += 1
-                    except Exception as e:
+                    else:
                         exp_c_failed_profiles += 1
-                        exp_c_failed_loops += cpu_loops
-                        errors.append(f"Exp C error in {tier_label}/{fmt}: {e}")
+                        if res["error"]:
+                            errors.append(res["error"])
 
             write_csv(OUT_EXP / "exp_c_resource_profiling.csv", exp_c_rows)
             logger.info(f"[Exp C] Complete: {exp_c_completed_profiles}/{exp_c_planned_profiles} resource profiles recorded.")
@@ -825,13 +914,18 @@ def run_experiments():
             exp_b_modelled_evals=exp_b_modelled_evals,
             exp_b_raw_csv_rows=len(all_tiers_50_rows),
             exp_b_planned_cells=exp_b_planned_cells,
-            exp_b_scaling_cells=len(exp_b_rows),
+            exp_b_scaling_cells=exp_b_full_cells,
+            exp_b_partial_cells=exp_b_partial_cells,
+            exp_b_zero_rep_cells=exp_b_zero_rep_cells,
+            exp_b_scaling_csv_rows=len(exp_b_rows),
             exp_b_sweep_planned_runs=sweep_stats["planned_physical_runs"],
             exp_b_sweep_completed_runs=sweep_stats["completed_physical_runs"],
             exp_b_sweep_failed_runs=sweep_stats["failed_physical_runs"],
             exp_b_sweep_excluded_warmups=sweep_stats["excluded_warmups"],
             exp_b_sweep_planned_cells=sweep_stats["planned_cells"],
             exp_b_sweep_cells=sweep_stats["completed_cells"],
+            exp_b_sweep_partial_cells=sweep_stats["partial_cells"],
+            exp_b_sweep_zero_rep_cells=sweep_stats["zero_rep_cells"],
             exp_b_sweep_csv_rows=sweep_stats["sweep_csv_rows"],
             exp_c_planned_profiles=exp_c_planned_profiles,
             exp_c_completed_profiles=exp_c_completed_profiles,

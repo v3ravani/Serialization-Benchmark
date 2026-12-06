@@ -79,6 +79,10 @@ def run_compression_sweep(
     completed_runs = 0
     failed_runs = 0
     excluded_warmups = 0
+    full_cells = 0
+    partial_cells = 0
+    zero_rep_cells = 0
+    cell_details: list[dict] = []
     sweep_errors: list[str] = []
 
     sweep_rows = []
@@ -95,6 +99,8 @@ def run_compression_sweep(
 
             ts_l, tc_l, tdc_l, td_l, cpu_l = [], [], [], [], []
             wire_len = 0
+            cell_completed = 0
+            cell_failed = 0
             for rep_idx in range(1, SWEEP_REPS + 1):
                 try:
                     t0 = time.perf_counter_ns()
@@ -111,15 +117,38 @@ def run_compression_sweep(
                     decoded = json.loads(dc.decode("utf-8"))
                     td = (time.perf_counter_ns() - t0) / 1e6
                     if not (isinstance(decoded, list) and len(decoded) == len(tier_records)):
+                        cell_failed += 1
                         failed_runs += 1
                         sweep_errors.append(f"Sweep verification failed: {tier_name}, {codec} L{lvl}, rep={rep_idx}")
                         continue
                     ts_l.append(ts); tc_l.append(tc); tdc_l.append(tdc); td_l.append(td)
                     cpu_l.append(ts + tc + tdc + td)
+                    cell_completed += 1
                     completed_runs += 1
                 except Exception as exc:
+                    cell_failed += 1
                     failed_runs += 1
                     sweep_errors.append(f"Sweep error in {tier_name}, {codec} L{lvl}, rep={rep_idx}: {exc}")
+
+            if cell_completed == SWEEP_REPS:
+                cell_status = "complete"
+                full_cells += 1
+            elif cell_completed > 0:
+                cell_status = "partial"
+                partial_cells += 1
+            else:
+                cell_status = "zero_reps"
+                zero_rep_cells += 1
+
+            cell_details.append({
+                "tier": tier_name,
+                "codec": codec,
+                "level": lvl,
+                "planned_reps": SWEEP_REPS,
+                "completed_reps": cell_completed,
+                "failed_reps": cell_failed,
+                "status": cell_status,
+            })
 
             if not cpu_l:
                 continue
@@ -170,7 +199,9 @@ def run_compression_sweep(
     if stats_out is not None:
         stats_out.update({
             "planned_cells": planned_cells,
-            "completed_cells": len(sweep_rows),
+            "completed_cells": full_cells,
+            "partial_cells": partial_cells,
+            "zero_rep_cells": zero_rep_cells,
             "planned_physical_runs": planned_runs,
             "completed_physical_runs": completed_runs,
             "failed_physical_runs": failed_runs,
@@ -178,6 +209,7 @@ def run_compression_sweep(
             "excluded_warmups": excluded_warmups,
             "sweep_csv_rows": len(sweep_rows),
             "gzip_sweep_csv_rows": len(gzip_rows),
+            "cell_details": cell_details,
             "errors": sweep_errors,
         })
     print("\nSaved 50-rep compression level sweep CSVs.")
