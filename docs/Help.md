@@ -56,7 +56,7 @@ This document provides technical troubleshooting diagnostics, remediation proced
 - **Likely Cause**: The standard Windows OS scheduler clock interrupt frequency is 15.6ms (64 Hz) by default, meaning `time.sleep()` calls can round up to the nearest 15ms quantum on unconfigured Windows hosts.
 - **Diagnostic Steps**: Check if `controller.py` overhead tracking records sleep discrepancy.
 - **Solution**:
-  - Serialization-Benchmark's `PrecisionTimer` and `NetworkController` utilize `time.perf_counter_ns`, which queries the hardware High-Precision Event Timer (HPET) or TSC (CPU Timestamp Counter) with sub-microsecond resolution.
+  - Serialization-Benchmark's `PrecisionTimer` and `NetworkController` utilize `time.perf_counter_ns()`, which accesses the highest-resolution monotonic performance counter exposed by Python's timing implementation and the underlying OS/platform (typically sub-microsecond resolution).
   - `SimulationOverhead` tracks exact sleep overhead and subtracts it from pure computation timings.
 
 #### Issue: Benchmark Fails or Aborts with Large 100 MB Payloads

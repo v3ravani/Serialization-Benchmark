@@ -1,7 +1,7 @@
 # Serialization-Benchmark
 
 [![Research Paper](https://img.shields.io/badge/Research%20Paper-PDF-blue)](research-paper/research_paper/research_paper.pdf)
-[![Python 3.11 - 3.14](https://img.shields.io/badge/Python-3.11%20%7C%203.13%20%7C%203.14-blue)](code/pyproject.toml)
+[![Python 3.11 - 3.14](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)](code/pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 **Evaluating Serialization Formats Across Workload Scales and Analytic Network Models**
@@ -43,7 +43,7 @@ Serialization-Benchmark/
 ## Installation and Setup
 
 ### Prerequisites
-- **Python 3.11+** (tested in CI on Python 3.11, 3.13, and 3.14; Python 3.14+ uses stdlib `compression.zstd`, while Python 3.11-3.13 uses the `zstandard` dependency declared in `code/pyproject.toml`).
+- **Python 3.11+** (tested in CI on Python 3.11, 3.12, 3.13, and 3.14; Python 3.14+ uses stdlib `compression.zstd`, while Python 3.11-3.13 uses the `zstandard` dependency declared in `code/pyproject.toml`).
 - **Git** for cloning the repository.
 - Recorded paper experiments were collected on CPython 3.14.6 (Windows 11 64-bit, AMD Ryzen 5 5500U, 7.33 GB RAM).
 

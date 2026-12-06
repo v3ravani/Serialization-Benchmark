@@ -185,7 +185,7 @@ For each experimental cell across $N$ measured repetitions ($x_1, x_2, \dots, x_
 ## 8. Threats to Validity
 
 ### 8.1 Internal Validity
-- **OS Clock Resolution**: Windows standard thread quantum is 15.6ms. Serialization-Benchmark mitigates this by querying the hardware HPET via `time.perf_counter_ns` (sub-microsecond precision).
+- **OS Clock Resolution**: Windows standard thread quantum is 15.6ms. Serialization-Benchmark mitigates this by using `time.perf_counter_ns()`, which accesses the highest-resolution monotonic performance counter exposed by Python's timing implementation and the underlying platform (typically sub-microsecond precision, without assuming a specific hardware timer such as HPET).
 - **CPython Global Interpreter Lock (GIL)**: Concurrent multi-threading shares the GIL. Serialization-Benchmark benchmarks each cell within thread workers while isolating CPU counters via `psutil`.
 
 ### 8.2 External Validity
