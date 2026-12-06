@@ -232,13 +232,14 @@ class TestGzipCompressionEffectiveness:
             f"Expected compression ratio < 0.5, got {compression_ratio:.3f}"
         )
 
-    def test_gzip_compresslevel_effect(self, redundant_dict):
+    def test_gzip_compresslevel_effect(self, large_data):
         low = GzipJSONSerializer(compresslevel=1)
         high = GzipJSONSerializer(compresslevel=9)
-        payload_low = low.serialize(redundant_dict)
-        payload_high = high.serialize(redundant_dict)
-        # Higher compression level should produce smaller or equal payload
-        assert len(payload_high) <= len(payload_low)
+        payload_low = low.serialize(large_data)
+        payload_high = high.serialize(large_data)
+        # On a realistic ~50 KB mixed-redundancy payload, level 9 should be smaller than level 1
+        assert len(payload_high) < len(payload_low)
+        assert high.deserialize(payload_high) == large_data
 
 
 # ---------------------------------------------------------------------------
