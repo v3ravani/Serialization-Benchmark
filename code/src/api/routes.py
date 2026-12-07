@@ -254,8 +254,10 @@ def _append_log(msg: str) -> None:
 
 
 class BenchmarkRunRequest(BaseModel):
+    """Request payload for the interactive dashboard benchmark runner (defaults to 3 interactive formats/profiles; research scripts evaluate all 6 formats and 4 profiles)."""
+
     workloads: Optional[List[str]] = Field(default=["flat_small_low"], description="List of workload names")
-    formats: Optional[List[str]] = Field(default=["json", "json_gzip", "messagepack"], description="Serializer formats")
+    formats: Optional[List[str]] = Field(default=["json", "json_gzip", "messagepack"], description="Interactive serializer formats (any registered serializer is accepted)")
     profiles: Optional[List[str]] = Field(default=["SLOW"], description="Network profile names")
     repetitions: int = Field(default=3, ge=1, le=100)
     warmup_runs: int = Field(default=1, ge=0, le=10)
@@ -292,7 +294,7 @@ TABLE_TITLES = {
 
 @router.get("/api/options", summary="Available benchmark configuration options", tags=["Benchmark Configuration"])
 async def get_options() -> dict:
-    """Returns the 10 curated workloads, formats, network profiles, and parameters."""
+    """Returns the 10 curated workloads, all registered serializer formats, and the 3 interactive dashboard network profiles (VERY_SLOW is excluded from the interactive UI by design; research scripts evaluate all 4 profiles)."""
     from src.serialization.registry import list_serializers
 
     return {
@@ -1750,7 +1752,10 @@ async def get_decision_radar(
 
 class ResearchBatchRequest(BaseModel):
     records: List[Dict[str, Any]] = Field(..., description="Batch of exactly 5 records")
-    format: Optional[str] = Field(default="json", description="Serialization format: 'json', 'json_gzip', or 'messagepack'")
+    format: Optional[str] = Field(
+        default="json",
+        description="Registered serialization format (e.g., 'json', 'json_gzip', 'json_orjson', 'json_zstd', 'messagepack', or 'messagepack_gzip')",
+    )
     network_profile: Optional[str] = Field(default="MODERATE", description="Network condition profile: 'FAST', 'MODERATE', 'SLOW', or 'VERY_SLOW'")
     batch_id: Optional[str] = Field(default=None, description="Optional batch identifier, e.g. 'batch_001'")
     dataset_name: Optional[str] = Field(default="dataset-research", description="Provenance dataset name or relative path")

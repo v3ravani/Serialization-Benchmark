@@ -16,6 +16,7 @@ import csv
 import datetime
 import gc
 import gzip
+import importlib.metadata
 import json
 import logging
 import os
@@ -587,6 +588,14 @@ def build_execution_summary(
     }
 
 
+def _pkg_version(dist_name: str) -> str | None:
+    """Return installed distribution version or None if unavailable."""
+    try:
+        return importlib.metadata.version(dist_name)
+    except importlib.metadata.PackageNotFoundError:
+        return None
+
+
 def run_experiments():
     OUT_EXP.mkdir(parents=True, exist_ok=True)
     logger = setup_logger(OUT_EXP / "experiment_execution.log")
@@ -603,12 +612,21 @@ def run_experiments():
         "cpu_cores": os.cpu_count(),
         "ram_total_gb": round(psutil.virtual_memory().total / (1024 ** 3), 2),
         "packages": {
-            "fastapi": __import__("fastapi").__version__,
+            "fastapi": _pkg_version("fastapi"),
+            "uvicorn": _pkg_version("uvicorn"),
+            "starlette": _pkg_version("starlette"),
+            "httpx": _pkg_version("httpx"),
             "msgpack": msgpack.__version__,
-            "numpy": __import__("numpy").__version__,
-            "scipy": __import__("scipy").__version__,
-            "pandas": __import__("pandas").__version__,
-            "matplotlib": __import__("matplotlib").__version__,
+            "orjson": _pkg_version("orjson") if HAS_ORJSON else None,
+            "zstd": "compression.zstd (stdlib)" if sys.version_info >= (3, 14) else (_pkg_version("zstandard") if HAS_ZSTD else None),
+            "numpy": _pkg_version("numpy"),
+            "scipy": _pkg_version("scipy"),
+            "pandas": _pkg_version("pandas"),
+            "matplotlib": _pkg_version("matplotlib"),
+            "reportlab": _pkg_version("reportlab"),
+            "pyyaml": _pkg_version("PyYAML"),
+            "requests": _pkg_version("requests"),
+            "tabulate": _pkg_version("tabulate"),
             "psutil": psutil.__version__,
         },
         "repetitions": REPETITIONS,
