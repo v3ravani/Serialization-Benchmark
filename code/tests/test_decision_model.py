@@ -416,10 +416,11 @@ class TestBreakEvenJsonVsGzip:
 class TestBreakEvenGzipVsMp:
     """
     JSON:  ser=0.5, deser=0.3
-    GZIP:  ser=2.0 (Tcomp), deser=1.5 (Tdecomp), payload=400
-    MP:    ser=0.8, deser=0.4, payload=700
+    GZIP:  ser=2.0 (Tcomp), deser=1.5 (Tdecomp), payload=400  → total CPU = 4.3ms
+    MP:    ser=0.8, deser=0.4, payload=700                    → total CPU = 1.2ms
 
-    size_diff = 400 - 700 = -300  → MP is LARGER than GZIP → is_valid=False
+    size_diff = 400 - 700 = -300B, time_diff = 1.2 - 4.3 = -3.1ms
+    → Larger but faster alternative yields a valid crossover at 0.7742 Mbps.
     """
 
     def _records(self):
@@ -707,7 +708,7 @@ class TestBreakEvenEdgeCases:
             (-200.0, 1.0, False, None),  # Opposite signs: larger & slower (strictly dominated)
         ],
     )
-    def test_six_sign_and_zero_cases(self, size_delta, time_delta_ms, expect_valid, expected_mbps):
+    def test_eight_sign_and_zero_cases(self, size_delta, time_delta_ms, expect_valid, expected_mbps):
         from src.analysis.breakeven import _build_result, compute_breakeven_mbps
 
         res = _build_result("json_vs_messagepack", "test", size_delta, time_delta_ms)
@@ -742,6 +743,7 @@ class TestBreakEvenEdgeCases:
         assert res.bandwidth_be_mbps == pytest.approx(1.6, rel=1e-9)
 
     def test_non_finite_deltas_return_invalid_not_nan_or_inf(self):
+        import json
         from src.analysis.breakeven import _build_result, compute_breakeven_mbps
 
         for bad_time, bad_size in [
@@ -750,12 +752,43 @@ class TestBreakEvenEdgeCases:
             (float("inf"), 100.0),
             (1.0, float("inf")),
             (float("-inf"), -100.0),
+            (-1.0, float("-inf")),
         ]:
             res = _build_result("json_vs_messagepack", "test", bad_size, bad_time)
             assert not res.is_valid
             assert res.bandwidth_be_bps is None
             assert res.bandwidth_be_mbps is None
             assert compute_breakeven_mbps(bad_size, bad_time) is None
+
+            exported = res.to_dict()
+            assert exported["is_valid"] is False
+            assert exported["bandwidth_be_bps"] is None
+            assert exported["bandwidth_be_mbps"] is None
+            dumped = json.dumps(exported, allow_nan=False)
+            assert "NaN" not in dumped and "Infinity" not in dumped
+
+    def test_to_dict_sanitizes_all_non_finite_fields_strict_json(self):
+        import json
+
+        for bad_val in (float("nan"), float("inf"), float("-inf")):
+            res = BreakEvenResult(
+                pair="json_vs_messagepack",
+                bandwidth_be_bps=bad_val,
+                bandwidth_be_mbps=bad_val,
+                payload_be_bytes=None,
+                formula_used="test",
+                size_diff_bytes=bad_val,
+                time_diff_ms=bad_val,
+                is_valid=False,
+            )
+            exported = res.to_dict()
+            assert exported["bandwidth_be_bps"] is None
+            assert exported["bandwidth_be_mbps"] is None
+            assert exported["size_diff_bytes"] is None
+            assert exported["time_diff_ms"] is None
+            assert exported["is_valid"] is False
+            dumped = json.dumps(exported, allow_nan=False)
+            assert "NaN" not in dumped and "Infinity" not in dumped
 
     def test_payload_breakeven_matches_compressed_series_by_json_baseline(self):
         from src.analysis.breakeven import _estimate_payload_breakeven

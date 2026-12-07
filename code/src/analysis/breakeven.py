@@ -72,15 +72,20 @@ class BreakEvenResult:
     note:               str = ""
 
     def to_dict(self) -> dict:
-        """Serialize to flat dictionary for CSV/JSON export."""
+        """Serialize to flat dictionary for CSV/JSON export (non-finite values become None)."""
+        def _safe_round(val: Optional[float], digits: int) -> Optional[float]:
+            if val is None or not math.isfinite(val):
+                return None
+            return round(val, digits)
+
         return {
             "pair":              self.pair,
-            "bandwidth_be_bps":  round(self.bandwidth_be_bps, 2) if self.bandwidth_be_bps is not None else None,
-            "bandwidth_be_mbps": round(self.bandwidth_be_mbps, 4) if self.bandwidth_be_mbps is not None else None,
+            "bandwidth_be_bps":  _safe_round(self.bandwidth_be_bps, 2),
+            "bandwidth_be_mbps": _safe_round(self.bandwidth_be_mbps, 4),
             "payload_be_bytes":  self.payload_be_bytes,
             "formula_used":      self.formula_used,
-            "size_diff_bytes":   round(self.size_diff_bytes, 2),
-            "time_diff_ms":      round(self.time_diff_ms, 6),
+            "size_diff_bytes":   _safe_round(self.size_diff_bytes, 2),
+            "time_diff_ms":      _safe_round(self.time_diff_ms, 6),
             "is_valid":          self.is_valid,
             "note":              self.note,
         }
@@ -237,10 +242,11 @@ def _estimate_payload_breakeven(
     """
     Estimate the payload size at which relative gain first exceeds the threshold.
 
-    Uses mean t_e2e values across records grouped by payload_size_bytes.
+    Uses mean t_e2e values across records grouped by JSON baseline payload size
+    (``json_baseline_bytes``, falling back to ``payload_size_bytes`` when unset).
     Returns None if insufficient data for interpolation.
 
-    :param records_json:  Valid MetricRecord list for JSON baseline.
+    :param records_json:  Valid MetricRecord list for the first/reference format.
     :param records_other: Valid MetricRecord list for the compared format.
     :param threshold_pct: Relative-gain threshold (%) to find break-even at.
     :return: Payload size in bytes at break-even, or None.
