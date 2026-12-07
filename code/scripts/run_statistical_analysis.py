@@ -4,11 +4,13 @@ Reads actual experimental CSVs from research_experiment_outputs/experimental_res
 and generates statistical_reports/ and tables/.
 """
 
+import argparse
 import csv
 import json
 import math
 from pathlib import Path
 import sys
+from typing import Iterable, Optional
 
 import numpy as np
 import pandas as pd
@@ -36,7 +38,7 @@ DISPLAY_NAMES = {
     "messagepack_gzip": "MessagePack+GZIP",
 }
 
-FORMATS = ["json", "json_gzip", "messagepack"]
+FORMATS = ["json", "json_gzip", "messagepack", "messagepack_gzip", "json_orjson", "json_zstd"]
 NETWORK_NAMES = ["FAST", "MODERATE", "SLOW", "VERY_SLOW"]
 
 
@@ -110,16 +112,58 @@ def save_md_table(df: pd.DataFrame, path: Path, title: str):
             f.write("| " + " | ".join(str(row[c]) for c in cols) + " |\n")
 
 
+def build_table_04(df_cells: pd.DataFrame, active_formats: list[str]) -> pd.DataFrame:
+    """Build compact Experiment A Table 4 summary across dataset-level observations."""
+    t4_rows = []
+    for net in NETWORK_NAMES:
+        for fmt in active_formats:
+            sub = df_cells[(df_cells["network_profile"] == net) & (df_cells["format"] == fmt)]
+            e2e_mean, e2e_sd, e2e_lo, e2e_hi = calc_ci95(sub["mean_t_e2e_ms"].to_numpy())
+            t4_rows.append({
+                "Network": net,
+                "Format": fmt,
+                "Mean_Wire_Bytes": round(sub["wire_bytes"].mean(), 1),
+                "Reduction_Pct": round(sub["reduction_pct"].mean(), 2),
+                "Mean_Ser_ms": round(sub["mean_t_ser_total_ms"].mean(), 4),
+                "Mean_Deser_ms": round(sub["mean_t_deser_total_ms"].mean(), 4),
+                "Mean_Transfer_ms": round(sub["t_t_ms"].mean(), 4),
+                "Mean_E2E_ms": round(e2e_mean, 4),
+                "SD_E2E_ms": round(e2e_sd, 4),
+                "CI95_E2E_ms": f"[{round(e2e_lo, 4)}, {round(e2e_hi, 4)}]",
+                "Throughput_KB_s": round(sub["mean_throughput_kb_s"].mean(), 2),
+            })
+    return pd.DataFrame(t4_rows)
+
+
+def write_table_04(df_t4: pd.DataFrame, destinations: Optional[Iterable[Path]] = None) -> None:
+    """Write Table 4 CSV and Markdown identically to each destination directory."""
+    title = "Table 4: Summary of Benchmark Results Across 100 Datasets"
+    targets = list(destinations) if destinations is not None else [OUT_TABLES, OUT_TABLES_MIRROR]
+    for dest in targets:
+        dest.mkdir(parents=True, exist_ok=True)
+        df_t4.to_csv(dest / "table_04_benchmark_summary_100_datasets.csv", index=False)
+        save_md_table(df_t4, dest / "table_04_benchmark_summary_100_datasets.md", title)
+
+
+def run_table_04_only(destinations: Optional[Iterable[Path]] = None) -> pd.DataFrame:
+    """Regenerate Table 4 from exp_a_100_datasets_cell_means.csv using the canonical pipeline."""
+    df_cells = pd.read_csv(OUT_EXP / "exp_a_100_datasets_cell_means.csv")
+    active_formats = [f for f in FORMATS if f in df_cells["format"].unique()]
+    df_t4 = build_table_04(df_cells, active_formats)
+    write_table_04(df_t4, destinations=destinations)
+    return df_t4
+
+
 def run_analysis():
     OUT_STATS.mkdir(parents=True, exist_ok=True)
     OUT_TABLES.mkdir(parents=True, exist_ok=True)
+    OUT_TABLES_MIRROR.mkdir(parents=True, exist_ok=True)
 
     df_cells = pd.read_csv(OUT_EXP / "exp_a_100_datasets_cell_means.csv")
     df_scaling = pd.read_csv(OUT_EXP / "exp_b_workload_scaling.csv")
     df_res = pd.read_csv(OUT_EXP / "exp_c_resource_profiling.csv")
 
-    fmt_order = ["json", "json_gzip", "messagepack", "messagepack_gzip", "json_orjson", "json_zstd"]
-    active_formats = [f for f in fmt_order if f in df_cells["format"].unique()]
+    active_formats = [f for f in FORMATS if f in df_cells["format"].unique()]
 
     # ─────────────────────────────────────────────────────────────────────────
     # 1. Descriptive Statistics across 100 Datasets (Table 4)
@@ -159,27 +203,8 @@ def run_analysis():
     df_desc.to_csv(OUT_STATS / "descriptive_statistics_100_datasets.csv", index=False)
 
     # Compact Table 4: Summary of Benchmark Results across 100 Datasets (E2E + Size + Ser + Deser)
-    t4_rows = []
-    for net in NETWORK_NAMES:
-        for fmt in active_formats:
-            sub = df_cells[(df_cells["network_profile"] == net) & (df_cells["format"] == fmt)]
-            e2e_mean, e2e_sd, e2e_lo, e2e_hi = calc_ci95(sub["mean_t_e2e_ms"].to_numpy())
-            t4_rows.append({
-                "Network": net,
-                "Format": fmt,
-                "Mean_Wire_Bytes": round(sub["wire_bytes"].mean(), 1),
-                "Reduction_Pct": round(sub["reduction_pct"].mean(), 2),
-                "Mean_Ser_ms": round(sub["mean_t_ser_total_ms"].mean(), 4),
-                "Mean_Deser_ms": round(sub["mean_t_deser_total_ms"].mean(), 4),
-                "Mean_Transfer_ms": round(sub["t_t_ms"].mean(), 4),
-                "Mean_E2E_ms": round(e2e_mean, 4),
-                "SD_E2E_ms": round(e2e_sd, 4),
-                "CI95_E2E_ms": f"[{round(e2e_lo, 4)}, {round(e2e_hi, 4)}]",
-                "Throughput_KB_s": round(sub["mean_throughput_kb_s"].mean(), 2),
-            })
-    df_t4 = pd.DataFrame(t4_rows)
-    df_t4.to_csv(OUT_TABLES / "table_04_benchmark_summary_100_datasets.csv", index=False)
-    save_md_table(df_t4, OUT_TABLES / "table_04_benchmark_summary_100_datasets.md", "Table 4: Summary of Benchmark Results Across 100 Datasets")
+    df_t4 = build_table_04(df_cells, active_formats)
+    write_table_04(df_t4)
 
     # ─────────────────────────────────────────────────────────────────────────
     # 2. Paired Hypothesis Tests (H1 - H5) across 100 Datasets
@@ -506,4 +531,14 @@ def run_analysis():
 
 
 if __name__ == "__main__":
-    run_analysis()
+    parser = argparse.ArgumentParser(description="Run statistical analysis and generate paper tables.")
+    parser.add_argument(
+        "--table4-only",
+        action="store_true",
+        help="Regenerate only Table 4 (CSV and Markdown) in both primary and mirror directories.",
+    )
+    args = parser.parse_args()
+    if args.table4_only:
+        run_table_04_only()
+    else:
+        run_analysis()
