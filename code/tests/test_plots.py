@@ -4,6 +4,8 @@ Tests for Stage 9: Automated Plotting System (src/analysis/plots.py).
 
 import pytest
 from pathlib import Path
+from typing import cast
+import pandas as pd
 
 from src.analysis.plots import PlotGenerator, generate_all_plots
 from src.metrics.collector import MetricRecord
@@ -99,3 +101,14 @@ class TestPlotGenerator:
 
         p10 = generator.plot_2d_decision_boundary(__import__('src.analysis.plots', fromlist=['_records_to_df'])._records_to_df(sample_metric_records))
         assert "breakeven" in str(p10.parent)
+
+    def test_total_processing_ms_includes_comp_and_decomp(self, sample_metric_records):
+        from src.analysis.plots import _records_to_df, _total_processing_ms
+
+        df = _records_to_df(sample_metric_records)
+        gzip_df = cast(pd.DataFrame, df[df["format_name"] == "json_gzip"])
+        gzip_row = gzip_df.iloc[0]
+        proc = _total_processing_ms(gzip_df).iloc[0]
+        assert proc == pytest.approx(
+            gzip_row["t_ser_ms"] + gzip_row["t_deser_ms"] + gzip_row["t_comp_ms"] + gzip_row["t_decomp_ms"]
+        )

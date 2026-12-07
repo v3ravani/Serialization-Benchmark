@@ -346,10 +346,10 @@ Triggers immediate compilation of all 7 tables and 10 research charts from in-me
 Streams the compiled ReportLab PDF report (`benchmark_report_<id>.pdf`).
 
 #### `GET /api/reports/research-paper`
-Streams the compiled 10-page IEEE research manuscript PDF (`research-paper/research_paper/research_paper.pdf`). Supports `?download=true` for attachment download.
+Streams the compiled 12-page IEEE research manuscript PDF (`research-paper/research_paper/research_paper.pdf`). Supports `?download=true` for attachment download.
 
 #### `GET /api/reports/latex`
-Returns the raw IEEEtran LaTeX source code (`serialization_benchmark_paper.tex`).
+Returns JSON (`{"status": "ok", "latex_source": ..., "length_chars": ...}`) by default, or streams the raw IEEEtran LaTeX source file (`serialization_benchmark_paper.tex`) when `?download=true` is passed.
 
 #### `GET /api/reports/latex/zip`
 Downloads a complete ZIP bundle containing the LaTeX source, embedded CSV tables, and BibTeX citations ready for Overleaf or `pdflatex`.

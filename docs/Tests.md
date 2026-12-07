@@ -2,13 +2,13 @@
 
 ## 1. Overview & Verification Summary
 
-Serialization-Benchmark features a multi-layered test suite comprising **541 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, dashboard/calculator behavior, paper reproducibility checks, and end-to-end integration workflows.
+Serialization-Benchmark features a multi-layered test suite comprising **546 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, dashboard/calculator behavior, paper reproducibility checks, and end-to-end integration workflows.
 
 ### 1.1 Verified Test Execution Status
-All 541 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
+All 546 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
 
 ```text
-541 passed
+546 passed
 ```
 
 | Test Module | Test Count | Category | Primary Focus | Status |
@@ -19,14 +19,14 @@ All 541 tests have been executed and verified from `code/` (`Python 3.14.6` on W
 | `tests/test_pipeline.py` | 126 | Integration | Cartesian matrix execution, timers, result writing, crash safety | **PASS** |
 | `tests/test_decision_model.py` | 94 | Unit / Analytical | 3-Zone framework, regime boundaries, break-even math, strict JSON sanitization | **PASS** |
 | `tests/test_tables.py` | 3 | Integration | Automated generation of Tables 1-7 in CSV and Markdown | **PASS** |
-| `tests/test_plots.py` | 3 | Integration | Automated generation of Charts 1-10 in PNG format | **PASS** |
+| `tests/test_plots.py` | 4 | Integration | Automated generation of Charts 1-10 in PNG format | **PASS** |
 | `tests/test_history.py` | 2 | Unit | Thread-safe atomic history persistence and retrieval | **PASS** |
-| `tests/test_dashboard_api.py` | 24 | API / Integration | FastAPI endpoints, 6-format `/data` harness, behavioral JS calculator/error/stale-response tests, `/docs` route parity | **PASS** |
+| `tests/test_dashboard_api.py` | 26 | API / Integration | FastAPI endpoints, 6-format `/data` harness, behavioral JS calculator/error/stale-response tests, `/docs` route parity | **PASS** |
 | `tests/test_new_features.py` | 15 | Integration | Memory profiler, battery energy model, custom workload upload | **PASS** |
-| `tests/test_research_api.py` | 6 | API / Integration | Research 5-record batch API and saved results retrieval | **PASS** |
-| `tests/test_integration.py` | 29 | End-to-End | Full lifecycle from CLI/API to final PDF/LaTeX publication outputs | **PASS** |
+| `tests/test_research_api.py` | 8 | API / Integration | Research 5-record batch API and saved results retrieval | **PASS** |
+| `tests/test_integration.py` | 29 | End-to-End | Live HTTP server/client roundtrips, `TransferResult` -> `MetricRecord`, `ResourceMonitor`, and `test_full_single_run_pipeline` | **PASS** |
 | `tests/test_paper_reproducibility.py` | 29 | Reproducibility | Validates sweep protocol, Exp A/B/C/Sweep accounting & reconciliation, B_BE math, and authoritative CSVs | **PASS** |
-| **Total** | **541** | | **541 passed, 0 skipped, 0 failed** | **PASS** |
+| **Total** | **546** | | **546 passed, 0 skipped, 0 failed** | **PASS** |
 
 ---
 
@@ -131,7 +131,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `TestClassifyRegime::test_network_bound_when_net_dominates` & `test_cpu_bound_when_cpu_dominates`: Assert `Regime.NETWORK_BOUND` and `Regime.CPU_BOUND` boundary conditions.
   - `TestBreakEvenJsonVsMp::test_bandwidth_mbps_approx`, `TestBreakEvenEdgeCases::test_mandatory_larger_but_faster_1_6_mbps_example`, & `test_to_dict_sanitizes_all_non_finite_fields_strict_json`: Validate Case A/Case B break-even math and strict JSON serialization safety.
 
-### 4.6 Reporting & Publication Engines (`tests/test_tables.py`, `test_plots.py`: 6 Tests)
+### 4.6 Reporting & Publication Engines (`tests/test_tables.py`, `test_plots.py`: 7 Tests)
 - **Objective**: Verify that tables and plots are automatically generated without headless display errors.
 - **Key Checks**:
   - `test_generate_all_tables`: Asserts that Tables 1 through 7 are created in `results/tables/` as valid CSV and GitHub-flavored Markdown.
@@ -143,7 +143,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_save_and_list_history_entries`: Asserts that saved suite entries appear in `list_history()` with expected metadata.
   - `test_history_api_endpoints`: Verifies `GET /api/history`, `POST /api/history`, and `DELETE /api/history/{entry_id}` round-trips (no separate concurrency-stress test currently exists in `test_history.py`).
 
-### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py`: 24 Tests)
+### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py`: 26 Tests)
 - **Objective**: Verify that FastAPI HTTP endpoints handle requests, validate `/data` across all registered formats and error paths, serve accurate dashboard HTML/JS/API docs without placeholders or RTT/one-way mismatches, and run behavioral frontend JavaScript checks cleanly.
 - **Key Checks**:
   - `test_get_options` & `test_data_endpoint_supports_all_registered_formats_and_errors`: Asserts `/api/options`, `/health`, and `POST /data` across all registered serializers plus 400/422 error paths.
@@ -161,7 +161,19 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_custom_workload_registration_and_retrieval` & `test_api_custom_workload_upload_and_list`: Upload a custom JSON dataset via `POST /api/workloads/upload` and assert it appears in the custom workload catalog.
 
 ### 4.10 Full Integration Workflows (`tests/test_integration.py`: 29 Tests)
-- **Objective**: Validate the full end-to-end integration lifecycle from raw data execution through table compilation, plot rendering, ReportLab PDF generation, and LaTeX source generation.
+- **Objective**: Validate live HTTP `BenchmarkServer` / `BenchmarkClient` roundtrips, `TransferResult` to `MetricRecord` conversion, `ResourceMonitor` tracking, and `test_full_single_run_pipeline` (`generate -> serialize -> transmit -> validate -> collect`). *(Table/plot generation is verified in `test_tables.py`/`test_plots.py`, and PDF/LaTeX exports in `test_dashboard_api.py` and `test_new_features.py`.)*
+
+### 4.11 Research Batch API (`tests/test_research_api.py`: 8 Tests)
+- **Objective**: Verify 5-record research batch execution, input validation, path-traversal rejection, `compression_ratio` consistency, and saved result retrieval.
+- **Key Checks**:
+  - `test_research_batch_success_json`, `test_research_batch_success_gzip`, `test_research_batch_success_messagepack`: Verify `/api/research/benchmark-batch` across core formats.
+  - `test_research_batch_invalid_record_count` & `test_research_batch_invalid_format`: Assert `400` responses for non-5-record payloads and unsupported formats.
+  - `test_research_results_get_endpoints` & `test_research_batch_rejects_traversal_result_id`: Verify isolated save/list/get roundtrips and `400` rejection on traversal identifiers.
+
+### 4.12 Paper Reproducibility & Statistical Accounting (`tests/test_paper_reproducibility.py`: 29 Tests)
+- **Objective**: Verify the compression-level sweep protocol, Experiment A/B/C execution accounting, break-even bandwidth math, and invariants in the authoritative `research-paper/` CSVs.
+- **Key Checks**:
+  - `TestPaperReproducibility::test_exp_a_payload_and_winners`, `test_exp_b_50rep_breakeven_recomputed_matches_table5`, `test_t6_and_t7_payload_invariants`, `test_compression_sweep_50rep_counts_and_t6`, `test_exp_c_loops_and_tier500_orjson`, & `test_decision_matrix_and_overlap_sensitivity`: Recompute and assert paper invariants directly against `exp_a_100_datasets_cell_means.csv`, `exp_b_all_tiers_50reps.csv`, `exp_b_compression_level_sweep.csv`, `exp_c_resource_profiling.csv`, and `table_05`/`table_07`.
 
 ---
 

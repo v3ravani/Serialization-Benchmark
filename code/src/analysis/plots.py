@@ -60,6 +60,13 @@ FORMAT_MARKERS = {
 }
 
 
+def _total_processing_ms(df: pd.DataFrame) -> pd.Series:
+    """Return total processing latency including optional compression/decompression stages."""
+    t_comp = df["t_comp_ms"] if "t_comp_ms" in df.columns else 0.0
+    t_decomp = df["t_decomp_ms"] if "t_decomp_ms" in df.columns else 0.0
+    return df["t_ser_ms"] + df["t_deser_ms"] + t_comp + t_decomp
+
+
 def _records_to_df(records: Sequence[Union[MetricRecord, dict]]) -> pd.DataFrame:
     """Convert a sequence of MetricRecord objects or dicts into a pandas DataFrame."""
     if not records:
@@ -212,16 +219,25 @@ class PlotGenerator:
 
         df_sorted = df.copy()
         df_sorted["payload_kb"] = df_sorted["payload_size_bytes"] / 1024.0
+        df_sorted["t_ser_total_ms"] = df_sorted["t_ser_ms"] + (
+            df_sorted["t_comp_ms"] if "t_comp_ms" in df_sorted.columns else 0.0
+        )
+        df_sorted["t_deser_total_ms"] = df_sorted["t_deser_ms"] + (
+            df_sorted["t_decomp_ms"] if "t_decomp_ms" in df_sorted.columns else 0.0
+        )
         formats = sorted(df["format_name"].unique())
 
         for fmt in formats:
             sub = df_sorted[df_sorted["format_name"] == fmt]
-            grp = cast(pd.DataFrame, sub.groupby("payload_kb", as_index=False)[["t_ser_ms", "t_deser_ms"]].mean()).sort_values("payload_kb")
+            grp = cast(
+                pd.DataFrame,
+                sub.groupby("payload_kb", as_index=False)[["t_ser_total_ms", "t_deser_total_ms"]].mean(),
+            ).sort_values("payload_kb")
             color = FORMAT_COLORS.get(fmt, "#64748b")
             marker = FORMAT_MARKERS.get(fmt, "o")
             label = FORMAT_LABELS.get(fmt, fmt)
-            ax1.plot(grp["payload_kb"], grp["t_ser_ms"], marker=marker, label=label, color=color, linewidth=2, markersize=5)
-            ax2.plot(grp["payload_kb"], grp["t_deser_ms"], marker=marker, label=label, color=color, linewidth=2, markersize=5)
+            ax1.plot(grp["payload_kb"], grp["t_ser_total_ms"], marker=marker, label=label, color=color, linewidth=2, markersize=5)
+            ax2.plot(grp["payload_kb"], grp["t_deser_total_ms"], marker=marker, label=label, color=color, linewidth=2, markersize=5)
 
         ax1.set_title("Serialization Time (T_ser)")
         ax1.set_xlabel("Payload Size (KB)")
@@ -422,24 +438,25 @@ class PlotGenerator:
             return out_path
 
         # Compute per-cell means against json baseline
-        json_sub = df[df["format_name"] == "json"]
+        df_proc = df.copy()
+        df_proc["t_proc_ms"] = _total_processing_ms(df_proc)
+        json_sub = df_proc[df_proc["format_name"] == "json"]
         if json_sub.empty:
             ax.text(0.5, 0.5, "JSON baseline missing", ha="center", va="center")
             fig.savefig(out_path, bbox_inches="tight")
             plt.close(fig)
             return out_path
 
-        json_agg = cast(pd.DataFrame, json_sub.groupby(["workload_name", "network_profile"], as_index=False)[["t_net_ms", "t_ser_ms", "t_deser_ms"]].mean())
-        json_agg["t_proc_json"] = json_agg["t_ser_ms"] + json_agg["t_deser_ms"]
-        json_agg = json_agg.rename(columns={"t_net_ms": "t_net_json"})
+        json_agg = cast(pd.DataFrame, json_sub.groupby(["workload_name", "network_profile"], as_index=False)[["t_net_ms", "t_proc_ms"]].mean())
+        json_agg = json_agg.rename(columns={"t_net_ms": "t_net_json", "t_proc_ms": "t_proc_json"})
 
-        alt_formats = [f for f in df["format_name"].unique() if f != "json"]
+        alt_formats = [f for f in df_proc["format_name"].unique() if f != "json"]
         max_coord = 5.0
 
         for fmt in alt_formats:
-            fmt_sub = df[df["format_name"] == fmt]
-            fmt_agg = cast(pd.DataFrame, fmt_sub.groupby(["workload_name", "network_profile"], as_index=False)[["t_net_ms", "t_ser_ms", "t_deser_ms"]].mean())
-            fmt_agg["t_proc_fmt"] = fmt_agg["t_ser_ms"] + fmt_agg["t_deser_ms"]
+            fmt_sub = df_proc[df_proc["format_name"] == fmt]
+            fmt_agg = cast(pd.DataFrame, fmt_sub.groupby(["workload_name", "network_profile"], as_index=False)[["t_net_ms", "t_proc_ms"]].mean())
+            fmt_agg = fmt_agg.rename(columns={"t_proc_ms": "t_proc_fmt"})
 
             merged = pd.merge(fmt_agg, json_agg[["workload_name", "network_profile", "t_net_json", "t_proc_json"]],
                               on=["workload_name", "network_profile"])
@@ -554,7 +571,7 @@ class PlotGenerator:
             if sub.empty:
                 continue
             mean_payload = sub["payload_size_bytes"].mean()
-            mean_proc_ms = (sub["t_ser_ms"] + sub["t_deser_ms"]).mean()
+            mean_proc_ms = _total_processing_ms(cast(pd.DataFrame, sub)).mean()
             mean_latency_ms = sub["latency_ms"].mean() if "latency_ms" in sub else 10.0
 
             # Total model latency = proc_ms + one_way_latency_ms + (payload_bits / bw_bps * 1000)

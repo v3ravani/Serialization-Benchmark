@@ -107,7 +107,7 @@ This document details the functional and non-functional requirements for **Seria
 | **FR-26** | Physical Energy & Battery Depletion Model | **Implemented** | API / Unit Test | `tests/test_new_features.py` |
 | **FR-27** | Automated Tables 1-7 (CSV / Markdown) | **Implemented** | Integration Test | `tests/test_tables.py` |
 | **FR-28** | Automated Charts 1-10 (Matplotlib) | **Implemented** | Integration Test | `tests/test_plots.py` |
-| **FR-29** | ReportLab PDF & IEEE LaTeX Export | **Implemented** | Integration Test | `tests/test_integration.py` |
+| **FR-29** | ReportLab PDF & IEEE LaTeX Export | **Implemented** | API / Integration Test | `tests/test_dashboard_api.py`, `tests/test_new_features.py` |
 | **NFR-01** | High-Resolution Monotonic Clocks | **Implemented** | Verification | `src/benchmark/timer.py` |
 | **NFR-02** | Simulation Overhead Isolation | **Implemented** | Unit Test | `tests/test_network.py` |
 | **NFR-03** | Deterministic Seeded Generation | **Implemented** | Unit Test | `tests/test_data.py` |

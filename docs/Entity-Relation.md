@@ -257,7 +257,7 @@ class MetricRecord:
 | `original_size_bytes`| `int` | Bytes | Baseline JSON UTF-8 byte length. |
 | `payload_size_bytes` | `int` | Bytes | Transmitted wire payload length. |
 | `json_baseline_bytes`| `int` | Bytes | Reference JSON size for comparison. |
-| `compression_ratio` | `float`| Ratio | Ratio of baseline size to transmitted size ($S_{\text{JSON}} / S_{payload}$). |
+| `compression_ratio` | `float`| Ratio | Ratio of transmitted size to baseline size ($S_{payload} / S_{\text{JSON}}$). |
 | `payload_reduction_pct`|`float`| % | Percentage reduction in bandwidth footprint. |
 | `bytes_saved` | `int` | Bytes | Absolute byte volume saved per request ($S_{\text{JSON}} - S_{payload}$). |
 | `peak_memory_mb` | `float`| MB | Process Resident Set Size (RSS) during trial. |
@@ -392,12 +392,12 @@ results/
 │   ├── benchmark_report_<id>.pdf           # Compiled ReportLab PDF report
 │   └── serialization_benchmark_paper.tex   # IEEEtran-compliant LaTeX manuscript
 └── tables/
-    ├── table1_config_summary.csv & .md
-    ├── table2_encoding_decoding.csv & .md
-    ├── table3_payload_transmission.csv & .md
+    ├── table1_config_dataset_summary.csv & .md
+    ├── table2_encoding_decoding_compression.csv & .md
+    ├── table3_payload_network_transmission.csv & .md
     ├── table4_e2e_relative_gain.csv & .md
     ├── table5_workload_network_comparative.csv & .md
-    ├── table6_breakeven_tradeoffs.csv & .md
+    ├── table6_breakeven_computational_tradeoffs.csv & .md
     └── table7_decision_framework_recommendations.csv & .md
 
 plots/
