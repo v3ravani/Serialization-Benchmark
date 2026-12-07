@@ -687,3 +687,33 @@ class TestRunDecisionFramework:
         records   = _json_records(10)
         decisions = run_decision_framework(records, THRESHOLDS)
         assert decisions == []
+
+
+class TestBreakEvenEdgeCases:
+    def test_non_finite_deltas_return_invalid_not_nan_or_inf(self):
+        from src.analysis.breakeven import _build_result
+
+        for bad_time, bad_size in [
+            (float("nan"), 100.0),
+            (1.0, float("nan")),
+            (float("inf"), 100.0),
+            (1.0, float("inf")),
+        ]:
+            res = _build_result("json_vs_messagepack", "test", bad_size, bad_time)
+            assert not res.is_valid
+            assert res.bandwidth_be_bps is None
+            assert res.bandwidth_be_mbps is None
+
+    def test_payload_breakeven_matches_compressed_series_by_json_baseline(self):
+        from src.analysis.breakeven import _estimate_payload_breakeven
+
+        gzip_recs = [
+            _make_record("json_gzip", t_ser_ms=1.0, t_deser_ms=1.0, t_net_ms=10.0, payload_size_bytes=400, json_baseline_bytes=1000),
+            _make_record("json_gzip", t_ser_ms=2.0, t_deser_ms=2.0, t_net_ms=15.0, payload_size_bytes=1200, json_baseline_bytes=4000),
+        ]
+        mp_recs = [
+            _make_record("messagepack", t_ser_ms=0.5, t_deser_ms=0.5, t_net_ms=10.5, payload_size_bytes=700, json_baseline_bytes=1000),
+            _make_record("messagepack", t_ser_ms=1.0, t_deser_ms=1.0, t_net_ms=10.0, payload_size_bytes=2500, json_baseline_bytes=4000),
+        ]
+        # At 1000B baseline: gain = (12 - 11.5)/12 = 4.17% (<5%); at 4000B baseline: gain = (19 - 12)/19 = 36.8% (>=5%)
+        assert _estimate_payload_breakeven(gzip_recs, mp_recs, threshold_pct=5.0) == 4000

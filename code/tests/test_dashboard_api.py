@@ -456,3 +456,31 @@ class TestDashboardAPI:
         assert out["warmupRunsSent"] == 0
 
 
+class TestDecisionCalculateEdgeCases:
+    def test_non_finite_query_params_rejected_422(self, client):
+        assert client.get("/api/decision/calculate?payload_kb=nan").status_code == 422
+        assert client.get("/api/decision/calculate?bandwidth_mbps=inf").status_code == 422
+        assert client.get("/api/decision/calculate?rtt_ms=-inf").status_code == 422
+
+    def test_non_positive_size_diff_returns_none_breakeven(self, client, monkeypatch):
+        def fake_probe(payload_kb: float, structure: str = "nested"):
+            return {
+                "s_json": 1000,
+                "s_mp": 1100,   # larger than JSON
+                "s_gzip": 1000, # equal to JSON
+                "t_ser_j": 0.5,
+                "t_deser_j": 0.5,
+                "t_ser_mp": 0.8,
+                "t_deser_mp": 0.8,
+                "t_comp_g": 1.0,
+                "t_decomp_g": 0.5,
+            }
+
+        monkeypatch.setattr("src.analysis.empirical_probe.measure_empirical_profile", fake_probe)
+        resp = client.get("/api/decision/calculate?payload_kb=100&bandwidth_mbps=50&rtt_ms=15")
+        assert resp.status_code == 200
+        be = resp.json()["breakeven"]
+        assert be["bbe_json_vs_mp_mbps"] is None
+        assert be["bbe_json_vs_gzip_mbps"] is None
+
+

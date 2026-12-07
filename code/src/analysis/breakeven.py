@@ -123,6 +123,19 @@ def _build_result(
     B_BE = size_diff_bytes / (time_diff_ms / 1000)  [bytes/sec]
          = size_diff_bytes * 1000 / time_diff_ms    [bytes/sec]
     """
+    if not math.isfinite(time_diff_ms) or not math.isfinite(size_diff_bytes):
+        return BreakEvenResult(
+            pair=pair,
+            bandwidth_be_bps=None,
+            bandwidth_be_mbps=None,
+            payload_be_bytes=payload_be_bytes,
+            formula_used=formula,
+            size_diff_bytes=size_diff_bytes,
+            time_diff_ms=time_diff_ms,
+            is_valid=False,
+            note="Cannot compute B_BE: non-finite size or time difference.",
+        )
+
     if time_diff_ms <= 0:
         return BreakEvenResult(
             pair=pair,
@@ -194,10 +207,10 @@ def _estimate_payload_breakeven(
     if not records_json or not records_other:
         return None
 
-    # Group by rough payload size bucket (JSON payload as reference)
+    # Group by rough payload size bucket (JSON baseline size for fair cross-format pairing)
     json_by_size: Dict[int, List[float]] = {}
     for r in records_json:
-        sz = r.payload_size_bytes
+        sz = r.json_baseline_bytes if r.json_baseline_bytes > 0 else r.payload_size_bytes
         json_by_size.setdefault(sz, []).append(r.t_e2e_ms)
 
     other_by_size: Dict[int, List[float]] = {}

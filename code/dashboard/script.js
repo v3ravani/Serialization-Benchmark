@@ -1988,14 +1988,15 @@ function runCalculatorSimulation(immediateSave = false, saveToHistory = false) {
   // Analytical break-even bandwidths
   const diff_mp_proc_sec = (t_proc_mp - t_proc_json) / 1000.0;
   const diff_mp_bytes = s_json - s_mp;
-  const bbe_mp = diff_mp_proc_sec > 0 ? ((diff_mp_bytes * 8.0 / diff_mp_proc_sec) / 1e6).toFixed(1) : 'Infinite';
+  const bbeMpText = diff_mp_proc_sec > 0 && diff_mp_bytes > 0
+    ? `${((diff_mp_bytes * 8.0 / diff_mp_proc_sec) / 1e6).toFixed(1)} Mbps`
+    : (diff_mp_bytes > 0 ? 'Always faster (lower proc & wire size)' : 'N/A');
 
   const diff_gzip_proc_sec = (t_comp_g + t_decomp_g) / 1000.0;
   const diff_gzip_bytes = s_json - s_gzip;
-  const bbe_gzip = diff_gzip_proc_sec > 0 ? ((diff_gzip_bytes * 8.0 / diff_gzip_proc_sec) / 1e6).toFixed(1) : 'Infinite';
-
-  const bbeMpText = `${bbe_mp} Mbps`;
-  const bbeGzipText = `${bbe_gzip} Mbps`;
+  const bbeGzipText = diff_gzip_proc_sec > 0 && diff_gzip_bytes > 0
+    ? `${((diff_gzip_bytes * 8.0 / diff_gzip_proc_sec) / 1e6).toFixed(1)} Mbps`
+    : (diff_gzip_bytes > 0 ? 'Always faster' : 'N/A');
 
   renderCalculatorOutputs({
     zoneClass,
