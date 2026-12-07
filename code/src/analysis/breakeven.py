@@ -78,11 +78,15 @@ class BreakEvenResult:
                 return None
             return round(val, digits)
 
+        payload_be = self.payload_be_bytes
+        if isinstance(payload_be, float) and not math.isfinite(payload_be):
+            payload_be = None
+
         return {
             "pair":              self.pair,
             "bandwidth_be_bps":  _safe_round(self.bandwidth_be_bps, 2),
             "bandwidth_be_mbps": _safe_round(self.bandwidth_be_mbps, 4),
-            "payload_be_bytes":  self.payload_be_bytes,
+            "payload_be_bytes":  payload_be,
             "formula_used":      self.formula_used,
             "size_diff_bytes":   _safe_round(self.size_diff_bytes, 2),
             "time_diff_ms":      _safe_round(self.time_diff_ms, 6),

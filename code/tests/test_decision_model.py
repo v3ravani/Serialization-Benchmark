@@ -769,13 +769,15 @@ class TestBreakEvenEdgeCases:
 
     def test_to_dict_sanitizes_all_non_finite_fields_strict_json(self):
         import json
+        from typing import Any
 
         for bad_val in (float("nan"), float("inf"), float("-inf")):
+            bad_payload: Any = bad_val
             res = BreakEvenResult(
                 pair="json_vs_messagepack",
                 bandwidth_be_bps=bad_val,
                 bandwidth_be_mbps=bad_val,
-                payload_be_bytes=None,
+                payload_be_bytes=bad_payload,
                 formula_used="test",
                 size_diff_bytes=bad_val,
                 time_diff_ms=bad_val,
@@ -784,11 +786,25 @@ class TestBreakEvenEdgeCases:
             exported = res.to_dict()
             assert exported["bandwidth_be_bps"] is None
             assert exported["bandwidth_be_mbps"] is None
+            assert exported["payload_be_bytes"] is None
             assert exported["size_diff_bytes"] is None
             assert exported["time_diff_ms"] is None
             assert exported["is_valid"] is False
             dumped = json.dumps(exported, allow_nan=False)
             assert "NaN" not in dumped and "Infinity" not in dumped
+
+        normal = BreakEvenResult(
+            pair="json_vs_messagepack",
+            bandwidth_be_bps=200_000.0,
+            bandwidth_be_mbps=1.6,
+            payload_be_bytes=4000,
+            formula_used="test",
+            size_diff_bytes=-200.0,
+            time_diff_ms=-1.0,
+            is_valid=True,
+        )
+        assert normal.to_dict()["payload_be_bytes"] == 4000
+        json.dumps(normal.to_dict(), allow_nan=False)
 
     def test_payload_breakeven_matches_compressed_series_by_json_baseline(self):
         from src.analysis.breakeven import _estimate_payload_breakeven
