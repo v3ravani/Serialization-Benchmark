@@ -50,7 +50,7 @@ class TestDashboardAPI:
         assert "formats" in data
         assert "profiles" in data
         assert "json" in data["formats"]
-        assert "FAST" in data["profiles"]
+        assert data["profiles"] == ["FAST", "MODERATE", "SLOW"]
 
     def test_get_benchmark_status_idle(self, client):
         resp = client.get("/api/benchmark/status")

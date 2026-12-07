@@ -713,6 +713,28 @@ class TestExperimentConfig:
         config = load_experiment_config("config/experiment.yaml")
         assert config.total_iterations_per_cell == config.warmup_runs + config.repetitions
 
+    def test_load_from_non_code_cwd_resolves_default_config(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)
+        config = load_experiment_config("config/experiment.yaml")
+        assert config.name != ""
+        assert "json" in config.serializer_names
+
+    def test_load_custom_relative_path_prefers_cwd(self, monkeypatch, tmp_path):
+        custom_yaml = tmp_path / "custom.yaml"
+        custom_yaml.write_text(
+            "experiment:\n  name: custom_cwd_cfg\n  repetitions: 2\n  warmup_runs: 0\n",
+            encoding="utf-8",
+        )
+        monkeypatch.chdir(tmp_path)
+        config = load_experiment_config("custom.yaml")
+        assert config.name == "custom_cwd_cfg"
+        assert config.repetitions == 2
+
+    def test_load_missing_config_raises(self, monkeypatch, tmp_path):
+        monkeypatch.chdir(tmp_path)
+        with pytest.raises(FileNotFoundError):
+            load_experiment_config("missing_config.yaml")
+
     def test_invalid_repetitions_raises(self):
         with pytest.raises(ValueError):
             ExperimentConfig(
