@@ -17,10 +17,12 @@ Generates 10 publication-ready research charts using Matplotlib:
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple, Union, cast
+from typing import cast
 
 import matplotlib
+
 matplotlib.use("Agg")  # Non-interactive headless backend
 import matplotlib.pyplot as plt
 import numpy as np
@@ -67,7 +69,7 @@ def _total_processing_ms(df: pd.DataFrame) -> pd.Series:
     return df["t_ser_ms"] + df["t_deser_ms"] + t_comp + t_decomp
 
 
-def _records_to_df(records: Sequence[Union[MetricRecord, dict]]) -> pd.DataFrame:
+def _records_to_df(records: Sequence[MetricRecord | dict]) -> pd.DataFrame:
     """Convert a sequence of MetricRecord objects or dicts into a pandas DataFrame."""
     if not records:
         return pd.DataFrame()
@@ -118,7 +120,7 @@ class PlotGenerator:
     Automated generator for paper-ready benchmark visualization plots.
     """
 
-    def __init__(self, output_dir: Union[str, Path] = "plots") -> None:
+    def __init__(self, output_dir: str | Path = "plots") -> None:
         self.output_dir = Path(output_dir)
         self.payload_dir     = self.output_dir / "payload"
         self.performance_dir = self.output_dir / "performance"
@@ -623,7 +625,7 @@ class PlotGenerator:
         # Zone contours
         levels = [-100, 5, 20, 100]
         colors = ["#fee2e2", "#fef3c7", "#d1fae5"]  # Red (No switch), Yellow (Eval), Green (Switch)
-        cf = ax.contourf(P, B, relative_gain, levels=levels, colors=colors, alpha=0.85)
+        ax.contourf(P, B, relative_gain, levels=levels, colors=colors, alpha=0.85)
 
         # Boundary lines
         ax.contour(P, B, relative_gain, levels=[5, 20], colors=["#d97706", "#059669"], linewidths=1.5, linestyles=["--", "-"])
@@ -657,7 +659,7 @@ class PlotGenerator:
     # ─────────────────────────────────────────────────────────────────────────
     # Batch generation
     # ─────────────────────────────────────────────────────────────────────────
-    def generate_all_plots(self, records: Sequence[Union[MetricRecord, dict]]) -> Dict[str, Path]:
+    def generate_all_plots(self, records: Sequence[MetricRecord | dict]) -> dict[str, Path]:
         """
         Generate all 10 benchmark charts from records.
 
@@ -681,9 +683,9 @@ class PlotGenerator:
 
 
 def generate_all_plots(
-    records: Sequence[Union[MetricRecord, dict]],
-    output_dir: Union[str, Path] = "plots",
-) -> Dict[str, Path]:
+    records: Sequence[MetricRecord | dict],
+    output_dir: str | Path = "plots",
+) -> dict[str, Path]:
     """Convenience helper to generate all 10 plots."""
     generator = PlotGenerator(output_dir=output_dir)
     return generator.generate_all_plots(records)

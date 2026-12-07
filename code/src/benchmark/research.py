@@ -10,13 +10,12 @@ import datetime
 import gzip
 import json
 import logging
-import os
-from pathlib import Path
 import time
-from typing import Any, Dict, List, Optional, Union
+from pathlib import Path
+from typing import Any
 
+from src.network.profiles import get_profile
 from src.serialization import get_serializer
-from src.network.profiles import get_profile, PROFILES
 
 logger = logging.getLogger(__name__)
 
@@ -27,15 +26,15 @@ DATASET_RESEARCH_DIR = PROJECT_ROOT / "dataset-research"
 
 
 def execute_research_batch(
-    records: List[Dict[str, Any]],
+    records: list[dict[str, Any]],
     format_name: str = "json",
     network_profile: str = "MODERATE",
-    batch_id: Optional[str] = None,
-    dataset_name: Optional[str] = "dataset-research",
-    result_id: Optional[str] = None,
+    batch_id: str | None = None,
+    dataset_name: str | None = "dataset-research",
+    result_id: str | None = None,
     save_result: bool = True,
-    output_dir: Optional[Path] = None,
-) -> Dict[str, Any]:
+    output_dir: Path | None = None,
+) -> dict[str, Any]:
     """
     Execute a research benchmark run on a batch of exactly 5 records.
 
@@ -50,7 +49,7 @@ def execute_research_batch(
     :return: Structured result dictionary with metadata, metrics, and raw inputs.
     """
     if not isinstance(records, list):
-        raise ValueError(f"Batch records must be a list, got {type(records).__name__}")
+        raise ValueError(f"Batch records must be a list, got {type(records).__name__}")  # noqa: TRY004
     if len(records) != 5:
         raise ValueError(f"Batch must contain exactly 5 records, got {len(records)}")
 
@@ -111,7 +110,7 @@ def execute_research_batch(
     )
 
     # 6. Assign unique result identifier if not supplied
-    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    now_utc = datetime.datetime.now(datetime.UTC)
     if not result_id:
         timestamp_slug = now_utc.strftime("%Y%m%d_%H%M%S_%f")[:19]
         result_id = f"result_{batch_id or 'batch'}_{timestamp_slug}"

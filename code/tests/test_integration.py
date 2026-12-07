@@ -12,18 +12,17 @@ Covers:
   - Full single-run pipeline: generate → serialize → transmit → deserialize → validate → collect
 """
 
-import time
 import socket
+
 import pytest
 
-from src.serialization import JSONSerializer, GzipJSONSerializer, MessagePackSerializer
+from src.api.client import BenchmarkClient
 from src.data.generator import generate
 from src.data.validator import validate as data_validate
-from src.metrics.size import SizeRecord, measure_json_size, measure_payload_size
-from src.metrics.resources import ResourceMonitor, ResourceRecord
 from src.metrics.collector import MetricsCollector
-from src.api.client import BenchmarkClient, TransferResult
-
+from src.metrics.resources import ResourceMonitor, ResourceRecord
+from src.metrics.size import SizeRecord, measure_json_size
+from src.serialization import GzipJSONSerializer, JSONSerializer, MessagePackSerializer
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Fixtures: re-use live_server from conftest.py

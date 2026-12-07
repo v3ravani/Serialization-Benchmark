@@ -20,12 +20,12 @@ import importlib.metadata
 import json
 import logging
 import os
-from pathlib import Path
 import platform
 import statistics
 import sys
 import time
 import tracemalloc
+from pathlib import Path
 
 import msgpack
 import numpy as np
@@ -36,17 +36,17 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from fastapi.testclient import TestClient
-from src.api.server import app
-from src.network.profiles import PROFILES, PROFILE_ORDER
-from src.serialization import get_serializer, list_serializers, HAS_ORJSON, HAS_ZSTD
-from src.serialization.zstd_json import zstd_compress, zstd_decompress
+
 from scripts.run_phase1b_sweep import (
     SWEEP_CODEC_LEVELS,
     SWEEP_REPS,
     SWEEP_TIERS_SPEC,
-    SWEEP_WARMUPS,
     run_compression_sweep,
 )
+from src.api.server import app
+from src.network.profiles import PROFILES
+from src.serialization import HAS_ORJSON, HAS_ZSTD, get_serializer
+from src.serialization.zstd_json import zstd_compress, zstd_decompress
 
 REPO_ROOT = PROJECT_ROOT.parent
 BATCHES_DIR = PROJECT_ROOT / "dataset-research" / "batches"
@@ -183,7 +183,7 @@ def run_exp_a_dataset_format(
         try:
             _ = measure_format_once(fmt, records, ser)
             excluded_warmups += 1
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             errors.append(f"Exp A warmup error in {ds_id}, {fmt}, warmup={warmup_idx}: {exc}")
 
     for rep in range(1, repetitions + 1):
@@ -197,7 +197,7 @@ def run_exp_a_dataset_format(
             else:
                 failed_phys += 1
                 errors.append(f"Verification failed: {ds_id}, {fmt}, rep={rep}")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             failed_phys += 1
             errors.append(f"Error in {ds_id}, {fmt}, rep={rep}: {exc}")
 
@@ -377,7 +377,7 @@ def run_exp_c_profile(
             "excluded_warmups": excluded_warmups,
             "error": None,
         }
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         if tracemalloc.is_tracing():
             tracemalloc.stop()
         return {
@@ -483,7 +483,7 @@ def build_execution_summary(
     all_ok = all_reconciled and no_failures
     return {
         "status": "complete" if all_ok else "partial_with_errors",
-        "completed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "completed_at_utc": datetime.datetime.now(datetime.UTC).isoformat(),
         "total_duration_seconds": round(elapsed_total, 2),
         "datasets_processed": datasets_processed,
         "exp_a_planned_physical_runs": exp_a_planned_phys,
@@ -605,7 +605,7 @@ def run_experiments():
 
     # Record environment metadata
     env_info = {
-        "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "timestamp_utc": datetime.datetime.now(datetime.UTC).isoformat(),
         "os": platform.platform(),
         "python_version": sys.version.split()[0],
         "cpu": platform.processor(),
@@ -694,7 +694,6 @@ def run_experiments():
     exp_b_partial_cells = 0
     exp_b_zero_rep_cells = 0
 
-    sweep_rows: list[dict] = []
     sweep_stats: dict = {
         "planned_cells": len(SWEEP_TIERS_SPEC) * len(SWEEP_CODEC_LEVELS),
         "completed_cells": 0,
@@ -782,7 +781,7 @@ def run_experiments():
                             else:
                                 exp_a_http_failed += 1
                                 errors.append(f"API /data error for {ds_id}/{fmt}: {resp.text}")
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001
                             exp_a_http_failed += 1
                             errors.append(f"API /data exception for {ds_id}/{fmt}: {e}")
                     else:
@@ -825,11 +824,11 @@ def run_experiments():
         proc = psutil.Process(os.getpid())
         try:
             proc.nice(psutil.HIGH_PRIORITY_CLASS)
-        except Exception:
+        except (psutil.Error, OSError, AttributeError):
             pass
         try:
             proc.cpu_affinity([0])
-        except Exception:
+        except (psutil.Error, OSError, AttributeError):
             pass
 
         EXP_B_WARMUP = 5
@@ -876,7 +875,7 @@ def run_experiments():
                             else:
                                 exp_b_failed_phys += 1
                                 errors.append(f"Exp B verification failed: {tier_name}, {fmt}, rep={rep_idx}")
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001
                             exp_b_failed_phys += 1
                             errors.append(f"Exp B error in {tier_name}, {fmt}, rep={rep_idx}: {e}")
 
@@ -956,7 +955,7 @@ def run_experiments():
 
         # Authoritative 50-rep (+5 warmup) compression-level sweep (1,050 measured runs, 105 warmups)
         try:
-            sweep_rows, _gzip_sweep_rows = run_compression_sweep(
+            _sweep_rows, _gzip_sweep_rows = run_compression_sweep(
                 out_dir=OUT_EXP,
                 batches_dir=BATCHES_DIR,
                 stats_out=sweep_stats,

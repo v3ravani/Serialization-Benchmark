@@ -24,13 +24,22 @@ import copy
 import logging
 import time
 from pathlib import Path as _SysPath
-from typing import Any, Dict, List, Optional, Union
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Header, HTTPException, Request, Response, Path, Query, Body
+from fastapi import (
+    APIRouter,
+    Body,
+    Header,
+    HTTPException,
+    Path,
+    Query,
+    Request,
+    Response,
+)
 from fastapi.responses import JSONResponse
 
-from src.serialization import get_serializer
 from src.benchmark.timer import PrecisionTimer
+from src.serialization import get_serializer
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -147,13 +156,14 @@ async def receive_data(
         stripped = payload_bytes.lstrip()
         if len(payload_bytes) > 1 and stripped[:1] in (b"{", b"["):
             import json as _json
+
             import msgpack
             try:
                 parsed = _json.loads(payload_bytes.decode("utf-8"))
                 packed_parsed = msgpack.packb(parsed)
                 if isinstance(packed_parsed, bytes):
                     payload_bytes = packed_parsed
-            except Exception:
+            except (UnicodeDecodeError, _json.JSONDecodeError, ValueError, TypeError):
                 pass
 
     payload_size = len(payload_bytes)
@@ -172,14 +182,14 @@ async def receive_data(
         t0 = time.perf_counter_ns()
         try:
             decompressed = gzip.decompress(payload_bytes)
-        except Exception as e:
+        except (OSError, EOFError, ValueError) as e:
             raise HTTPException(status_code=422, detail=f"GZIP decompression failed: {e}")
         t_decomp_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
 
         t0 = time.perf_counter_ns()
         try:
             data = _json.loads(decompressed.decode("utf-8"))
-        except Exception as e:
+        except (UnicodeDecodeError, _json.JSONDecodeError, ValueError) as e:
             raise HTTPException(status_code=422, detail=f"JSON parse failed: {e}")
         t_deser_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
 
@@ -188,14 +198,12 @@ async def receive_data(
         t0 = time.perf_counter_ns()
         try:
             data = serializer.deserialize(payload_bytes)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             raise HTTPException(status_code=422, detail=f"Deserialization failed: {e}")
         t_deser_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
 
     # ── Count top-level items ─────────────────────────────────────────────────
-    if isinstance(data, dict):
-        data_keys = len(data)
-    elif isinstance(data, list):
+    if isinstance(data, (dict, list)):
         data_keys = len(data)
     else:
         data_keys = 1
@@ -217,8 +225,8 @@ async def receive_data(
 # ─────────────────────────────────────────────────────────────────────────────
 
 import threading
+
 from pydantic import BaseModel, Field
-from typing import List, Optional, Dict
 
 CANONICAL_10_WORKLOADS = [
     "flat_small_low",
@@ -237,7 +245,7 @@ CANONICAL_10_WORKLOADS = [
 _benchmark_lock = threading.RLock()
 _abort_event = threading.Event()
 
-_benchmark_state: Dict[str, Any] = {
+_benchmark_state: dict[str, Any] = {
     "status": "idle",       # "idle" | "running" | "completed" | "failed" | "stopped"
     "progress_pct": 0.0,
     "current_cell": 0,
@@ -272,9 +280,9 @@ def _append_log(msg: str) -> None:
 class BenchmarkRunRequest(BaseModel):
     """Request payload for the interactive dashboard benchmark runner (defaults to 3 interactive formats/profiles; research scripts evaluate all 6 formats and 4 profiles)."""
 
-    workloads: Optional[List[str]] = Field(default=["flat_small_low"], description="List of workload names")
-    formats: Optional[List[str]] = Field(default=["json", "json_gzip", "messagepack"], description="Interactive serializer formats (any registered serializer is accepted)")
-    profiles: Optional[List[str]] = Field(default=["SLOW"], description="Network profile names")
+    workloads: list[str] | None = Field(default=["flat_small_low"], description="List of workload names")
+    formats: list[str] | None = Field(default=["json", "json_gzip", "messagepack"], description="Interactive serializer formats (any registered serializer is accepted)")
+    profiles: list[str] | None = Field(default=["SLOW"], description="Network profile names")
     repetitions: int = Field(default=3, ge=1, le=100)
     warmup_runs: int = Field(default=1, ge=0, le=10)
     workers: int = Field(default=4, ge=1, le=16, description="Number of parallel worker threads for concurrent cell execution")
@@ -324,9 +332,10 @@ async def get_options() -> dict:
 @router.get("/api/workloads", summary="Get 10 curated workloads with details and dataset preview", tags=["Workloads & Datasets"])
 async def get_curated_workloads() -> dict:
     """Returns detailed information and representative dataset preview for each curated workload."""
-    from src.data.workloads import get_workload
-    from src.data.generator import generate
     import json
+
+    from src.data.generator import generate
+    from src.data.workloads import get_workload
 
     results = []
     for name in CANONICAL_10_WORKLOADS:
@@ -358,18 +367,23 @@ async def get_workload_dataset(
     workload_name: str = Path(..., description="Name of canonical workload", examples=["flat_small_low"])
 ) -> dict:
     """Generate real data and serialization sizes for a specific workload to inspect dataset."""
-    from src.data.workloads import get_workload
-    from src.data.generator import generate
-    from src.serialization import get_serializer
     import json
+
+    from src.data.generator import generate
+    from src.data.workloads import get_custom_workload_data, get_workload
+    from src.serialization import get_serializer
 
     try:
         w = get_workload(workload_name)
     except KeyError:
         raise HTTPException(status_code=404, detail=f"Workload '{workload_name}' not found.")
 
-    sample_kb = min(w.target_size_kb, 50.0)
-    data = generate(w.structure, sample_kb, w.redundancy, w.seed)
+    custom_data = get_custom_workload_data(workload_name)
+    if custom_data is not None:
+        data = custom_data
+    else:
+        sample_kb = min(w.target_size_kb, 50.0)
+        data = generate(w.structure, sample_kb, w.redundancy, w.seed)
 
     json_bytes = len(get_serializer("json").serialize(data))
     gzip_bytes = len(get_serializer("json_gzip").serialize(data))
@@ -403,17 +417,20 @@ async def get_workload_dataset(
 
 def _run_benchmark_worker(req: BenchmarkRunRequest) -> None:
     """Worker function executed in background thread with cancellation and ETA tracking."""
-    global _benchmark_state
     try:
-        from src.benchmark.experiment import quick_config, ExperimentConfig, build_matrix, AnalysisThresholds
-        from src.benchmark.runner import BenchmarkRunner
+
         from src.analysis.decision_model import run_decision_framework
-        from pathlib import Path
         from src.analysis.plots import generate_all_plots
         from src.analysis.tables import generate_all_tables
+        from src.benchmark.experiment import (
+            AnalysisThresholds,
+            ExperimentConfig,
+            build_matrix,
+        )
+        from src.benchmark.runner import BenchmarkRunner
         from src.data.workloads import list_workload_names
-        from src.serialization.registry import list_serializers
         from src.network.profiles import list_profiles
+        from src.serialization.registry import list_serializers
 
         with _benchmark_lock:
             _benchmark_state["status"] = "running"
@@ -527,7 +544,7 @@ def _run_benchmark_worker(req: BenchmarkRunRequest) -> None:
         _append_log(f"Benchmark run complete: {summary.valid_runs}/{summary.total_runs} valid runs in {summary.duration_sec:.2f}s.")
 
         # Compute mathematically accurate aggregate metrics across 100% of measured valid records
-        format_metrics: Dict[str, Any] = {}
+        format_metrics: dict[str, Any] = {}
         for fmt in f_names:
             fmt_recs = [r for r in records if r.format_name == fmt and getattr(r, 'valid', True)]
             if fmt_recs:
@@ -594,7 +611,7 @@ def _run_benchmark_worker(req: BenchmarkRunRequest) -> None:
                 records_df = pd.DataFrame([r.to_dict() for r in records])
                 records_csv_path = tables_dir / "records.csv"
                 records_df.to_csv(records_csv_path, index=False)
-            except Exception as pe:
+            except Exception as pe:  # noqa: BLE001
                 logger.warning("Failed to generate plots or tables: %s", pe)
                 _append_log(f"[WARN] Artifact generation warning: {pe}")
 
@@ -654,11 +671,11 @@ def _run_benchmark_worker(req: BenchmarkRunRequest) -> None:
             }
             save_history_entry(history_item)
             _append_log(f"Benchmark calculation history entry recorded: hist_{summary.experiment_id}")
-        except Exception as he:
+        except Exception as he:  # noqa: BLE001
             logger.warning("Could not persist history entry: %s", he)
 
     except Exception as exc:
-        logger.exception("Benchmark execution failed: %s", exc)
+        logger.exception("Benchmark execution failed")
         _append_log(f"[FATAL] Benchmark execution failed: {exc}")
         with _benchmark_lock:
             _benchmark_state["status"] = "failed"
@@ -669,7 +686,6 @@ def _run_benchmark_worker(req: BenchmarkRunRequest) -> None:
 @router.post("/api/benchmark/run", summary="Trigger a benchmark run", tags=["Benchmark Execution"])
 async def run_benchmark(req: BenchmarkRunRequest) -> dict:
     """Launch a benchmark run in a background thread."""
-    global _benchmark_state, _abort_event
     with _benchmark_lock:
         if _benchmark_state["status"] == "running":
             raise HTTPException(status_code=409, detail="A benchmark is already currently running.")
@@ -694,7 +710,6 @@ async def run_benchmark(req: BenchmarkRunRequest) -> dict:
 @router.post("/api/benchmark/stop", summary="Stop running benchmark", tags=["Benchmark Execution"])
 async def stop_benchmark() -> dict:
     """Request immediate cancellation of the running benchmark."""
-    global _abort_event
     with _benchmark_lock:
         if _benchmark_state["status"] != "running":
             return {"status": "not_running", "message": "No benchmark is currently running."}
@@ -760,7 +775,7 @@ async def list_available_tables() -> dict:
                     reader = csv.reader(f)
                     rows = list(reader)
                     row_count = max(0, len(rows) - 1)
-            except Exception:
+            except (OSError, csv.Error, UnicodeDecodeError):
                 row_count = 0
 
             tables.append({
@@ -780,7 +795,7 @@ async def list_available_tables() -> dict:
                 with records_csv.open(mode="r", encoding="utf-8") as f:
                     rec_rows = list(csv.reader(f))
                     rec_row_count = max(0, len(rec_rows) - 1)
-            except Exception:
+            except (OSError, csv.Error, UnicodeDecodeError):
                 rec_row_count = 0
             tables.append({
                 "id": "records",
@@ -800,8 +815,8 @@ async def download_table_csv(
     table_name: str = Path(..., description="Table filename or stem without .csv", examples=["table1_config_dataset_summary"])
 ):
     """Directly download a benchmark table CSV with attachment headers so it downloads properly."""
+
     from fastapi.responses import FileResponse
-    from pathlib import Path as _Path
 
     base_name = _validate_safe_identifier(table_name).removesuffix(".csv").removesuffix(".md").strip()
     base_name = _validate_safe_identifier(base_name)
@@ -834,7 +849,6 @@ async def view_table_content(
 ):
     """Return parsed table data for interactive rendering in UI."""
     import csv
-    from pathlib import Path as _Path
 
     base_name = _validate_safe_identifier(table_name).removesuffix(".csv").removesuffix(".md").strip()
     base_name = _validate_safe_identifier(base_name)
@@ -879,6 +893,7 @@ async def export_results_zip():
     import io
     import json
     import zipfile
+
     from fastapi.responses import StreamingResponse
 
     zip_buffer = io.BytesIO()
@@ -925,6 +940,7 @@ async def export_results_zip():
 async def export_results_pdf():
     """Generate and stream a publication-grade PDF containing the complete benchmark report."""
     from fastapi.responses import Response
+
     from src.analysis.pdf_report import get_pdf_report_bytes
 
     with _benchmark_lock:
@@ -969,6 +985,7 @@ async def calculate_decision(
     study scripts under `code/scripts/`.
     """
     import math
+
     from src.analysis.empirical_probe import measure_empirical_profile
 
     if not (math.isfinite(payload_kb) and math.isfinite(bandwidth_mbps) and math.isfinite(rtt_ms)):
@@ -1138,9 +1155,8 @@ async def calculate_decision(
 @router.get("/api/plots/list", summary="List all 10 publication charts and plots", tags=["Plots & Visualizations"])
 async def list_plots_endpoint():
     """List all 10 publication charts with metadata, paths, and existence status."""
-    from pathlib import Path
 
-    plots_metadata: List[Dict[str, Any]] = [
+    plots_metadata: list[dict[str, Any]] = [
         {
             "id": "chart1",
             "file": "plots/payload/chart1_payload_vs_original.png",
@@ -1238,8 +1254,6 @@ async def generate_reports_endpoint() -> dict:
     If no records are in memory, loads from results/tables/records.csv or data/results/*.csv
     or executes a fast benchmark to ensure plots are always successfully produced.
     """
-    import csv
-    from pathlib import Path
     from src.analysis.plots import generate_all_plots
     from src.analysis.tables import generate_all_tables
     from src.metrics.collector import MetricRecord
@@ -1267,7 +1281,7 @@ async def generate_reports_endpoint() -> dict:
                 for row in df.to_dict(orient="records"):
                     filtered = {k: row[k] for k in MetricRecord.__dataclass_fields__ if k in row and not pd.isna(row[k])}
                     records.append(MetricRecord(**filtered))
-            except Exception as e:
+            except (OSError, ValueError, KeyError, TypeError) as e:
                 logger.warning("Could not load from records.csv: %s", e)
 
     # 3. Check data/results/**/raw/*.csv
@@ -1282,12 +1296,12 @@ async def generate_reports_endpoint() -> dict:
                     for row in df.to_dict(orient="records"):
                         filtered = {k: row[k] for k in MetricRecord.__dataclass_fields__ if k in row and not pd.isna(row[k])}
                         records.append(MetricRecord(**filtered))
-                except Exception as e:
+                except (OSError, ValueError, KeyError, TypeError) as e:
                     logger.warning("Could not load from %s: %s", csv_files[0], e)
 
     # 4. If still no records, run a fast matrix to create real empirical records
     if not records:
-        from src.benchmark.experiment import quick_config, build_matrix
+        from src.benchmark.experiment import build_matrix, quick_config
         from src.benchmark.runner import BenchmarkRunner
         cfg = quick_config()
         matrix = build_matrix(cfg)
@@ -1320,29 +1334,37 @@ async def generate_reports_endpoint() -> dict:
 # ─────────────────────────────────────────────────────────────────────────────
 
 from src.benchmark.history import (
-    save_history_entry as _save_hist,
-    list_history_entries as _list_hist,
-    get_history_entry as _get_hist,
-    delete_history_entry as _del_hist,
     clear_history as _clear_hist,
+)
+from src.benchmark.history import (
+    delete_history_entry as _del_hist,
+)
+from src.benchmark.history import (
+    get_history_entry as _get_hist,
+)
+from src.benchmark.history import (
+    list_history_entries as _list_hist,
+)
+from src.benchmark.history import (
+    save_history_entry as _save_hist,
 )
 
 
 class HistoryEntryPayload(BaseModel):
-    id: Optional[str] = Field(default=None, description="Optional unique ID")
+    id: str | None = Field(default=None, description="Optional unique ID")
     type: str = Field(default="benchmark_suite", description="'benchmark_suite' or 'calculator'")
-    title: Optional[str] = Field(default=None, description="Descriptive entry title")
-    inputs: Dict[str, Any] = Field(default_factory=dict, description="Configuration parameters and inputs")
-    results: Dict[str, Any] = Field(default_factory=dict, description="Calculated metrics and evaluation results")
-    metadata: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Optional extra metadata")
-    timestamp: Optional[str] = Field(default=None, description="ISO timestamp")
-    created_at: Optional[float] = Field(default=None, description="Epoch timestamp")
+    title: str | None = Field(default=None, description="Descriptive entry title")
+    inputs: dict[str, Any] = Field(default_factory=dict, description="Configuration parameters and inputs")
+    results: dict[str, Any] = Field(default_factory=dict, description="Calculated metrics and evaluation results")
+    metadata: dict[str, Any] | None = Field(default_factory=dict, description="Optional extra metadata")
+    timestamp: str | None = Field(default=None, description="ISO timestamp")
+    created_at: float | None = Field(default=None, description="Epoch timestamp")
 
 
 @router.get("/api/history", summary="List benchmark calculation history", tags=["Calculation History"])
 async def get_history(
-    type: Optional[str] = Query(default=None, description="Filter by type ('benchmark_suite' or 'calculator')"),
-    limit: Optional[int] = Query(default=None, ge=1, le=500, description="Max entries to return"),
+    type: str | None = Query(default=None, description="Filter by type ('benchmark_suite' or 'calculator')"),
+    limit: int | None = Query(default=None, ge=1, le=500, description="Max entries to return"),
 ) -> dict:
     """Retrieve saved benchmark calculation history in chronological order (latest first)."""
     entries = _list_hist(entry_type=type, limit=limit)
@@ -1404,14 +1426,14 @@ async def clear_all_history() -> dict:
 
 @router.get("/api/benchmark/memory-profile", summary="Profile Python heap allocations and OS RSS memory", tags=["Resource & Memory Profiling"])
 async def get_memory_profile(
-    workload_name: Optional[str] = Query(default="flat_medium_medium", description="Workload catalog name to profile"),
-    payload_kb: Optional[float] = Query(default=None, description="Optional custom payload size in KB"),
+    workload_name: str | None = Query(default="flat_medium_medium", description="Workload catalog name to profile"),
+    payload_kb: float | None = Query(default=None, ge=0.1, le=10000.0, description="Optional custom payload size in KB"),
 ) -> dict:
     """
     Profile memory allocations using tracemalloc and psutil across JSON, JSON+GZIP, and MessagePack.
     """
-    from src.data.workloads import get_workload, get_custom_workload_data
     from src.data.generator import generate
+    from src.data.workloads import get_custom_workload_data, get_workload
     from src.metrics.memory_profile import compare_formats_memory
 
     w_name_safe = workload_name or "flat_medium_medium"
@@ -1423,8 +1445,9 @@ async def get_memory_profile(
             w = get_workload(w_name_safe)
             target_kb = payload_kb if payload_kb is not None else min(w.target_size_kb, 500.0)
             data = generate(w.structure, target_kb, w.redundancy, w.seed)
-        except Exception:
-            data = generate("nested", payload_kb or 100.0, "medium", 42)
+        except KeyError:
+            fallback_kb = payload_kb if payload_kb is not None else 100.0
+            data = generate("nested", fallback_kb, "medium", 42)
 
     profile_results = compare_formats_memory(data)
     return {
@@ -1436,16 +1459,21 @@ async def get_memory_profile(
 
 @router.get("/api/benchmark/memory-profile/export/csv", summary="Export Memory Footprint Profile as CSV", tags=["Resource & Memory Profiling"])
 async def export_memory_profile_csv(
-    workload_name: Optional[str] = Query(default="flat_medium_medium", description="Workload catalog name to profile"),
-    payload_kb: Optional[float] = Query(default=None, description="Optional custom payload size in KB"),
+    workload_name: str | None = Query(default="flat_medium_medium", description="Workload catalog name to profile"),
+    payload_kb: float | None = Query(default=None, ge=0.1, le=10000.0, description="Optional custom payload size in KB"),
 ):
     """
     Directly download memory profiling benchmarks as a CSV file.
     """
     from fastapi.responses import Response
-    from src.data.workloads import get_workload, get_custom_workload_data
+
     from src.data.generator import generate
-    from src.metrics.memory_profile import compare_formats_memory, generate_memory_csv_text, export_memory_table_csv
+    from src.data.workloads import get_custom_workload_data, get_workload
+    from src.metrics.memory_profile import (
+        compare_formats_memory,
+        export_memory_table_csv,
+        generate_memory_csv_text,
+    )
 
     w_name_safe = workload_name or "flat_medium_medium"
     custom_data = get_custom_workload_data(w_name_safe)
@@ -1456,15 +1484,16 @@ async def export_memory_profile_csv(
             w = get_workload(w_name_safe)
             target_kb = payload_kb if payload_kb is not None else min(w.target_size_kb, 500.0)
             data = generate(w.structure, target_kb, w.redundancy, w.seed)
-        except Exception:
-            data = generate("nested", payload_kb or 100.0, "medium", 42)
+        except KeyError:
+            fallback_kb = payload_kb if payload_kb is not None else 100.0
+            data = generate("nested", fallback_kb, "medium", 42)
 
     profile_results = compare_formats_memory(data)
     csv_text = generate_memory_csv_text(profile_results)
 
     try:
         export_memory_table_csv(profile_results)
-    except Exception:
+    except OSError:
         pass
 
     filename = "memory_profile.csv"
@@ -1576,6 +1605,7 @@ async def get_published_research_paper(download: bool = Query(default=False, des
     Serve the compiled research manuscript PDF from research-paper/research_paper/research_paper.pdf.
     """
     from pathlib import Path as FilePath
+
     from fastapi.responses import FileResponse
 
     repo_root = FilePath(__file__).resolve().parent.parent.parent.parent
@@ -1605,7 +1635,12 @@ async def upload_custom_workload(request: Request) -> dict:
     Accepts raw JSON body or multipart file upload.
     """
     import json
-    from src.data.workloads import Workload, register_custom_workload, SizeTarget, RedundancyLevel
+
+    from src.data.workloads import (
+        RedundancyLevel,
+        Workload,
+        register_custom_workload,
+    )
 
     content_type = request.headers.get("content-type", "")
     filename = "custom_payload.json"
@@ -1625,7 +1660,7 @@ async def upload_custom_workload(request: Request) -> dict:
             if isinstance(data, dict) and "data" in data and "filename" in data:
                 filename = data.get("filename", filename)
                 data = data["data"]
-    except Exception as exc:
+    except (ValueError, json.JSONDecodeError, UnicodeDecodeError, KeyError) as exc:
         raise HTTPException(status_code=400, detail=f"Invalid JSON payload: {exc}")
 
     # Inspect dataset structure
@@ -1757,12 +1792,13 @@ async def get_decision_radar(
     payload_kb: float = Query(default=250.0, ge=1.0, le=10000.0, description="Target payload size in KB"),
     bandwidth_mbps: float = Query(default=50.0, ge=0.1, le=1000.0, description="Network bandwidth in Mbps"),
     rtt_ms: float = Query(default=15.0, ge=0.0, le=500.0, description="Network RTT in ms"),
+    structure: str = Query(default="nested", description="Data structure type: 'nested', 'flat', 'text_heavy', 'numeric'"),
 ) -> dict:
     """
     Generate 5-axis normalized scores (0-100) across speed, wire compression, memory footprint, and battery efficiency.
     """
     from src.analysis.surface_radar import generate_radar_metrics
-    radar = generate_radar_metrics(payload_kb=payload_kb, bandwidth_mbps=bandwidth_mbps, rtt_ms=rtt_ms)
+    radar = generate_radar_metrics(payload_kb=payload_kb, bandwidth_mbps=bandwidth_mbps, rtt_ms=rtt_ms, structure=structure)
     return {
         "status": "ok",
         "radar": radar,
@@ -1774,15 +1810,15 @@ async def get_decision_radar(
 # ─────────────────────────────────────────────────────────────────────────────
 
 class ResearchBatchRequest(BaseModel):
-    records: List[Dict[str, Any]] = Field(..., description="Batch of exactly 5 records")
-    format: Optional[str] = Field(
+    records: list[dict[str, Any]] = Field(..., description="Batch of exactly 5 records")
+    format: str | None = Field(
         default="json",
         description="Registered serialization format (e.g., 'json', 'json_gzip', 'json_orjson', 'json_zstd', 'messagepack', or 'messagepack_gzip')",
     )
-    network_profile: Optional[str] = Field(default="MODERATE", description="Network condition profile: 'FAST', 'MODERATE', 'SLOW', or 'VERY_SLOW'")
-    batch_id: Optional[str] = Field(default=None, description="Optional batch identifier, e.g. 'batch_001'")
-    dataset_name: Optional[str] = Field(default="dataset-research", description="Provenance dataset name or relative path")
-    result_id: Optional[str] = Field(default=None, description="Optional result identifier, e.g. 'result_001'")
+    network_profile: str | None = Field(default="MODERATE", description="Network condition profile: 'FAST', 'MODERATE', 'SLOW', or 'VERY_SLOW'")
+    batch_id: str | None = Field(default=None, description="Optional batch identifier, e.g. 'batch_001'")
+    dataset_name: str | None = Field(default="dataset-research", description="Provenance dataset name or relative path")
+    result_id: str | None = Field(default=None, description="Optional result identifier, e.g. 'result_001'")
     save_result: bool = Field(default=True, description="Whether to persist the result to research-results/ directory")
 
     model_config = {
@@ -1807,7 +1843,7 @@ class ResearchBatchRequest(BaseModel):
 
 @router.post("/api/research/benchmark-batch", summary="Benchmark a 5-record batch for research", tags=["Research & Batch Testing"])
 async def benchmark_research_batch(
-    payload: Union[ResearchBatchRequest, List[Dict[str, Any]]] = Body(...),
+    payload: Annotated[ResearchBatchRequest | list[dict[str, Any]], Body()],
 ) -> dict:
     """
     Accepts a batch of exactly 5 dataset records, performs serialization benchmarking,
@@ -1858,18 +1894,19 @@ async def benchmark_research_batch(
         }
     except (KeyError, ValueError) as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=f"Research batch benchmark failed: {e}")
 
 
 @router.get("/api/research/results", summary="List saved research results", tags=["Research & Batch Testing"])
-async def list_research_results(
-    limit: Optional[int] = Query(default=None, ge=1, le=500, description="Max results to return"),
+def list_research_results(
+    limit: int | None = Query(default=None, ge=1, le=500, description="Max results to return"),
 ) -> dict:
     """
     List saved research benchmark results from the 'research-results' directory.
     """
     import json
+
     import src.benchmark.research as research_mod
 
     results_dir = research_mod.RESEARCH_RESULTS_DIR
@@ -1893,8 +1930,8 @@ async def list_research_results(
                     "timestamp": data.get("timestamp"),
                     "filename": f.name,
                 })
-        except Exception:
-            pass
+        except (OSError, json.JSONDecodeError, ValueError):
+            logger.debug("Skipping unreadable research result file %s", f.name)
 
     if limit:
         results = results[:limit]
@@ -1907,13 +1944,14 @@ async def list_research_results(
 
 
 @router.get("/api/research/results/{result_id}", summary="Get a saved research result by ID", tags=["Research & Batch Testing"])
-async def get_research_result(
+def get_research_result(
     result_id: str = Path(..., description="Result ID, e.g. 'result_001'"),
 ) -> dict:
     """
     Retrieve the complete data for a specific saved research result.
     """
     import json
+
     import src.benchmark.research as research_mod
 
     results_dir = research_mod.RESEARCH_RESULTS_DIR
@@ -1933,7 +1971,7 @@ async def get_research_result(
             "status": "ok",
             "result": data,
         }
-    except Exception as e:
+    except (OSError, json.JSONDecodeError, ValueError) as e:
         raise HTTPException(status_code=500, detail=f"Failed to read result file: {e}")
 
 

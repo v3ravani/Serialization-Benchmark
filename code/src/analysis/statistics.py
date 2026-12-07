@@ -26,9 +26,8 @@ from __future__ import annotations
 
 import math
 import statistics
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Dict, List, Sequence
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # FormatStats result container
@@ -95,7 +94,7 @@ class FormatStats:
 # Internal helpers
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _percentile(sorted_values: List[float], p: float) -> float:
+def _percentile(sorted_values: list[float], p: float) -> float:
     """
     Compute the p-th percentile using linear interpolation (numpy-compatible).
 
@@ -111,8 +110,8 @@ def _percentile(sorted_values: List[float], p: float) -> float:
 
     # Hazen's formula: index = p/100 * (n-1)
     index = p / 100.0 * (n - 1)
-    lower = int(math.floor(index))
-    upper = int(math.ceil(index))
+    lower = math.floor(index)
+    upper = math.ceil(index)
     if lower == upper:
         return sorted_values[lower]
 
@@ -220,7 +219,7 @@ def compute_stats_for_records(
     records,              # List[MetricRecord]
     field: str,
     valid_only: bool = True,
-) -> Dict[str, FormatStats]:
+) -> dict[str, FormatStats]:
     """
     Compute per-format statistics for a named metric field across all records.
 
@@ -231,7 +230,7 @@ def compute_stats_for_records(
     :return: Dict mapping format_name → FormatStats.
     """
     # Group values by format
-    groups: Dict[str, List[float]] = {}
+    groups: dict[str, list[float]] = {}
     for rec in records:
         if valid_only and not rec.valid:
             continue
@@ -240,7 +239,7 @@ def compute_stats_for_records(
             groups[fmt] = []
         groups[fmt].append(float(getattr(rec, field)))
 
-    result: Dict[str, FormatStats] = {}
+    result: dict[str, FormatStats] = {}
     for fmt, values in groups.items():
         if values:
             result[fmt] = compute_stats(values, format_name=fmt, field=field)
@@ -249,7 +248,7 @@ def compute_stats_for_records(
 
 
 def summary_table(
-    stats_by_format: Dict[str, FormatStats],
+    stats_by_format: dict[str, FormatStats],
 ) -> str:
     """
     Format a multi-format stats dict as a human-readable table string.

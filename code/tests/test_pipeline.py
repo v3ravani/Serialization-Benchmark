@@ -19,27 +19,30 @@ Stage 6 tests (Metrics):
   - MetricsCollector: build_record, add, filter helpers.
 """
 
-import asyncio
 import time
+
 import pytest
-import pytest_asyncio
+from httpx import ASGITransport, AsyncClient
+
+from src.api.client import TransferResult
+
+# ── Stage 5: API modules ──────────────────────────────────────────────────────
+from src.api.server import app
 
 # ── Stage 6: Benchmark timer ──────────────────────────────────────────────────
 from src.benchmark.timer import PrecisionTimer, TimingRecord, time_call
-
-# ── Stage 6: Metrics modules ──────────────────────────────────────────────────
-from src.metrics.latency import LatencyRecord, LatencyCollector
-from src.metrics.size import SizeRecord, SizeCollector, measure_json_size, measure_payload_size
-from src.metrics.resources import ResourceSnapshot, ResourceRecord, ResourceMonitor
 from src.metrics.collector import MetricRecord, MetricsCollector
 
-# ── Stage 5: API modules ──────────────────────────────────────────────────────
-from src.api.server import app, BenchmarkServer
-from src.api.client import BenchmarkClient, TransferResult
-from src.serialization import JSONSerializer, GzipJSONSerializer, MessagePackSerializer
-
-from httpx import AsyncClient, ASGITransport
-
+# ── Stage 6: Metrics modules ──────────────────────────────────────────────────
+from src.metrics.latency import LatencyCollector, LatencyRecord
+from src.metrics.resources import ResourceMonitor, ResourceRecord, ResourceSnapshot
+from src.metrics.size import (
+    SizeCollector,
+    SizeRecord,
+    measure_json_size,
+    measure_payload_size,
+)
+from src.serialization import GzipJSONSerializer, JSONSerializer, MessagePackSerializer
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Fixtures
@@ -667,21 +670,18 @@ class TestBenchmarkClientTransfer:
 # STAGE 7: ExperimentConfig & ExperimentMatrix
 # ─────────────────────────────────────────────────────────────────────────────
 
-from src.benchmark.experiment import (
-    ExperimentConfig,
-    ExperimentMatrix,
-    MatrixCell,
-    AnalysisThresholds,
-    load_experiment_config,
-    build_matrix,
-    quick_config,
-)
-from src.benchmark.runner import BenchmarkRunner, RunSummary
-from src.benchmark.result_writer import ResultWriter
-from src.data.workloads import WORKLOADS
-
 import tempfile
 from pathlib import Path
+
+from src.benchmark.experiment import (
+    AnalysisThresholds,
+    ExperimentConfig,
+    build_matrix,
+    load_experiment_config,
+    quick_config,
+)
+from src.benchmark.result_writer import ResultWriter
+from src.benchmark.runner import BenchmarkRunner, RunSummary
 
 
 class TestExperimentConfig:
@@ -748,6 +748,34 @@ class TestExperimentConfig:
         )
         config = load_experiment_config(cfg_file)
         assert config.workload_names == ["flat_small_low"]
+
+    def test_run_experiment_quick_preserves_zero_warmup(self, monkeypatch):
+        import experiments.run_experiment as run_exp
+
+        captured = {}
+
+        class _DummyRunner:
+            def __init__(self, config, output_dir="data/results", progress_callback=None, max_workers=4):
+                captured["warmup_runs"] = config.warmup_runs
+                captured["repetitions"] = config.repetitions
+
+            def run_experiment(self, matrix):
+                return RunSummary(experiment_id="dummy")
+
+            class _Collector:
+                def get_all(self):
+                    return []
+
+            _collector = _Collector()
+
+        from types import SimpleNamespace
+        monkeypatch.setattr(run_exp, "BenchmarkRunner", _DummyRunner)
+        monkeypatch.setattr(run_exp, "build_matrix", lambda cfg: SimpleNamespace(cells=[], total_runs=0))
+        monkeypatch.setattr("sys.argv", ["run_experiment.py", "--quick", "--reps", "1", "--warmup", "0"])
+        rc = run_exp.main()
+        assert rc == 0
+        assert captured["warmup_runs"] == 0
+        assert captured["repetitions"] == 1
 
     def test_invalid_repetitions_raises(self):
         with pytest.raises(ValueError):
@@ -1013,7 +1041,7 @@ class TestResultWriter:
             records = self._make_records(1)
             path    = writer.write_csv(records, "exp001", filename="test.csv")
             with open(path) as fh:
-                row = list(_csv.DictReader(fh))[0]
+                row = next(iter(_csv.DictReader(fh)))
             assert row["format_name"] == "json"
             assert float(row["t_e2e_ms"]) == pytest.approx(10.8)
 
@@ -1025,7 +1053,6 @@ class TestResultWriter:
             assert path.exists()
 
     def test_write_jsonl_line_count(self):
-        import json as _json
         with tempfile.TemporaryDirectory() as tmpdir:
             writer  = ResultWriter(tmpdir)
             records = self._make_records(4)

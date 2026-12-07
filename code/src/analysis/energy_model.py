@@ -10,9 +10,7 @@ percentages across serialization formats by combining:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
-
+from typing import Any
 
 DEVICE_PROFILES = {
     "mobile_arm": {
@@ -69,7 +67,7 @@ def calculate_format_energy(
     device_profile_key: str = "mobile_arm",
     radio_profile_key: str = "5g",
     requests_count: int = 100_000,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Calculate physical energy metrics for a single serialization format.
     """
@@ -92,8 +90,6 @@ def calculate_format_energy(
     e_total_j_per_req = e_cpu_j_per_req + e_radio_j_per_req
 
     # Aggregate for batch of N requests
-    e_cpu_batch_j = e_cpu_j_per_req * requests_count
-    e_radio_batch_j = e_radio_j_per_req * requests_count
     e_total_batch_j = e_total_j_per_req * requests_count
 
     # Convert to micro-Watt-hours and milliampere-hours
@@ -126,7 +122,7 @@ def compare_battery_and_energy(
     radio_profile_key: str = "5g",
     requests_count: int = 100_000,
     structure: str = "nested",
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Compare physical energy consumption across JSON, JSON+GZIP, and MessagePack
     using real empirical serialization measurements for the requested structure.

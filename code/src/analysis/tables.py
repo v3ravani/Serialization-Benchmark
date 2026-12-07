@@ -15,13 +15,13 @@ in both Markdown (.md) and CSV (.csv) formats:
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Union, cast
+from typing import Any, cast
 
 import pandas as pd
 
 from src.analysis.breakeven import compute_breakeven
-from src.analysis.comparison import compare_formats
 from src.analysis.decision_model import run_decision_framework
 from src.analysis.plots import _records_to_df
 from src.analysis.statistics import compute_stats
@@ -30,7 +30,7 @@ from src.metrics.collector import MetricRecord
 logger = logging.getLogger(__name__)
 
 
-def _write_table_outputs(df: pd.DataFrame, base_path: Path, title: str) -> Dict[str, Path]:
+def _write_table_outputs(df: pd.DataFrame, base_path: Path, title: str) -> dict[str, Path]:
     """Write DataFrame as both CSV and GitHub Markdown table."""
     base_path.parent.mkdir(parents=True, exist_ok=True)
     csv_path = base_path.with_suffix(".csv")
@@ -51,7 +51,7 @@ class TableGenerator:
     Generates paper-ready summary and comparison tables.
     """
 
-    def __init__(self, output_dir: Union[str, Path] = "results/tables") -> None:
+    def __init__(self, output_dir: str | Path = "results/tables") -> None:
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -61,8 +61,8 @@ class TableGenerator:
     def generate_table1_config_summary(
         self,
         df: pd.DataFrame,
-        config: Optional[Any] = None,
-    ) -> Dict[str, Path]:
+        config: Any | None = None,
+    ) -> dict[str, Path]:
         """Table 1: Experimental Configuration & Dataset Summary."""
         out_base = self.output_dir / "table1_config_dataset_summary"
         rows = []
@@ -95,7 +95,7 @@ class TableGenerator:
     # ─────────────────────────────────────────────────────────────────────────
     # Table 2: Encoding, Decoding & Compression Benchmark
     # ─────────────────────────────────────────────────────────────────────────
-    def generate_table2_encoding_decoding(self, df: pd.DataFrame) -> Dict[str, Path]:
+    def generate_table2_encoding_decoding(self, df: pd.DataFrame) -> dict[str, Path]:
         """Table 2: Encoding, Decoding & Compression Benchmark."""
         out_base = self.output_dir / "table2_encoding_decoding_compression"
         rows = []
@@ -129,7 +129,7 @@ class TableGenerator:
     # ─────────────────────────────────────────────────────────────────────────
     # Table 3: Payload and Network Transmission Benchmark
     # ─────────────────────────────────────────────────────────────────────────
-    def generate_table3_payload_transmission(self, df: pd.DataFrame) -> Dict[str, Path]:
+    def generate_table3_payload_transmission(self, df: pd.DataFrame) -> dict[str, Path]:
         """Table 3: Payload and Network Transmission Benchmark."""
         out_base = self.output_dir / "table3_payload_network_transmission"
         rows = []
@@ -159,7 +159,7 @@ class TableGenerator:
     # ─────────────────────────────────────────────────────────────────────────
     # Table 4: End-to-End Performance & Relative Gain Benchmark
     # ─────────────────────────────────────────────────────────────────────────
-    def generate_table4_e2e_relative_gain(self, df: pd.DataFrame) -> Dict[str, Path]:
+    def generate_table4_e2e_relative_gain(self, df: pd.DataFrame) -> dict[str, Path]:
         """Table 4: End-to-End Performance & Relative Gain Benchmark."""
         out_base = self.output_dir / "table4_e2e_relative_gain"
         rows = []
@@ -192,7 +192,7 @@ class TableGenerator:
     # ─────────────────────────────────────────────────────────────────────────
     # Table 5: Workload & Network Condition Comparative Benchmark
     # ─────────────────────────────────────────────────────────────────────────
-    def generate_table5_workload_network_comparative(self, df: pd.DataFrame) -> Dict[str, Path]:
+    def generate_table5_workload_network_comparative(self, df: pd.DataFrame) -> dict[str, Path]:
         """Table 5: Workload & Network Condition Comparative Benchmark."""
         out_base = self.output_dir / "table5_workload_network_comparative"
         rows = []
@@ -230,8 +230,8 @@ class TableGenerator:
     # ─────────────────────────────────────────────────────────────────────────
     def generate_table6_breakeven_tradeoffs(
         self,
-        records: Sequence[Union[MetricRecord, dict]],
-    ) -> Dict[str, Path]:
+        records: Sequence[MetricRecord | dict],
+    ) -> dict[str, Path]:
         """Table 6: Break-Even and Computational Trade-Off Results."""
         out_base = self.output_dir / "table6_breakeven_computational_tradeoffs"
         rows = []
@@ -247,7 +247,7 @@ class TableGenerator:
         if metric_records:
             stats_by_fmt = {
                 fmt: compute_stats([r.t_e2e_ms for r in metric_records if r.format_name == fmt], fmt, "t_e2e_ms")
-                for fmt in set(r.format_name for r in metric_records)
+                for fmt in {r.format_name for r in metric_records}
             }
             pairs = [
                 ("json", "messagepack", "json_vs_messagepack"),
@@ -275,9 +275,9 @@ class TableGenerator:
     # ─────────────────────────────────────────────────────────────────────────
     def generate_table7_decision_recommendations(
         self,
-        records: Sequence[Union[MetricRecord, dict]],
-        thresholds: Optional[Dict[str, float]] = None,
-    ) -> Dict[str, Path]:
+        records: Sequence[MetricRecord | dict],
+        thresholds: dict[str, float] | None = None,
+    ) -> dict[str, Path]:
         """Table 7: Final Decision Framework Results & Recommendations."""
         out_base = self.output_dir / "table7_decision_framework_recommendations"
         rows = []
@@ -312,9 +312,9 @@ class TableGenerator:
     # ─────────────────────────────────────────────────────────────────────────
     def generate_all_tables(
         self,
-        records: Sequence[Union[MetricRecord, dict]],
-        config: Optional[Any] = None,
-    ) -> Dict[str, Dict[str, Path]]:
+        records: Sequence[MetricRecord | dict],
+        config: Any | None = None,
+    ) -> dict[str, dict[str, Path]]:
         """
         Generate all 7 tables in both CSV and Markdown formats.
         """
@@ -332,10 +332,10 @@ class TableGenerator:
 
 
 def generate_all_tables(
-    records: Sequence[Union[MetricRecord, dict]],
-    config: Optional[Any] = None,
-    output_dir: Union[str, Path] = "results/tables",
-) -> Dict[str, Dict[str, Path]]:
+    records: Sequence[MetricRecord | dict],
+    config: Any | None = None,
+    output_dir: str | Path = "results/tables",
+) -> dict[str, dict[str, Path]]:
     """Convenience helper to generate all 7 tables."""
     generator = TableGenerator(output_dir=output_dir)
     return generator.generate_all_tables(records, config=config)

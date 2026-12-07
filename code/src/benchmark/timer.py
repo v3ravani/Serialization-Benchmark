@@ -21,9 +21,9 @@ Or manually:
 """
 
 import time
+from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Generator, Optional
 
 
 @dataclass
@@ -102,7 +102,7 @@ class PrecisionTimer:
     """
 
     def __init__(self):
-        self._start_ns: Optional[int] = None
+        self._start_ns: int | None = None
         self._history: list[TimingRecord] = []
 
     def start(self) -> None:

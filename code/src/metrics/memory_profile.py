@@ -11,17 +11,16 @@ from __future__ import annotations
 
 import gc
 import os
-from pathlib import Path
-import sys
 import tracemalloc
-from typing import Any, Dict, List, Optional
+from pathlib import Path
+from typing import Any
 
 import psutil
 
 from src.serialization import get_serializer
 
 
-def profile_format_memory(format_name: str, data: Any, warmup_runs: int = 1, measured_runs: int = 3) -> Dict[str, Any]:
+def profile_format_memory(format_name: str, data: Any, warmup_runs: int = 1, measured_runs: int = 3) -> dict[str, Any]:
     """
     Profile heap allocations and RSS memory for a specific serialization format.
 
@@ -44,7 +43,7 @@ def profile_format_memory(format_name: str, data: Any, warmup_runs: int = 1, mea
     rss_before_bytes = process.memory_info().rss
 
     # Profile Serialization Heap (per-iteration peak without retaining all runs in a list)
-    ser_peaks: List[int] = []
+    ser_peaks: list[int] = []
     payload = b""
     for _ in range(measured_runs):
         gc.collect()
@@ -58,7 +57,7 @@ def profile_format_memory(format_name: str, data: Any, warmup_runs: int = 1, mea
     gc.collect()
 
     # Profile Deserialization Heap (per-iteration peak)
-    deser_peaks: List[int] = []
+    deser_peaks: list[int] = []
     for _ in range(measured_runs):
         gc.collect()
         tracemalloc.start()
@@ -88,7 +87,7 @@ def profile_format_memory(format_name: str, data: Any, warmup_runs: int = 1, mea
     }
 
 
-def compare_formats_memory(data: Any) -> Dict[str, Any]:
+def compare_formats_memory(data: Any) -> dict[str, Any]:
     """
     Profile and compare memory footprints across JSON, JSON+GZIP, and MessagePack.
 
@@ -121,7 +120,7 @@ def compare_formats_memory(data: Any) -> Dict[str, Any]:
     }
 
 
-def generate_memory_csv_text(comparison: Optional[Dict[str, Any]] = None) -> str:
+def generate_memory_csv_text(comparison: dict[str, Any] | None = None) -> str:
     """Generate RFC 4180 CSV representation of memory profiling results."""
     import csv
     import io
@@ -169,7 +168,7 @@ def generate_memory_csv_text(comparison: Optional[Dict[str, Any]] = None) -> str
     return output.getvalue()
 
 
-def export_memory_table_csv(comparison: Optional[Dict[str, Any]] = None, output_path: Optional[os.PathLike] = None) -> Path:
+def export_memory_table_csv(comparison: dict[str, Any] | None = None, output_path: os.PathLike | None = None) -> Path:
     """Save memory profile metrics as table8_memory_footprint.csv."""
     from pathlib import Path
     code_root = Path(__file__).resolve().parent.parent.parent

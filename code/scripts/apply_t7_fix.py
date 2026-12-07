@@ -2,10 +2,10 @@
 Update T7 rows in exp_b_workload_scaling.csv using verified T7 20-rep medians
 from exp_b_t7_raw_reps.csv, then re-run statistical/breakeven tables.
 """
-import pandas as pd
-import statistics
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:

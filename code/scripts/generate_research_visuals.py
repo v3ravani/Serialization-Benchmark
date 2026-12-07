@@ -9,24 +9,25 @@ Uses actual experimental CSVs and dataset files to generate:
 
 import gzip
 import json
-from pathlib import Path
-import sys
-
 import shutil
+import sys
+from pathlib import Path
+
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.patches as patches
-from matplotlib.patches import FancyBboxPatch
 import msgpack
 import numpy as np
 import pandas as pd
+from matplotlib.patches import FancyBboxPatch
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.network.profiles import PROFILES
+
 OUT_ROOT = PROJECT_ROOT.parent / "research-paper" / "research_experiment_outputs"
 OUT_EXP = OUT_ROOT / "experimental_results"
 OUT_DS = OUT_ROOT / "dataset_analysis"
@@ -379,7 +380,7 @@ def draw_box(ax, x, y, w, h, text, fc="#EFF6FF", ec="#2563EB", tc="#0F172A", fon
 
 def draw_arrow(ax, x1, y1, x2, y2, color="#475569"):
     ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                arrowprops=dict(arrowstyle="-|>", color=color, lw=1.6, mutation_scale=13))
+                arrowprops={"arrowstyle": "-|>", "color": color, "lw": 1.6, "mutation_scale": 13})
 
 
 def generate_schematics():
@@ -486,7 +487,7 @@ def generate_schematics():
         if idx < len(phases) - 1:
             draw_arrow(ax, x + 0.16, 0.59, x + 0.195, 0.59)
     ax.text(0.5, 0.16, r"$T_{E2E} = T_s + T_c + T_t + T_{dc} + T_d$", ha="center", va="center", fontsize=15, fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.4", facecolor="#F8FAFC", edgecolor="#0F172A"))
+            bbox={"boxstyle": "round,pad=0.4", "facecolor": "#F8FAFC", "edgecolor": "#0F172A"})
     ax.set_title("Figure 4: End-to-End Communication Latency Model", fontsize=13, fontweight="bold")
     fig.savefig(OUT_SCHEM / "fig_04_end_to_end_timing_model.png", dpi=DPI, bbox_inches="tight")
     plt.close(fig)
@@ -507,7 +508,6 @@ def generate_network_map(df_cells):
     ax1.set_title("Client-Server Network Emulation Topology", fontsize=12, fontweight="bold")
 
     # Right: Bandwidth vs Latency Map of the 4 Canonical Profiles & Winners
-    nets = ["FAST", "MODERATE", "SLOW", "VERY_SLOW"]
     bws = [1000.0, 100.0, 10.0, 1.0]
     lats = [1.0, 15.0, 50.0, 150.0]
     win_colors = [COLORS["messagepack"], COLORS["json_gzip"], COLORS["json_gzip"], COLORS["json_gzip"]]

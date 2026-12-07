@@ -192,8 +192,8 @@ def main() -> int:
 
     # -- Load configuration ----------------------------------------------------
     if args.quick:
-        reps   = args.reps   or 3
-        warmup = args.warmup or 1
+        reps   = args.reps   if args.reps   is not None else 3
+        warmup = args.warmup if args.warmup is not None else 1
         config = quick_config(repetitions=reps, warmup_runs=warmup)
         logger.info("Quick mode: %d workloads, %d reps, %d warmup", len(config.workload_names), reps, warmup)
     else:

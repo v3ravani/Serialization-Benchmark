@@ -11,18 +11,17 @@ Run standalone:
 Or via the benchmark runner programmatically using run_server().
 """
 
-import asyncio
-from contextlib import asynccontextmanager
 import logging
 import os
-from pathlib import Path
 import sys
 import tempfile
 import threading
 import time
-from typing import Optional
 import urllib.request
 import webbrowser
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Self
 
 import uvicorn
 from fastapi import FastAPI
@@ -414,9 +413,7 @@ def _is_test_environment() -> bool:
         return True
     if any("pytest" in str(arg).lower() for arg in sys.argv):
         return True
-    if os.environ.get("TESTING") == "1":
-        return True
-    return False
+    return os.environ.get("TESTING") == "1"
 
 
 def _detect_server_url() -> str:
@@ -448,7 +445,6 @@ def _detect_server_url() -> str:
 
 def _should_auto_open_browser() -> bool:
     """Determine whether to auto-open the browser on server startup."""
-    global _PROGRAMMATIC_SERVER
     if _PROGRAMMATIC_SERVER:
         return False
     if _is_test_environment():
@@ -468,7 +464,7 @@ def _should_auto_open_browser() -> bool:
 
     try:
         flag_path.write_text(str(time.time()), encoding="utf-8")
-    except Exception:
+    except OSError:
         pass
     return True
 
@@ -482,13 +478,13 @@ def _launch_browser_in_background(url: str) -> None:
             with urllib.request.urlopen(req, timeout=0.25) as resp:
                 if resp.status in (200, 301, 302, 307, 308):
                     break
-        except Exception:
+        except OSError:
             time.sleep(0.1)
 
     try:
         logger.info("Automatically opening web dashboard: %s", url)
         webbrowser.open(url)
-    except Exception as exc:
+    except (OSError, RuntimeError, ValueError) as exc:
         logger.warning("Could not automatically open web dashboard: %s", exc)
 
 
@@ -536,8 +532,9 @@ def create_app() -> FastAPI:
 
     # Stage 10: Mount static dashboard and artifacts
     from pathlib import Path
+
+    from fastapi.responses import HTMLResponse, RedirectResponse
     from fastapi.staticfiles import StaticFiles
-    from fastapi.responses import RedirectResponse, HTMLResponse
 
     project_root = Path(__file__).resolve().parent.parent.parent
 
@@ -621,8 +618,8 @@ class BenchmarkServer:
         self.host      = host
         self.port      = port
         self.log_level = log_level
-        self._server: Optional[uvicorn.Server] = None
-        self._thread:  Optional[threading.Thread] = None
+        self._server: uvicorn.Server | None = None
+        self._thread:  threading.Thread | None = None
 
     @property
     def base_url(self) -> str:
@@ -673,7 +670,7 @@ class BenchmarkServer:
     def is_running(self) -> bool:
         return self._server is not None and self._server.started
 
-    def __enter__(self) -> "BenchmarkServer":
+    def __enter__(self) -> Self:
         self.start()
         return self
 

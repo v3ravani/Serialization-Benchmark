@@ -30,8 +30,6 @@ from __future__ import annotations
 
 import statistics
 from dataclasses import dataclass
-from typing import Dict, List, Optional
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # FormatComparison result container
@@ -102,7 +100,7 @@ class FormatComparison:
 # Internal helpers
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _safe_mean(values: List[float]) -> float:
+def _safe_mean(values: list[float]) -> float:
     """Return arithmetic mean of values, or 0.0 if list is empty."""
     return statistics.mean(values) if values else 0.0
 
@@ -119,7 +117,7 @@ def _extract_valid(records, format_name: str) -> list:
 def compare_formats(
     records,                      # List[MetricRecord]
     baseline: str = "json",
-) -> List[FormatComparison]:
+) -> list[FormatComparison]:
     """
     Compute pairwise comparisons between each non-baseline format and the baseline.
 
@@ -141,7 +139,7 @@ def compare_formats(
     all_formats = {r.format_name for r in records if r.valid}
     other_formats = sorted(all_formats - {baseline})
 
-    comparisons: List[FormatComparison] = []
+    comparisons: list[FormatComparison] = []
     for fmt in other_formats:
         fmt_recs = _extract_valid(records, fmt)
         if not fmt_recs:
@@ -188,7 +186,7 @@ def compare_formats(
     return comparisons
 
 
-def comparison_table(comparisons: List[FormatComparison]) -> str:
+def comparison_table(comparisons: list[FormatComparison]) -> str:
     """
     Format a list of FormatComparison objects as a human-readable table.
 
@@ -217,7 +215,7 @@ def compare_two_formats(
     records,
     format_a: str,
     format_b: str,
-) -> Optional[FormatComparison]:
+) -> FormatComparison | None:
     """
     Compare format_a against format_b as the baseline.
 

@@ -27,14 +27,13 @@ Limitation:
   does not affect other processes or system-wide traffic.
 """
 
-import time
 import threading
+import time
+from collections.abc import Generator
 from contextlib import contextmanager
-from dataclasses import dataclass, field
-from typing import Generator, Optional
+from dataclasses import dataclass
 
-from src.network.profiles import NetworkProfile, get_profile, FAST
-
+from src.network.profiles import NetworkProfile, get_profile
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Simulation result / overhead record
@@ -156,15 +155,15 @@ class NetworkController:
     """
 
     def __init__(self):
-        self._active_profile: Optional[NetworkProfile] = None
-        self._bucket: Optional[_TokenBucket] = None
+        self._active_profile: NetworkProfile | None = None
+        self._bucket: _TokenBucket | None = None
         self._overhead = SimulationOverhead()
         self._lock = threading.Lock()
 
     # ── Profile management ───────────────────────────────────────────────────
 
     @property
-    def active_profile(self) -> Optional[NetworkProfile]:
+    def active_profile(self) -> NetworkProfile | None:
         """Currently active network profile, or None if no profile is set."""
         return self._active_profile
 

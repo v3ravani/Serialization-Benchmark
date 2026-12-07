@@ -3,7 +3,8 @@ JSON serialization format implementation.
 """
 
 import json
-from typing import Any, Dict, Union
+from typing import Any
+
 from src.serialization.base import BaseSerializer
 
 
@@ -17,7 +18,7 @@ class JSONSerializer(BaseSerializer):
     def name(self) -> str:
         return "json"
 
-    def serialize(self, data: Union[Dict[str, Any], list]) -> bytes:
+    def serialize(self, data: dict[str, Any] | list) -> bytes:
         """
         Serialize python dict or list into UTF-8 encoded JSON bytes.
         """
@@ -26,7 +27,7 @@ class JSONSerializer(BaseSerializer):
         json_str = json.dumps(data, separators=(',', ':'), ensure_ascii=False)
         return json_str.encode('utf-8')
 
-    def deserialize(self, payload: bytes) -> Union[Dict[str, Any], list]:
+    def deserialize(self, payload: bytes) -> dict[str, Any] | list:
         """
         Deserialize UTF-8 encoded JSON bytes into python object.
         """

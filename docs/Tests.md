@@ -2,13 +2,13 @@
 
 ## 1. Overview & Verification Summary
 
-Serialization-Benchmark features a multi-layered test suite comprising **546 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, dashboard/calculator behavior, paper reproducibility checks, and end-to-end integration workflows.
+Serialization-Benchmark features a multi-layered test suite comprising **550 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, dashboard/calculator behavior, paper reproducibility checks, and end-to-end integration workflows.
 
 ### 1.1 Verified Test Execution Status
-All 546 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
+All 550 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
 
 ```text
-546 passed
+550 passed
 ```
 
 | Test Module | Test Count | Category | Primary Focus | Status |
@@ -16,17 +16,17 @@ All 546 tests have been executed and verified from `code/` (`Python 3.14.6` on W
 | `tests/test_serialization.py` | 45 | Unit | Serializer contracts, Zstd stdlib/fallback, binary packing, round-trip fidelity | **PASS** |
 | `tests/test_data.py` | 97 | Unit | Workload catalog, synthetic generator types, entropy scaling | **PASS** |
 | `tests/test_network.py` | 68 | Unit / Component | Token-bucket pacer, latency injection, overhead isolation | **PASS** |
-| `tests/test_pipeline.py` | 126 | Integration | Cartesian matrix execution, timers, result writing, crash safety | **PASS** |
+| `tests/test_pipeline.py` | 127 | Integration | Cartesian matrix execution, timers, result writing, crash safety | **PASS** |
 | `tests/test_decision_model.py` | 94 | Unit / Analytical | 3-Zone framework, regime boundaries, break-even math, strict JSON sanitization | **PASS** |
 | `tests/test_tables.py` | 3 | Integration | Automated generation of Tables 1-7 in CSV and Markdown | **PASS** |
 | `tests/test_plots.py` | 4 | Integration | Automated generation of Charts 1-10 in PNG format | **PASS** |
 | `tests/test_history.py` | 2 | Unit | Thread-safe atomic history persistence and retrieval | **PASS** |
-| `tests/test_dashboard_api.py` | 26 | API / Integration | FastAPI endpoints, 6-format `/data` harness, behavioral JS calculator/error/stale-response tests, `/docs` route parity | **PASS** |
+| `tests/test_dashboard_api.py` | 29 | API / Integration | FastAPI endpoints, 6-format `/data` harness, behavioral JS calculator/error/stale-response tests, `/docs` route parity | **PASS** |
 | `tests/test_new_features.py` | 15 | Integration | Memory profiler, battery energy model, custom workload upload | **PASS** |
 | `tests/test_research_api.py` | 8 | API / Integration | Research 5-record batch API and saved results retrieval | **PASS** |
 | `tests/test_integration.py` | 29 | End-to-End | Live HTTP server/client roundtrips, `TransferResult` -> `MetricRecord`, `ResourceMonitor`, and `test_full_single_run_pipeline` | **PASS** |
 | `tests/test_paper_reproducibility.py` | 29 | Reproducibility | Validates sweep protocol, Exp A/B/C/Sweep accounting & reconciliation, B_BE math, and authoritative CSVs | **PASS** |
-| **Total** | **546** | | **546 passed, 0 skipped, 0 failed** | **PASS** |
+| **Total** | **550** | | **550 passed, 0 skipped, 0 failed** | **PASS** |
 
 ---
 
@@ -113,7 +113,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `TestSimulationOverhead::test_total_overhead_is_sum`: Asserts that `SimulationOverhead.total_overhead_sec` sums injected latency and throttle sleep.
   - `TestContextManager::test_profile_active_inside_block` & `test_simulate_send_inside_context`: Assert that `with controller.active(profile):` activates and restores unthrottled conditions.
 
-### 4.4 Benchmark Pipeline & Concurrency (`tests/test_pipeline.py`: 126 Tests)
+### 4.4 Benchmark Pipeline & Concurrency (`tests/test_pipeline.py`: 127 Tests)
 - **Objective**: Verify matrix generation, warm-up runs, monotonic timing, multi-threading, and write-once result persistence.
 - **Key Checks**:
   - `TestExperimentMatrix::test_matrix_cell_count` & `test_total_runs_formula`: Assert Cartesian matrix cell counts and total run calculations.
@@ -143,7 +143,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_save_and_list_history_entries`: Asserts that saved suite entries appear in `list_history()` with expected metadata.
   - `test_history_api_endpoints`: Verifies `GET /api/history`, `POST /api/history`, and `DELETE /api/history/{entry_id}` round-trips (no separate concurrency-stress test currently exists in `test_history.py`).
 
-### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py`: 26 Tests)
+### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py`: 29 Tests)
 - **Objective**: Verify that FastAPI HTTP endpoints handle requests, validate `/data` across all registered formats and error paths, serve accurate dashboard HTML/JS/API docs without placeholders or RTT/one-way mismatches, and run behavioral frontend JavaScript checks cleanly.
 - **Key Checks**:
   - `test_get_options` & `test_data_endpoint_supports_all_registered_formats_and_errors`: Asserts `/api/options`, `/health`, and `POST /data` across all registered serializers plus 400/422 error paths.

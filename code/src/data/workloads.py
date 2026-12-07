@@ -11,9 +11,8 @@ These are the canonical workload configurations referenced by the
 experiment runner and experiment.yaml.
 """
 
-from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
-
+from dataclasses import dataclass
+from typing import Any
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Size targets (KB)
@@ -89,7 +88,7 @@ class Workload:
 # Canonical workload catalog
 # ─────────────────────────────────────────────────────────────────────────────
 
-WORKLOADS: List[Workload] = [
+WORKLOADS: list[Workload] = [
 
     # ── Flat ─────────────────────────────────────────────────────────────────
     Workload("flat_small_low",    DataStructure.FLAT, SizeTarget.SMALL,  RedundancyLevel.LOW,    seed=1, description="Small flat dict, low redundancy"),
@@ -143,7 +142,7 @@ WORKLOADS: List[Workload] = [
 # Lookup helpers
 # ─────────────────────────────────────────────────────────────────────────────
 
-_WORKLOAD_INDEX: Dict[str, Workload] = {w.name: w for w in WORKLOADS}
+_WORKLOAD_INDEX: dict[str, Workload] = {w.name: w for w in WORKLOADS}
 
 
 def get_workload(name: str) -> Workload:
@@ -162,17 +161,17 @@ def get_workload(name: str) -> Workload:
     return _WORKLOAD_INDEX[name]
 
 
-def list_workload_names() -> List[str]:
+def list_workload_names() -> list[str]:
     """Return sorted list of all registered workload names."""
     return sorted(_WORKLOAD_INDEX.keys())
 
 
-def get_workloads_by_structure(structure: str) -> List[Workload]:
+def get_workloads_by_structure(structure: str) -> list[Workload]:
     """Return all workloads for a given data structure type."""
     return [w for w in WORKLOADS if w.structure == structure]
 
 
-def get_workloads_by_size(size_label: str) -> List[Workload]:
+def get_workloads_by_size(size_label: str) -> list[Workload]:
     """
     Return all workloads matching a size label.
 
@@ -193,7 +192,7 @@ def get_workloads_by_size(size_label: str) -> List[Workload]:
 # Custom Workload Registry
 # ─────────────────────────────────────────────────────────────────────────────
 
-_CUSTOM_WORKLOAD_DATA: Dict[str, Any] = {}
+_CUSTOM_WORKLOAD_DATA: dict[str, Any] = {}
 
 
 def register_custom_workload(workload: Workload, data: Any = None) -> Workload:
@@ -210,12 +209,12 @@ def register_custom_workload(workload: Workload, data: Any = None) -> Workload:
     return workload
 
 
-def get_custom_workload_data(name: str) -> Optional[Any]:
+def get_custom_workload_data(name: str) -> Any | None:
     """Retrieve raw dataset for a custom workload if registered."""
     return _CUSTOM_WORKLOAD_DATA.get(name)
 
 
-def list_custom_workloads() -> List[Workload]:
+def list_custom_workloads() -> list[Workload]:
     """Return all currently registered custom workloads."""
     return [w for name, w in _WORKLOAD_INDEX.items() if name.startswith("custom_")]
 

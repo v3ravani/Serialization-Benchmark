@@ -6,10 +6,10 @@ import csv
 import gc
 import gzip
 import json
-from pathlib import Path
 import statistics
 import sys
 import time
+from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -100,6 +100,7 @@ for fmt in FORMATS:
         "iqr_cpu": q3 - q1,
     }
 
+OUT_EXP.mkdir(parents=True, exist_ok=True)
 with open(OUT_EXP / "exp_b_t7_raw_reps.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
     w.writeheader()

@@ -6,11 +6,9 @@ independent of mtime/header bytes.
 """
 
 import csv
-import gc
 import gzip
 import json
 import os
-import statistics
 import sys
 import time
 import zlib
@@ -47,11 +45,11 @@ def run_compression_sweep(
     proc = psutil.Process(os.getpid())
     try:
         proc.nice(psutil.HIGH_PRIORITY_CLASS)
-    except Exception:
+    except (psutil.Error, OSError, AttributeError):
         pass
     try:
         proc.cpu_affinity([0])
-    except Exception:
+    except (psutil.Error, OSError, AttributeError):
         pass
 
     planned_cells = len(SWEEP_TIERS_SPEC) * len(SWEEP_CODEC_LEVELS)
@@ -98,7 +96,7 @@ def run_compression_sweep(
                         dc = gzip.decompress(wb) if codec == "gzip" else zstd_decompress(wb)
                         _ = json.loads(dc.decode("utf-8"))
                         excluded_warmups += 1
-                    except Exception as exc:
+                    except Exception as exc:  # noqa: BLE001
                         sweep_errors.append(
                             f"Sweep warmup error in {tier_name}, {codec} L{lvl}, warmup={warmup_idx}: {exc}"
                         )
@@ -131,7 +129,7 @@ def run_compression_sweep(
                         cpu_l.append(ts + tc + tdc + td)
                         cell_completed += 1
                         completed_runs += 1
-                    except Exception as exc:
+                    except Exception as exc:  # noqa: BLE001
                         cell_failed += 1
                         failed_runs += 1
                         sweep_errors.append(f"Sweep error in {tier_name}, {codec} L{lvl}, rep={rep_idx}: {exc}")
@@ -192,6 +190,7 @@ def run_compression_sweep(
                         "mean_t_cpu_ms": row_sw["median_t_cpu_ms"],
                     })
 
+        out_dir.mkdir(parents=True, exist_ok=True)
         if sweep_rows:
             with open(out_dir / "exp_b_compression_level_sweep.csv", "w", newline="", encoding="utf-8") as f:
                 w = csv.DictWriter(f, fieldnames=list(sweep_rows[0].keys()))

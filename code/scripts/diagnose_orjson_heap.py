@@ -8,6 +8,7 @@ import json
 import os
 import tracemalloc
 from pathlib import Path
+
 import orjson
 import psutil
 
@@ -57,12 +58,11 @@ def main():
     del o2
 
     # Also test deserializing into a fresh isolated subprocess-like measurement for RSS peak
-    import sys
     print("\nNote: comparing unique key string object counts:")
     d_std = json.loads(raw_bytes.decode("utf-8"))
     d_orj = orjson.loads(raw_bytes)
-    std_key_ids = {id(k) for r in d_std for k in r.keys()}
-    orj_key_ids = {id(k) for r in d_orj for k in r.keys()}
+    std_key_ids = {id(k) for r in d_std for k in r}
+    orj_key_ids = {id(k) for r in d_orj for k in r}
     print(f"Unique top-level key str objects across 500 records: stdlib={len(std_key_ids)}, orjson={len(orj_key_ids)}")
     std_val_ids = {id(r['department']) for r in d_std}
     orj_val_ids = {id(r['department']) for r in d_orj}

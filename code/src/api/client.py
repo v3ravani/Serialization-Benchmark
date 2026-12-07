@@ -24,13 +24,12 @@ Or synchronously:
 import asyncio
 import time
 from dataclasses import dataclass
-from typing import Any, Optional, Union
+from typing import Self
 
 import httpx
 
-from src.serialization.base import BaseSerializer
 from src.benchmark.timer import PrecisionTimer
-
+from src.serialization.base import BaseSerializer
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Transfer result container
@@ -98,12 +97,12 @@ class BenchmarkClient:
     ):
         self.base_url    = base_url.rstrip("/")
         self.timeout_sec = timeout_sec
-        self._client: Optional[httpx.AsyncClient] = None
+        self._client: httpx.AsyncClient | None = None
         self._timer = PrecisionTimer()
 
     # ── Async context manager ────────────────────────────────────────────────
 
-    async def __aenter__(self) -> "BenchmarkClient":
+    async def __aenter__(self) -> Self:
         self._client = httpx.AsyncClient(
             base_url=self.base_url,
             timeout=self.timeout_sec,
@@ -132,7 +131,7 @@ class BenchmarkClient:
 
     async def send_payload(
         self,
-        data:       Union[dict, list],
+        data:       dict | list,
         serializer: BaseSerializer,
         run_index:  int = 0,
     ) -> TransferResult:
@@ -158,7 +157,7 @@ class BenchmarkClient:
         t0 = time.perf_counter_ns()
         try:
             payload = serializer.serialize(data)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             result.error = f"Serialization failed: {e}"
             return result
         result.t_ser_ms     = (time.perf_counter_ns() - t0) / 1_000_000.0
@@ -179,7 +178,7 @@ class BenchmarkClient:
                 content=payload,
                 headers=headers,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             result.error = f"HTTP request failed: {e}"
             return result
         result.t_net_ms     = (time.perf_counter_ns() - t0) / 1_000_000.0
@@ -196,7 +195,7 @@ class BenchmarkClient:
             result.t_deser_ms       = float(body.get("t_deser_ms", 0.0))
             result.server_data_keys = int(body.get("data_keys", 0))
             result.success          = body.get("status") == "ok"
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             result.error = f"Response parse failed: {e}"
 
         return result
@@ -205,7 +204,7 @@ class BenchmarkClient:
 
     def send_payload_sync(
         self,
-        data:       Union[dict, list],
+        data:       dict | list,
         serializer: BaseSerializer,
         run_index:  int = 0,
     ) -> TransferResult:
@@ -224,7 +223,7 @@ class BenchmarkClient:
 
     async def _send_once(
         self,
-        data:       Union[dict, list],
+        data:       dict | list,
         serializer: BaseSerializer,
         run_index:  int,
     ) -> TransferResult:

@@ -14,10 +14,10 @@ from __future__ import annotations
 
 import csv
 import io
-import os
 import time
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
@@ -86,7 +86,7 @@ class NumberedCanvas(canvas.Canvas):
         self.restoreState()
 
 
-def _load_csv_rows(csv_path: Path) -> List[List[str]]:
+def _load_csv_rows(csv_path: Path) -> list[list[str]]:
     """Load rows from a CSV file."""
     if not csv_path.exists():
         return []
@@ -96,9 +96,9 @@ def _load_csv_rows(csv_path: Path) -> List[List[str]]:
 
 
 def _build_table_flowable(
-    rows: List[List[str]],
-    col_widths: Optional[Sequence[float]] = None,
-    styles: Optional[Dict[str, ParagraphStyle]] = None,
+    rows: list[list[str]],
+    col_widths: Sequence[float] | None = None,
+    styles: dict[str, ParagraphStyle] | None = None,
 ) -> Table:
     """Format CSV rows into a styled ReportLab Table."""
     if not rows:
@@ -148,7 +148,7 @@ def generate_pdf_report(
     output_path_or_buffer: Any,
     tables_dir: Path = Path("results/tables"),
     plots_dir: Path = Path("plots"),
-    summary_data: Optional[Dict[str, Any]] = None,
+    summary_data: dict[str, Any] | None = None,
 ) -> None:
     """
     Generate the complete benchmark PDF report.
@@ -363,7 +363,7 @@ def generate_pdf_report(
         try:
             from src.metrics.memory_profile import export_memory_table_csv
             export_memory_table_csv(output_path=t8_path)
-        except Exception:
+        except (OSError, ValueError, KeyError, TypeError):
             pass
 
     t8_rows = _load_csv_rows(t8_path)
@@ -397,7 +397,6 @@ def generate_pdf_report(
     ]
 
     from PIL import Image as PILImage
-    from reportlab.lib.utils import ImageReader
 
     for rel_path, caption in chart_catalog:
         img_path = plots_dir / rel_path
@@ -419,7 +418,7 @@ def generate_pdf_report(
                     Paragraph(caption, styles["Caption"]),
                     Spacer(1, 10),
                 ]))
-            except Exception:
+            except (OSError, ValueError):
                 continue
 
     # Build the document with the NumberedCanvas
@@ -429,7 +428,7 @@ def generate_pdf_report(
 def get_pdf_report_bytes(
     tables_dir: Path = Path("results/tables"),
     plots_dir: Path = Path("plots"),
-    summary_data: Optional[Dict[str, Any]] = None,
+    summary_data: dict[str, Any] | None = None,
 ) -> bytes:
     """Generate the PDF and return its raw binary bytes."""
     buf = io.BytesIO()

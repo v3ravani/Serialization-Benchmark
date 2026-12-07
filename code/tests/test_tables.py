@@ -2,8 +2,8 @@
 Tests for Stage 9: Automated Benchmark Tables Generator (src/analysis/tables.py).
 """
 
+
 import pytest
-from pathlib import Path
 
 from src.analysis.tables import TableGenerator, generate_all_tables
 from src.metrics.collector import MetricRecord
@@ -80,7 +80,7 @@ class TestTableGenerator:
         tables = generate_all_tables([], output_dir=out_dir)
 
         assert len(tables) == 7
-        for table_key, files in tables.items():
+        for files in tables.values():
             assert files["csv"].exists()
             assert files["md"].exists()
 

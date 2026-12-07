@@ -2,7 +2,8 @@
 Optional fast JSON serializer using orjson.
 """
 
-from typing import Any, Dict, Union
+from typing import Any
+
 from src.serialization.base import BaseSerializer
 
 try:
@@ -26,14 +27,14 @@ class OrjsonSerializer(BaseSerializer):
     def name(self) -> str:
         return "json_orjson"
 
-    def serialize(self, data: Union[Dict[str, Any], list]) -> bytes:
+    def serialize(self, data: dict[str, Any] | list) -> bytes:
         if data is None:
             raise ValueError("Cannot serialize None")
         if _orjson is None:
             raise ImportError("orjson is not installed")
         return _orjson.dumps(data)
 
-    def deserialize(self, payload: bytes) -> Union[Dict[str, Any], list]:
+    def deserialize(self, payload: bytes) -> dict[str, Any] | list:
         if not payload:
             raise ValueError("Cannot deserialize empty payload")
         if _orjson is None:

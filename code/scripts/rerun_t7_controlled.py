@@ -11,7 +11,6 @@ import csv
 import gc
 import json
 import os
-import statistics
 import sys
 import time
 from pathlib import Path
@@ -98,12 +97,12 @@ def main():
     try:
         proc.nice(psutil.HIGH_PRIORITY_CLASS)
         print("Process priority set to HIGH_PRIORITY_CLASS")
-    except Exception as e:
+    except (psutil.Error, OSError, AttributeError) as e:
         print("Could not set priority:", e)
     try:
         proc.cpu_affinity([0])
         print("CPU affinity pinned to:", proc.cpu_affinity())
-    except Exception as e:
+    except (psutil.Error, OSError, AttributeError) as e:
         print("Could not set affinity:", e)
 
     all_500 = []
@@ -195,6 +194,7 @@ def main():
                     f"95% CI=[{d_lo:.2f}, {d_hi:.2f}] ms, GZIP faster in {gzip_faster}/{REPS} reps"
                 )
 
+    OUT_EXP.mkdir(parents=True, exist_ok=True)
     out_path = OUT_EXP / "exp_b_t7_50reps.csv"
     with open(out_path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(raw_rows[0].keys()))

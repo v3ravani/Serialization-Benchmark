@@ -5,12 +5,10 @@ and generates statistical_reports/ and tables/.
 """
 
 import argparse
-import csv
-import json
 import math
-from pathlib import Path
 import sys
-from typing import Iterable, Optional
+from collections.abc import Iterable
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -20,8 +18,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.analysis.decision_model import classify_zone
 from src.network.profiles import PROFILES
-from src.analysis.decision_model import classify_regime, classify_zone
 
 REPO_ROOT = PROJECT_ROOT.parent
 OUT_EXP = REPO_ROOT / "research-paper" / "research_experiment_outputs" / "experimental_results"
@@ -69,9 +67,9 @@ def paired_comparison(a: np.ndarray, b: np.ndarray, label_a: str, label_b: str, 
 
     # Normality of differences
     if len(diff) >= 3 and np.ptp(diff) > 0:
-        shapiro_stat, shapiro_p = stats.shapiro(diff)
+        _, shapiro_p = stats.shapiro(diff)
     else:
-        shapiro_stat, shapiro_p = 1.0, 1.0
+        shapiro_p = 1.0
 
     # Paired t-test
     if np.ptp(diff) > 0:
@@ -108,8 +106,7 @@ def save_md_table(df: pd.DataFrame, path: Path, title: str):
         cols = list(df.columns)
         f.write("| " + " | ".join(cols) + " |\n")
         f.write("| " + " | ".join(["---"] * len(cols)) + " |\n")
-        for _, row in df.iterrows():
-            f.write("| " + " | ".join(str(row[c]) for c in cols) + " |\n")
+        f.writelines("| " + " | ".join(str(row[c]) for c in cols) + " |\n" for _, row in df.iterrows())
 
 
 def build_table_04(df_cells: pd.DataFrame, active_formats: list[str]) -> pd.DataFrame:
@@ -139,7 +136,7 @@ def write_table_pair(
     df: pd.DataFrame,
     stem: str,
     title: str,
-    destinations: Optional[Iterable[Path]] = None,
+    destinations: Iterable[Path] | None = None,
 ) -> None:
     """Write a table's CSV and Markdown identically to each destination directory."""
     targets = list(destinations) if destinations is not None else [OUT_TABLES, OUT_TABLES_MIRROR]
@@ -149,7 +146,7 @@ def write_table_pair(
         save_md_table(df, dest / f"{stem}.md", title)
 
 
-def write_table_04(df_t4: pd.DataFrame, destinations: Optional[Iterable[Path]] = None) -> None:
+def write_table_04(df_t4: pd.DataFrame, destinations: Iterable[Path] | None = None) -> None:
     """Write Table 4 CSV and Markdown identically to each destination directory."""
     write_table_pair(
         df_t4,
@@ -159,7 +156,7 @@ def write_table_04(df_t4: pd.DataFrame, destinations: Optional[Iterable[Path]] =
     )
 
 
-def run_table_04_only(destinations: Optional[Iterable[Path]] = None) -> pd.DataFrame:
+def run_table_04_only(destinations: Iterable[Path] | None = None) -> pd.DataFrame:
     """Regenerate Table 4 from exp_a_100_datasets_cell_means.csv using the canonical pipeline."""
     df_cells = pd.read_csv(OUT_EXP / "exp_a_100_datasets_cell_means.csv")
     active_formats = [f for f in FORMATS if f in df_cells["format"].unique()]
@@ -175,7 +172,6 @@ def run_analysis():
 
     df_cells = pd.read_csv(OUT_EXP / "exp_a_100_datasets_cell_means.csv")
     df_scaling = pd.read_csv(OUT_EXP / "exp_b_workload_scaling.csv")
-    df_res = pd.read_csv(OUT_EXP / "exp_c_resource_profiling.csv")
 
     active_formats = [f for f in FORMATS if f in df_cells["format"].unique()]
 
@@ -340,10 +336,6 @@ def run_analysis():
         piv_e2e = sub.pivot(index="dataset_id", columns="format", values="mean_t_e2e_ms")
         winners = piv_e2e.idxmin(axis=1).value_counts().to_dict()
         # Also compute 3-Zone Decision vs JSON baseline
-        piv_net = sub.pivot(index="dataset_id", columns="format", values="t_t_ms")
-        piv_ser = sub.pivot(index="dataset_id", columns="format", values="mean_t_ser_total_ms")
-        piv_des = sub.pivot(index="dataset_id", columns="format", values="mean_t_deser_total_ms")
-
         zones_gz = {"no_switch": 0, "evaluate": 0, "switch": 0}
         zones_mp = {"no_switch": 0, "evaluate": 0, "switch": 0}
         for ds_id in piv_e2e.index:

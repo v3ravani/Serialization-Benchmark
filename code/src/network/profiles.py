@@ -16,7 +16,6 @@ Design note:
 """
 
 from dataclasses import dataclass
-from typing import Dict
 
 
 @dataclass(frozen=True)
@@ -77,7 +76,7 @@ class NetworkProfile:
 # Canonical Profile Definitions
 # ─────────────────────────────────────────────────────────────────────────────
 
-PROFILES: Dict[str, NetworkProfile] = {
+PROFILES: dict[str, NetworkProfile] = {
 
     "FAST": NetworkProfile(
         name="FAST",

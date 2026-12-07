@@ -2,14 +2,14 @@
 Serializer registry - factory pattern for managing all format handlers.
 """
 
-from typing import Dict, List
+
 from src.serialization.base import BaseSerializer
-from src.serialization.json_serializer import JSONSerializer
 from src.serialization.gzip_json import GzipJSONSerializer
-from src.serialization.messagepack_serializer import MessagePackSerializer
+from src.serialization.json_serializer import JSONSerializer
 from src.serialization.messagepack_gzip import MessagePackGzipSerializer
-from src.serialization.orjson_serializer import OrjsonSerializer, HAS_ORJSON
-from src.serialization.zstd_json import ZstdJSONSerializer, HAS_ZSTD
+from src.serialization.messagepack_serializer import MessagePackSerializer
+from src.serialization.orjson_serializer import HAS_ORJSON, OrjsonSerializer
+from src.serialization.zstd_json import HAS_ZSTD, ZstdJSONSerializer
 
 
 class SerializerRegistry:
@@ -19,7 +19,7 @@ class SerializerRegistry:
     """
 
     def __init__(self):
-        self._registry: Dict[str, BaseSerializer] = {}
+        self._registry: dict[str, BaseSerializer] = {}
         self._register_defaults()
 
     def _register_defaults(self) -> None:
@@ -62,7 +62,7 @@ class SerializerRegistry:
             )
         return self._registry[name]
 
-    def list_serializers(self) -> List[str]:
+    def list_serializers(self) -> list[str]:
         """
         Return a list of all registered serializer names.
 
@@ -88,7 +88,7 @@ def get_serializer(name: str) -> BaseSerializer:
     return _default_registry.get(name)
 
 
-def list_serializers() -> List[str]:
+def list_serializers() -> list[str]:
     """
     Convenience function to list all registered serializers.
 

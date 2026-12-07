@@ -12,13 +12,12 @@ approximate size. A random seed can be specified for reproducibility.
 """
 
 import json
-import math
 import random
 import string
-from typing import Any, Dict, List, Union
+from typing import Any
 
 # Type alias for application data objects
-DataObject = Union[Dict[str, Any], List[Any]]
+DataObject = dict[str, Any] | list[Any]
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -48,7 +47,7 @@ def generate_flat_data(
     target_size_kb: float = 10.0,
     redundancy: str = "medium",
     seed: int = 42,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Generate a flat key-value dictionary dataset.
 
@@ -69,7 +68,7 @@ def generate_flat_data(
 
     string_pool = [_random_word(rng) + "_" + _random_word(rng) for _ in range(pool_size)]
 
-    data: Dict[str, Any] = {}
+    data: dict[str, Any] = {}
     idx = 0
 
     def _add_field(i: int) -> None:
@@ -118,10 +117,10 @@ def _generate_nested_node(
     max_depth: int,
     breadth: int,
     rng: random.Random,
-    string_pool: List[str],
-) -> Dict[str, Any]:
+    string_pool: list[str],
+) -> dict[str, Any]:
     """Recursively build a nested dict tree node."""
-    node: Dict[str, Any] = {
+    node: dict[str, Any] = {
         "id": _random_string(8, rng),
         "value": rng.choice(string_pool),
         "count": rng.randint(0, 9999),
@@ -145,7 +144,7 @@ def generate_nested_data(
     target_size_kb: float = 10.0,
     redundancy: str = "medium",
     seed: int = 42,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Generate a deeply nested hierarchical dataset.
 
@@ -167,7 +166,7 @@ def generate_nested_data(
     # Start with depth=3, breadth=2 and grow the root list
     max_depth = 3
     breadth = 2
-    data: Dict[str, Any] = {
+    data: dict[str, Any] = {
         "schema_version": "1.0",
         "experiment_id": _random_string(12, rng),
         "entries": [],
@@ -203,7 +202,7 @@ def generate_text_heavy_data(
     target_size_kb: float = 10.0,
     redundancy: str = "high",
     seed: int = 42,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Generate a text-heavy dataset with high string redundancy.
 
@@ -227,7 +226,7 @@ def generate_text_heavy_data(
         for _ in range(pool_size)
     ]
 
-    data: Dict[str, Any] = {
+    data: dict[str, Any] = {
         "type": "text_corpus",
         "redundancy": redundancy,
         "records": [],
@@ -235,7 +234,7 @@ def generate_text_heavy_data(
 
     record_idx = 0
 
-    def _make_record(i: int) -> Dict[str, Any]:
+    def _make_record(i: int) -> dict[str, Any]:
         return {
             "record_id": i,
             "title": rng.choice(phrase_pool),
@@ -277,7 +276,7 @@ def generate_numeric_data(
     target_size_kb: float = 10.0,
     redundancy: str = "low",
     seed: int = 42,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Generate a numeric dataset with arrays of float and integer values.
 
@@ -296,7 +295,7 @@ def generate_numeric_data(
     precision_map = {"low": 6, "medium": 2, "high": 0}
     precision = precision_map.get(redundancy, 6)
 
-    data: Dict[str, Any] = {
+    data: dict[str, Any] = {
         "type": "numeric_series",
         "redundancy": redundancy,
         "series": [],
@@ -304,7 +303,7 @@ def generate_numeric_data(
 
     series_idx = 0
 
-    def _make_series(idx: int) -> Dict[str, Any]:
+    def _make_series(idx: int) -> dict[str, Any]:
         n_points = 50
         readings = [
             round(rng.uniform(-1e6, 1e6), precision) if precision > 0

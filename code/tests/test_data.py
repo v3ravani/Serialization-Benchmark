@@ -17,35 +17,34 @@ Tests cover:
 """
 
 import json
+
 import pytest
 
 # ── Modules under test ────────────────────────────────────────────────────────
 from src.data.generator import (
+    GENERATOR_MAP,
     generate,
     generate_flat_data,
     generate_nested_data,
-    generate_text_heavy_data,
     generate_numeric_data,
-    GENERATOR_MAP,
-)
-from src.data.workloads import (
-    Workload,
-    SizeTarget,
-    RedundancyLevel,
-    DataStructure,
-    WORKLOADS,
-    get_workload,
-    list_workload_names,
-    get_workloads_by_structure,
-    get_workloads_by_size,
+    generate_text_heavy_data,
 )
 from src.data.validator import (
     ValidationResult,
-    validate,
     assert_valid,
+    validate,
 )
-from src.serialization import JSONSerializer, GzipJSONSerializer, MessagePackSerializer
-
+from src.data.workloads import (
+    WORKLOADS,
+    DataStructure,
+    RedundancyLevel,
+    SizeTarget,
+    get_workload,
+    get_workloads_by_size,
+    get_workloads_by_structure,
+    list_workload_names,
+)
+from src.serialization import GzipJSONSerializer, JSONSerializer, MessagePackSerializer
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Helpers
@@ -106,8 +105,8 @@ class TestGenerateFlatData:
     def test_high_redundancy_fewer_unique_values(self):
         low  = generate_flat_data(target_size_kb=20.0, redundancy="low")
         high = generate_flat_data(target_size_kb=20.0, redundancy="high")
-        unique_low  = len(set(str(v) for v in low.values()))
-        unique_high = len(set(str(v) for v in high.values()))
+        unique_low  = len({str(v) for v in low.values()})
+        unique_high = len({str(v) for v in high.values()})
         assert unique_high < unique_low
 
 

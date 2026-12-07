@@ -14,26 +14,21 @@ including:
 
 from __future__ import annotations
 
-import csv
 import io
-import os
-import time
 import zipfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 
 def generate_latex_source(
-    summary_data: Optional[Dict[str, Any]] = None,
-    tables_dir: Optional[Path] = None,
-    plots_dir: Optional[Path] = None,
+    summary_data: dict[str, Any] | None = None,
+    tables_dir: Path | None = None,
+    plots_dir: Path | None = None,
 ) -> str:
     """
     Generate a complete, compilable IEEEtran LaTeX manuscript.
     """
-    date_str = time.strftime("%B %Y")
     exp_id = summary_data.get("experiment_id", "canonical-2026") if summary_data else "canonical-2026"
-    total_runs = summary_data.get("total_runs", 450) if summary_data else 450
     valid_runs = summary_data.get("valid_runs", 450) if summary_data else 450
 
     tex = r"""\documentclass[conference]{IEEEtran}
@@ -194,9 +189,9 @@ def generate_latex_bibtex() -> str:
 
 
 def build_latex_archive_zip(
-    summary_data: Optional[Dict[str, Any]] = None,
-    tables_dir: Optional[Path] = None,
-    plots_dir: Optional[Path] = None,
+    summary_data: dict[str, Any] | None = None,
+    tables_dir: Path | None = None,
+    plots_dir: Path | None = None,
 ) -> bytes:
     """
     Build a downloadable ZIP archive containing:
@@ -223,7 +218,7 @@ def build_latex_archive_zip(
             try:
                 from src.metrics.memory_profile import export_memory_table_csv
                 export_memory_table_csv(output_path=mem_csv)
-            except Exception:
+            except OSError:
                 pass
 
         if t_dir.exists():

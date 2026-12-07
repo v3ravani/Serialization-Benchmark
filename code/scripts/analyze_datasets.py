@@ -6,10 +6,9 @@ Computes structural, size, data quality, and entropy/redundancy metrics for each
 import csv
 import json
 import math
+import statistics
 from collections import Counter
 from pathlib import Path
-import statistics
-import sys
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = PROJECT_ROOT.parent
@@ -251,8 +250,7 @@ def analyze_all_datasets():
             headers = list(tier_rows[0].keys())
             f.write("| " + " | ".join(headers) + " |\n")
             f.write("| " + " | ".join(["---"] * len(headers)) + " |\n")
-            for tr in tier_rows:
-                f.write("| " + " | ".join(str(tr[h]) for h in headers) + " |\n")
+            f.writelines("| " + " | ".join(str(tr[h]) for h in headers) + " |\n" for tr in tier_rows)
 
     print(f"[+] Dataset analysis complete. Quality pass: {summary['all_datasets_passed_quality']}")
     print(f"[+] Total records: {summary['total_records']} | Total size: {summary['raw_size_bytes_stats']['total_kb']} KB")

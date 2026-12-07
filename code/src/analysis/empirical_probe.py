@@ -14,13 +14,13 @@ import gzip
 import json
 import threading
 import time
-from typing import Any, Dict, Tuple
+from typing import Any
 
 from src.data.generator import generate
 from src.serialization import get_serializer
 
 _CACHE_LOCK = threading.Lock()
-_SAMPLE_CACHE: Dict[Tuple[str, float], Dict[str, Any]] = {}
+_SAMPLE_CACHE: dict[tuple[str, float], dict[str, Any]] = {}
 
 _STRUCTURE_ALIASES = {
     "flat": "flat",
@@ -36,7 +36,7 @@ def normalize_structure(structure: str) -> str:
     return _STRUCTURE_ALIASES.get((structure or "nested").strip().lower(), "nested")
 
 
-def _measure_sample(mapped_structure: str, sample_kb: float) -> Dict[str, Any]:
+def _measure_sample(mapped_structure: str, sample_kb: float) -> dict[str, Any]:
     """Generate a real payload of `sample_kb` and benchmark all 3 formats."""
     cache_key = (mapped_structure, round(sample_kb, 1))
     with _CACHE_LOCK:
@@ -48,7 +48,6 @@ def _measure_sample(mapped_structure: str, sample_kb: float) -> Dict[str, Any]:
     data = generate(mapped_structure, sample_kb, redundancy=redundancy, seed=42)
 
     json_ser = get_serializer("json")
-    gzip_ser = get_serializer("json_gzip")
     mp_ser = get_serializer("messagepack")
 
     # JSON
@@ -101,7 +100,7 @@ def _measure_sample(mapped_structure: str, sample_kb: float) -> Dict[str, Any]:
     return result
 
 
-def measure_empirical_profile(payload_kb: float, structure: str = "nested") -> Dict[str, Any]:
+def measure_empirical_profile(payload_kb: float, structure: str = "nested") -> dict[str, Any]:
     """
     Measure real wire sizes and CPU timings for `payload_kb` and `structure`.
 
