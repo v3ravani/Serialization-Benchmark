@@ -108,7 +108,11 @@ def test_research_batch_invalid_format():
     assert response.status_code == 400
 
 
-def test_research_results_get_endpoints():
+def test_research_results_get_endpoints(tmp_path, monkeypatch):
+    import src.benchmark.research as research_mod
+
+    monkeypatch.setattr(research_mod, "RESEARCH_RESULTS_DIR", tmp_path / "research-results")
+
     # 1. Post a batch that saves to research-results
     res_id = "test_result_get_endpoint_01"
     payload = {
@@ -134,8 +138,33 @@ def test_research_results_get_endpoints():
     assert data["result_id"] == res_id
     assert len(data["raw_records"]) == 5
 
-    # 4. Clean up test artifact
-    test_file = Path("research-results") / f"{res_id}.json"
-    if test_file.exists():
-        test_file.unlink()
+
+def test_research_batch_rejects_traversal_result_id(tmp_path, monkeypatch):
+    import src.benchmark.research as research_mod
+
+    monkeypatch.setattr(research_mod, "RESEARCH_RESULTS_DIR", tmp_path / "research-results")
+    payload = {
+        "batch_id": "test_traversal",
+        "format": "json",
+        "result_id": "../../evil_escape",
+        "save_result": True,
+        "records": MOCK_5_RECORDS,
+    }
+    resp = client.post("/api/research/benchmark-batch", json=payload)
+    assert resp.status_code == 400
+
+
+def test_research_batch_compression_ratio_matches_wire_over_raw():
+    payload = {
+        "batch_id": "test_cr",
+        "format": "json_gzip",
+        "save_result": False,
+        "records": MOCK_5_RECORDS,
+    }
+    resp = client.post("/api/research/benchmark-batch", json=payload)
+    assert resp.status_code == 200
+    metrics = resp.json()["result"]["metrics"]
+    expected = round(metrics["output_wire_size_bytes"] / metrics["input_raw_size_bytes"], 4)
+    assert metrics["compression_ratio"] == expected
+    assert metrics["compression_factor"] >= 1.0
 

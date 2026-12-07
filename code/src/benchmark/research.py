@@ -96,7 +96,8 @@ def execute_research_batch(
     t_net_ms = t_net_sec * 1000.0
 
     # 5. Composite Metrics
-    compression_ratio = round(raw_size_bytes / wire_size_bytes, 4) if wire_size_bytes > 0 else 1.0
+    compression_ratio = round(wire_size_bytes / raw_size_bytes, 4) if raw_size_bytes > 0 else 1.0
+    compression_factor = round(raw_size_bytes / wire_size_bytes, 4) if wire_size_bytes > 0 else 1.0
     space_savings_pct = round((1.0 - (wire_size_bytes / raw_size_bytes)) * 100.0, 2) if raw_size_bytes > 0 else 0.0
     t_total_latency_ms = round(t_ser_ms + t_decomp_ms + t_deser_ms + t_net_ms, 4)
 
@@ -136,6 +137,7 @@ def execute_research_batch(
             "input_raw_size_bytes": raw_size_bytes,
             "output_wire_size_bytes": wire_size_bytes,
             "compression_ratio": compression_ratio,
+            "compression_factor": compression_factor,
             "space_savings_pct": space_savings_pct,
             "t_serialization_ms": round(t_ser_ms, 5),
             "t_decompression_ms": round(t_decomp_ms, 5),
@@ -155,9 +157,21 @@ def execute_research_batch(
 
     # 7. Persistence
     if save_result:
+        clean_id = str(result_id).strip().removesuffix(".json")
+        if (
+            not clean_id
+            or clean_id in (".", "..")
+            or "/" in clean_id
+            or "\\" in clean_id
+            or ".." in clean_id
+            or "\x00" in clean_id
+        ):
+            raise ValueError("Invalid result_id")
         target_dir = output_dir or RESEARCH_RESULTS_DIR
         target_dir.mkdir(parents=True, exist_ok=True)
-        file_path = target_dir / f"{result_id}.json"
+        file_path = target_dir / f"{clean_id}.json"
+        if not file_path.resolve().is_relative_to(target_dir.resolve()):
+            raise ValueError("Invalid result_id path")
         with open(file_path, "w", encoding="utf-8") as f:
             json.dump(result_data, f, indent=2)
         result_data["saved_to_path"] = str(file_path)

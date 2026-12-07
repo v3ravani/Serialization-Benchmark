@@ -84,10 +84,16 @@ class TestDashboardAPI:
         assert "logs" in data
         assert isinstance(data["logs"], list)
 
-    def test_run_benchmark_validation(self, client):
-        resp = client.post("/api/benchmark/run", json={"quick": True, "repetitions": 1, "warmup_runs": 0})
-        assert resp.status_code in (200, 409)
-        client.post("/api/benchmark/stop")
+    def test_run_benchmark_validation(self, client, monkeypatch):
+        import src.api.routes as routes_mod
+
+        monkeypatch.setattr(routes_mod, "_run_benchmark_worker", lambda req: None)
+        try:
+            resp = client.post("/api/benchmark/run", json={"quick": True, "repetitions": 1, "warmup_runs": 0})
+            assert resp.status_code in (200, 409)
+        finally:
+            with routes_mod._benchmark_lock:
+                routes_mod._benchmark_state["status"] = "idle"
 
     def test_export_results_zip(self, client):
         resp = client.get("/api/results/export")
@@ -598,5 +604,35 @@ class TestAuditRegressions:
         with zipfile.ZipFile(io.BytesIO(raw_zip)) as zf:
             names = zf.namelist()
         assert "plots/performance/chart5_e2e_latency_vs_net_latency.png" in names
+
+    def test_export_results_zip_includes_nested_raw_csv(self, tmp_path, monkeypatch):
+        import io
+        import zipfile
+        import src.api.routes as routes_mod
+
+        fake_root = tmp_path / "code"
+        raw_dir = fake_root / "data" / "results" / "raw"
+        raw_dir.mkdir(parents=True)
+        (raw_dir / "sample_run.csv").write_text("col\n1\n", encoding="utf-8")
+        monkeypatch.setattr(routes_mod, "_CODE_ROOT", fake_root)
+
+        with TestClient(app) as client:
+            resp = client.get("/api/results/export")
+        assert resp.status_code == 200
+        with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
+            assert "raw_records/sample_run.csv" in zf.namelist()
+
+    def test_decision_calculate_regime_uses_abs_magnitudes(self):
+        # High bandwidth where msgpack is faster on CPU than json (negative cpu_cost) and tiny net_saved
+        with TestClient(app) as client:
+            resp = client.get("/api/decision/calculate?payload_kb=10&bandwidth_mbps=1000&rtt_ms=2&structure=flat")
+        assert resp.status_code == 200
+        data = resp.json()
+        best_fmt = data["best_performance_format"]
+        if best_fmt != "json":
+            net_saved = abs(data["formats"]["json"]["net_time_ms"] - data["formats"][best_fmt]["net_time_ms"])
+            cpu_cost = abs(data["formats"][best_fmt]["cpu_proc_ms"] - data["formats"]["json"]["cpu_proc_ms"])
+            if cpu_cost > net_saved * 2.0:
+                assert data["regime"] == "CPU_BOUND"
 
 

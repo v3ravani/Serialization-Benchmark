@@ -896,10 +896,10 @@ async def export_results_zip():
             for f in plots_dir.rglob("*.png"):
                 zip_file.write(f, arcname=f"plots/{f.parent.name}/{f.name}")
 
-        # Add latest raw CSV results from data/results
+        # Add latest raw CSV results from data/results (including data/results/raw/)
         raw_results_dir = _CODE_ROOT / "data" / "results"
         if raw_results_dir.exists():
-            for f in raw_results_dir.glob("*.csv"):
+            for f in sorted(raw_results_dir.rglob("*.csv")):
                 zip_file.write(f, arcname=f"raw_records/{f.name}")
 
         # Add summary state
@@ -1073,14 +1073,16 @@ async def calculate_decision(
         recommended_format = best_fmt
         zone_desc = f"Substantial latency gain ({best_gain:.1f}%). Strongly recommended switching to {formats_eval[best_fmt]['name']}."
 
-    # Workload regime classification
+    # Workload regime classification (aligned with decision_model.classify_regime magnitudes)
     net_saved = t_net_j - formats_eval[best_fmt]["net_time_ms"]
     cpu_cost = formats_eval[best_fmt]["cpu_proc_ms"] - formats_eval["json"]["cpu_proc_ms"]
-    if net_saved > (cpu_cost * 2.0):
+    abs_net = abs(net_saved)
+    abs_cpu = abs(cpu_cost)
+    if abs_net > (abs_cpu * 2.0):
         regime = "NETWORK_BOUND"
         regime_label = "Network-Bound"
         regime_desc = "Network transfer time dominates. Smaller wire payloads yield substantial latency savings."
-    elif cpu_cost > (net_saved * 2.0):
+    elif abs_cpu > (abs_net * 2.0):
         regime = "CPU_BOUND"
         regime_label = "CPU-Bound"
         regime_desc = "Serialization/compression processing overhead dominates. Baseline JSON is more efficient."
@@ -1268,11 +1270,11 @@ async def generate_reports_endpoint() -> dict:
             except Exception as e:
                 logger.warning("Could not load from records.csv: %s", e)
 
-    # 3. Check data/results/*.csv
+    # 3. Check data/results/**/raw/*.csv
     if not records:
         raw_dir = _CODE_ROOT / "data" / "results"
         if raw_dir.exists():
-            csv_files = sorted(raw_dir.glob("*.csv"), key=lambda f: f.stat().st_mtime, reverse=True)
+            csv_files = sorted(raw_dir.rglob("*.csv"), key=lambda f: f.stat().st_mtime, reverse=True)
             if csv_files:
                 try:
                     import pandas as pd
@@ -1837,6 +1839,9 @@ async def benchmark_research_batch(
             detail=f"Batch must contain exactly 5 records, got {len(records)}",
         )
 
+    if result_id is not None:
+        result_id = _validate_safe_identifier(result_id)
+
     try:
         result = execute_research_batch(
             records=records,
@@ -1851,7 +1856,7 @@ async def benchmark_research_batch(
             "status": "ok",
             "result": result,
         }
-    except KeyError as e:
+    except (KeyError, ValueError) as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Research batch benchmark failed: {e}")
@@ -1864,10 +1869,10 @@ async def list_research_results(
     """
     List saved research benchmark results from the 'research-results' directory.
     """
-    from pathlib import Path
     import json
+    import src.benchmark.research as research_mod
 
-    results_dir = Path(__file__).resolve().parent.parent.parent / "research-results"
+    results_dir = research_mod.RESEARCH_RESULTS_DIR
     if not results_dir.exists():
         return {"status": "ok", "count": 0, "results": []}
 
@@ -1909,8 +1914,9 @@ async def get_research_result(
     Retrieve the complete data for a specific saved research result.
     """
     import json
+    import src.benchmark.research as research_mod
 
-    results_dir = _CODE_ROOT / "research-results"
+    results_dir = research_mod.RESEARCH_RESULTS_DIR
     clean_id = _validate_safe_identifier(result_id).removesuffix(".json")
     clean_id = _validate_safe_identifier(clean_id)
     file_path = results_dir / f"{clean_id}.json"

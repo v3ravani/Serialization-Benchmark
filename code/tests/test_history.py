@@ -132,7 +132,10 @@ def test_save_and_list_history_entries(temp_history_file):
     assert len(list_history_entries(history_file=temp_history_file)) == 0
 
 
-def test_history_api_endpoints():
+def test_history_api_endpoints(tmp_path, monkeypatch):
+    import src.benchmark.history as history_mod
+
+    monkeypatch.setattr(history_mod, "DEFAULT_HISTORY_FILE", tmp_path / "benchmark_history.json")
     client = TestClient(app)
 
     # 1. Clear any existing history

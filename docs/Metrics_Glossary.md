@@ -32,7 +32,7 @@ Payload sizes are measured in physical **bytes** (B).
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | `original_size_bytes` | **Original Data Size** | Bytes | `len(json.dumps().encode('utf-8'))` | UTF-8 JSON byte length | Baseline data size representing uncompressed JSON text. |
 | `payload_size_bytes` | **Wire Payload Size** ($S_{payload}$) | Bytes | `len(serialized_bytes)` | Physical length of byte array | Exact count of bytes sent across the network link. |
-| `compression_ratio` | **Compression Ratio** ($CR$) | Ratio | Derived quotient | $\frac{S_{\text{JSON}}}{S_{payload}}$ | Measures density. $CR > 1.0$ indicates compression; $CR = 1.0$ indicates baseline. |
+| `compression_ratio` | **Compression Ratio** ($CR$) | Ratio | Derived quotient | $\frac{S_{payload}}{S_{\text{JSON}}}$ | Measures relative wire footprint. $CR < 1.0$ indicates compression; $CR = 1.0$ indicates baseline. |
 | `payload_reduction_pct` | **Payload Reduction** | % | Derived percentage | $\left(1 - \frac{S_{payload}}{S_{\text{JSON}}}\right) \times 100\%$ | Percentage reduction in bandwidth footprint compared to JSON. |
 | `bytes_saved` | **Bytes Saved** | Bytes | Derived difference | $S_{\text{JSON}} - S_{payload}$ | Absolute byte volume saved per request. |
 
