@@ -198,9 +198,9 @@ def load_experiment_config(
     :return: Populated ExperimentConfig instance.
     """
     raw_path = Path(path)
-    if raw_path.exists():
+    if raw_path.is_file():
         resolved_path = raw_path
-    elif not raw_path.is_absolute() and (_CODE_ROOT / raw_path).exists():
+    elif not raw_path.is_absolute() and (_CODE_ROOT / raw_path).is_file():
         resolved_path = _CODE_ROOT / raw_path
     else:
         raise FileNotFoundError(f"Experiment config not found: {raw_path.resolve()}")

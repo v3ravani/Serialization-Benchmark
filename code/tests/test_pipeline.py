@@ -713,7 +713,9 @@ class TestExperimentConfig:
         config = load_experiment_config("config/experiment.yaml")
         assert config.total_iterations_per_cell == config.warmup_runs + config.repetitions
 
-    def test_load_from_non_code_cwd_resolves_default_config(self, monkeypatch, tmp_path):
+    def test_load_from_non_code_cwd_resolves_default_config(
+        self, monkeypatch, tmp_path
+    ):
         monkeypatch.chdir(tmp_path)
         config = load_experiment_config("config/experiment.yaml")
         assert config.name != ""
