@@ -9,11 +9,10 @@ Provides computational models for:
 
 from __future__ import annotations
 
-import math
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 
-def compute_e2e(payload_kb: float, bw_mbps: float, rtt_ms: float, format_name: str, structure: str = "nested") -> Dict[str, Any]:
+def compute_e2e(payload_kb: float, bw_mbps: float, rtt_ms: float, format_name: str, structure: str = "nested") -> dict[str, Any]:
     """
     Compute end-to-end latency components for a specific format using empirical measurements.
     """
@@ -50,7 +49,7 @@ def compute_e2e(payload_kb: float, bw_mbps: float, rtt_ms: float, format_name: s
     }
 
 
-def generate_decision_surface(rtt_ms: float = 15.0) -> Dict[str, Any]:
+def generate_decision_surface(rtt_ms: float = 15.0) -> dict[str, Any]:
     """
     Generate 3D surface matrix across Payload Size (S) and Bandwidth (B).
     """
@@ -101,7 +100,12 @@ def generate_decision_surface(rtt_ms: float = 15.0) -> Dict[str, Any]:
     }
 
 
-def generate_radar_metrics(payload_kb: float = 250.0, bandwidth_mbps: float = 50.0, rtt_ms: float = 15.0) -> Dict[str, Any]:
+def generate_radar_metrics(
+    payload_kb: float = 250.0,
+    bandwidth_mbps: float = 50.0,
+    rtt_ms: float = 15.0,
+    structure: str = "nested",
+) -> dict[str, Any]:
     """
     Generate normalized 5-axis score comparisons for JSON, JSON+GZIP, and MessagePack.
     Dimensions (0 - 100, higher is better):
@@ -111,9 +115,10 @@ def generate_radar_metrics(payload_kb: float = 250.0, bandwidth_mbps: float = 50
       4. Memory Efficiency
       5. Battery Efficiency
     """
-    res_j = compute_e2e(payload_kb, bandwidth_mbps, rtt_ms, "json")
-    res_g = compute_e2e(payload_kb, bandwidth_mbps, rtt_ms, "json_gzip")
-    res_m = compute_e2e(payload_kb, bandwidth_mbps, rtt_ms, "messagepack")
+    norm_structure = "text_heavy" if structure == "text" else structure
+    res_j = compute_e2e(payload_kb, bandwidth_mbps, rtt_ms, "json", structure=norm_structure)
+    res_g = compute_e2e(payload_kb, bandwidth_mbps, rtt_ms, "json_gzip", structure=norm_structure)
+    res_m = compute_e2e(payload_kb, bandwidth_mbps, rtt_ms, "messagepack", structure=norm_structure)
 
     # 1. Serialization Speed (Normalized vs max time)
     max_ser = max(res_j["t_ser_ms"], res_g["t_ser_ms"], res_m["t_ser_ms"], 1e-6)
@@ -142,7 +147,7 @@ def generate_radar_metrics(payload_kb: float = 250.0, bandwidth_mbps: float = 50
     # 4. Memory Footprint Efficiency (measured via tracemalloc on representative sample)
     from src.data.generator import generate
     from src.metrics.memory_profile import compare_formats_memory
-    sample_mem_data = generate("nested", min(payload_kb, 50.0), "medium", 42)
+    sample_mem_data = generate(norm_structure, min(payload_kb, 50.0), "medium", 42)
     mem_cmp = compare_formats_memory(sample_mem_data)["formats"]
     max_heap = max(
         mem_cmp["json"]["total_peak_heap_kb"],
@@ -157,7 +162,11 @@ def generate_radar_metrics(payload_kb: float = 250.0, bandwidth_mbps: float = 50
 
     # 5. Battery / Energy Efficiency (computed from physical energy model)
     from src.analysis.energy_model import compare_battery_and_energy
-    energy_cmp = compare_battery_and_energy(payload_kb=payload_kb, bandwidth_mbps=bandwidth_mbps)["formats"]
+    energy_cmp = compare_battery_and_energy(
+        payload_kb=payload_kb,
+        bandwidth_mbps=bandwidth_mbps,
+        structure=norm_structure,
+    )["formats"]
     max_energy = max(
         energy_cmp["json"]["total_energy_joules_batch"],
         energy_cmp["json_gzip"]["total_energy_joules_batch"],

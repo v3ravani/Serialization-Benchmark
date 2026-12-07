@@ -5,11 +5,13 @@ and decision framework models.
 Stage 8: statistics, comparison, breakeven, decision_model
 """
 
-from src.analysis.statistics import (
-    FormatStats,
-    compute_stats,
-    compute_stats_for_records,
-    summary_table,
+from src.analysis.breakeven import (
+    BreakEvenResult,
+    compute_all_breakevens,
+    compute_breakeven,
+    compute_breakeven_gzip_vs_mp,
+    compute_breakeven_json_vs_gzip,
+    compute_breakeven_json_vs_mp,
 )
 from src.analysis.comparison import (
     FormatComparison,
@@ -17,58 +19,55 @@ from src.analysis.comparison import (
     compare_two_formats,
     comparison_table,
 )
-from src.analysis.breakeven import (
-    BreakEvenResult,
-    compute_breakeven,
-    compute_breakeven_json_vs_mp,
-    compute_breakeven_json_vs_gzip,
-    compute_breakeven_gzip_vs_mp,
-    compute_all_breakevens,
-)
 from src.analysis.decision_model import (
-    Zone,
-    Regime,
     DecisionResult,
-    classify_zone,
+    Regime,
+    Zone,
     classify_regime,
+    classify_zone,
+    decision_table,
     make_decision,
     run_decision_framework,
-    decision_table,
 )
-
 from src.analysis.plots import PlotGenerator, generate_all_plots
+from src.analysis.statistics import (
+    FormatStats,
+    compute_stats,
+    compute_stats_for_records,
+    summary_table,
+)
 from src.analysis.tables import TableGenerator, generate_all_tables
 
 __all__ = [
-    # Statistics
-    "FormatStats",
-    "compute_stats",
-    "compute_stats_for_records",
-    "summary_table",
+    # Break-even
+    "BreakEvenResult",
+    "DecisionResult",
     # Comparison
     "FormatComparison",
+    # Statistics
+    "FormatStats",
+    # Stage 9 Plots & Tables
+    "PlotGenerator",
+    "Regime",
+    "TableGenerator",
+    # Decision model
+    "Zone",
+    "classify_regime",
+    "classify_zone",
     "compare_formats",
     "compare_two_formats",
     "comparison_table",
-    # Break-even
-    "BreakEvenResult",
-    "compute_breakeven",
-    "compute_breakeven_json_vs_mp",
-    "compute_breakeven_json_vs_gzip",
-    "compute_breakeven_gzip_vs_mp",
     "compute_all_breakevens",
-    # Decision model
-    "Zone",
-    "Regime",
-    "DecisionResult",
-    "classify_zone",
-    "classify_regime",
+    "compute_breakeven",
+    "compute_breakeven_gzip_vs_mp",
+    "compute_breakeven_json_vs_gzip",
+    "compute_breakeven_json_vs_mp",
+    "compute_stats",
+    "compute_stats_for_records",
+    "decision_table",
+    "generate_all_plots",
+    "generate_all_tables",
     "make_decision",
     "run_decision_framework",
-    "decision_table",
-    # Stage 9 Plots & Tables
-    "PlotGenerator",
-    "generate_all_plots",
-    "TableGenerator",
-    "generate_all_tables",
+    "summary_table",
 ]

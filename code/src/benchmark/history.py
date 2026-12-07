@@ -7,13 +7,12 @@ and break-even calculator simulations performed across the application.
 
 import json
 import logging
-import os
 import threading
 import time
-from datetime import datetime, timezone
-from pathlib import Path
-from typing import Any, Dict, List, Optional
 import uuid
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -23,13 +22,13 @@ DEFAULT_HISTORY_FILE = DEFAULT_HISTORY_DIR / "benchmark_history.json"
 _history_lock = threading.RLock()
 
 
-def _resolve_history_file(history_file: Optional[Path] = None) -> Path:
+def _resolve_history_file(history_file: Path | None = None) -> Path:
     if history_file is not None:
         return Path(history_file)
     return DEFAULT_HISTORY_FILE
 
 
-def _read_raw_history(target_file: Path) -> List[Dict[str, Any]]:
+def _read_raw_history(target_file: Path) -> list[dict[str, Any]]:
     if not target_file.exists():
         return []
     try:
@@ -41,31 +40,31 @@ def _read_raw_history(target_file: Path) -> List[Dict[str, Any]]:
             if isinstance(data, list):
                 return data
             return []
-    except Exception as exc:
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
         logger.warning("Failed to read history from %s: %s", target_file, exc)
         return []
 
 
-def _write_raw_history(target_file: Path, entries: List[Dict[str, Any]]) -> None:
+def _write_raw_history(target_file: Path, entries: list[dict[str, Any]]) -> None:
     target_file.parent.mkdir(parents=True, exist_ok=True)
     temp_file = target_file.parent / f"{target_file.name}.tmp_{uuid.uuid4().hex[:8]}"
     try:
         with open(temp_file, "w", encoding="utf-8") as f:
             json.dump(entries, f, indent=2, default=str)
         temp_file.replace(target_file)
-    except Exception as exc:
+    except Exception:
         if temp_file.exists():
             try:
                 temp_file.unlink()
             except OSError:
                 pass
-        raise exc
+        raise
 
 
 def save_history_entry(
-    entry_dict: Dict[str, Any],
-    history_file: Optional[Path] = None,
-) -> Dict[str, Any]:
+    entry_dict: dict[str, Any],
+    history_file: Path | None = None,
+) -> dict[str, Any]:
     """
     Save a new calculation history entry to persistent storage.
     
@@ -77,7 +76,7 @@ def save_history_entry(
     """
     target_file = _resolve_history_file(history_file)
     with _history_lock:
-        now_utc = datetime.now(timezone.utc)
+        now_utc = datetime.now(UTC)
         entry = dict(entry_dict)
 
         if not entry.get("id"):
@@ -119,10 +118,10 @@ def save_history_entry(
 
 
 def list_history_entries(
-    history_file: Optional[Path] = None,
-    entry_type: Optional[str] = None,
-    limit: Optional[int] = None,
-) -> List[Dict[str, Any]]:
+    history_file: Path | None = None,
+    entry_type: str | None = None,
+    limit: int | None = None,
+) -> list[dict[str, Any]]:
     """
     List all previously saved calculations in chronological order (latest first).
     """
@@ -142,8 +141,8 @@ def list_history_entries(
 
 def get_history_entry(
     entry_id: str,
-    history_file: Optional[Path] = None,
-) -> Optional[Dict[str, Any]]:
+    history_file: Path | None = None,
+) -> dict[str, Any] | None:
     """Retrieve a single history entry by ID."""
     target_file = _resolve_history_file(history_file)
     with _history_lock:
@@ -156,7 +155,7 @@ def get_history_entry(
 
 def delete_history_entry(
     entry_id: str,
-    history_file: Optional[Path] = None,
+    history_file: Path | None = None,
 ) -> bool:
     """Delete a single history entry by ID."""
     target_file = _resolve_history_file(history_file)
@@ -170,7 +169,7 @@ def delete_history_entry(
         return False
 
 
-def clear_history(history_file: Optional[Path] = None) -> bool:
+def clear_history(history_file: Path | None = None) -> bool:
     """Clear all history entries."""
     target_file = _resolve_history_file(history_file)
     with _history_lock:

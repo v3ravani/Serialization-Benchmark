@@ -18,12 +18,11 @@ Usage:
 """
 
 import time
+from collections.abc import Generator
 from contextlib import contextmanager
-from dataclasses import dataclass, field
-from typing import Generator, Optional
+from dataclasses import dataclass
 
 import psutil
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Snapshot helpers
@@ -146,10 +145,10 @@ class ResourceRecord:
     """
     format_name:  str
     run_index:    int                       = 0
-    serialize:    Optional[ResourceSnapshot] = None
-    compress:     Optional[ResourceSnapshot] = None
-    decompress:   Optional[ResourceSnapshot] = None
-    deserialize:  Optional[ResourceSnapshot] = None
+    serialize:    ResourceSnapshot | None = None
+    compress:     ResourceSnapshot | None = None
+    decompress:   ResourceSnapshot | None = None
+    deserialize:  ResourceSnapshot | None = None
 
     @property
     def peak_memory_mb(self) -> float:

@@ -3,8 +3,10 @@ MessagePack + GZIP compressed serialization format implementation.
 """
 
 import gzip
-from typing import Any, Dict, Union
+from typing import Any
+
 import msgpack
+
 from src.serialization.base import BaseSerializer
 
 
@@ -22,22 +24,22 @@ class MessagePackGzipSerializer(BaseSerializer):
     def name(self) -> str:
         return "messagepack_gzip"
 
-    def serialize(self, data: Union[Dict[str, Any], list]) -> bytes:
+    def serialize(self, data: dict[str, Any] | list) -> bytes:
         if data is None:
             raise ValueError("Cannot serialize None")
         packed = msgpack.packb(data, use_bin_type=True)
         if not isinstance(packed, bytes):
-            raise ValueError("MessagePack serialization did not return bytes")
+            raise TypeError("MessagePack serialization did not return bytes")
         return gzip.compress(packed, compresslevel=self.compresslevel)
 
-    def deserialize(self, payload: bytes) -> Union[Dict[str, Any], list]:
+    def deserialize(self, payload: bytes) -> dict[str, Any] | list:
         if not payload:
             raise ValueError("Cannot deserialize empty payload")
         try:
             decompressed = gzip.decompress(payload)
         except Exception as e:
-            raise ValueError(f"Failed to decompress MessagePack+GZIP payload: {str(e)}") from e
+            raise ValueError(f"Failed to decompress MessagePack+GZIP payload: {e!s}") from e
         try:
             return msgpack.unpackb(decompressed, raw=False)
         except Exception as e:
-            raise ValueError(f"Failed to deserialize MessagePack payload: {str(e)}") from e
+            raise ValueError(f"Failed to deserialize MessagePack payload: {e!s}") from e

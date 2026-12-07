@@ -8,42 +8,39 @@ Tests cover:
   - decision_model.py: Zone/Regime classification, make_decision, run_decision_framework
 """
 
-import math
 import pytest
 
-from src.metrics.collector import MetricRecord
+from src.analysis.breakeven import (
+    BreakEvenResult,
+    compute_all_breakevens,
+    compute_breakeven_gzip_vs_mp,
+    compute_breakeven_json_vs_gzip,
+    compute_breakeven_json_vs_mp,
+)
+from src.analysis.comparison import (
+    FormatComparison,
+    compare_formats,
+    compare_two_formats,
+    comparison_table,
+)
+from src.analysis.decision_model import (
+    DecisionResult,
+    Regime,
+    Zone,
+    classify_regime,
+    classify_zone,
+    decision_table,
+    make_decision,
+    run_decision_framework,
+)
 
 # ── Stage 8: Analysis modules ─────────────────────────────────────────────────
 from src.analysis.statistics import (
     compute_stats,
     compute_stats_for_records,
     summary_table,
-    FormatStats,
 )
-from src.analysis.comparison import (
-    compare_formats,
-    compare_two_formats,
-    comparison_table,
-    FormatComparison,
-)
-from src.analysis.breakeven import (
-    compute_breakeven_json_vs_mp,
-    compute_breakeven_json_vs_gzip,
-    compute_breakeven_gzip_vs_mp,
-    compute_all_breakevens,
-    BreakEvenResult,
-)
-from src.analysis.decision_model import (
-    Zone,
-    Regime,
-    DecisionResult,
-    classify_zone,
-    classify_regime,
-    make_decision,
-    run_decision_framework,
-    decision_table,
-)
-
+from src.metrics.collector import MetricRecord
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Fixtures / helpers
@@ -744,6 +741,7 @@ class TestBreakEvenEdgeCases:
 
     def test_non_finite_deltas_return_invalid_not_nan_or_inf(self):
         import json
+
         from src.analysis.breakeven import _build_result, compute_breakeven_mbps
 
         for bad_time, bad_size in [

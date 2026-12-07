@@ -19,15 +19,10 @@ from __future__ import annotations
 import csv
 import json
 import os
-import tempfile
-import time
-from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Dict, List, Optional
 
 from src.metrics.collector import MetricRecord
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Column order for CSV output
@@ -94,9 +89,9 @@ class ResultWriter:
 
     def write_csv(
         self,
-        records: List[MetricRecord],
+        records: list[MetricRecord],
         experiment_id: str,
-        filename: Optional[str] = None,
+        filename: str | None = None,
     ) -> Path:
         """
         Write all MetricRecord objects to a flat CSV file.
@@ -116,9 +111,9 @@ class ResultWriter:
 
     def write_json(
         self,
-        records: List[MetricRecord],
+        records: list[MetricRecord],
         experiment_id: str,
-        filename: Optional[str] = None,
+        filename: str | None = None,
     ) -> Path:
         """
         Write all MetricRecord objects to a JSON Lines file (.jsonl).
@@ -138,9 +133,9 @@ class ResultWriter:
 
     def write_run_summary(
         self,
-        summary_dict: Dict,
+        summary_dict: dict,
         experiment_id: str,
-        filename: Optional[str] = None,
+        filename: str | None = None,
     ) -> Path:
         """
         Write a JSON run summary metadata file.
@@ -155,7 +150,7 @@ class ResultWriter:
         self._write_json_atomic(summary_dict, path)
         return path
 
-    def list_result_files(self) -> List[Path]:
+    def list_result_files(self) -> list[Path]:
         """Return sorted list of all files in the raw directory."""
         return sorted(self.raw_dir.glob("*"))
 
@@ -165,19 +160,19 @@ class ResultWriter:
         self,
         experiment_id: str,
         extension: str,
-        override: Optional[str],
+        override: str | None,
     ) -> Path:
         """Build the output path, using override name or auto-generating one."""
         if override:
             path = self.raw_dir / override
         else:
-            ts   = datetime.now(tz=timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+            ts   = datetime.now(tz=UTC).strftime("%Y%m%dT%H%M%SZ")
             path = self.raw_dir / f"{experiment_id}_{ts}.{extension}"
         return path
 
     # ── Atomic writers ────────────────────────────────────────────────────────
 
-    def _write_csv_atomic(self, rows: List[dict], path: Path) -> None:
+    def _write_csv_atomic(self, rows: list[dict], path: Path) -> None:
         """Write a list-of-dicts to CSV atomically via temp-file rename."""
         if path.exists():
             raise FileExistsError(f"Result file already exists (immutable): {path}")
@@ -203,7 +198,7 @@ class ResultWriter:
             tmp_path.unlink(missing_ok=True)
             raise
 
-    def _write_jsonl_atomic(self, rows: List[dict], path: Path) -> None:
+    def _write_jsonl_atomic(self, rows: list[dict], path: Path) -> None:
         """Write a list-of-dicts to JSON Lines atomically via temp-file rename."""
         if path.exists():
             raise FileExistsError(f"Result file already exists (immutable): {path}")

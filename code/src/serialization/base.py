@@ -3,7 +3,7 @@ Abstract base class definition for serialization handlers.
 """
 
 from abc import ABC, abstractmethod
-from typing import Any, Dict, Union
+from typing import Any
 
 
 class BaseSerializer(ABC):
@@ -19,24 +19,21 @@ class BaseSerializer(ABC):
         """
         Unique identifier name of the serialization format.
         """
-        pass
 
     @abstractmethod
-    def serialize(self, data: Union[Dict[str, Any], list]) -> bytes:
+    def serialize(self, data: dict[str, Any] | list) -> bytes:
         """
         Convert python dictionary or list object into serialized bytes.
 
         :param data: Python data structure to serialize.
         :return: Serialized byte string.
         """
-        pass
 
     @abstractmethod
-    def deserialize(self, payload: bytes) -> Union[Dict[str, Any], list]:
+    def deserialize(self, payload: bytes) -> dict[str, Any] | list:
         """
         Convert serialized bytes back into python dictionary or list object.
 
         :param payload: Byte sequence to deserialize.
         :return: Reconstructed python data structure.
         """
-        pass

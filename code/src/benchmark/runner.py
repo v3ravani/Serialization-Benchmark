@@ -33,7 +33,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 from src.benchmark.experiment import ExperimentConfig, ExperimentMatrix, MatrixCell
 from src.benchmark.timer import PrecisionTimer
@@ -77,9 +77,9 @@ class RunSummary:
     failed_runs:    int   = 0
     skipped_warmup: int   = 0
     duration_sec:   float = 0.0
-    output_csv:     Optional[str] = None
-    output_json:    Optional[str] = None
-    error_messages: List[str] = field(default_factory=list)
+    output_csv:     str | None = None
+    output_json:    str | None = None
+    error_messages: list[str] = field(default_factory=list)
 
     @property
     def valid_pct(self) -> float:
@@ -159,7 +159,7 @@ class BenchmarkRunner:
 
         # Dataset cache keyed by (workload_name, structure, target_size_kb, redundancy, seed)
         # Guarantees all 3 formats benchmark against the identical dataset in memory
-        self._dataset_cache: Dict[Tuple[str, str, float, str, int], Tuple[Any, int, int]] = {}
+        self._dataset_cache: dict[tuple[str, str, float, str, int], tuple[Any, int, int]] = {}
         self._cache_lock = threading.Lock()
         self._summary_lock = threading.Lock()
         self._collector_lock = threading.Lock()
@@ -173,7 +173,7 @@ class BenchmarkRunner:
 
     # ── Dataset Caching Helper ────────────────────────────────────────────────
 
-    def _get_dataset(self, cell: MatrixCell, run_index: int) -> Tuple[Any, int, int]:
+    def _get_dataset(self, cell: MatrixCell, run_index: int) -> tuple[Any, int, int]:
         """
         Retrieve or generate the dataset for this workload and run_index.
 
@@ -226,7 +226,7 @@ class BenchmarkRunner:
             experiment_id=self.config.experiment_id,
             total_cells=len(matrix.cells),
         )
-        all_records: List[MetricRecord] = []
+        all_records: list[MetricRecord] = []
         t_experiment_start = time.perf_counter()
         total_cells = len(matrix.cells)
 
@@ -251,7 +251,7 @@ class BenchmarkRunner:
             completed_cells = 0
             completed_lock = threading.Lock()
 
-            def _worker_task(cell: MatrixCell) -> List[MetricRecord]:
+            def _worker_task(cell: MatrixCell) -> list[MetricRecord]:
                 if self._abort_checker and self._abort_checker():
                     return []
                 # Dedicated thread-local network controller & timer to prevent cross-thread interference
@@ -279,7 +279,7 @@ class BenchmarkRunner:
                     try:
                         recs = future.result()
                         all_records.extend(recs)
-                    except Exception as exc:
+                    except Exception as exc:  # noqa: BLE001
                         msg = f"Worker failed on cell {futures[future]}: {exc}"
                         logger.error(msg)
                         with self._summary_lock:
@@ -293,7 +293,7 @@ class BenchmarkRunner:
             json_path = self._writer.write_json(all_records, self.config.experiment_id)
             summary.output_csv  = str(csv_path)
             summary.output_json = str(json_path)
-        except Exception as exc:
+        except OSError as exc:
             msg = f"ResultWriter failed: {exc}"
             logger.error(msg)
             summary.error_messages.append(msg)
@@ -312,7 +312,7 @@ class BenchmarkRunner:
         profile_name: str,
         repetitions: int = 5,
         warmup_runs: int = 1,
-    ) -> List[MetricRecord]:
+    ) -> list[MetricRecord]:
         """
         Run a single (workload, format, profile) configuration.
 
@@ -353,9 +353,9 @@ class BenchmarkRunner:
         self,
         cell: MatrixCell,
         summary: RunSummary,
-        net_ctrl: Optional[NetworkController] = None,
-        timer: Optional[PrecisionTimer] = None,
-    ) -> List[MetricRecord]:
+        net_ctrl: NetworkController | None = None,
+        timer: PrecisionTimer | None = None,
+    ) -> list[MetricRecord]:
         """
         Execute all iterations for one MatrixCell and return measured records.
 
@@ -365,7 +365,7 @@ class BenchmarkRunner:
         :param timer:    Dedicated PrecisionTimer (for worker threads).
         :return: List of MetricRecord (warmup excluded).
         """
-        cell_records: List[MetricRecord] = []
+        cell_records: list[MetricRecord] = []
         total_iters = self.config.warmup_runs + self.config.repetitions
         active_net_ctrl = net_ctrl or self._net_ctrl
         active_timer = timer or self._timer
@@ -384,7 +384,7 @@ class BenchmarkRunner:
                     net_ctrl=active_net_ctrl,
                     timer=active_timer,
                 )
-            except Exception as exc:  # pragma: no cover
+            except Exception as exc:  # noqa: BLE001 pragma: no cover
                 msg = (
                     f"Exception in cell {cell} iter {i}: {type(exc).__name__}: {exc}"
                 )
@@ -420,8 +420,8 @@ class BenchmarkRunner:
         cell: MatrixCell,
         run_index: int,
         is_warmup: bool = False,
-        net_ctrl: Optional[NetworkController] = None,
-        timer: Optional[PrecisionTimer] = None,
+        net_ctrl: NetworkController | None = None,
+        timer: PrecisionTimer | None = None,
     ) -> MetricRecord:
         """
         Execute one timed benchmark iteration for a given MatrixCell.

@@ -8,18 +8,30 @@
 """
 
 import io
-import json
 import zipfile
-import pytest
+
 from fastapi.testclient import TestClient
 
-from src.api.server import app
-from src.metrics.memory_profile import profile_format_memory, compare_formats_memory
-from src.analysis.latex_report import generate_latex_source, generate_latex_bibtex, build_latex_archive_zip
-from src.analysis.energy_model import compare_battery_and_energy, calculate_format_energy, DEVICE_PROFILES, RADIO_PROFILES
+from src.analysis.energy_model import (
+    DEVICE_PROFILES,
+    RADIO_PROFILES,
+    compare_battery_and_energy,
+)
+from src.analysis.latex_report import (
+    build_latex_archive_zip,
+    generate_latex_bibtex,
+    generate_latex_source,
+)
 from src.analysis.surface_radar import generate_decision_surface, generate_radar_metrics
-from src.data.workloads import Workload, register_custom_workload, get_custom_workload_data, list_custom_workloads, RedundancyLevel
-
+from src.api.server import app
+from src.data.workloads import (
+    RedundancyLevel,
+    Workload,
+    get_custom_workload_data,
+    list_custom_workloads,
+    register_custom_workload,
+)
+from src.metrics.memory_profile import compare_formats_memory, profile_format_memory
 
 client = TestClient(app)
 
@@ -267,7 +279,7 @@ def test_generate_radar_metrics():
     assert "json_gzip" in radar["datasets"]
     assert "messagepack" in radar["datasets"]
     
-    for fmt, scores in radar["datasets"].items():
+    for scores in radar["datasets"].values():
         assert len(scores) == 5
         for score in scores:
             assert 0 <= score <= 100

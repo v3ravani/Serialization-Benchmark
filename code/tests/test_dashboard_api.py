@@ -548,6 +548,7 @@ class TestDecisionCalculateEdgeCases:
 class TestAuditRegressions:
     def test_file_serving_rejects_traversal_identifiers(self):
         from fastapi import HTTPException
+
         from src.api.routes import _validate_safe_identifier
 
         for bad in ("..", "../secret", "..\\secret", "a/b", "a\\b", " "):
@@ -567,6 +568,7 @@ class TestAuditRegressions:
 
     def test_post_data_messagepack_no_double_deserialization(self, monkeypatch):
         import msgpack
+
         from src.serialization import get_serializer
 
         ser = get_serializer("messagepack")
@@ -592,6 +594,7 @@ class TestAuditRegressions:
     def test_latex_archive_includes_nested_plots(self, tmp_path):
         import io
         import zipfile
+
         from src.analysis.latex_report import build_latex_archive_zip
 
         plots_dir = tmp_path / "plots"
@@ -608,6 +611,7 @@ class TestAuditRegressions:
     def test_export_results_zip_includes_nested_raw_csv(self, tmp_path, monkeypatch):
         import io
         import zipfile
+
         import src.api.routes as routes_mod
 
         fake_root = tmp_path / "code"
@@ -634,5 +638,47 @@ class TestAuditRegressions:
             cpu_cost = abs(data["formats"][best_fmt]["cpu_proc_ms"] - data["formats"]["json"]["cpu_proc_ms"])
             if cpu_cost > net_saved * 2.0:
                 assert data["regime"] == "CPU_BOUND"
+
+    def test_workload_dataset_preview_uses_custom_uploaded_data(self):
+        from src.data.workloads import _CUSTOM_WORKLOAD_DATA, _WORKLOAD_INDEX
+
+        custom_name = "custom_audit_preview_01"
+        try:
+            with TestClient(app) as client:
+                up = client.post(
+                    "/api/workloads/upload",
+                    json={
+                        "filename": "audit_preview_01.json",
+                        "data": [{"audit_marker": "unique_custom_payload_xyz"}],
+                    },
+                )
+                assert up.status_code == 200
+                w_name = up.json()["workload"]["name"]
+                custom_name = w_name
+                prev = client.get(f"/api/workloads/{w_name}/dataset")
+                assert prev.status_code == 200
+                assert "unique_custom_payload_xyz" in prev.json()["preview_json"]
+        finally:
+            _CUSTOM_WORKLOAD_DATA.pop(custom_name, None)
+            _WORKLOAD_INDEX.pop(custom_name, None)
+
+    def test_memory_profile_rejects_out_of_bounds_payload_kb(self):
+        with TestClient(app) as client:
+            for endpoint in (
+                "/api/benchmark/memory-profile?payload_kb=0",
+                "/api/benchmark/memory-profile?payload_kb=-5",
+                "/api/benchmark/memory-profile/export/csv?payload_kb=0",
+                "/api/benchmark/memory-profile?payload_kb=99999",
+            ):
+                resp = client.get(endpoint)
+                assert resp.status_code == 422
+
+    def test_decision_radar_accepts_structure_parameter(self):
+        with TestClient(app) as client:
+            r_flat = client.get("/api/decision/radar?payload_kb=50&bandwidth_mbps=50&rtt_ms=10&structure=flat")
+            r_text = client.get("/api/decision/radar?payload_kb=50&bandwidth_mbps=50&rtt_ms=10&structure=text_heavy")
+        assert r_flat.status_code == 200
+        assert r_text.status_code == 200
+        assert r_flat.json()["radar"]["datasets"] != r_text.json()["radar"]["datasets"]
 
 

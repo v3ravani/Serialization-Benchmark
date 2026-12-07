@@ -973,7 +973,8 @@
         params: [
           { name: 'payload_kb', in: 'query', default: '250', desc: 'Payload size in KB (1..10000)' },
           { name: 'bandwidth_mbps', in: 'query', default: '50', desc: 'Bandwidth in Mbps (0.1..1000)' },
-          { name: 'rtt_ms', in: 'query', default: '15', desc: 'Base RTT latency in ms (0..500; divided by 2 internally for one-way propagation delay)' }
+          { name: 'rtt_ms', in: 'query', default: '15', desc: 'Base RTT latency in ms (0..500; divided by 2 internally for one-way propagation delay)' },
+          { name: 'structure', in: 'query', default: 'nested', desc: 'Structure type: nested, flat, text_heavy, numeric' }
         ]
       },
       {

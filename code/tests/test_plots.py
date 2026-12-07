@@ -2,10 +2,10 @@
 Tests for Stage 9: Automated Plotting System (src/analysis/plots.py).
 """
 
-import pytest
-from pathlib import Path
 from typing import cast
+
 import pandas as pd
+import pytest
 
 from src.analysis.plots import PlotGenerator, generate_all_plots
 from src.metrics.collector import MetricRecord
@@ -81,7 +81,7 @@ class TestPlotGenerator:
         plots = generator.generate_all_plots([])
 
         assert len(plots) == 10
-        for chart_name, path in plots.items():
+        for path in plots.values():
             assert path.exists()
             assert path.stat().st_size > 0
 

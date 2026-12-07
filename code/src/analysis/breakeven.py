@@ -35,8 +35,6 @@ from __future__ import annotations
 import math
 import statistics
 from dataclasses import dataclass
-from typing import Dict, List, Optional
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # BreakEvenResult container
@@ -62,9 +60,9 @@ class BreakEvenResult:
         note:                 Optional explanatory note (e.g. why B_BE is None).
     """
     pair:               str
-    bandwidth_be_bps:   Optional[float]
-    bandwidth_be_mbps:  Optional[float]
-    payload_be_bytes:   Optional[int]
+    bandwidth_be_bps:   float | None
+    bandwidth_be_mbps:  float | None
+    payload_be_bytes:   int | None
     formula_used:       str
     size_diff_bytes:    float
     time_diff_ms:       float
@@ -73,7 +71,7 @@ class BreakEvenResult:
 
     def to_dict(self) -> dict:
         """Serialize to flat dictionary for CSV/JSON export (non-finite values become None)."""
-        def _safe_round(val: Optional[float], digits: int) -> Optional[float]:
+        def _safe_round(val: float | None, digits: int) -> float | None:
             if val is None or not math.isfinite(val):
                 return None
             return round(val, digits)
@@ -110,7 +108,7 @@ class BreakEvenResult:
 # Internal helpers
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _safe_mean(values: List[float]) -> float:
+def _safe_mean(values: list[float]) -> float:
     return statistics.mean(values) if values else 0.0
 
 
@@ -122,7 +120,7 @@ def _bps_to_mbps(bps: float) -> float:
 def compute_breakeven_mbps(
     size_diff_bytes: float,
     time_diff_ms: float,
-) -> Optional[float]:
+) -> float | None:
     """
     Compute positive break-even bandwidth (Mbps) from size and processing-time deltas.
 
@@ -150,7 +148,7 @@ def _build_result(
     formula: str,
     size_diff_bytes: float,
     time_diff_ms: float,
-    payload_be_bytes: Optional[int] = None,
+    payload_be_bytes: int | None = None,
 ) -> BreakEvenResult:
     """
     Compute B_BE from size/time deltas and wrap in a BreakEvenResult.
@@ -242,7 +240,7 @@ def _estimate_payload_breakeven(
     records_json,
     records_other,
     threshold_pct: float = 5.0,
-) -> Optional[int]:
+) -> int | None:
     """
     Estimate the payload size at which relative gain first exceeds the threshold.
 
@@ -259,12 +257,12 @@ def _estimate_payload_breakeven(
         return None
 
     # Group by rough payload size bucket (JSON baseline size for fair cross-format pairing)
-    json_by_size: Dict[int, List[float]] = {}
+    json_by_size: dict[int, list[float]] = {}
     for r in records_json:
         sz = r.json_baseline_bytes if r.json_baseline_bytes > 0 else r.payload_size_bytes
         json_by_size.setdefault(sz, []).append(r.t_e2e_ms)
 
-    other_by_size: Dict[int, List[float]] = {}
+    other_by_size: dict[int, list[float]] = {}
     for r in records_other:
         sz = r.json_baseline_bytes  # use JSON baseline for fair comparison
         other_by_size.setdefault(sz, []).append(r.t_e2e_ms)
@@ -493,7 +491,7 @@ def compute_all_breakevens(
     gzip_name:  str = "json_gzip",
     mp_name:    str = "messagepack",
     threshold_pct: float = 5.0,
-) -> Dict[str, BreakEvenResult]:
+) -> dict[str, BreakEvenResult]:
     """
     Compute all three break-even pairs and return as a named dict.
 

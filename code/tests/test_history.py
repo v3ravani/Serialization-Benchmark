@@ -2,18 +2,16 @@
 Unit and integration tests for Benchmark Calculation History persistence and API.
 """
 
-import json
-from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
 from src.api.server import app
 from src.benchmark.history import (
-    save_history_entry,
-    list_history_entries,
-    get_history_entry,
-    delete_history_entry,
     clear_history,
+    delete_history_entry,
+    get_history_entry,
+    list_history_entries,
+    save_history_entry,
 )
 
 

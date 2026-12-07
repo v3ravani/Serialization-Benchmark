@@ -13,8 +13,7 @@ Where:
     T_deser  = deserialization time
 """
 
-from dataclasses import dataclass, field
-from typing import Optional
+from dataclasses import dataclass
 
 
 @dataclass
@@ -52,7 +51,7 @@ class LatencyRecord:
         return self.t_ser_ms + self.t_comp_ms + self.t_decomp_ms + self.t_deser_ms
 
     @property
-    def t_network_savings_vs_json_ms(self) -> Optional[float]:
+    def t_network_savings_vs_json_ms(self) -> float | None:
         """
         Placeholder for network time saved versus JSON baseline.
         Populated by the comparison module after all formats are measured.
@@ -110,7 +109,7 @@ class LatencyCollector:
         """Return only records where validation passed."""
         return [r for r in self._records if r.valid]
 
-    def e2e_ms_list(self, format_name: Optional[str] = None) -> list[float]:
+    def e2e_ms_list(self, format_name: str | None = None) -> list[float]:
         """
         Return a list of end-to-end latency values (ms).
 

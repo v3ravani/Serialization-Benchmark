@@ -11,10 +11,9 @@ Usage:
 """
 
 import json
-import os
-from pathlib import Path
 import sys
 import time
+from pathlib import Path
 
 # Ensure project root is in sys.path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -22,6 +21,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from fastapi.testclient import TestClient
+
 from src.api.server import app
 
 client = TestClient(app)
@@ -36,7 +36,7 @@ RESULTS_DIR = PROJECT_ROOT / "research-results"
 def run_100_research_benchmarks():
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    print(f"[*] Starting generation of 100 research results...")
+    print("[*] Starting generation of 100 research results...")
     print(f"[*] Reading batches from: {DATASET_BATCHES_DIR}")
     print(f"[*] Saving results to:    {RESULTS_DIR}")
 

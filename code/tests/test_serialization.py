@@ -11,16 +11,16 @@ Tests cover:
 """
 
 import pytest
+
 from src.serialization import (
-    JSONSerializer,
     GzipJSONSerializer,
+    JSONSerializer,
     MessagePackSerializer,
     SerializerRegistry,
     get_serializer,
     list_serializers,
 )
 from src.serialization.base import BaseSerializer
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -382,7 +382,12 @@ class TestPayloadSizeComparison:
 
 class TestZstdCompatibility:
     def test_zstd_stdlib_roundtrip(self, nested_dict):
-        from src.serialization.zstd_json import HAS_ZSTD, ZstdJSONSerializer, zstd_compress, zstd_decompress
+        from src.serialization.zstd_json import (
+            HAS_ZSTD,
+            ZstdJSONSerializer,
+            zstd_compress,
+            zstd_decompress,
+        )
         if not HAS_ZSTD:
             pytest.skip("No Zstandard backend available")
         raw = b'{"hello":"world"}'

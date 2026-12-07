@@ -6,8 +6,8 @@ on the 500-record dataset (T6) to explain why MessagePack+GZIP is larger than GZ
 import csv
 import gzip
 import json
-import sys
 from pathlib import Path
+
 import msgpack
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -94,6 +94,7 @@ def main():
             f"gz diff (MP-JSON)={len(m_gz)-len(j_gz):+6d} B"
         )
 
+    OUT_EXP.mkdir(parents=True, exist_ok=True)
     out_path = OUT_EXP / "mp_vs_json_field_breakdown.csv"
     with open(out_path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))

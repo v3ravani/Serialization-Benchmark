@@ -10,12 +10,12 @@ Provides:
 
 import socket
 import time
-import pytest
-import pytest_asyncio
 
-from src.serialization import JSONSerializer, GzipJSONSerializer, MessagePackSerializer
-from src.api.server import BenchmarkServer
+import pytest
+
 from src.api.client import BenchmarkClient
+from src.api.server import BenchmarkServer
+from src.serialization import GzipJSONSerializer, JSONSerializer, MessagePackSerializer
 
 
 def _find_free_port() -> int:

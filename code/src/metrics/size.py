@@ -12,10 +12,9 @@ JSON is used as the universal baseline for all size comparisons per the PRD.
 
 import json
 from dataclasses import dataclass
-from typing import Any, Optional, Union
 
 
-def measure_json_size(data: Union[dict, list]) -> int:
+def measure_json_size(data: dict | list) -> int:
     """
     Measure the byte size of data as compact JSON (no whitespace).
 
@@ -136,7 +135,7 @@ class SizeCollector:
         """Return all records for a given serializer format."""
         return [r for r in self._records if r.format_name == format_name]
 
-    def average_payload_size(self, format_name: Optional[str] = None) -> float:
+    def average_payload_size(self, format_name: str | None = None) -> float:
         """
         Return average payload size in bytes across all records.
 
@@ -147,7 +146,7 @@ class SizeCollector:
             return 0.0
         return sum(r.payload_size_bytes for r in records) / len(records)
 
-    def average_compression_ratio(self, format_name: Optional[str] = None) -> float:
+    def average_compression_ratio(self, format_name: str | None = None) -> float:
         """Return average compression ratio across records."""
         records = self.get_by_format(format_name) if format_name else self._records
         if not records:

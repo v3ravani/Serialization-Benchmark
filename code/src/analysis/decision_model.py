@@ -30,10 +30,8 @@ from __future__ import annotations
 
 import enum
 from dataclasses import dataclass
-from typing import Dict, List
 
 from src.analysis.comparison import FormatComparison, compare_formats
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Enumerations
@@ -123,7 +121,7 @@ class DecisionResult:
 
 def classify_zone(
     relative_gain_pct: float,
-    thresholds: Dict[str, float],
+    thresholds: dict[str, float],
 ) -> Zone:
     """
     Classify a relative gain percentage into a decision zone.
@@ -255,7 +253,7 @@ def _build_recommendation(
 
 def make_decision(
     comparison: FormatComparison,
-    thresholds: Dict[str, float],
+    thresholds: dict[str, float],
 ) -> DecisionResult:
     """
     Apply the 3-zone decision framework to a single FormatComparison.
@@ -292,9 +290,9 @@ def make_decision(
 
 def run_decision_framework(
     records,                         # List[MetricRecord]
-    thresholds: Dict[str, float],
+    thresholds: dict[str, float],
     baseline: str = "json",
-) -> List[DecisionResult]:
+) -> list[DecisionResult]:
     """
     Run the full 3-zone decision framework over a set of benchmark records.
 
@@ -308,7 +306,7 @@ def run_decision_framework(
     return decisions
 
 
-def decision_table(decisions: List[DecisionResult]) -> str:
+def decision_table(decisions: list[DecisionResult]) -> str:
     """
     Format a list of DecisionResult objects as a human-readable table.
 

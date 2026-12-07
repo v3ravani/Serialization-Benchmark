@@ -18,8 +18,7 @@ log results without crashing the entire benchmark run.
 """
 
 from dataclasses import dataclass, field
-from typing import Any, List, Optional, Union
-
+from typing import Any
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Result container
@@ -36,8 +35,8 @@ class ValidationResult:
         warnings:  List of non-critical discrepancies noted during validation.
     """
     valid:    bool        = True
-    errors:   List[str]  = field(default_factory=list)
-    warnings: List[str]  = field(default_factory=list)
+    errors:   list[str]  = field(default_factory=list)
+    warnings: list[str]  = field(default_factory=list)
 
     def add_error(self, message: str) -> None:
         self.valid = False
@@ -77,7 +76,7 @@ _FLOAT_ABS_TOLERANCE = 1e-12
 _MAX_DEPTH = 100
 
 
-def _path_str(path: List[str]) -> str:
+def _path_str(path: list[str]) -> str:
     """Format the current path for error messages."""
     return ".".join(path) if path else "<root>"
 
@@ -85,7 +84,7 @@ def _path_str(path: List[str]) -> str:
 def _validate_recursive(
     original: Any,
     reconstructed: Any,
-    path: List[str],
+    path: list[str],
     result: ValidationResult,
     depth: int = 0,
 ) -> None:
@@ -116,8 +115,7 @@ def _validate_recursive(
     recon_type = type(reconstructed)
 
     numeric_types = (int, float)
-    if orig_type != recon_type:
-        if not (orig_type in numeric_types and recon_type in numeric_types):
+    if orig_type != recon_type and not (orig_type in numeric_types and recon_type in numeric_types):
             result.add_error(
                 f"[{_path_str(path)}] Type mismatch: expected {orig_type.__name__}, "
                 f"got {recon_type.__name__}"

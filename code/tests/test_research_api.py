@@ -2,9 +2,6 @@
 Unit and integration tests for the Research Batch API.
 """
 
-import json
-from pathlib import Path
-import pytest
 from fastapi.testclient import TestClient
 
 from src.api.server import app

@@ -6,12 +6,11 @@ The MetricRecord is the atomic unit of benchmark output — one per
 (workload × format × network_profile × run_index) combination.
 """
 
-from dataclasses import dataclass, field, asdict
-from typing import TYPE_CHECKING, Optional, Any
+from dataclasses import dataclass
 
 from src.metrics.latency import LatencyRecord
-from src.metrics.size import SizeRecord
 from src.metrics.resources import ResourceRecord
+from src.metrics.size import SizeRecord
 
 
 @dataclass
@@ -127,7 +126,7 @@ class MetricsCollector:
         seed:            int,
         latency:         LatencyRecord,
         size:            SizeRecord,
-        resource:        Optional[ResourceRecord] = None,
+        resource:        ResourceRecord | None = None,
     ) -> MetricRecord:
         """
         Construct a MetricRecord from the three measurement components.
@@ -198,7 +197,7 @@ class MetricsCollector:
         redundancy:      str   = "",
         network_profile: str   = "",
         seed:            int   = 42,
-        resource:        Optional[ResourceRecord] = None,
+        resource:        ResourceRecord | None = None,
     ) -> MetricRecord:
         """
         Build a MetricRecord directly from a TransferResult + SizeRecord.

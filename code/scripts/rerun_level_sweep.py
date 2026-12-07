@@ -8,7 +8,6 @@ compares gzip.compress(mtime=0) vs zlib.compress at levels 6 and 9 on T6.
 """
 
 import csv
-import gc
 import gzip
 import json
 import os
@@ -37,11 +36,11 @@ def set_controlled_env() -> None:
     proc = psutil.Process(os.getpid())
     try:
         proc.nice(psutil.HIGH_PRIORITY_CLASS)
-    except Exception:
+    except (psutil.Error, OSError, AttributeError):
         pass
     try:
         proc.cpu_affinity([0])
-    except Exception:
+    except (psutil.Error, OSError, AttributeError):
         pass
 
 
@@ -123,6 +122,7 @@ def main() -> None:
                 "median_t_cpu_ms": round(statistics.median(timings[spec]), 4),
             })
 
+    OUT_EXP.mkdir(parents=True, exist_ok=True)
     out_path = OUT_EXP / "exp_b_level_sweep_interleaved_preview.csv"
     with open(out_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))

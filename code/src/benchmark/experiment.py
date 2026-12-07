@@ -17,12 +17,10 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import List, Optional
 
 import yaml
 
 from src.data.workloads import WORKLOADS, Workload, get_workload
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Threshold configuration
@@ -72,9 +70,9 @@ class ExperimentConfig:
     experiment_id:         str = field(default_factory=lambda: str(uuid.uuid4())[:8])
     repetitions:           int = 5
     warmup_runs:           int = 1
-    workload_names:        List[str] = field(default_factory=lambda: [w.name for w in WORKLOADS])
-    serializer_names:      List[str] = field(default_factory=lambda: ["json", "json_gzip", "messagepack"])
-    network_profile_names: List[str] = field(default_factory=lambda: ["FAST", "SLOW"])
+    workload_names:        list[str] = field(default_factory=lambda: [w.name for w in WORKLOADS])
+    serializer_names:      list[str] = field(default_factory=lambda: ["json", "json_gzip", "messagepack"])
+    network_profile_names: list[str] = field(default_factory=lambda: ["FAST", "SLOW"])
     gzip_compression_level: int = 6
     thresholds:            AnalysisThresholds = field(default_factory=AnalysisThresholds)
 
@@ -152,7 +150,7 @@ class ExperimentMatrix:
         config:         The ExperimentConfig that produced this matrix.
         total_runs:     Total measured iterations across all cells.
     """
-    cells:  List[MatrixCell]
+    cells:  list[MatrixCell]
     config: ExperimentConfig
 
     @property
@@ -215,14 +213,14 @@ def load_experiment_config(
 
     # Determine workload names: if explicit list provided use those; else derive
     # from the sizes x structures x redundancy cross-product in the YAML.
-    workload_names: List[str] = exp.get("workload_names", [])
+    workload_names: list[str] = exp.get("workload_names", [])
     if not workload_names and isinstance(workloads, dict):
         sizes = workloads.get("sizes", {})
         structures = workloads.get("data_structures", [])
         redundancies = workloads.get("redundancy_levels", [])
         if sizes and structures and redundancies:
             known_workloads = {w.name for w in WORKLOADS}
-            size_names = [str(k).removesuffix("_kb") for k in sizes.keys()]
+            size_names = [str(k).removesuffix("_kb") for k in sizes]
             candidates = [
                 f"{ds}_{sz}_{red}"
                 for ds in structures
@@ -234,8 +232,8 @@ def load_experiment_config(
         # Default: use all registered workloads
         workload_names = [w.name for w in WORKLOADS]
 
-    serializer_names: List[str] = raw.get("serializers", ["json", "json_gzip", "messagepack"])
-    network_profile_names: List[str] = list(
+    serializer_names: list[str] = raw.get("serializers", ["json", "json_gzip", "messagepack"])
+    network_profile_names: list[str] = list(
         raw.get("network_profiles", {}).get("profiles", {}).keys()
     )
     if not network_profile_names:
@@ -281,7 +279,7 @@ def build_matrix(config: ExperimentConfig) -> ExperimentMatrix:
     :raises KeyError: If a workload name in config is not in the catalog.
     :return: ExperimentMatrix with all MatrixCell entries.
     """
-    cells: List[MatrixCell] = []
+    cells: list[MatrixCell] = []
     idx = 0
     for workload_name in config.workload_names:
         workload = get_workload(workload_name)
