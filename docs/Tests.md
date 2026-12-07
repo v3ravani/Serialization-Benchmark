@@ -120,7 +120,9 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_warmup_discard`: Asserts that warm-up runs are executed but never written to `MetricRecord` outputs.
   - `test_threadpool_concurrency`: Runs benchmarks with 4 parallel worker threads and validates that all records are collected without race conditions.
   - `test_atomic_csv_writing`: Verifies that `ResultWriter` writes to a temporary file before renaming, preventing partial files on abort.
-  - `test_now_ns_increases` & `test_elapsed_ns_positive`: Assert that `PrecisionTimer.now_ns()` advances monotonically across a 1 ms sleep and that `elapsed_ns` and `elapsed_ms` report positive elapsed durations and consistent unit conversions.
+  - `test_now_ns_increases`: Asserts that `PrecisionTimer.now_ns()` advances across a 1 ms sleep (`t2 > t1`).
+  - `test_elapsed_ns_positive`: Asserts that `elapsed_ns` is positive (`elapsed_ns > 0`) after a 1 ms sleep.
+  - `test_elapsed_ms_unit`: Asserts that `elapsed_ms` is at least `5.0` ms for a 10 ms sleep.
 
 ### 4.5 Analytical Decision Framework (`tests/test_decision_model.py`: 94 Tests)
 - **Objective**: Verify the 3-Zone classification, regime bounds, and break-even mathematics.

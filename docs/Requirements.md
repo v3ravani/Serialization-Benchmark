@@ -34,7 +34,7 @@ This document details the functional and non-functional requirements for **Seria
 - **FR-17**: The system shall support graceful benchmark cancellation via an atomic abort flag (`POST /api/benchmark/stop`).
 
 ### 2.5 Metrics Collection & Hardware Profiling
-- **FR-18**: The system shall measure isolated CPU serialization time ($T_{ser}$) and deserialization time ($T_{deser}$) using high-resolution monotonic hardware clocks (`time.perf_counter_ns`).
+- **FR-18**: The system shall measure isolated CPU serialization time ($T_{ser}$) and deserialization time ($T_{deser}$) using Python's high-resolution monotonic timing interface (`time.perf_counter_ns()`).
 - **FR-19**: The system shall compute end-to-end latency ($T_{e2e}$), processing time ($T_{processing}$), and relative gain (%) against the JSON baseline.
 - **FR-20**: The system shall record wire payload size, compression ratio, byte reduction percentage, and absolute bytes saved.
 - **FR-21**: The system shall monitor process CPU utilization and resident set size (RSS) via `psutil`.
