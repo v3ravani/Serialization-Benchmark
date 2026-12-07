@@ -87,39 +87,38 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
 ## 4. Detailed Module-by-Module Test Breakdown
 
 ### 4.1 Serialization Correctness (`tests/test_serialization.py`: 45 Tests)
-- **Objective**: Verify that `JSONSerializer`, `GzipJSONSerializer`, and `MessagePackSerializer` satisfy the `BaseSerializer` interface and preserve lossless round-trip data fidelity.
+- **Objective**: Verify that `JSONSerializer`, `GzipJSONSerializer`, `MessagePackSerializer`, and registered optional variants satisfy the `BaseSerializer` interface and preserve lossless round-trip data fidelity.
 - **Key Checks**:
-  - `test_json_roundtrip_scalar`: Validates integers, floats, booleans, and null values.
-  - `test_gzip_compression_ratio`: Asserts that Gzip compresses repetitive textual structures by at least $2\times$.
-  - `test_gzip_compresslevel_validation`: Asserts that initializing `GzipJSONSerializer` with `compresslevel < 1` or `> 9` raises a `ValueError`.
-  - `test_messagepack_binary_types`: Asserts that raw byte strings and UTF-8 strings are packed without corruption.
-  - `test_serializer_registry_lookup`: Asserts that `SerializerRegistry.get("json")`, `.get("json_gzip")`, and `.get("messagepack")` return singleton serializer instances.
-  - `test_deserialize_corrupt_payload_raises`: Asserts that passing truncated or random bytes raises a `ValueError` rather than crashing the process.
+  - `TestRoundtripFlat::test_json_flat` & `TestRoundtripNested::test_msgpack_nested`: Validate round-trip fidelity across flat and nested structures.
+  - `test_gzip_compression_ratio`: Asserts that Gzip compresses redundant payloads significantly relative to uncompressed JSON.
+  - `test_gzip_invalid_compresslevel_low` & `test_gzip_invalid_compresslevel_high`: Assert that initializing `GzipJSONSerializer` with `compresslevel < 1` or `> 9` raises a `ValueError`.
+  - `test_registry_get_json`, `test_registry_get_gzip`, `test_registry_get_msgpack`, & `test_registry_unknown_key_raises`: Verify `SerializerRegistry` lookup and error handling.
+  - `test_zstd_stdlib_roundtrip` & `test_zstd_package_fallback_dispatch`: Verify Zstd compression via Python 3.14 stdlib `compression.zstd` and `<3.14` `zstandard` fallback.
+  - `test_json_empty_payload_raises` & `test_gzip_empty_payload_raises`: Assert that empty payloads raise `ValueError`.
 
 ### 4.2 Workload & Payload Generation (`tests/test_data.py`: 97 Tests)
 - **Objective**: Verify that synthetic data generation is deterministic, conforms to target sizes, and scales entropy correctly.
 - **Key Checks**:
-  - `test_flat_generator_sizing`: Verifies that generated flat datasets meet or exceed `target_size_kb * 1024` bytes within a 15% tolerance window.
-  - `test_nested_generator_depth`: Verifies that recursive node generation respects depth and breadth constraints.
-  - `test_redundancy_entropy_scaling`: Asserts that high redundancy datasets achieve significantly smaller Gzip compressed sizes than low redundancy datasets.
-  - `test_seed_determinism`: Asserts that two calls to `generate()` with the same seed produce byte-for-byte identical objects.
-  - `test_canonical_workload_catalog`: Asserts that all 30 canonical workloads in `WORKLOADS` are valid and loadable.
+  - `TestGenerateFlatData::test_target_size_small` & `TestGenerateNestedData::test_nested_children_present`: Verify generated flat and nested structures and size scaling.
+  - `TestGenerateTextHeavyData::test_high_redundancy_produces_more_records_than_low`: Verifies entropy/redundancy scaling in text-heavy datasets.
+  - `TestGenerateFlatData::test_seed_reproducibility`: Asserts that two calls with the same seed produce identical objects.
+  - `TestWorkloadCatalog::test_workloads_list_non_empty` & `test_list_workload_names_sorted`: Assert that all workloads in `WORKLOADS` are valid and sorted.
 
 ### 4.3 Network Simulation (`tests/test_network.py`: 68 Tests)
 - **Objective**: Verify that the application-layer `NetworkController` enforces bandwidth caps and latency injection accurately.
 - **Key Checks**:
-  - `test_token_bucket_rate_limiting`: Sends 100 KB through a 1 Mbps profile and verifies that elapsed time is approximately 800ms ($\pm 10\%$).
-  - `test_latency_injection_accuracy`: Tests injected 50ms latency and verifies elapsed sleep matches the target within timer precision bounds.
-  - `test_simulation_overhead_tracking`: Asserts that `SimulationOverhead.total_overhead_sec` captures exact sleep durations for subtraction from raw metrics.
-  - `test_context_manager_reset`: Asserts that exiting `with controller.active(profile):` automatically restores normal unthrottled conditions.
+  - `TestNetworkProfile::test_theoretical_transfer_time_formula`: Verifies one-way propagation latency plus wire transmission time.
+  - `TestLatencyInjection::test_slow_latency_is_measurable`: Tests injected `SLOW` latency and verifies measurable elapsed sleep.
+  - `TestSimulationOverhead::test_total_overhead_is_sum`: Asserts that `SimulationOverhead.total_overhead_sec` sums injected latency and throttle sleep.
+  - `TestContextManager::test_profile_active_inside_block` & `test_simulate_send_inside_context`: Assert that `with controller.active(profile):` activates and restores unthrottled conditions.
 
 ### 4.4 Benchmark Pipeline & Concurrency (`tests/test_pipeline.py`: 122 Tests)
-- **Objective**: Verify matrix generation, warm-up runs, monotonic timing, multi-threading, and atomic result persistence.
+- **Objective**: Verify matrix generation, warm-up runs, monotonic timing, multi-threading, and write-once result persistence.
 - **Key Checks**:
-  - `test_matrix_cartesian_product`: Asserts that 2 workloads $\times$ 3 formats $\times$ 2 profiles $\times$ 3 repetitions yields exactly 36 measured trials.
-  - `test_warmup_discard`: Asserts that warm-up runs are executed but never written to `MetricRecord` outputs.
-  - `test_threadpool_concurrency`: Runs benchmarks with 4 parallel worker threads and validates that all records are collected without race conditions.
-  - `test_atomic_csv_writing`: Verifies that `ResultWriter` writes to a temporary file before renaming, preventing partial files on abort.
+  - `TestExperimentMatrix::test_matrix_cell_count` & `test_total_runs_formula`: Assert Cartesian matrix cell counts and total run calculations.
+  - `TestBenchmarkRunner::test_warmup_not_in_results`: Asserts that warm-up runs are executed but never written to measured results.
+  - `TestBenchmarkRunner::test_concurrent_execution_multi_workers`: Runs benchmarks with parallel worker threads and validates concurrent collection.
+  - `TestResultWriter::test_write_csv_creates_file` & `test_immutability_raises_on_overwrite_csv`: Verify CSV creation and write-once immutability protection.
   - `test_now_ns_increases`: Asserts that `PrecisionTimer.now_ns()` advances across a 1 ms sleep (`t2 > t1`).
   - `test_elapsed_ns_positive`: Asserts that `elapsed_ns` is positive (`elapsed_ns > 0`) after a 1 ms sleep.
   - `test_elapsed_ms_unit`: Asserts that `elapsed_ms` is at least `5.0` ms for a 10 ms sleep.
@@ -127,12 +126,9 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
 ### 4.5 Analytical Decision Framework (`tests/test_decision_model.py`: 94 Tests)
 - **Objective**: Verify the 3-Zone classification, regime bounds, and break-even mathematics.
 - **Key Checks**:
-  - `test_zone1_no_switch_threshold`: Asserts that relative gains $< 5\%$ map to `Zone.NO_SWITCH`.
-  - `test_zone2_evaluate_threshold`: Asserts that relative gains between $5\%$ and $20\%$ map to `Zone.EVALUATE`.
-  - `test_zone3_switch_threshold`: Asserts that relative gains $\ge 20\%$ map to `Zone.SWITCH`.
-  - `test_regime_network_bound`: Asserts that when network time saved exceeds compute overhead by $2\times$, `Regime.NETWORK_BOUND` is assigned.
-  - `test_regime_cpu_bound`: Asserts that when compute overhead exceeds network savings by $2\times$, `Regime.CPU_BOUND` is assigned.
-  - `test_breakeven_formula_exact`: Validates calculated $B_{BE}$ against manual arithmetic proofs.
+  - `TestClassifyZone::test_below_no_switch_threshold`, `test_in_evaluate_zone`, & `test_above_switch_threshold`: Assert 3-Zone thresholds ($<5\%$, $5\text{--}20\%$, $\ge 20\%$).
+  - `TestClassifyRegime::test_network_bound_when_net_dominates` & `test_cpu_bound_when_cpu_dominates`: Assert `Regime.NETWORK_BOUND` and `Regime.CPU_BOUND` boundary conditions.
+  - `TestBreakEvenJsonVsMp::test_bandwidth_mbps_approx`, `TestBreakEvenEdgeCases::test_mandatory_larger_but_faster_1_6_mbps_example`, & `test_to_dict_sanitizes_all_non_finite_fields_strict_json`: Validate Case A/Case B break-even math and strict JSON serialization safety.
 
 ### 4.6 Reporting & Publication Engines (`tests/test_tables.py`, `test_plots.py`: 5 Tests)
 - **Objective**: Verify that tables and plots are automatically generated without headless display errors.
@@ -141,10 +137,10 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_generate_all_plots`: Asserts that Charts 1 through 10 are generated in `plots/` as readable PNG files with valid headers.
 
 ### 4.7 History Persistence (`tests/test_history.py`: 2 Tests)
-- **Objective**: Verify thread-safe persistence and retrieval of benchmark history.
+- **Objective**: Verify persistence and API retrieval of benchmark history.
 - **Key Checks**:
-  - `test_save_and_retrieve_history`: Asserts that saved suite entries appear in `get_history()` with UUIDs and timestamps.
-  - `test_atomic_lock_concurrency`: Asserts that concurrent writes from multiple threads do not corrupt `benchmark_history.json`.
+  - `test_save_and_list_history_entries`: Asserts that saved suite entries appear in `list_history()` with expected metadata.
+  - `test_history_api_endpoints`: Verifies `GET /api/history`, `POST /api/history`, and `DELETE /api/history/{entry_id}` round-trips (no separate concurrency-stress test currently exists in `test_history.py`).
 
 ### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py`: 21 Tests)
 - **Objective**: Verify that FastAPI HTTP endpoints handle requests, validate `/data` across all registered formats and error paths, serve accurate dashboard HTML/JS/API docs without placeholders or RTT/one-way mismatches, and run behavioral frontend JavaScript checks cleanly.
@@ -159,9 +155,9 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
 ### 4.9 Advanced Features (`tests/test_new_features.py`: 14 Tests)
 - **Objective**: Verify memory profiling via `tracemalloc`, physical battery modeling, and custom dataset uploads.
 - **Key Checks**:
-  - `test_memory_profile_format`: Asserts that heap peak allocations and RSS deltas are measured per format.
-  - `test_battery_energy_model`: Asserts that electrical energy (Joules) and battery depletion (%) scale appropriately with payload size and radio wattage.
-  - `test_custom_workload_upload`: Uploads a custom JSON dataset via `POST /api/workloads/upload` and asserts it appears in the custom workload catalog.
+  - `test_profile_format_memory_json` & `test_compare_formats_memory`: Assert that heap peak allocations and RSS deltas are measured per format.
+  - `test_energy_calculation_model` & `test_api_energy_calculate_endpoint`: Assert that electrical energy (Joules) and battery depletion (%) scale appropriately with payload size and radio wattage.
+  - `test_custom_workload_registration_and_retrieval` & `test_api_custom_workload_upload_and_list`: Upload a custom JSON dataset via `POST /api/workloads/upload` and assert it appears in the custom workload catalog.
 
 ### 4.10 Full Integration Workflows (`tests/test_integration.py`: 29 Tests)
 - **Objective**: Validate the full end-to-end integration lifecycle from raw data execution through table compilation, plot rendering, ReportLab PDF generation, and LaTeX source generation.

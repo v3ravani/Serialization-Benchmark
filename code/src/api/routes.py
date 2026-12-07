@@ -943,6 +943,10 @@ async def calculate_decision(
     """
     Calculate live decision framework recommendation and break-even points
     based on interactive payload size and bandwidth parameters.
+
+    Intentionally scoped to the 3 interactive dashboard formats (`json`,
+    `json_gzip`, `messagepack`), distinct from the 6-format offline research
+    study scripts under `code/scripts/`.
     """
     import math
     from src.analysis.empirical_probe import measure_empirical_profile

@@ -255,7 +255,7 @@ Generates and streams a publication-grade ReportLab PDF containing executive sum
 ### 3.6 Analytical Models & Calculators
 
 #### `GET /api/decision/calculate`
-Computes the 3-Zone Decision and break-even crossover speed using cached empirical stage measurements (`json`, `json_gzip`, `messagepack`).
+Computes the 3-Zone Decision and break-even crossover speed for the interactive 3-format calculator (`json`, `json_gzip`, `messagepack`; distinct from the 6-format offline research study) using empirical stage measurements.
 - **Query Parameters**:
   - `payload_kb`: float (finite values clamped server-side to `10.0 - 10000.0`, default: `250.0`)
   - `bandwidth_mbps`: float (finite values clamped server-side to `1.0 - 1000.0`, default: `50.0`)

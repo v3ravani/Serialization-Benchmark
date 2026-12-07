@@ -174,6 +174,10 @@ class ExperimentMatrix:
         )
 
 
+# Package root (`code/`) for CWD-independent default config resolution
+_CODE_ROOT = Path(__file__).resolve().parent.parent.parent
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # YAML loader
 # ─────────────────────────────────────────────────────────────────────────────
@@ -184,16 +188,24 @@ def load_experiment_config(
     """
     Load an ExperimentConfig from a YAML file.
 
+    Relative paths are checked against the current working directory first and
+    then resolved relative to the `code/` package root so callers work
+    consistently from either `code/` or the repository root.
+
     :param path: Path to the YAML configuration file.
     :raises FileNotFoundError: If the YAML file does not exist.
     :raises KeyError:          If required YAML keys are missing.
     :return: Populated ExperimentConfig instance.
     """
-    path = Path(path)
-    if not path.exists():
-        raise FileNotFoundError(f"Experiment config not found: {path.resolve()}")
+    raw_path = Path(path)
+    if raw_path.is_file():
+        resolved_path = raw_path
+    elif not raw_path.is_absolute() and (_CODE_ROOT / raw_path).is_file():
+        resolved_path = _CODE_ROOT / raw_path
+    else:
+        raise FileNotFoundError(f"Experiment config not found: {raw_path.resolve()}")
 
-    with path.open("r", encoding="utf-8") as fh:
+    with resolved_path.open("r", encoding="utf-8") as fh:
         raw = yaml.safe_load(fh)
 
     exp      = raw.get("experiment", {})
