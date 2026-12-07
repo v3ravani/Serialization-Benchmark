@@ -11,9 +11,9 @@ Serialization-Benchmark does **not** require any external relational database (e
 ## 2. Prerequisites & System Requirements
 
 ### 2.1 Supported Platforms
-- **Microsoft Windows**: Windows 10, Windows 11, Windows Server 2019+ (fully verified on Windows 11).
-- **Linux**: Ubuntu 20.04+, Debian 11+, Fedora 38+, Arch Linux, RHEL/Rocky 9+.
-- **macOS**: macOS 12 (Monterey), macOS 13 (Ventura), macOS 14 (Sonoma) on Apple Silicon (M1/M2/M3) and Intel x86_64.
+- **CI-Tested Environment**: GitHub Actions `ubuntu-latest` across Python 3.11, 3.12, 3.13, and 3.14.
+- **Locally Verified Environment**: Windows 11 64-bit on Python 3.14.6.
+- **Unverified Platforms (including macOS and other Linux/Windows versions)**: Not tested in CI or locally verified in this repository. The project includes native and compiled dependencies (`numpy`, `pandas`, `scipy`, `orjson`, `psutil`, `msgpack`, `matplotlib`), so installation on unverified platforms depends on compatible Python wheels and build dependencies being available for that environment.
 
 ### 2.2 Python Runtime
 - **Required**: Python **3.11.0** or higher.

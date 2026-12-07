@@ -10,11 +10,11 @@ This document details the mechanics of performance measurement anomalies and pro
 
 ## 2. Timing Accuracy & Hardware Clock Selection
 
-### 2.1 The Windows 15.6ms Clock Problem
-On Microsoft Windows, the default operating system scheduler tick runs at approximately **64 Hz**, yielding a timer interrupt granularity of **15.625 ms**. 
+### 2.1 Coarse OS Timer and Sleep Granularity on Windows
+On Microsoft Windows, default OS timer and `time.sleep()` granularity can be coarse (historically ~15.6 ms on unconfigured hosts, varying with Windows version, multimedia timer resolution, and power settings).
 
-Using standard Python clock functions such as `time.time()` on Windows results in coarse timestamps that round to 15.6ms increments:
-- A serialization operation taking 0.4ms may be reported as either `0.0ms` or `15.6ms`.
+Using coarse wall-clock functions such as `time.time()` or relying on uncalibrated sleep durations can quantize short intervals into multi-millisecond increments:
+- A sub-millisecond serialization operation may show up as `0.0ms` or jump to the next timer tick.
 - System time calls are subject to network time protocol (NTP) adjustments and clock stepping.
 
 ### 2.2 Serialization-Benchmark Solution: Monotonic Performance Counter
@@ -25,7 +25,7 @@ time.perf_counter_ns()
 ```
 
 #### Why `time.perf_counter_ns` is Scientifically Superior:
-1. **Sub-Microsecond Resolution**: Uses the highest-resolution monotonic performance counter exposed by Python's timing implementation and the underlying platform (typically sub-microsecond resolution on modern systems, without assuming a specific hardware timer).
+1. **Monotonic High-Resolution Interface**: `time.perf_counter_ns()` returns integer nanosecond units for elapsed-time measurements; actual clock resolution and measurement accuracy depend on the underlying platform rather than guaranteeing sub-microsecond precision on every system.
 2. **Strict Monotonicity**: The clock is guaranteed to never step backward or jump during daylight savings or NTP adjustments.
 3. **No Integer Truncation**: Nanosecond integer representation (`_ns`) avoids floating-point precision loss inherent in 64-bit float representations of epoch timestamps.
 

@@ -32,7 +32,7 @@ Serialization-Benchmark/
 │   ├── results/                     # Local dashboard/CLI tables (.csv/.md) and reports
 │   ├── scripts/                     # Research experiment, statistical analysis, and figure scripts
 │   ├── src/                         # Core Python application source code (analysis, api, benchmark, data, metrics, network, serialization)
-│   ├── tests/                       # Complete test suite (516 automated tests across 13 modules)
+│   ├── tests/                       # Complete test suite (532 automated tests across 13 modules)
 │   ├── pyproject.toml               # Local dependency metadata, editable install, and pytest configuration
 │   ├── pyrightconfig.json           # Static type-checking configuration
 │   ├── README.md                    # Component README for local setup and usage
@@ -70,7 +70,7 @@ Serialization-Benchmark/
 Implements the core strategy pattern for serialization. All serializers implement `BaseSerializer`. Adding a new format (such as Protobuf or Avro) requires only implementing `BaseSerializer` and registering it with `SerializerRegistry`.
 
 ### 3.2 `src/network/`
-Provides cross-platform, unprivileged network simulation. Uses a token-bucket rate limiter to throttle bandwidth to the profile's bps cap and injects one-way propagation delay without touching kernel network drivers.
+Provides portable, unprivileged user-space network simulation. Uses a token-bucket rate limiter to throttle bandwidth to the profile's bps cap and injects one-way propagation delay without touching kernel network drivers.
 
 ### 3.3 `src/benchmark/`
 The execution engine. Manages matrix generation, monotonic timing, multi-threading, warm-up run isolation, and crash-safe streaming persistence to disk.

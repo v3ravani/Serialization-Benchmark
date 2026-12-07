@@ -119,7 +119,7 @@ $$T_{net} = \text{latency\_ms} + \left( \frac{S_{payload} \times 8}{\text{Bandwi
 $$\text{Relative Gain (\%)} = \frac{T_{e2e,\text{JSON}} - T_{e2e,\text{alt}}}{T_{e2e,\text{JSON}}} \times 100\%$$
 
 ### 5.3 Break-Even Bandwidth ($B_{BE}$)
-The break-even network bandwidth represents the exact transmission speed at which the network transit time saved by an alternative format exactly offsets its additional CPU encoding/decoding cost:
+The break-even network bandwidth represents the exact transmission speed at which the network transit time difference between JSON and an alternative format exactly offsets their CPU encoding/decoding time difference:
 
 $$\Delta T_{net} = \Delta T_{cpu}$$
 
@@ -134,8 +134,14 @@ $$B_{BE}\text{ (bytes/s)} = \frac{S_{\text{JSON}} - S_{\text{alt}}}{\Delta T_{cp
 - **Interactive API (`GET /api/decision/calculate` in `src/api/routes.py`):** Uses $(T_{ser,\text{MP}} + T_{deser,\text{MP}}) - (T_{ser,\text{JSON}} + T_{deser,\text{JSON}})$ for `JSON vs. MessagePack`, and isolated $(T_{comp,\text{GZIP}} + T_{decomp,\text{GZIP}})$ for `JSON vs. GZIP`.
 - **Pipeline batch analyzer (`src/analysis/breakeven.py`):** Uses mean $(T_{ser} + T_{deser})$ differences for `JSON vs. MessagePack`, and `GzipJSONSerializer`'s folded $(T_{ser,\text{GZIP}} + T_{deser,\text{GZIP}})$ for `JSON vs. GZIP`.
 
-- If the actual network bandwidth $B < B_{BE}$: The network is slow; payload compression dominates; **Alternative format is faster**.
-- If the actual network bandwidth $B > B_{BE}$: The network is fast; CPU compute dominates; **Uncompressed JSON is faster**.
+A positive break-even bandwidth exists in two valid crossover regimes:
+- **Case A (Smaller payload, higher CPU cost: $S_{\text{JSON}} > S_{\text{alt}}$ and $\Delta T_{cpu} > 0$):**
+  - When actual bandwidth $B < B_{BE}$: The network link is slow; payload reduction dominates; **Alternative format is faster**.
+  - When actual bandwidth $B > B_{BE}$: The network link is fast; CPU compute dominates; **Uncompressed JSON is faster**.
+- **Case B (Larger payload, lower CPU cost: $S_{\text{JSON}} < S_{\text{alt}}$ and $\Delta T_{cpu} < 0$):**
+  - When actual bandwidth $B > B_{BE}$: The network link is fast enough that faster CPU processing outweighs the larger wire payload; **Alternative format is faster**.
+  - When actual bandwidth $B < B_{BE}$: The network link is too slow for the larger payload; **Uncompressed JSON is faster**.
+- **No Valid Crossover (`None` / `null`):** When either delta is zero, when the deltas have opposite signs (strict dominance in both wire size and CPU time), or when any input is non-finite, no positive crossover exists and $B_{BE}$ is reported as `None` (`null` in JSON).
 
 ---
 
@@ -185,7 +191,7 @@ For each experimental cell across $N$ measured repetitions ($x_1, x_2, \dots, x_
 ## 8. Threats to Validity
 
 ### 8.1 Internal Validity
-- **OS Clock Resolution**: Windows standard thread quantum is 15.6ms. Serialization-Benchmark mitigates this by using `time.perf_counter_ns()`, which accesses the highest-resolution monotonic performance counter exposed by Python's timing implementation and the underlying platform (typically sub-microsecond precision, without assuming a specific hardware timer such as HPET).
+- **OS Clock Resolution**: On Windows, default scheduler and timer tick granularity can be coarse (historically ~15.6 ms on unconfigured hosts, depending on OS version, multimedia timer resolution, and power settings). Serialization-Benchmark mitigates this for elapsed-time measurement by using `time.perf_counter_ns()`, which provides integer nanosecond units from Python's monotonic high-resolution timing interface; actual clock resolution and measurement accuracy depend on the underlying platform rather than guaranteeing sub-microsecond accuracy on every system.
 - **CPython Global Interpreter Lock (GIL)**: Concurrent multi-threading shares the GIL. Serialization-Benchmark benchmarks each cell within thread workers while isolating CPU counters via `psutil`.
 
 ### 8.2 External Validity

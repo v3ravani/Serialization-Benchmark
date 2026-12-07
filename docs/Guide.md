@@ -41,20 +41,23 @@ The Serialization-Benchmark web dashboard is divided into three functional zones
 ├───────────────────────────────────┬─────────────────────────────────────────────────────────────┤
 │ 1. EXPERIMENT CONFIGURATION PANEL │ 2. LIVE EXECUTION & TELEMETRY PANEL                         │
 │                                   │                                                             │
-│ ── Workload Presets ───────────── │ ── Git-DAG Execution Progress ───────────────────────────── │
-│ [ ] flat_small_low    (10 KB)     │ (o) [1/3] flat_small_low | msgpack | SLOW ──▶ (DONE)        │
-│ [x] flat_small_medium (10 KB)     │ (o) [2/3] flat_small_low | json    | SLOW ──▶ (RUNNING)     │
+│ ── Workload Presets (10 Curated) ── │ ── Git-DAG Execution Progress ───────────────────────────── │
+│ [x] flat_small_low    (10 KB)     │ (o) [1/3] flat_small_low | msgpack | SLOW ──▶ (DONE)        │
+│ [ ] flat_medium_high  (500 KB)    │ (o) [2/3] flat_small_low | json    | SLOW ──▶ (RUNNING)     │
 │ [ ] nested_medium_low (500 KB)    │ (o) [3/3] flat_small_low | gzip    | SLOW ──▶ (PENDING)     │
 │ [ Upload Custom JSON Workload ]   │                                                             │
 │                                   │ ── Live Telemetry Console ───────────────────────────────── │
-│ ── Serialization Formats ──────── │ [16:29:15] [SYSTEM] 30 Workload presets catalog ready.      │
+│ ── Serialization Formats (6) ──── │ [16:29:15] [SYSTEM] 10 curated workloads catalog ready.     │
 │ [x] JSON (Baseline)               │ [16:29:15] Cartesian matrix built: 3 cells (9 runs).        │
-│ [x] JSON + GZIP (Level 6)         │ [16:29:15] [67%] Cell 2/3: flat_small_low | json | SLOW     │
-│ [x] MessagePack (Binary)          │                                                             │
-│                                   │ ── Progress & Action Bar ────────────────────────────────── │
-│ ── Network Simulation Profiles ── │ [==========================>          ] 67% | ETA: 0.1s     │
+│ [x] JSON + orjson                 │ [16:29:15] [67%] Cell 2/3: flat_small_low | json | SLOW     │
+│ [x] JSON + GZIP (Level 6)         │                                                             │
+│ [ ] JSON + Zstd (Level 3)         │ ── Progress & Action Bar ────────────────────────────────── │
+│ [x] MessagePack (Binary)          │ [==========================>          ] 67% | ETA: 0.1s     │
+│ [ ] MessagePack + GZIP            │                                                             │
+│                                   │ [ START BENCHMARK ]               [ STOP EXECUTION ]        │
+│ ── Network Profiles (Interactive) │                                                             │
 │ [ ] FAST      (1000 Mbps, 1ms)    │                                                             │
-│ [ ] MODERATE  (100 Mbps, 15ms)    │ [ START BENCHMARK ]               [ STOP EXECUTION ]        │
+│ [ ] MODERATE  (100 Mbps, 15ms)    │                                                             │
 │ [x] SLOW      (10 Mbps, 50ms)     │                                                             │
 │                                   │                                                             │
 │                                   │                                                             │
@@ -130,8 +133,9 @@ The Serialization-Benchmark web dashboard is divided into three functional zones
      $$B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{GZIP}}) \times 8}{(T_{comp,\text{GZIP}} + T_{decomp,\text{GZIP}}) \times 1{,}000{,}000}$$
    *(Note: the offline research analysis in `scripts/run_statistical_analysis.py` uses medians of the summed stage processing time `t_cpu_ms` = `t_s_ms + t_c_ms + t_dc_ms + t_d_ms` measured via `time.perf_counter_ns()`, rather than `psutil` process CPU time `total_cpu_ms`.)*
 5. **How to Interpret the Result**:
-   - If your network speed is **below $B_{BE}$**: Network transmission is the bottleneck; payload reduction dominates; **MessagePack or Gzip is faster**.
-   - If your network speed is **above $B_{BE}$**: Network transfer is nearly instantaneous; CPU encoding overhead dominates; **Uncompressed JSON is faster**.
+   - **Smaller & Slower alternative** ($S_{\text{JSON}} > S_{\text{alt}}$ and $\Delta T_{cpu} > 0$, e.g., GZIP or slower binary encoding): Below $B_{BE}$, network transmission dominates and the alternative is faster; above $B_{BE}$, CPU overhead dominates and JSON is faster.
+   - **Larger & Faster alternative** ($S_{\text{JSON}} < S_{\text{alt}}$ and $\Delta T_{cpu} < 0$): Above $B_{BE}$, faster CPU processing outweighs the larger wire payload and the alternative is faster; below $B_{BE}$, JSON is faster.
+   - **`None` / `null` (No Valid Crossover)**: When either delta is zero, when one format is strictly better in both wire size and CPU time, or when inputs are non-finite, no positive crossover bandwidth exists.
 
 ---
 

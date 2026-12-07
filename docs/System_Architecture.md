@@ -10,7 +10,7 @@ Modern distributed architectures (cloud-native microservices, IoT telemetry mesh
 
 The interactive `BenchmarkPipeline` defaults to three canonical formats (`json`, `json_gzip`, `messagepack`), while `SerializerRegistry` and the research experiment suite (`code/scripts/run_full_experiments.py`) evaluate all six formats: `json`, `json_orjson`, `json_gzip`, `json_zstd`, `messagepack`, and `messagepack_gzip`.
 
-To evaluate these formats cross-platform without requiring root/administrator OS privileges (such as Linux `tc`/`netem` or Windows kernel packet-filter drivers), Serialization-Benchmark implements an **in-process, application-layer Token-Bucket Network Simulation Controller**, monotonic timing (`time.perf_counter_ns`), memory tracing (`tracemalloc`), process accounting (`psutil`), and a **3-Zone Decision Framework** backed by closed-form break-even mathematics and physical battery energy modeling.
+To support portable, user-space evaluation without requiring root/administrator OS privileges (such as Linux `tc`/`netem` or Windows kernel packet-filter drivers; CI-tested on `ubuntu-latest` across Python 3.11–3.14 and locally verified on Windows 11, while macOS remains unverified), Serialization-Benchmark implements an **in-process, application-layer Token-Bucket Network Simulation Controller**, monotonic timing (`time.perf_counter_ns`), memory tracing (`tracemalloc`), process accounting (`psutil`), and a **3-Zone Decision Framework** backed by closed-form break-even mathematics and physical battery energy modeling.
 
 ---
 
@@ -296,7 +296,7 @@ Thread-safe singleton factory enabling dynamic lookup by format name (`json`, `j
 
 ### 3.5 Network Simulation Subsystem (`src/network/`)
 
-To maintain cross-platform reproducibility across Windows, Linux, and macOS without requiring OS-level kernel modules or root access, Serialization-Benchmark implements an **application-layer token-bucket simulation engine**.
+To support portable execution across platforms without requiring OS-level kernel modules or root access (tested in CI on Ubuntu Linux and verified locally on Windows 11), Serialization-Benchmark implements an **application-layer token-bucket simulation engine**.
 
 ```mermaid
 flowchart TD
@@ -389,8 +389,9 @@ $$B_{BE}\text{ (Mbps)} = \frac{(S_{\text{JSON}} - S_{\text{alt}}) \times 8}{\Del
 - In `src/api/routes.py` (`/api/decision/calculate`), $\Delta T_{cpu}$ uses $(T_{ser,\text{MP}} + T_{deser,\text{MP}}) - (T_{ser,\text{JSON}} + T_{deser,\text{JSON}})$ for `JSON vs. MessagePack` and isolated $(T_{comp,\text{GZIP}} + T_{decomp,\text{GZIP}})$ for `JSON vs. GZIP`.
 - In `src/analysis/breakeven.py`, `compute_breakeven_json_vs_gzip` uses `GzipJSONSerializer`'s folded $(T_{ser,\text{GZIP}} + T_{deser,\text{GZIP}})$.
 
-- When actual bandwidth $B < B_{BE}$: The network link is slow; payload compression dominates; **Alternative format is faster**.
-- When actual bandwidth $B > B_{BE}$: The network link is fast; CPU compute dominates; **Uncompressed JSON is faster**.
+- **Case A ($S_{\text{JSON}} > S_{\text{alt}}$ and $\Delta T_{cpu} > 0$, smaller & slower):** Below $B_{BE}$, network transfer dominates (**Alternative is faster**); above $B_{BE}$, CPU compute dominates (**JSON is faster**).
+- **Case B ($S_{\text{JSON}} < S_{\text{alt}}$ and $\Delta T_{cpu} < 0$, larger & faster):** Above $B_{BE}$, faster CPU processing outweighs the larger wire payload (**Alternative is faster**); below $B_{BE}$, **JSON is faster**.
+- **No Valid Crossover (`None` / `null`):** Returned when either delta is zero, deltas have opposite signs (strict dominance), or inputs are non-finite.
 
 #### 3.7.3 Physical Energy & Battery Simulator
 Combines CPU processing power and RF transceiver electrical dissipation across device architectures:

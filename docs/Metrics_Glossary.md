@@ -8,7 +8,7 @@ This document provides specifications for every physical measurement, derived me
 
 ## 2. Latency & Timing Metrics
 
-All latency components are recorded in milliseconds (**ms**) with sub-microsecond precision using `time.perf_counter_ns`.
+All latency components are recorded in milliseconds (**ms**) using integer nanosecond elapsed-time deltas from `time.perf_counter_ns()` (actual underlying clock resolution is platform-dependent).
 
 | Metric Symbol / Key | Display Name | Unit | Measurement Method | Mathematical Definition / Calculation | Practical Interpretation |
 | :--- | :--- | :---: | :--- | :--- | :--- |
@@ -75,7 +75,7 @@ Metrics that govern architectural format selection.
 | Metric | Unit | Mathematical Definition | Decision Significance |
 | :--- | :---: | :--- | :--- |
 | **Relative Gain** | % | $\frac{T_{e2e,\text{JSON}} - T_{e2e,\text{alt}}}{T_{e2e,\text{JSON}}} \times 100\%$ | Key decision variable. $> 0\%$ means alternative is faster; $< 0\%$ means JSON is faster. |
-| **Break-Even Bandwidth ($B_{BE}$)** | Mbps | $\frac{(S_{\text{JSON}} - S_{\text{alt}}) \times 8}{\Delta T_{cpu} \times 1{,}000{,}000}$ ($\Delta T_{cpu}$ in s; or $\times 1{,}000$ for ms) | Crossover speed (bytes/s converted to Mbps). Research analysis (`run_statistical_analysis.py`) sets $\Delta T_{cpu}$ from medians of summed stage processing time `t_cpu_ms`; the interactive API (`routes.py`) uses isolated $T_{comp} + T_{decomp}$ for `JSON vs. GZIP`. |
+| **Break-Even Bandwidth ($B_{BE}$)** | Mbps | $\frac{(S_{\text{JSON}} - S_{\text{alt}}) \times 8}{\Delta T_{cpu} \times 1{,}000{,}000}$ ($\Delta T_{cpu}$ in s; or $\times 1{,}000$ for ms) | Crossover speed when both deltas are non-zero with matching sign: if smaller & slower ($\Delta S > 0, \Delta T_{cpu} > 0$), alternative is faster below $B_{BE}$; if larger & faster ($\Delta S < 0, \Delta T_{cpu} < 0$), alternative is faster above $B_{BE}$; `None`/`null` when no crossover exists. Research analysis (`run_statistical_analysis.py`) sets $\Delta T_{cpu}$ from medians of `t_cpu_ms`; the interactive API (`routes.py`) uses isolated $T_{comp} + T_{decomp}$ for `JSON vs. GZIP`. |
 | **Break-Even Payload ($S_{BE}$)** | Bytes | Linear interpolation to 5% gain | Minimum payload size needed for format switch to be justified. |
 | **Decision Zone** | Enum | Thresholds: $<5\%$, $5-20\%$, $\ge 20\%$ | Zone 1 (No Switch), Zone 2 (Evaluate), Zone 3 (Switch). |
 | **Workload Regime** | Enum | $|T_{net,\text{saved}}| \text{ vs } |T_{cpu,\text{overhead}}| \times 2$ | Classifies bottleneck as Network-Bound, CPU-Bound, or Balanced. |

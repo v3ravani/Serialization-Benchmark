@@ -34,7 +34,7 @@ This document details the functional and non-functional requirements for **Seria
 - **FR-17**: The system shall support graceful benchmark cancellation via an atomic abort flag (`POST /api/benchmark/stop`).
 
 ### 2.5 Metrics Collection & Hardware Profiling
-- **FR-18**: The system shall measure isolated CPU serialization time ($T_{ser}$) and deserialization time ($T_{deser}$) using high-resolution monotonic hardware clocks (`time.perf_counter_ns`).
+- **FR-18**: The system shall measure isolated CPU serialization time ($T_{ser}$) and deserialization time ($T_{deser}$) using Python's high-resolution monotonic timing interface (`time.perf_counter_ns()`).
 - **FR-19**: The system shall compute end-to-end latency ($T_{e2e}$), processing time ($T_{processing}$), and relative gain (%) against the JSON baseline.
 - **FR-20**: The system shall record wire payload size, compression ratio, byte reduction percentage, and absolute bytes saved.
 - **FR-21**: The system shall monitor process CPU utilization and resident set size (RSS) via `psutil`.
@@ -54,7 +54,7 @@ This document details the functional and non-functional requirements for **Seria
 ## 3. Non-Functional Requirements (NFR)
 
 ### 3.1 Timing Accuracy & Resolution
-- **NFR-01**: Timing instrumentation shall utilize sub-microsecond monotonic clocks (`time.perf_counter_ns`) unaffected by system clock adjustments.
+- **NFR-01**: Timing instrumentation shall utilize Python's high-resolution monotonic timing interface (`time.perf_counter_ns()`), providing integer nanosecond elapsed-time units unaffected by system clock adjustments without guaranteeing a specific hardware clock resolution or sub-microsecond accuracy on every platform.
 - **NFR-02**: Benchmark measurements shall cleanly isolate simulation pacing overhead from pure CPU serialization execution times.
 
 ### 3.2 Reproducibility & Determinism
@@ -62,7 +62,7 @@ This document details the functional and non-functional requirements for **Seria
 - **NFR-04**: The system shall provide an automated reproducibility runner (`experiments/reproduce.py`) to regenerate baseline numbers.
 
 ### 3.3 Portability & Zero-Privilege Operation
-- **NFR-05**: The benchmark engine shall execute identically on Windows, Linux, and macOS without requiring root/administrator permissions.
+- **NFR-05**: The benchmark engine shall be designed for portable execution across Windows, Linux, and macOS without requiring root/administrator permissions (currently verified in CI on `ubuntu-latest` across Python 3.11–3.14 and locally on Windows 11 64-bit; macOS remains unverified).
 - **NFR-06**: Plot generation shall operate in headless environments without an active display server or X11/Wayland dependencies (`matplotlib.use("Agg")`).
 
 ### 3.4 Data Integrity & Fault Tolerance
@@ -96,7 +96,7 @@ This document details the functional and non-functional requirements for **Seria
 | **FR-15** | Warm-Up Run Execution & Discard | **Implemented** | Unit Test | `tests/test_pipeline.py` |
 | **FR-16** | Multi-Threaded Worker Execution | **Implemented** | Integration Test | `tests/test_pipeline.py` |
 | **FR-17** | Graceful Benchmark Abort | **Implemented** | API Test | `tests/test_dashboard_api.py` |
-| **FR-18** | Monotonic Sub-Microsecond Timing | **Implemented** | Unit Test | `tests/test_pipeline.py` |
+| **FR-18** | Monotonic High-Resolution Timing | **Implemented** | Unit Test | `tests/test_pipeline.py` |
 | **FR-19** | Latency Decomposition ($T_{ser}, T_{net}, T_{deser}, T_{e2e}$) | **Implemented** | Unit Test | `tests/test_pipeline.py` |
 | **FR-20** | Payload Size & Compression Metrics | **Implemented** | Unit Test | `tests/test_pipeline.py` |
 | **FR-21** | CPU and RSS Memory Tracking (`psutil`) | **Implemented** | Unit Test | `tests/test_pipeline.py` |
@@ -112,7 +112,7 @@ This document details the functional and non-functional requirements for **Seria
 | **NFR-02** | Simulation Overhead Isolation | **Implemented** | Unit Test | `tests/test_network.py` |
 | **NFR-03** | Deterministic Seeded Generation | **Implemented** | Unit Test | `tests/test_data.py` |
 | **NFR-04** | Reproducibility Pipeline Script | **Implemented** | Manual Run | `experiments/reproduce.py` |
-| **NFR-05** | Cross-Platform Zero-Privilege Operation | **Implemented** | Verification | `src/network/controller.py` |
+| **NFR-05** | Portable Zero-Privilege Operation | **Implemented** | Verification | `src/network/controller.py` |
 | **NFR-06** | Headless Matplotlib Operation (`Agg`) | **Implemented** | Integration Test | `src/analysis/plots.py` |
 | **NFR-07** | Deep Semantic Data Equality Validation | **Implemented** | Unit Test | `tests/test_data.py` |
 | **NFR-08** | Atomic File Persistence (`os.replace`) | **Implemented** | Unit Test | `tests/test_pipeline.py` |
