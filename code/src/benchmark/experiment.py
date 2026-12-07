@@ -214,8 +214,22 @@ def load_experiment_config(
     thresholds_raw = analysis.get("thresholds", {})
 
     # Determine workload names: if explicit list provided use those; else derive
-    # from the sizes × structures × redundancy cross-product in the YAML.
+    # from the sizes x structures x redundancy cross-product in the YAML.
     workload_names: List[str] = exp.get("workload_names", [])
+    if not workload_names and isinstance(workloads, dict):
+        sizes = workloads.get("sizes", {})
+        structures = workloads.get("data_structures", [])
+        redundancies = workloads.get("redundancy_levels", [])
+        if sizes and structures and redundancies:
+            known_workloads = {w.name for w in WORKLOADS}
+            size_names = [str(k).removesuffix("_kb") for k in sizes.keys()]
+            candidates = [
+                f"{ds}_{sz}_{red}"
+                for ds in structures
+                for sz in size_names
+                for red in redundancies
+            ]
+            workload_names = [c for c in candidates if c in known_workloads]
     if not workload_names:
         # Default: use all registered workloads
         workload_names = [w.name for w in WORKLOADS]
@@ -223,9 +237,13 @@ def load_experiment_config(
     serializer_names: List[str] = raw.get("serializers", ["json", "json_gzip", "messagepack"])
     network_profile_names: List[str] = list(
         raw.get("network_profiles", {}).get("profiles", {}).keys()
-    ) or ["FAST", "MODERATE", "SLOW", "VERY_SLOW"]
-
-    # Also try reading profiles from the profiles section key list
+    )
+    if not network_profile_names:
+        profiles_yaml = _CODE_ROOT / "config" / "network_profiles.yaml"
+        if profiles_yaml.is_file():
+            with profiles_yaml.open("r", encoding="utf-8") as pfh:
+                profiles_raw = yaml.safe_load(pfh) or {}
+            network_profile_names = list(profiles_raw.get("profiles", {}).keys())
     if not network_profile_names:
         network_profile_names = ["FAST", "MODERATE", "SLOW", "VERY_SLOW"]
 

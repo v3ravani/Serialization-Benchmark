@@ -737,6 +737,18 @@ class TestExperimentConfig:
         with pytest.raises(FileNotFoundError):
             load_experiment_config("missing_config.yaml")
 
+    def test_load_derives_workload_names_from_yaml_spec(self, tmp_path):
+        cfg_file = tmp_path / "subset.yaml"
+        cfg_file.write_text(
+            "experiment:\n  name: subset\n  repetitions: 1\n  warmup_runs: 0\n"
+            "workloads:\n  sizes:\n    small_kb: 10\n"
+            "  redundancy_levels:\n    - low\n"
+            "  data_structures:\n    - flat\n",
+            encoding="utf-8",
+        )
+        config = load_experiment_config(cfg_file)
+        assert config.workload_names == ["flat_small_low"]
+
     def test_invalid_repetitions_raises(self):
         with pytest.raises(ValueError):
             ExperimentConfig(

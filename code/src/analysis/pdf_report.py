@@ -388,11 +388,12 @@ def generate_pdf_report(
         ("performance/chart2_ser_deser_time_vs_payload.png", "Figure 2: CPU Serialization and Deserialization Processing Times vs Payload Size"),
         ("performance/chart3_e2e_latency_vs_payload.png", "Figure 3: Total End-to-End Latency vs Payload Size across Network Profiles"),
         ("performance/chart4_e2e_latency_vs_bandwidth.png", "Figure 4: Total Latency vs Network Bandwidth (Highlighting Break-Even Crossover)"),
-        ("resources/chart6_cpu_memory_vs_payload.png", "Figure 5: Memory and CPU Resource Consumption Trade-Offs"),
-        ("breakeven/chart7_net_saved_vs_cpu_cost.png", "Figure 6: Network Time Saved vs Compute Processing Overhead (Regime Separation)"),
-        ("performance/chart8_relative_gain_vs_payload.png", "Figure 7: Relative Latency Gain (%) over Baseline JSON"),
-        ("breakeven/chart9_breakeven_crossover.png", "Figure 8: Break-Even Bandwidth Curves (B_BE) across Payload Sizes"),
-        ("breakeven/chart10_2d_decision_boundary.png", "Figure 9: 2D Decision Boundary Space (Payload Size vs Network Bandwidth)"),
+        ("performance/chart5_e2e_latency_vs_net_latency.png", "Figure 5: End-to-End Latency vs Network Latency Overhead"),
+        ("resources/chart6_cpu_memory_vs_payload.png", "Figure 6: Memory and CPU Resource Consumption Trade-Offs"),
+        ("breakeven/chart7_net_saved_vs_cpu_cost.png", "Figure 7: Network Time Saved vs Compute Processing Overhead (Regime Separation)"),
+        ("performance/chart8_relative_gain_vs_payload.png", "Figure 8: Relative Latency Gain (%) over Baseline JSON"),
+        ("breakeven/chart9_breakeven_crossover.png", "Figure 9: Break-Even Bandwidth Curves (B_BE) across Payload Sizes"),
+        ("breakeven/chart10_2d_decision_boundary.png", "Figure 10: 2D Decision Boundary Space (Payload Size vs Network Bandwidth)"),
     ]
 
     from PIL import Image as PILImage

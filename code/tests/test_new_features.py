@@ -197,6 +197,20 @@ def test_energy_calculation_model():
     assert "formats" in result
     assert result["device_profile"]["name"] == DEVICE_PROFILES["mobile_arm"]["name"]
     assert result["radio_profile"]["name"] == RADIO_PROFILES["5g"]["name"]
+
+
+def test_energy_recommendation_when_json_wins():
+    """Verify recommendation does not misreport JSON+GZIP when JSON has lowest energy."""
+    result = compare_battery_and_energy(
+        payload_kb=1.0,
+        bandwidth_mbps=1000.0,
+        device_profile_key="mobile_arm",
+        radio_profile_key="wifi6",
+        requests_count=1000,
+        structure="flat",
+    )
+    if result["comparison"]["best_format"] == "json":
+        assert "JSON is the most energy-efficient choice" in result["comparison"]["recommendation"]
     
     # Check that formats exist and have physical metrics
     assert "json" in result["formats"]

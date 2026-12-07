@@ -139,7 +139,7 @@ Single-configuration verification runner:
 | Flag | Type | Default | Description |
 | :--- | :---: | :--- | :--- |
 | `--workload` | str | *(required)* | Workload catalog name (e.g., `flat_medium_high`). |
-| `--format` | str | *(required)* | Serializer format (`json`, `json_gzip`, `messagepack`). |
+| `--format` | str | *(required)* | Registered serializer format (`json`, `json_orjson`, `json_gzip`, `json_zstd`, `messagepack`, `messagepack_gzip`). |
 | `--profile` | str | *(required)* | Network profile (`FAST`, `MODERATE`, `SLOW`, `VERY_SLOW`). |
 | `--reps` | int | `5` | Number of measured repetitions. |
 | `--warmup` | int | `1` | Number of warmup iterations. |

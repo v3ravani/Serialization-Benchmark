@@ -20,6 +20,7 @@ separate decompression time (T_decomp; other compressed formats decompress
 within serializer.deserialize() and report T_decomp = 0.0) in the JSON response.
 """
 
+import copy
 import logging
 import time
 from pathlib import Path as _SysPath
@@ -33,6 +34,22 @@ from src.benchmark.timer import PrecisionTimer
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+_CODE_ROOT = _SysPath(__file__).resolve().parent.parent.parent
+
+
+def _validate_safe_identifier(raw_name: str) -> str:
+    """Reject empty or path-traversal identifiers for file-serving endpoints."""
+    clean = raw_name.strip()
+    if (
+        not clean
+        or clean in (".", "..")
+        or "/" in clean
+        or "\\" in clean
+        or ".." in clean
+        or "\x00" in clean
+    ):
+        raise HTTPException(status_code=400, detail="Invalid filename or identifier")
+    return clean
 _timer = PrecisionTimer()
 _PROJECT_ROOT = _SysPath(__file__).resolve().parent.parent.parent
 
@@ -126,10 +143,9 @@ async def receive_data(
         import gzip
         payload_bytes = gzip.compress(payload_bytes)
     elif fmt == "messagepack":
-        try:
-            serializer.deserialize(payload_bytes)
-        except Exception:
-            # Gracefully handle raw JSON text sent from browser playground by packing it
+        # Gracefully handle raw JSON text sent from browser playground without double-deserializing binary MessagePack
+        stripped = payload_bytes.lstrip()
+        if len(payload_bytes) > 1 and stripped[:1] in (b"{", b"["):
             import json as _json
             import msgpack
             try:
@@ -493,7 +509,7 @@ def _run_benchmark_worker(req: BenchmarkRunRequest) -> None:
         _append_log(f"Starting benchmark execution loop (concurrency: {req.workers} parallel workers)...")
         runner = BenchmarkRunner(
             config=config,
-            output_dir="data/results",
+            output_dir=str(_CODE_ROOT / "data" / "results"),
             progress_callback=progress_cb,
             abort_checker=lambda: _abort_event.is_set(),
             max_workers=req.workers,
@@ -564,18 +580,19 @@ def _run_benchmark_worker(req: BenchmarkRunRequest) -> None:
             with _benchmark_lock:
                 _benchmark_state["description"] = "Generating publication plots and tables..."
             try:
-                plots_paths = generate_all_plots(records, output_dir="plots")
+                plots_paths = generate_all_plots(records, output_dir=_CODE_ROOT / "plots")
                 plots_data = {k: f"/plots/{v.parent.name}/{v.name}" for k, v in plots_paths.items()}
                 _append_log(f"Generated {len(plots_data)} plots in plots/.")
 
-                tables_paths = generate_all_tables(records, config=config, output_dir="results/tables")
+                tables_dir = _CODE_ROOT / "results" / "tables"
+                tables_paths = generate_all_tables(records, config=config, output_dir=tables_dir)
                 tables_data = {k: f"/results/tables/{v['csv'].name}" for k, v in tables_paths.items()}
                 _append_log(f"Generated {len(tables_data)} tables in results/tables/.")
 
                 # Also export raw records as CSV for table viewer & downloads
                 import pandas as pd
                 records_df = pd.DataFrame([r.to_dict() for r in records])
-                records_csv_path = Path("results/tables/records.csv")
+                records_csv_path = tables_dir / "records.csv"
                 records_df.to_csv(records_csv_path, index=False)
             except Exception as pe:
                 logger.warning("Failed to generate plots or tables: %s", pe)
@@ -691,7 +708,7 @@ async def stop_benchmark() -> dict:
 async def get_benchmark_status() -> dict:
     """Returns current benchmark execution status, progress, ETA, and elapsed time."""
     with _benchmark_lock:
-        return dict(_benchmark_state)
+        return copy.deepcopy(_benchmark_state)
 
 
 @router.get("/api/benchmark/logs", summary="Get benchmark execution logs", tags=["Benchmark Execution"])
@@ -700,7 +717,7 @@ async def get_benchmark_logs() -> dict:
     with _benchmark_lock:
         return {
             "status": _benchmark_state.get("status", "idle"),
-            "logs": _benchmark_state.get("logs", []),
+            "logs": list(_benchmark_state.get("logs", [])),
         }
 
 
@@ -713,7 +730,7 @@ async def get_latest_results() -> dict:
                 "status": "no_results",
                 "message": "No benchmark results available yet. Run a benchmark first.",
             }
-        return {
+        return copy.deepcopy({
             "status": "ok",
             "summary": _benchmark_state["summary"],
             "format_metrics": _benchmark_state.get("format_metrics", {}),
@@ -722,16 +739,15 @@ async def get_latest_results() -> dict:
             "plots": _benchmark_state["plots"],
             "tables": _benchmark_state["tables"],
             "logs": _benchmark_state.get("logs", []),
-        }
+        })
 
 
 @router.get("/api/tables/list", summary="List all available generated benchmark tables", tags=["Analysis Tables"])
 async def list_available_tables() -> dict:
     """Returns available tables with titles, row counts, and download links."""
     import csv
-    from pathlib import Path
 
-    tables_dir = Path("results/tables")
+    tables_dir = _CODE_ROOT / "results" / "tables"
     tables = []
     if tables_dir.exists():
         for csv_file in sorted(tables_dir.glob("table*.csv")):
@@ -787,12 +803,15 @@ async def download_table_csv(
     from fastapi.responses import FileResponse
     from pathlib import Path as _Path
 
-    base_name = table_name.replace(".csv", "").replace(".md", "").strip()
-    tables_dir = _Path("results/tables")
+    base_name = _validate_safe_identifier(table_name).removesuffix(".csv").removesuffix(".md").strip()
+    base_name = _validate_safe_identifier(base_name)
+    tables_dir = _CODE_ROOT / "results" / "tables"
 
     target_file = tables_dir / f"{base_name}.csv"
+    if not target_file.resolve().is_relative_to(tables_dir.resolve()):
+        raise HTTPException(status_code=400, detail="Invalid table path")
     if not target_file.exists():
-        matches = list(tables_dir.glob(f"{base_name}*.csv"))
+        matches = [m for m in tables_dir.glob(f"{base_name}*.csv") if m.resolve().is_relative_to(tables_dir.resolve())]
         if matches:
             target_file = matches[0]
         else:
@@ -817,12 +836,15 @@ async def view_table_content(
     import csv
     from pathlib import Path as _Path
 
-    base_name = table_name.replace(".csv", "").replace(".md", "").strip()
-    tables_dir = _Path("results/tables")
+    base_name = _validate_safe_identifier(table_name).removesuffix(".csv").removesuffix(".md").strip()
+    base_name = _validate_safe_identifier(base_name)
+    tables_dir = _CODE_ROOT / "results" / "tables"
 
     target_file = tables_dir / f"{base_name}.csv"
+    if not target_file.resolve().is_relative_to(tables_dir.resolve()):
+        raise HTTPException(status_code=400, detail="Invalid table path")
     if not target_file.exists():
-        matches = list(tables_dir.glob(f"{base_name}*.csv"))
+        matches = [m for m in tables_dir.glob(f"{base_name}*.csv") if m.resolve().is_relative_to(tables_dir.resolve())]
         if matches:
             target_file = matches[0]
         else:
@@ -857,33 +879,32 @@ async def export_results_zip():
     import io
     import json
     import zipfile
-    from pathlib import Path
     from fastapi.responses import StreamingResponse
 
     zip_buffer = io.BytesIO()
     with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
         # Add tables (.csv and .md)
-        tables_dir = Path("results/tables")
+        tables_dir = _CODE_ROOT / "results" / "tables"
         if tables_dir.exists():
             for f in tables_dir.glob("*.*"):
                 if f.name != ".gitkeep":
                     zip_file.write(f, arcname=f"tables/{f.name}")
 
         # Add plots (.png)
-        plots_dir = Path("plots")
+        plots_dir = _CODE_ROOT / "plots"
         if plots_dir.exists():
             for f in plots_dir.rglob("*.png"):
                 zip_file.write(f, arcname=f"plots/{f.parent.name}/{f.name}")
 
         # Add latest raw CSV results from data/results
-        raw_results_dir = Path("data/results")
+        raw_results_dir = _CODE_ROOT / "data" / "results"
         if raw_results_dir.exists():
             for f in raw_results_dir.glob("*.csv"):
                 zip_file.write(f, arcname=f"raw_records/{f.name}")
 
         # Add summary state
         with _benchmark_lock:
-            curr_state = dict(_benchmark_state)
+            curr_state = copy.deepcopy(_benchmark_state)
         summary_bytes = json.dumps(curr_state, indent=2, default=str).encode("utf-8")
         zip_file.writestr("summary.json", summary_bytes)
 
@@ -903,16 +924,15 @@ async def export_results_zip():
 @router.get("/api/results/export/pdf", summary="Export complete benchmark report as PDF", tags=["Results & Export"])
 async def export_results_pdf():
     """Generate and stream a publication-grade PDF containing the complete benchmark report."""
-    from pathlib import Path
     from fastapi.responses import Response
     from src.analysis.pdf_report import get_pdf_report_bytes
 
     with _benchmark_lock:
-        curr_state = dict(_benchmark_state)
+        curr_state = copy.deepcopy(_benchmark_state)
 
     pdf_bytes = get_pdf_report_bytes(
-        tables_dir=Path("results/tables"),
-        plots_dir=Path("plots"),
+        tables_dir=_CODE_ROOT / "results" / "tables",
+        plots_dir=_CODE_ROOT / "plots",
         summary_data=curr_state.get("summary")
     )
 
@@ -1192,7 +1212,7 @@ async def list_plots_endpoint():
     ]
 
     for p in plots_metadata:
-        path = Path(p["file"])
+        path = _CODE_ROOT / p["file"]
         p["exists"] = path.exists() and path.stat().st_size > 0
         p["url"] = f"/{p['file']}" if p["exists"] else ""
         p["size_bytes"] = path.stat().st_size if p["exists"] else 0
@@ -1237,7 +1257,7 @@ async def generate_reports_endpoint() -> dict:
 
     # 2. Check results/tables/records.csv
     if not records:
-        records_csv = Path("results/tables/records.csv")
+        records_csv = _CODE_ROOT / "results" / "tables" / "records.csv"
         if records_csv.exists() and records_csv.stat().st_size > 50:
             try:
                 import pandas as pd
@@ -1250,7 +1270,7 @@ async def generate_reports_endpoint() -> dict:
 
     # 3. Check data/results/*.csv
     if not records:
-        raw_dir = Path("data/results")
+        raw_dir = _CODE_ROOT / "data" / "results"
         if raw_dir.exists():
             csv_files = sorted(raw_dir.glob("*.csv"), key=lambda f: f.stat().st_mtime, reverse=True)
             if csv_files:
@@ -1269,12 +1289,12 @@ async def generate_reports_endpoint() -> dict:
         from src.benchmark.runner import BenchmarkRunner
         cfg = quick_config()
         matrix = build_matrix(cfg)
-        runner = BenchmarkRunner(cfg)
+        runner = BenchmarkRunner(cfg, output_dir=str(_CODE_ROOT / "data" / "results"))
         runner.run_experiment(matrix)
         records = runner._collector.get_all()
 
-    plots_paths = generate_all_plots(records, output_dir="plots")
-    tables_paths = generate_all_tables(records, output_dir="results/tables")
+    plots_paths = generate_all_plots(records, output_dir=_CODE_ROOT / "plots")
+    tables_paths = generate_all_tables(records, output_dir=_CODE_ROOT / "results" / "tables")
 
     plots_data = {k: f"/plots/{v.parent.name}/{v.name}" for k, v in plots_paths.items()}
     tables_data = {k: f"/results/tables/{v['csv'].name}" for k, v in tables_paths.items()}
@@ -1465,16 +1485,15 @@ async def get_latex_paper(download: bool = Query(default=False, description="Whe
     """
     Generate a complete, ready-to-compile IEEEtran LaTeX research paper manuscript.
     """
-    from pathlib import Path as FilePath
     from src.analysis.latex_report import generate_latex_source
 
     with _benchmark_lock:
-        curr_state = dict(_benchmark_state)
+        curr_state = copy.deepcopy(_benchmark_state)
 
     tex_code = generate_latex_source(
         summary_data=curr_state.get("summary"),
-        tables_dir=FilePath("results/tables"),
-        plots_dir=FilePath("plots"),
+        tables_dir=_CODE_ROOT / "results" / "tables",
+        plots_dir=_CODE_ROOT / "plots",
     )
 
     if download:
@@ -1499,16 +1518,15 @@ async def get_latex_archive_zip():
     """
     Build and stream a complete publication ZIP package containing main.tex, references.bib, tables, and figures.
     """
-    from pathlib import Path as FilePath
     from src.analysis.latex_report import build_latex_archive_zip
 
     with _benchmark_lock:
-        curr_state = dict(_benchmark_state)
+        curr_state = copy.deepcopy(_benchmark_state)
 
     zip_bytes = build_latex_archive_zip(
         summary_data=curr_state.get("summary"),
-        tables_dir=FilePath("results/tables"),
-        plots_dir=FilePath("plots"),
+        tables_dir=_CODE_ROOT / "results" / "tables",
+        plots_dir=_CODE_ROOT / "plots",
     )
 
     filename = "serialization_paper_latex_package.zip"
@@ -1527,15 +1545,14 @@ async def get_pdf_report():
     """
     Stream publication-quality benchmark PDF report (alias to /api/results/export/pdf).
     """
-    from pathlib import Path as FilePath
     from src.analysis.pdf_report import get_pdf_report_bytes
 
     with _benchmark_lock:
-        curr_state = dict(_benchmark_state)
+        curr_state = copy.deepcopy(_benchmark_state)
 
     pdf_bytes = get_pdf_report_bytes(
-        tables_dir=FilePath("results/tables"),
-        plots_dir=FilePath("plots"),
+        tables_dir=_CODE_ROOT / "results" / "tables",
+        plots_dir=_CODE_ROOT / "plots",
         summary_data=curr_state.get("summary"),
     )
 
@@ -1891,12 +1908,14 @@ async def get_research_result(
     """
     Retrieve the complete data for a specific saved research result.
     """
-    from pathlib import Path
     import json
 
-    results_dir = Path(__file__).resolve().parent.parent.parent / "research-results"
-    clean_id = result_id.removesuffix(".json")
+    results_dir = _CODE_ROOT / "research-results"
+    clean_id = _validate_safe_identifier(result_id).removesuffix(".json")
+    clean_id = _validate_safe_identifier(clean_id)
     file_path = results_dir / f"{clean_id}.json"
+    if not file_path.resolve().is_relative_to(results_dir.resolve()):
+        raise HTTPException(status_code=400, detail="Invalid result identifier")
 
     if not file_path.exists():
         raise HTTPException(status_code=404, detail=f"Research result '{result_id}' not found")

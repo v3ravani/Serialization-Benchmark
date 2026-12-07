@@ -72,7 +72,7 @@ sequenceDiagram
 
         Note over Runner,Met: Step E: Metric Assembly
         Runner->>Met: build_record(latencies, sizes, resources, valid)
-        Met-->>Runner: MetricRecord (28 attributes)
+        Met-->>Runner: MetricRecord (29 attributes)
 
         Note over Runner,Disk: Step F: Atomic Streaming Persistence
         Runner->>Disk: write_record(MetricRecord)

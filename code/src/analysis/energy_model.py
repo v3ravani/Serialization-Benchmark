@@ -170,13 +170,22 @@ def compare_battery_and_energy(
     formats_list = [json_energy, gzip_energy, mp_energy]
     best_format = min(formats_list, key=lambda x: x["total_energy_joules_batch"])
 
-    rec = (
-        f"MessagePack is the most energy-efficient choice, consuming {mp_saved_pct}% less total battery than JSON "
-        f"because it reduces RF transmit bytes without GZIP's heavy CPU compression power penalty."
-        if best_format["format"] == "messagepack" else
-        f"JSON+GZIP is the most energy-efficient choice ({gzip_saved_pct}% battery saved vs JSON) because low channel bandwidth "
-        f"makes RF radio transmit energy dominate over CPU compression power."
-    )
+    best_name = best_format["format"]
+    if best_name == "messagepack":
+        rec = (
+            f"MessagePack is the most energy-efficient choice, consuming {mp_saved_pct}% less total battery than JSON "
+            f"because it reduces RF transmit bytes without GZIP's heavy CPU compression power penalty."
+        )
+    elif best_name == "json_gzip":
+        rec = (
+            f"JSON+GZIP is the most energy-efficient choice ({gzip_saved_pct}% battery saved vs JSON) because low channel bandwidth "
+            f"makes RF radio transmit energy dominate over CPU compression power."
+        )
+    else:
+        rec = (
+            "JSON is the most energy-efficient choice because high channel bandwidth makes radio transmit time negligible "
+            "and avoids binary encoding or GZIP compression CPU energy overhead."
+        )
 
     return {
         "device_profile": DEVICE_PROFILES.get(device_profile_key, DEVICE_PROFILES["mobile_arm"]),

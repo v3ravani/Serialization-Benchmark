@@ -909,7 +909,7 @@
         path: '/api/reports/latex/zip',
         cat: 'Results',
         summary: 'Download LaTeX Paper Archive (.zip)',
-        description: 'Bundles paper.tex, references.bib, generated publication tables (.csv), and empirical plots (.png) into a single reproducible archive.',
+        description: 'Bundles main.tex, references.bib, generated publication tables (.csv), and empirical plots (.png) into a single reproducible archive.',
         params: []
       },
       {
@@ -942,14 +942,14 @@
         path: '/api/energy/calculate',
         cat: 'Decision',
         summary: 'Calculate physical battery drain and RF power consumption',
-        description: 'Calculates physical Joules, micro-Watt-hours, and milliampere-hour battery drain across mobile, IoT sensor, and edge device profiles with 5G, 4G, or Wi-Fi radio models.',
+        description: 'Calculates physical Joules, micro-Watt-hours, and battery drain across mobile, IoT sensor, and edge device profiles with 5G, 4G, or Wi-Fi radio models.',
         params: [
           { name: 'payload_kb', in: 'query', default: '250', desc: 'Payload size in KB' },
           { name: 'bandwidth_mbps', in: 'query', default: '50', desc: 'Network bandwidth in Mbps' },
           { name: 'device_profile', in: 'query', default: 'mobile_arm', desc: 'Hardware profile: mobile_arm, iot_sensor, edge_x86' },
           { name: 'radio_profile', in: 'query', default: '5g', desc: 'Radio interface: 5g, 4g_lte, wifi' },
           { name: 'requests_count', in: 'query', default: '100000', desc: 'Number of request transactions in batch' },
-          { name: 'structure', in: 'query', default: 'nested', desc: 'Structure type: nested, flat, text, numeric' }
+          { name: 'structure', in: 'query', default: 'nested', desc: 'Structure type: nested, flat, text_heavy, numeric' }
         ]
       },
       {
