@@ -256,23 +256,40 @@ Generates and streams a publication-grade ReportLab PDF containing executive sum
 
 #### `GET /api/decision/calculate`
 Computes the 3-Zone Decision and break-even crossover speed using cached empirical stage measurements (`json`, `json_gzip`, `messagepack`).
-- **Query Parameters** *(numeric bounds clamped server-side rather than rejected)*:
-  - `payload_kb`: float (clamped to `10.0 - 10000.0`, default: `250.0`)
-  - `bandwidth_mbps`: float (clamped to `1.0 - 1000.0`, default: `50.0`)
-  - `rtt_ms`: float (clamped to `0.1 - 500.0`, default: `15.0`; divided by 2 internally for one-way propagation delay)
+- **Query Parameters**:
+  - `payload_kb`: float (finite values clamped server-side to `10.0 - 10000.0`, default: `250.0`)
+  - `bandwidth_mbps`: float (finite values clamped server-side to `1.0 - 1000.0`, default: `50.0`)
+  - `rtt_ms`: float (finite values clamped server-side to `0.1 - 500.0`, default: `15.0`; divided by 2 internally for one-way propagation delay)
   - `structure`: `nested` | `flat` | `text` | `text_heavy` | `numeric` (default: `nested`; unknown values normalize to `nested`)
+  - *Note*: Non-finite numeric inputs (`nan`, `inf`, `-inf`) are rejected with `422 Unprocessable Entity`.
 - **Response**: `200 OK`
   ```json
   {
     "status": "ok",
+    "inputs": {
+      "payload_kb": 250.0,
+      "payload_bytes": 256140,
+      "bandwidth_mbps": 50.0,
+      "rtt_ms": 15.0,
+      "structure": "nested"
+    },
     "zone": "ZONE_3",
+    "zone_label": "Zone 3: Switch",
+    "zone_badge": "SWITCH",
+    "zone_desc": "Substantial latency gain (38.5%). Strongly recommended switching to JSON + GZIP.",
     "regime": "NETWORK_BOUND",
+    "regime_label": "Network-Bound",
+    "regime_desc": "Network transfer time dominates. Smaller wire payloads yield substantial latency savings.",
+    "best_performance_format": "json_gzip",
     "recommended_format": "json_gzip",
     "best_gain_pct": 38.5,
     "formats": {"json": {}, "json_gzip": {}, "messagepack": {}},
     "breakeven": {"bbe_json_vs_mp_mbps": 48.25, "bbe_json_vs_gzip_mbps": 120.4}
   }
   ```
+  - `breakeven` fields (`bbe_json_vs_mp_mbps`, `bbe_json_vs_gzip_mbps`) are `float | null`. They return `null` when no valid positive crossover bandwidth exists (i.e., zero size or CPU time delta, opposite-sign deltas where one format dominates in both size and CPU time, or non-finite values).
+- **Error Responses**:
+  - `422 Unprocessable Entity`: Non-finite numeric query parameter (`nan`, `inf`, `-inf`).
 
 #### `GET /api/decision/surface`
 Generates a 12x12 mesh grid across payload sizes ($10 - 5000\text{ KB}$) and bandwidths ($1 - 250\text{ Mbps}$) for 3D decision manifold rendering.
@@ -361,7 +378,13 @@ Clears the entire history database.
 ### 3.9 Research & Batch Testing
 
 #### `POST /api/research/benchmark-batch`
-Accepts a batch of exactly 5 records, measures serialization, decompression, deserialization, and simulated network latency, and persists the structured result to `research-results/`.
+Accepts a JSON body with a batch of exactly 5 records, measures serialization, decompression (for `json_gzip`), deserialization, and simulated network latency, and optionally persists the structured result to `research-results/`.
+- **Request Body Fields**:
+  - `records`: list of exactly 5 JSON object dictionaries (required).
+  - `format`: string (default: `"json"`). Resolved via `get_serializer()`, so all registered serializers (`json`, `json_gzip`, `json_orjson`, `json_zstd`, `messagepack`, `messagepack_gzip`) are accepted at runtime *(note: the `ResearchBatchRequest.format` field docstring in `routes.py` only mentions `'json', 'json_gzip', or 'messagepack'`)*.
+  - `network_profile`: `"FAST"` | `"MODERATE"` | `"SLOW"` | `"VERY_SLOW"` (default: `"MODERATE"`).
+  - `batch_id`, `dataset_name`, `result_id`: optional provenance strings.
+  - `save_result`: boolean (default: `true`).
 
 #### `GET /api/research/results`
 Lists saved research benchmark results from `research-results/` (optional `limit` query parameter).

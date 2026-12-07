@@ -2,13 +2,13 @@
 
 ## 1. Overview & Verification Summary
 
-Serialization-Benchmark features a multi-layered test suite comprising **516 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, dashboard/calculator behavior, paper reproducibility checks, and end-to-end integration workflows.
+Serialization-Benchmark features a multi-layered test suite comprising **532 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, dashboard/calculator behavior, paper reproducibility checks, and end-to-end integration workflows.
 
 ### 1.1 Verified Test Execution Status
-All 516 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
+All 532 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
 
 ```text
-516 passed in ~85s
+532 passed
 ```
 
 | Test Module | Test Count | Category | Primary Focus | Status |
@@ -17,16 +17,16 @@ All 516 tests have been executed and verified from `code/` (`Python 3.14.6` on W
 | `tests/test_data.py` | 97 | Unit | Workload catalog, synthetic generator types, entropy scaling | **PASS** |
 | `tests/test_network.py` | 68 | Unit / Component | Token-bucket pacer, latency injection, overhead isolation | **PASS** |
 | `tests/test_pipeline.py` | 122 | Integration | Cartesian matrix execution, timers, result writing, crash safety | **PASS** |
-| `tests/test_decision_model.py` | 82 | Unit / Analytical | 3-Zone framework, regime boundaries, break-even math | **PASS** |
+| `tests/test_decision_model.py` | 94 | Unit / Analytical | 3-Zone framework, regime boundaries, break-even math, strict JSON sanitization | **PASS** |
 | `tests/test_tables.py` | 2 | Integration | Automated generation of Tables 1-7 in CSV and Markdown | **PASS** |
 | `tests/test_plots.py` | 3 | Integration | Automated generation of Charts 1-10 in PNG format | **PASS** |
 | `tests/test_history.py` | 2 | Unit | Thread-safe atomic history persistence and retrieval | **PASS** |
-| `tests/test_dashboard_api.py` | 17 | API / Integration | FastAPI endpoints, 6-format `/data` harness, behavioral JS calculator/error/stale-response tests, `/docs` route parity | **PASS** |
+| `tests/test_dashboard_api.py` | 21 | API / Integration | FastAPI endpoints, 6-format `/data` harness, behavioral JS calculator/error/stale-response tests, `/docs` route parity | **PASS** |
 | `tests/test_new_features.py` | 14 | Integration | Memory profiler, battery energy model, custom workload upload | **PASS** |
 | `tests/test_research_api.py` | 6 | API / Integration | Research 5-record batch API and saved results retrieval | **PASS** |
 | `tests/test_integration.py` | 29 | End-to-End | Full lifecycle from CLI/API to final PDF/LaTeX publication outputs | **PASS** |
 | `tests/test_paper_reproducibility.py` | 29 | Reproducibility | Validates sweep protocol, Exp A/B/C/Sweep accounting & reconciliation, B_BE math, and authoritative CSVs | **PASS** |
-| **Total** | **516** | | **516 passed, 0 skipped, 0 failed** | **PASS** |
+| **Total** | **532** | | **532 passed, 0 skipped, 0 failed** | **PASS** |
 
 ---
 
@@ -122,7 +122,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_atomic_csv_writing`: Verifies that `ResultWriter` writes to a temporary file before renaming, preventing partial files on abort.
   - `test_precision_timer_monotonicity`: Asserts that `PrecisionTimer.elapsed_ms` is strictly non-negative and sub-microsecond resolved.
 
-### 4.5 Analytical Decision Framework (`tests/test_decision_model.py`: 82 Tests)
+### 4.5 Analytical Decision Framework (`tests/test_decision_model.py`: 94 Tests)
 - **Objective**: Verify the 3-Zone classification, regime bounds, and break-even mathematics.
 - **Key Checks**:
   - `test_zone1_no_switch_threshold`: Asserts that relative gains $< 5\%$ map to `Zone.NO_SWITCH`.
@@ -144,7 +144,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_save_and_retrieve_history`: Asserts that saved suite entries appear in `get_history()` with UUIDs and timestamps.
   - `test_atomic_lock_concurrency`: Asserts that concurrent writes from multiple threads do not corrupt `benchmark_history.json`.
 
-### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py`: 17 Tests)
+### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py`: 21 Tests)
 - **Objective**: Verify that FastAPI HTTP endpoints handle requests, validate `/data` across all registered formats and error paths, serve accurate dashboard HTML/JS/API docs without placeholders or RTT/one-way mismatches, and run behavioral frontend JavaScript checks cleanly.
 - **Key Checks**:
   - `test_get_options` & `test_data_endpoint_supports_all_registered_formats_and_errors`: Asserts `/api/options`, `/health`, and `POST /data` across all registered serializers plus 400/422 error paths.

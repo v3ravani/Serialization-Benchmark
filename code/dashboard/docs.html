@@ -831,11 +831,11 @@
         path: '/api/decision/calculate',
         cat: 'Decision',
         summary: 'Interactive break-even and decision calculation',
-        description: 'Computes analytical 3-zone recommendations, break-even bandwidths (B_BE), and latency breakdowns for any custom input parameters.',
+        description: 'Computes analytical 3-zone recommendations, break-even bandwidths (B_BE, or null when no valid positive crossover exists), and latency breakdowns for any custom input parameters. Non-finite numeric inputs (nan/inf) return HTTP 422.',
         params: [
-          { name: 'payload_kb', in: 'query', default: '250', desc: 'Target payload size in KB (10 - 10000)' },
-          { name: 'bandwidth_mbps', in: 'query', default: '50', desc: 'Simulated network bandwidth in Mbps' },
-          { name: 'rtt_ms', in: 'query', default: '15', desc: 'Base RTT latency in ms (clamped to 0.1..500; divided by 2 internally for one-way propagation delay)' },
+          { name: 'payload_kb', in: 'query', default: '250', desc: 'Target payload size in KB (clamped to 10..10000; non-finite returns 422)' },
+          { name: 'bandwidth_mbps', in: 'query', default: '50', desc: 'Simulated network bandwidth in Mbps (clamped to 1..1000; non-finite returns 422)' },
+          { name: 'rtt_ms', in: 'query', default: '15', desc: 'Base RTT latency in ms (clamped to 0.1..500; divided by 2 internally for one-way propagation delay; non-finite returns 422)' },
           { name: 'structure', in: 'query', default: 'nested', desc: 'Structure type: nested, flat, text (or text_heavy), numeric' }
         ]
       },
@@ -1039,7 +1039,7 @@
         path: '/api/research/benchmark-batch',
         cat: 'Research',
         summary: 'Benchmark a 5-record batch for research',
-        description: 'Executes serialization, decompression/deserialization timing, and simulated transfer on a batch of exactly 5 records and optionally saves output to research-results/.',
+        description: 'Executes serialization, decompression/deserialization timing, and simulated transfer on a batch of exactly 5 records across any registered serializer (json, json_gzip, json_orjson, json_zstd, messagepack, messagepack_gzip) and optionally saves output to research-results/.',
         body: JSON.stringify({
           batch_id: "batch_001",
           format: "json",

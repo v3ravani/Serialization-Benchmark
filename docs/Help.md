@@ -53,7 +53,7 @@ This document provides technical troubleshooting diagnostics, remediation proced
 
 #### Issue: In-Process Token-Bucket Network Throttling Sleeps Longer than Expected on Windows
 - **Symptoms**: Under the `SLOW` profile, measured network transit times are slightly longer than the theoretical minimum.
-- **Likely Cause**: The standard Windows OS scheduler clock interrupt frequency is 15.6ms (64 Hz) by default, meaning `time.sleep()` calls can round up to the nearest 15ms quantum on unconfigured Windows hosts.
+- **Likely Cause**: On Windows, OS timer and sleep granularity depends on the Windows version, active multimedia timer requests, and power settings, so `time.sleep()` calls can overshoot short sub-millisecond or millisecond intervals.
 - **Diagnostic Steps**: Check if `controller.py` overhead tracking records sleep discrepancy.
 - **Solution**:
   - Serialization-Benchmark's `PrecisionTimer` and `NetworkController` utilize `time.perf_counter_ns()`, which accesses the highest-resolution monotonic performance counter exposed by Python's timing implementation and the underlying OS/platform (typically sub-microsecond resolution).
@@ -93,7 +93,7 @@ This document provides technical troubleshooting diagnostics, remediation proced
 OS-level network emulation tools like Linux `tc/netem` require root permissions and are platform-dependent (Linux only). Windows alternatives require unsigned kernel filtering drivers that conflict with modern secure boot.
 
 Serialization-Benchmark's in-process **Token-Bucket Controller** provides three practical advantages:
-1. **100% Cross-Platform**: Works identically on Windows, Linux, and macOS.
+1. **Cross-Platform User-Space Design**: Runs in unprivileged user space using pure Python standard-library primitives (verified in CI on Ubuntu Linux across Python 3.11–3.14 and locally on Windows 11; macOS is supported in principle via pure Python but not tested in CI).
 2. **Zero Privileges**: Runs in unprivileged user space without requiring administrator rights.
 3. **Exact Accounting**: Tracks exact injected sleep delays and paces bytes cleanly, allowing pure CPU computation to be isolated from simulated network latency.
 
