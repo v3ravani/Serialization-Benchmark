@@ -1,6 +1,7 @@
 # Serialization-Benchmark
 
 [![Research Paper](https://img.shields.io/badge/Research%20Paper-PDF-blue)](research-paper/research_paper/research_paper.pdf)
+[![References](https://img.shields.io/badge/References-29%20BibTeX-blue)](research-paper/research_paper/references.bib)
 [![Python 3.11 - 3.14](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)](code/pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
