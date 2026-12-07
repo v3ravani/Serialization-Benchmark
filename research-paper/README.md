@@ -7,7 +7,7 @@ See the [repository README](../README.md) for the project overview, [code/README
 ## Contents
 
 - `research_paper/`:
-  - [research_paper.pdf](research_paper/research_paper.pdf): Compiled 12-page IEEE conference manuscript.
+  - [research_paper.pdf](research_paper/research_paper.pdf): Compiled 11-page IEEE conference manuscript.
   - [main.tex](research_paper/main.tex) and [references.bib](research_paper/references.bib): LaTeX manuscript source and BibTeX bibliography.
   - [figures/](research_paper/figures/): 9 publication PNG figures (`fig1_architecture.png`–`fig9_breakeven.png`).
   - [tables/](research_paper/tables/): 7 publication summary tables (`table_01`–`table_07` in `.csv` and `.md`).
