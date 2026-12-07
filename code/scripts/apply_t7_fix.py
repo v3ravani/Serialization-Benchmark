@@ -13,7 +13,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.network.profiles import PROFILES
 
-OUT_EXP = PROJECT_ROOT / "research_experiment_outputs" / "experimental_results"
+OUT_EXP = PROJECT_ROOT.parent / "research-paper" / "research_experiment_outputs" / "experimental_results"
 df_t7 = pd.read_csv(OUT_EXP / "exp_b_t7_raw_reps.csv")
 df_sc = pd.read_csv(OUT_EXP / "exp_b_workload_scaling.csv")
 

@@ -83,3 +83,41 @@ class TestTableGenerator:
         for table_key, files in tables.items():
             assert files["csv"].exists()
             assert files["md"].exists()
+
+    def test_table5_includes_all_six_formats_when_present(self, tmp_path):
+        import pandas as pd
+
+        records = []
+        for fmt in ("json", "json_orjson", "json_gzip", "json_zstd", "messagepack", "messagepack_gzip"):
+            records.append(MetricRecord(
+                experiment_id="t5_6fmt",
+                run_index=0,
+                workload_name="flat_small_low",
+                data_structure="flat",
+                target_size_kb=10.0,
+                redundancy="low",
+                format_name=fmt,
+                network_profile="FAST",
+                original_size_bytes=1000,
+                payload_size_bytes=500,
+                json_baseline_bytes=1000,
+                t_ser_ms=0.2,
+                t_net_ms=0.5,
+                t_deser_ms=0.2,
+                t_comp_ms=0.0,
+                t_decomp_ms=0.0,
+                t_e2e_ms=0.9,
+                t_processing_ms=0.4,
+                compression_ratio=0.5,
+                payload_reduction_pct=50.0,
+                peak_memory_mb=1.0,
+                ser_cpu_pct=1.0,
+                deser_cpu_pct=1.0,
+                valid=True,
+            ))
+        gen = TableGenerator(output_dir=tmp_path / "t5")
+        from src.analysis.tables import _records_to_df
+        out = gen.generate_table5_workload_network_comparative(_records_to_df(records))
+        df = pd.read_csv(out["csv"])
+        for fmt in ("json", "json_orjson", "json_gzip", "json_zstd", "messagepack", "messagepack_gzip"):
+            assert f"{fmt} E2E (ms)" in df.columns

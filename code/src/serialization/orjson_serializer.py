@@ -29,9 +29,13 @@ class OrjsonSerializer(BaseSerializer):
     def serialize(self, data: Union[Dict[str, Any], list]) -> bytes:
         if data is None:
             raise ValueError("Cannot serialize None")
+        if _orjson is None:
+            raise ImportError("orjson is not installed")
         return _orjson.dumps(data)
 
     def deserialize(self, payload: bytes) -> Union[Dict[str, Any], list]:
         if not payload:
             raise ValueError("Cannot deserialize empty payload")
+        if _orjson is None:
+            raise ImportError("orjson is not installed")
         return _orjson.loads(payload)

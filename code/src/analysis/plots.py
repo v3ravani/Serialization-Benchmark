@@ -32,22 +32,31 @@ logger = logging.getLogger(__name__)
 
 # Color palette for formats
 FORMAT_COLORS = {
-    "json": "#3b82f6",         # Blue
-    "json_gzip": "#10b981",    # Emerald
-    "messagepack": "#f59e0b",  # Amber
+    "json": "#3b82f6",             # Blue
+    "json_orjson": "#06b6d4",      # Cyan
+    "json_gzip": "#10b981",        # Emerald
+    "json_zstd": "#8b5cf6",        # Violet
+    "messagepack": "#f59e0b",      # Amber
+    "messagepack_gzip": "#ef4444", # Red
 }
 
 FORMAT_LABELS = {
     "json": "JSON (Baseline)",
+    "json_orjson": "orjson",
     "json_gzip": "JSON + GZIP",
+    "json_zstd": "JSON + Zstd",
     "messagepack": "MessagePack",
+    "messagepack_gzip": "MessagePack + GZIP",
 }
 
 # Line styles and markers
 FORMAT_MARKERS = {
     "json": "o",
+    "json_orjson": "D",
     "json_gzip": "s",
+    "json_zstd": "P",
     "messagepack": "^",
+    "messagepack_gzip": "v",
 }
 
 

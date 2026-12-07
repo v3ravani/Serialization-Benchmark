@@ -2,13 +2,13 @@
 
 ## 1. Overview & Verification Summary
 
-Serialization-Benchmark features a multi-layered test suite comprising **532 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, dashboard/calculator behavior, paper reproducibility checks, and end-to-end integration workflows.
+Serialization-Benchmark features a multi-layered test suite comprising **541 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, dashboard/calculator behavior, paper reproducibility checks, and end-to-end integration workflows.
 
 ### 1.1 Verified Test Execution Status
-All 532 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
+All 541 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
 
 ```text
-532 passed
+541 passed
 ```
 
 | Test Module | Test Count | Category | Primary Focus | Status |
@@ -16,17 +16,17 @@ All 532 tests have been executed and verified from `code/` (`Python 3.14.6` on W
 | `tests/test_serialization.py` | 45 | Unit | Serializer contracts, Zstd stdlib/fallback, binary packing, round-trip fidelity | **PASS** |
 | `tests/test_data.py` | 97 | Unit | Workload catalog, synthetic generator types, entropy scaling | **PASS** |
 | `tests/test_network.py` | 68 | Unit / Component | Token-bucket pacer, latency injection, overhead isolation | **PASS** |
-| `tests/test_pipeline.py` | 122 | Integration | Cartesian matrix execution, timers, result writing, crash safety | **PASS** |
+| `tests/test_pipeline.py` | 126 | Integration | Cartesian matrix execution, timers, result writing, crash safety | **PASS** |
 | `tests/test_decision_model.py` | 94 | Unit / Analytical | 3-Zone framework, regime boundaries, break-even math, strict JSON sanitization | **PASS** |
-| `tests/test_tables.py` | 2 | Integration | Automated generation of Tables 1-7 in CSV and Markdown | **PASS** |
+| `tests/test_tables.py` | 3 | Integration | Automated generation of Tables 1-7 in CSV and Markdown | **PASS** |
 | `tests/test_plots.py` | 3 | Integration | Automated generation of Charts 1-10 in PNG format | **PASS** |
 | `tests/test_history.py` | 2 | Unit | Thread-safe atomic history persistence and retrieval | **PASS** |
-| `tests/test_dashboard_api.py` | 21 | API / Integration | FastAPI endpoints, 6-format `/data` harness, behavioral JS calculator/error/stale-response tests, `/docs` route parity | **PASS** |
-| `tests/test_new_features.py` | 14 | Integration | Memory profiler, battery energy model, custom workload upload | **PASS** |
+| `tests/test_dashboard_api.py` | 24 | API / Integration | FastAPI endpoints, 6-format `/data` harness, behavioral JS calculator/error/stale-response tests, `/docs` route parity | **PASS** |
+| `tests/test_new_features.py` | 15 | Integration | Memory profiler, battery energy model, custom workload upload | **PASS** |
 | `tests/test_research_api.py` | 6 | API / Integration | Research 5-record batch API and saved results retrieval | **PASS** |
 | `tests/test_integration.py` | 29 | End-to-End | Full lifecycle from CLI/API to final PDF/LaTeX publication outputs | **PASS** |
 | `tests/test_paper_reproducibility.py` | 29 | Reproducibility | Validates sweep protocol, Exp A/B/C/Sweep accounting & reconciliation, B_BE math, and authoritative CSVs | **PASS** |
-| **Total** | **532** | | **532 passed, 0 skipped, 0 failed** | **PASS** |
+| **Total** | **541** | | **541 passed, 0 skipped, 0 failed** | **PASS** |
 
 ---
 
@@ -73,14 +73,15 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
 
 | Fixture Name | Scope | Description |
 | :--- | :--- | :--- |
-| `sample_flat_dict` | `function` | Generates a standard flat dictionary with scalar values (int, float, bool, string). |
-| `sample_nested_dict` | `function` | Generates a 3-level deep hierarchical dictionary with arrays and metadata. |
-| `sample_text_heavy_dict` | `function` | Generates a dictionary containing repetitive string corpora for compression testing. |
-| `sample_numeric_dict` | `function` | Generates arrays of IEEE 754 floats and integers for binary testing. |
-| `temp_results_dir` | `function` | Provides an isolated temporary directory (`tmp_path`) for testing raw CSV/JSONL writers. |
-| `temp_history_file` | `function` | Provides an isolated temporary path for testing `benchmark_history.json`. |
-| `mock_network_controller` | `function` | Provides a zero-overhead `NetworkController` instance with zero sleep for fast unit tests. |
-| `test_client` | `module` | FastAPI `TestClient` initialized against `src.api.server:app`. |
+| `sample_data` | `session` | Small representative nested dictionary (`id`, `name`, `values`, `nested`, `count`). |
+| `large_data` | `session` | ~50 KB flat dictionary generated via `generate_flat_data(target_size_kb=50.0, redundancy="medium", seed=1)`. |
+| `json_ser` | `session` | `JSONSerializer` instance. |
+| `gzip_ser` | `session` | `GzipJSONSerializer` instance. |
+| `msgpack_ser` | `session` | `MessagePackSerializer` instance. |
+| `any_serializer` | `session` | Parametrized fixture yielding `JSONSerializer`, `GzipJSONSerializer`, and `MessagePackSerializer`. |
+| `live_server` | `session` | Starts a real `BenchmarkServer` on a free ephemeral localhost port and tears it down after the session. |
+| `live_base_url` | `session` | Base HTTP URL for the running `live_server`. |
+| `live_client` | `function` | `BenchmarkClient` pointed at `live_base_url` with a 15 s timeout. |
 
 ---
 
@@ -112,7 +113,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `TestSimulationOverhead::test_total_overhead_is_sum`: Asserts that `SimulationOverhead.total_overhead_sec` sums injected latency and throttle sleep.
   - `TestContextManager::test_profile_active_inside_block` & `test_simulate_send_inside_context`: Assert that `with controller.active(profile):` activates and restores unthrottled conditions.
 
-### 4.4 Benchmark Pipeline & Concurrency (`tests/test_pipeline.py`: 122 Tests)
+### 4.4 Benchmark Pipeline & Concurrency (`tests/test_pipeline.py`: 126 Tests)
 - **Objective**: Verify matrix generation, warm-up runs, monotonic timing, multi-threading, and write-once result persistence.
 - **Key Checks**:
   - `TestExperimentMatrix::test_matrix_cell_count` & `test_total_runs_formula`: Assert Cartesian matrix cell counts and total run calculations.
@@ -130,7 +131,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `TestClassifyRegime::test_network_bound_when_net_dominates` & `test_cpu_bound_when_cpu_dominates`: Assert `Regime.NETWORK_BOUND` and `Regime.CPU_BOUND` boundary conditions.
   - `TestBreakEvenJsonVsMp::test_bandwidth_mbps_approx`, `TestBreakEvenEdgeCases::test_mandatory_larger_but_faster_1_6_mbps_example`, & `test_to_dict_sanitizes_all_non_finite_fields_strict_json`: Validate Case A/Case B break-even math and strict JSON serialization safety.
 
-### 4.6 Reporting & Publication Engines (`tests/test_tables.py`, `test_plots.py`: 5 Tests)
+### 4.6 Reporting & Publication Engines (`tests/test_tables.py`, `test_plots.py`: 6 Tests)
 - **Objective**: Verify that tables and plots are automatically generated without headless display errors.
 - **Key Checks**:
   - `test_generate_all_tables`: Asserts that Tables 1 through 7 are created in `results/tables/` as valid CSV and GitHub-flavored Markdown.
@@ -142,7 +143,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_save_and_list_history_entries`: Asserts that saved suite entries appear in `list_history()` with expected metadata.
   - `test_history_api_endpoints`: Verifies `GET /api/history`, `POST /api/history`, and `DELETE /api/history/{entry_id}` round-trips (no separate concurrency-stress test currently exists in `test_history.py`).
 
-### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py`: 21 Tests)
+### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py`: 24 Tests)
 - **Objective**: Verify that FastAPI HTTP endpoints handle requests, validate `/data` across all registered formats and error paths, serve accurate dashboard HTML/JS/API docs without placeholders or RTT/one-way mismatches, and run behavioral frontend JavaScript checks cleanly.
 - **Key Checks**:
   - `test_get_options` & `test_data_endpoint_supports_all_registered_formats_and_errors`: Asserts `/api/options`, `/health`, and `POST /data` across all registered serializers plus 400/422 error paths.
@@ -152,7 +153,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_docs_html_covers_all_api_routes_and_validates_syntax`: Parses `ENDPOINTS` in `docs.html` and verifies parity with all FastAPI `/health`, `/data`, and `/api/*` operations.
   - `test_frontend_script_behavior_calculator_errors_and_out_of_order`: Validates `script.js` syntax via `node --check` and executes real calculator, out-of-order async fetch suppression, network fallback, and zero-warmup handling in Node.js.
 
-### 4.9 Advanced Features (`tests/test_new_features.py`: 14 Tests)
+### 4.9 Advanced Features (`tests/test_new_features.py`: 15 Tests)
 - **Objective**: Verify memory profiling via `tracemalloc`, physical battery modeling, and custom dataset uploads.
 - **Key Checks**:
   - `test_profile_format_memory_json` & `test_compare_formats_memory`: Assert that heap peak allocations and RSS deltas are measured per format.
@@ -183,7 +184,7 @@ To guarantee that all active serialization formats are evaluated fairly:
 ## 6. How to Add New Tests
 
 1. Create a new test file in `tests/` prefixed with `test_` (e.g., `tests/test_custom_serializer.py`).
-2. Use existing fixtures from `tests/conftest.py` (`sample_flat_dict`, `temp_results_dir`).
+2. Use existing fixtures from `tests/conftest.py` (`sample_data`, `large_data`, `any_serializer`, `live_client`) or pytest's built-in `tmp_path`.
 3. Follow the standard Pytest function naming convention (`def test_<feature>_<expected_behavior>()`).
 4. Execute the specific test file:
    ```bash

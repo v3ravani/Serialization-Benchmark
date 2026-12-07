@@ -19,7 +19,7 @@ from src.network.profiles import PROFILES
 from src.serialization import get_serializer
 
 BATCHES_DIR = PROJECT_ROOT / "dataset-research" / "batches"
-OUT_EXP = PROJECT_ROOT / "research_experiment_outputs" / "experimental_results"
+OUT_EXP = PROJECT_ROOT.parent / "research-paper" / "research_experiment_outputs" / "experimental_results"
 
 all_500 = []
 for bf in sorted(BATCHES_DIR.glob("batch_*.json")):
@@ -125,4 +125,5 @@ for name, a, b in [("json_vs_json_gzip", "json", "json_gzip"), ("messagepack_vs_
     s_saved = summary[a]["wire_bytes"] - summary[b]["wire_bytes"]
     extra_cpu = summary[b]["median_cpu"] - summary[a]["median_cpu"]
     b_be = (s_saved * 8.0) / (extra_cpu * 1000.0) if extra_cpu > 0 else None
-    print(f"{name:26s}: s_saved={s_saved} B, extra_cpu={extra_cpu:.4f} ms, B_BE={b_be:.2f} Mbps")
+    b_be_str = f"{b_be:.2f} Mbps" if b_be is not None else "N/A"
+    print(f"{name:26s}: s_saved={s_saved} B, extra_cpu={extra_cpu:.4f} ms, B_BE={b_be_str}")

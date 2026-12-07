@@ -198,10 +198,11 @@ def main() -> int:
         logger.info("Quick mode: %d workloads, %d reps, %d warmup", len(config.workload_names), reps, warmup)
     else:
         config_path = Path(args.config)
-        if not config_path.exists():
+        try:
+            config = load_experiment_config(config_path)
+        except FileNotFoundError:
             print(f"ERROR: Config file not found: {config_path}", file=sys.stderr)
             return 1
-        config = load_experiment_config(config_path)
         if args.reps is not None:
             config.repetitions = args.reps
         if args.warmup is not None:

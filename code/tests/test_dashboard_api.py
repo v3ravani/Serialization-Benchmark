@@ -87,6 +87,7 @@ class TestDashboardAPI:
     def test_run_benchmark_validation(self, client):
         resp = client.post("/api/benchmark/run", json={"quick": True, "repetitions": 1, "warmup_runs": 0})
         assert resp.status_code in (200, 409)
+        client.post("/api/benchmark/stop")
 
     def test_export_results_zip(self, client):
         resp = client.get("/api/results/export")
@@ -536,5 +537,66 @@ class TestDecisionCalculateEdgeCases:
         assert out["smallerFaster"] == "Always faster (lower proc & wire size)"
         assert out["largerSlower"] == "N/A"
         assert out["nonFinite"] == "N/A"
+
+
+class TestAuditRegressions:
+    def test_file_serving_rejects_traversal_identifiers(self):
+        from fastapi import HTTPException
+        from src.api.routes import _validate_safe_identifier
+
+        for bad in ("..", "../secret", "..\\secret", "a/b", "a\\b", " "):
+            with pytest.raises(HTTPException) as exc:
+                _validate_safe_identifier(bad)
+            assert exc.value.status_code == 400
+
+        with TestClient(app) as client:
+            for url in (
+                "/api/tables/download/..%5C..%5Cconfig",
+                "/api/tables/view/..%5C..%5Cconfig",
+                "/api/research/results/..%5C..%5Cconfig",
+                "/api/tables/download/foo..bar",
+            ):
+                resp = client.get(url)
+                assert resp.status_code == 400
+
+    def test_post_data_messagepack_no_double_deserialization(self, monkeypatch):
+        import msgpack
+        from src.serialization import get_serializer
+
+        ser = get_serializer("messagepack")
+        calls = 0
+        orig_deser = ser.deserialize
+
+        def counted_deser(payload: bytes):
+            nonlocal calls
+            calls += 1
+            return orig_deser(payload)
+
+        monkeypatch.setattr(ser, "deserialize", counted_deser)
+        packed = msgpack.packb({"hello": "world", "n": 42})
+        with TestClient(app) as client:
+            resp = client.post(
+                "/data",
+                content=packed,
+                headers={"X-Serializer-Format": "messagepack"},
+            )
+        assert resp.status_code == 200
+        assert calls == 1
+
+    def test_latex_archive_includes_nested_plots(self, tmp_path):
+        import io
+        import zipfile
+        from src.analysis.latex_report import build_latex_archive_zip
+
+        plots_dir = tmp_path / "plots"
+        (plots_dir / "performance").mkdir(parents=True)
+        (plots_dir / "performance" / "chart5_e2e_latency_vs_net_latency.png").write_bytes(b"PNG")
+        tables_dir = tmp_path / "tables"
+        tables_dir.mkdir(parents=True)
+
+        raw_zip = build_latex_archive_zip(tables_dir=tables_dir, plots_dir=plots_dir)
+        with zipfile.ZipFile(io.BytesIO(raw_zip)) as zf:
+            names = zf.namelist()
+        assert "plots/performance/chart5_e2e_latency_vs_net_latency.png" in names
 
 

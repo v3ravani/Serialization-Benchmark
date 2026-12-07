@@ -180,12 +180,12 @@ python experiments/generate_reports.py --input data/results/raw/<run_file>.jsonl
 ```
 
 Outputs generated:
-- `results/tables/table1_config_summary.csv` & `.md`
-- `results/tables/table2_encoding_decoding.csv` & `.md`
-- `results/tables/table3_payload_transmission.csv` & `.md`
+- `results/tables/table1_config_dataset_summary.csv` & `.md`
+- `results/tables/table2_encoding_decoding_compression.csv` & `.md`
+- `results/tables/table3_payload_network_transmission.csv` & `.md`
 - `results/tables/table4_e2e_relative_gain.csv` & `.md`
 - `results/tables/table5_workload_network_comparative.csv` & `.md`
-- `results/tables/table6_breakeven_tradeoffs.csv` & `.md`
+- `results/tables/table6_breakeven_computational_tradeoffs.csv` & `.md`
 - `results/tables/table7_decision_framework_recommendations.csv` & `.md`
 - `plots/payload/*.png`
 - `plots/performance/*.png`

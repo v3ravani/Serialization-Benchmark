@@ -198,13 +198,21 @@ class TableGenerator:
         rows = []
 
         if not df.empty and "workload_name" in df.columns and "network_profile" in df.columns:
+            canonical_order = [
+                "json", "json_orjson", "json_gzip",
+                "json_zstd", "messagepack", "messagepack_gzip",
+            ]
+            present = list(df["format_name"].unique())
+            formats = [f for f in canonical_order if f in present] + sorted(
+                f for f in present if f not in canonical_order
+            )
             for key, grp in df.groupby(["workload_name", "network_profile"]):
                 w_name, prof = key  # type: ignore[misc]
                 row = {
                     "Workload": w_name,
                     "Profile": prof,
                 }
-                for fmt in ["json", "json_gzip", "messagepack"]:
+                for fmt in formats:
                     sub = grp[grp["format_name"] == fmt]
                     if not sub.empty:
                         row[f"{fmt} E2E (ms)"] = round(float(cast(Any, sub["t_e2e_ms"].mean())), 3)

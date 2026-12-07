@@ -172,7 +172,8 @@ def generate_memory_csv_text(comparison: Optional[Dict[str, Any]] = None) -> str
 def export_memory_table_csv(comparison: Optional[Dict[str, Any]] = None, output_path: Optional[os.PathLike] = None) -> Path:
     """Save memory profile metrics as table8_memory_footprint.csv."""
     from pathlib import Path
-    target_path = Path(output_path) if output_path else Path("results/tables/table8_memory_footprint.csv")
+    code_root = Path(__file__).resolve().parent.parent.parent
+    target_path = Path(output_path) if output_path else code_root / "results" / "tables" / "table8_memory_footprint.csv"
     target_path.parent.mkdir(parents=True, exist_ok=True)
     content = generate_memory_csv_text(comparison)
     target_path.write_text(content, encoding="utf-8")

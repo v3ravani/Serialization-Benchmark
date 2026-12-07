@@ -6,6 +6,7 @@ compression sweep configuration, and Experiment A execution accounting.
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pandas as pd
 import pytest
@@ -602,13 +603,13 @@ class TestExperimentAccountingAndSweepConfig:
 class TestPaperReproducibility:
     def test_exp_a_payload_and_winners(self):
         df = pd.read_csv(OUT_EXP / "exp_a_100_datasets_cell_means.csv")
-        fast = df[df["network_profile"] == "FAST"]
-        assert fast["dataset_id"].nunique() == 100
-        assert round(float(fast[fast["format"] == "json"]["wire_bytes"].mean()), 1) == 4697.0
-        assert round(float(fast[fast["format"] == "json_orjson"]["wire_bytes"].mean()), 1) == 4697.0
-        assert round(float(fast[fast["format"] == "messagepack"]["reduction_pct"].mean()), 2) == 5.43
-        assert round(float(fast[fast["format"] == "json_gzip"]["reduction_pct"].mean()), 2) == 65.17
-        assert round(float(fast[fast["format"] == "json_zstd"]["reduction_pct"].mean()), 2) == 64.76
+        fast = cast(pd.DataFrame, df[df["network_profile"] == "FAST"])
+        assert int(cast(Any, fast["dataset_id"]).nunique()) == 100
+        assert round(float(cast(Any, fast[fast["format"] == "json"]["wire_bytes"].mean())), 1) == 4697.0
+        assert round(float(cast(Any, fast[fast["format"] == "json_orjson"]["wire_bytes"].mean())), 1) == 4697.0
+        assert round(float(cast(Any, fast[fast["format"] == "messagepack"]["reduction_pct"].mean())), 2) == 5.43
+        assert round(float(cast(Any, fast[fast["format"] == "json_gzip"]["reduction_pct"].mean())), 2) == 65.17
+        assert round(float(cast(Any, fast[fast["format"] == "json_zstd"]["reduction_pct"].mean())), 2) == 64.76
         piv = fast.pivot(index="dataset_id", columns="format", values="mean_t_e2e_ms")
         assert int((piv.idxmin(axis=1) == "json_orjson").sum()) == 96
 
@@ -623,46 +624,46 @@ class TestPaperReproducibility:
         ]:
             computed = []
             for tier in df_b["tier"].unique():
-                sub = df_b[df_b["tier"] == tier]
-                sa = float(sub[sub["format"] == fa]["wire_bytes"].iloc[0])
-                sb = float(sub[sub["format"] == fb]["wire_bytes"].iloc[0])
-                ta = float(sub[sub["format"] == fa]["t_cpu_ms"].median())
-                tb = float(sub[sub["format"] == fb]["t_cpu_ms"].median())
+                sub = cast(pd.DataFrame, df_b[df_b["tier"] == tier])
+                sa = float(cast(Any, sub[sub["format"] == fa]["wire_bytes"]).iloc[0])
+                sb = float(cast(Any, sub[sub["format"] == fb]["wire_bytes"]).iloc[0])
+                ta = float(cast(Any, sub[sub["format"] == fa]["t_cpu_ms"]).median())
+                tb = float(cast(Any, sub[sub["format"] == fb]["t_cpu_ms"]).median())
                 computed.append(round((sa - sb) * 8.0 / ((tb - ta) * 1000.0), 2))
-            table_vals = [round(float(v), 2) for v in df_be[df_be["pair"] == pair_name]["breakeven_bandwidth_mbps"]]
+            table_vals = [round(float(v), 2) for v in cast(Any, df_be[df_be["pair"] == pair_name]["breakeven_bandwidth_mbps"])]
             assert computed == table_vals
             assert min(computed) == lo
             assert max(computed) == hi
 
     def test_t6_and_t7_payload_invariants(self):
         df_b = pd.read_csv(OUT_EXP / "exp_b_all_tiers_50reps.csv")
-        t6 = df_b[df_b["tier"] == "T6_500rec"]
-        t7 = df_b[df_b["tier"] == "T7_2000rec"]
-        assert int(t6[t6["format"] == "json"]["wire_bytes"].iloc[0]) == 469599
-        assert int(t6[t6["format"] == "json_gzip"]["wire_bytes"].iloc[0]) == 68428
-        assert int(t6[t6["format"] == "json_zstd"]["wire_bytes"].iloc[0]) == 67563
-        assert int(t7[t7["format"] == "json"]["wire_bytes"].iloc[0]) == 1878393
-        assert int(t7[t7["format"] == "json_zstd"]["wire_bytes"].iloc[0]) == 67696
+        t6 = cast(pd.DataFrame, df_b[df_b["tier"] == "T6_500rec"])
+        t7 = cast(pd.DataFrame, df_b[df_b["tier"] == "T7_2000rec"])
+        assert int(cast(Any, t6[t6["format"] == "json"]["wire_bytes"]).iloc[0]) == 469599
+        assert int(cast(Any, t6[t6["format"] == "json_gzip"]["wire_bytes"]).iloc[0]) == 68428
+        assert int(cast(Any, t6[t6["format"] == "json_zstd"]["wire_bytes"]).iloc[0]) == 67563
+        assert int(cast(Any, t7[t7["format"] == "json"]["wire_bytes"]).iloc[0]) == 1878393
+        assert int(cast(Any, t7[t7["format"] == "json_zstd"]["wire_bytes"]).iloc[0]) == 67696
 
     def test_compression_sweep_50rep_counts_and_t6(self):
         df_sw = pd.read_csv(OUT_EXP / "exp_b_compression_level_sweep.csv")
         assert len(df_sw) == len(SWEEP_TIERS_SPEC) * len(SWEEP_CODEC_LEVELS)
         assert "iqr_t_cpu_ms" in df_sw.columns
-        t6_z3 = df_sw[(df_sw["tier"] == "T6_500rec") & (df_sw["codec"] == "zstd") & (df_sw["level"] == 3)].iloc[0]
-        t6_g6 = df_sw[(df_sw["tier"] == "T6_500rec") & (df_sw["codec"] == "gzip") & (df_sw["level"] == 6)].iloc[0]
-        assert int(t6_z3["wire_bytes"]) == 67563
-        assert int(t6_g6["wire_bytes"]) == 68428
+        t6_z3 = cast(pd.DataFrame, df_sw[(df_sw["tier"] == "T6_500rec") & (df_sw["codec"] == "zstd") & (df_sw["level"] == 3)]).iloc[0]
+        t6_g6 = cast(pd.DataFrame, df_sw[(df_sw["tier"] == "T6_500rec") & (df_sw["codec"] == "gzip") & (df_sw["level"] == 6)]).iloc[0]
+        assert int(cast(Any, t6_z3["wire_bytes"])) == 67563
+        assert int(cast(Any, t6_g6["wire_bytes"])) == 68428
 
     def test_exp_c_loops_and_tier500_orjson(self):
         df_c = pd.read_csv(OUT_EXP / "exp_c_resource_profiling.csv")
         assert len(df_c) == 18
-        assert int(df_c["cpu_loops"].sum()) == 1680
-        row = df_c[(df_c["workload_tier"] == "Large (500 records)") & (df_c["format"] == "json_orjson")].iloc[0]
-        assert round(float(row["wall_time_per_roundtrip_ms"]), 2) == 6.71
+        assert int(cast(Any, df_c["cpu_loops"].sum())) == 1680
+        row = cast(pd.DataFrame, df_c[(df_c["workload_tier"] == "Large (500 records)") & (df_c["format"] == "json_orjson")]).iloc[0]
+        assert round(float(cast(Any, row["wall_time_per_roundtrip_ms"])), 2) == 6.71
 
     def test_decision_matrix_and_overlap_sensitivity(self):
         df_dm = pd.read_csv(PAPER_TABLES / "table_07_decision_matrix_scaling.csv")
         assert len(df_dm) == 28
-        assert int(df_dm["Is_Tie"].sum()) == 3
+        assert int(cast(Any, df_dm["Is_Tie"].sum())) == 3
         df_ov = pd.read_csv(OUT_STATS / "overlap_sensitivity_analysis.csv")
         assert len(df_ov) == 28

@@ -340,14 +340,12 @@ class BenchmarkRunner:
         orig_warmup = self.config.warmup_runs
         self.config.repetitions  = repetitions
         self.config.warmup_runs  = warmup_runs
-
-        dummy_summary = RunSummary(experiment_id=self.config.experiment_id)
-        records = self._run_cell(cell, dummy_summary)
-
-        # Restore config fields
-        self.config.repetitions  = orig_reps
-        self.config.warmup_runs  = orig_warmup
-        return records
+        try:
+            dummy_summary = RunSummary(experiment_id=self.config.experiment_id)
+            return self._run_cell(cell, dummy_summary)
+        finally:
+            self.config.repetitions  = orig_reps
+            self.config.warmup_runs  = orig_warmup
 
     # ── Internal: cell-level loop ─────────────────────────────────────────────
 

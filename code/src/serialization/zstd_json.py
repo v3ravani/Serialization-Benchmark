@@ -15,7 +15,7 @@ try:
     _zstd_mod = _stdlib_zstd
 except ImportError:
     try:
-        import zstandard as _third_zstd
+        import zstandard as _third_zstd  # type: ignore[import-not-found]
         _zstd_mode = "zstandard"
         _zstd_mod = _third_zstd
     except ImportError:

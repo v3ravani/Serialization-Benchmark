@@ -233,8 +233,9 @@ def build_latex_archive_zip(
         # Include plots if directory exists
         p_dir = plots_dir or Path("plots")
         if p_dir.exists():
-            for png_file in p_dir.glob("*.png"):
-                zf.write(png_file, arcname=f"plots/{png_file.name}")
+            for png_file in sorted(p_dir.rglob("*.png")):
+                rel_path = png_file.relative_to(p_dir).as_posix()
+                zf.write(png_file, arcname=f"plots/{rel_path}")
 
     buf.seek(0)
     return buf.getvalue()
