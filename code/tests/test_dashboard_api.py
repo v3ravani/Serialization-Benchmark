@@ -462,12 +462,12 @@ class TestDecisionCalculateEdgeCases:
         assert client.get("/api/decision/calculate?bandwidth_mbps=inf").status_code == 422
         assert client.get("/api/decision/calculate?rtt_ms=-inf").status_code == 422
 
-    def test_non_positive_size_diff_returns_none_breakeven(self, client, monkeypatch):
+    def test_non_positive_size_diff_returns_none_when_slower(self, client, monkeypatch):
         def fake_probe(payload_kb: float, structure: str = "nested"):
             return {
                 "s_json": 1000,
-                "s_mp": 1100,   # larger than JSON
-                "s_gzip": 1000, # equal to JSON
+                "s_mp": 1100,   # larger than JSON and slower -> no crossover
+                "s_gzip": 1000, # equal to JSON -> no crossover
                 "t_ser_j": 0.5,
                 "t_deser_j": 0.5,
                 "t_ser_mp": 0.8,
@@ -482,5 +482,59 @@ class TestDecisionCalculateEdgeCases:
         be = resp.json()["breakeven"]
         assert be["bbe_json_vs_mp_mbps"] is None
         assert be["bbe_json_vs_gzip_mbps"] is None
+
+    def test_larger_but_faster_alternative_returns_1_6_mbps(self, client, monkeypatch):
+        def fake_probe(payload_kb: float, structure: str = "nested"):
+            return {
+                "s_json": 1000,
+                "s_mp": 1200,   # size_delta = -200 B
+                "s_gzip": 500,  # size_delta = +500 B
+                "t_ser_j": 1.2,
+                "t_deser_j": 0.8,  # total = 2.0 ms
+                "t_ser_mp": 0.6,
+                "t_deser_mp": 0.4, # total = 1.0 ms -> time_delta = -1.0 ms -> 1.6 Mbps
+                "t_comp_g": 1.0,
+                "t_decomp_g": 1.0, # total extra = 2.0 ms -> 500B / 0.002s * 8 / 1e6 = 2.0 Mbps
+            }
+
+        monkeypatch.setattr("src.analysis.empirical_probe.measure_empirical_profile", fake_probe)
+        resp = client.get("/api/decision/calculate?payload_kb=100&bandwidth_mbps=50&rtt_ms=15")
+        assert resp.status_code == 200
+        be = resp.json()["breakeven"]
+        assert be["bbe_json_vs_mp_mbps"] == pytest.approx(1.6, rel=1e-6)
+        assert be["bbe_json_vs_gzip_mbps"] == pytest.approx(2.0, rel=1e-6)
+
+    def test_dashboard_js_displays_case_b_and_unavailable_breakeven_correctly(self):
+        script_path = Path(__file__).resolve().parent.parent / "dashboard" / "script.js"
+        js_code = script_path.read_text(encoding="utf-8")
+        # Extract and test the exact formatBreakEvenLabel rule and server null handling
+        assert "formatBreakEvenLabel" in js_code
+        node_test = f"""
+        const fs = require('fs');
+        const vm = require('vm');
+        const code = fs.readFileSync({json.dumps(str(script_path))}, 'utf8');
+        const m = code.match(/const formatBreakEvenLabel = \\(sizeDeltaBytes, procDeltaMs\\) => \\{{[\\s\\S]*?\\n  \\}};/);
+        if (!m) throw new Error('formatBreakEvenLabel not found');
+        const sandbox = {{ Number, console }};
+        vm.runInNewContext(m[0].replace('const formatBreakEvenLabel', 'var formatBreakEvenLabel'), sandbox);
+        const fn = sandbox.formatBreakEvenLabel;
+        console.log(JSON.stringify({{
+          caseA: fn(200, 1.0),
+          caseB: fn(-200, -1.0),
+          sameSize: fn(0, 1.0),
+          sameTime: fn(200, 0),
+          smallerFaster: fn(200, -1.0),
+          largerSlower: fn(-200, 1.0),
+          nonFinite: fn(NaN, 1.0),
+        }}));
+        """
+        out = _run_node(node_test)
+        assert out["caseA"] == "1.6 Mbps"
+        assert out["caseB"] == "1.6 Mbps"
+        assert out["sameSize"] == "N/A"
+        assert out["sameTime"] == "N/A"
+        assert out["smallerFaster"] == "Always faster (lower proc & wire size)"
+        assert out["largerSlower"] == "N/A"
+        assert out["nonFinite"] == "N/A"
 
 

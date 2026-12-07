@@ -1985,18 +1985,21 @@ function runCalculatorSimulation(immediateSave = false, saveToHistory = false) {
     { key: 'messagepack', name: 'MessagePack (Binary)', wire: s_mp, red: (1.0 - s_mp / s_json) * 100.0, proc: t_proc_mp, net: t_net_mp, e2e: t_e2e_mp, gain: gain_mp },
   ];
 
-  // Analytical break-even bandwidths
-  const diff_mp_proc_sec = (t_proc_mp - t_proc_json) / 1000.0;
-  const diff_mp_bytes = s_json - s_mp;
-  const bbeMpText = diff_mp_proc_sec > 0 && diff_mp_bytes > 0
-    ? `${((diff_mp_bytes * 8.0 / diff_mp_proc_sec) / 1e6).toFixed(1)} Mbps`
-    : (diff_mp_bytes > 0 ? 'Always faster (lower proc & wire size)' : 'N/A');
+  // Analytical break-even bandwidths (supports both smaller/slower and larger/faster crossovers)
+  const formatBreakEvenLabel = (sizeDeltaBytes, procDeltaMs) => {
+    if (!Number.isFinite(sizeDeltaBytes) || !Number.isFinite(procDeltaMs)) return 'N/A';
+    if (sizeDeltaBytes === 0 || procDeltaMs === 0) return 'N/A';
+    if ((sizeDeltaBytes > 0 && procDeltaMs > 0) || (sizeDeltaBytes < 0 && procDeltaMs < 0)) {
+      const bps = sizeDeltaBytes / (procDeltaMs / 1000.0);
+      const mbps = (bps * 8.0) / 1e6;
+      return Number.isFinite(mbps) && mbps > 0 ? `${mbps.toFixed(1)} Mbps` : 'N/A';
+    }
+    if (sizeDeltaBytes > 0 && procDeltaMs < 0) return 'Always faster (lower proc & wire size)';
+    return 'N/A';
+  };
 
-  const diff_gzip_proc_sec = (t_comp_g + t_decomp_g) / 1000.0;
-  const diff_gzip_bytes = s_json - s_gzip;
-  const bbeGzipText = diff_gzip_proc_sec > 0 && diff_gzip_bytes > 0
-    ? `${((diff_gzip_bytes * 8.0 / diff_gzip_proc_sec) / 1e6).toFixed(1)} Mbps`
-    : (diff_gzip_bytes > 0 ? 'Always faster' : 'N/A');
+  const bbeMpText = formatBreakEvenLabel(s_json - s_mp, t_proc_mp - t_proc_json);
+  const bbeGzipText = formatBreakEvenLabel(s_json - s_gzip, t_comp_g + t_decomp_g);
 
   renderCalculatorOutputs({
     zoneClass,
@@ -2063,9 +2066,13 @@ function runCalculatorSimulation(immediateSave = false, saveToHistory = false) {
         });
         const srvBestKey = data.best_performance_format || bestFmt.key;
         const srvRecName = data.formats[data.recommended_format]?.name || recName;
+        const srvJson = data.formats.json;
+        const srvMp = data.formats.messagepack;
         const srvBbeMp = data.breakeven?.bbe_json_vs_mp_mbps !== null && data.breakeven?.bbe_json_vs_mp_mbps !== undefined
           ? `${data.breakeven.bbe_json_vs_mp_mbps.toFixed(1)} Mbps`
-          : 'Always faster (lower proc & wire size)';
+          : (srvMp && srvJson && srvMp.wire_bytes < srvJson.wire_bytes && srvMp.cpu_proc_ms < srvJson.cpu_proc_ms
+            ? 'Always faster (lower proc & wire size)'
+            : 'N/A');
         const srvBbeGzip = data.breakeven?.bbe_json_vs_gzip_mbps !== null && data.breakeven?.bbe_json_vs_gzip_mbps !== undefined
           ? `${data.breakeven.bbe_json_vs_gzip_mbps.toFixed(1)} Mbps`
           : 'N/A';

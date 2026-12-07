@@ -110,6 +110,32 @@ def _bps_to_mbps(bps: float) -> float:
     return bps * 8 / 1_000_000
 
 
+def compute_breakeven_mbps(
+    size_diff_bytes: float,
+    time_diff_ms: float,
+) -> Optional[float]:
+    """
+    Compute positive break-even bandwidth (Mbps) from size and processing-time deltas.
+
+    A finite positive crossover exists if and only if both deltas are finite,
+    non-zero, and share the same sign:
+      - Case A (smaller, slower): size_diff_bytes > 0 and time_diff_ms > 0
+      - Case B (larger, faster):  size_diff_bytes < 0 and time_diff_ms < 0
+    """
+    if not math.isfinite(size_diff_bytes) or not math.isfinite(time_diff_ms):
+        return None
+    if size_diff_bytes == 0 or time_diff_ms == 0:
+        return None
+    if (size_diff_bytes > 0) != (time_diff_ms > 0):
+        return None
+
+    bps = size_diff_bytes / (time_diff_ms / 1000.0)
+    mbps = _bps_to_mbps(bps)
+    if not math.isfinite(bps) or not math.isfinite(mbps) or mbps <= 0:
+        return None
+    return mbps
+
+
 def _build_result(
     pair: str,
     formula: str,
@@ -122,6 +148,10 @@ def _build_result(
 
     B_BE = size_diff_bytes / (time_diff_ms / 1000)  [bytes/sec]
          = size_diff_bytes * 1000 / time_diff_ms    [bytes/sec]
+
+    Supports both valid same-sign crossover regimes:
+      - Case A: size_diff_bytes > 0 and time_diff_ms > 0 (smaller, slower)
+      - Case B: size_diff_bytes < 0 and time_diff_ms < 0 (larger, faster)
     """
     if not math.isfinite(time_diff_ms) or not math.isfinite(size_diff_bytes):
         return BreakEvenResult(
@@ -136,7 +166,7 @@ def _build_result(
             note="Cannot compute B_BE: non-finite size or time difference.",
         )
 
-    if time_diff_ms <= 0:
+    if time_diff_ms == 0 or size_diff_bytes == 0:
         return BreakEvenResult(
             pair=pair,
             bandwidth_be_bps=None,
@@ -147,14 +177,19 @@ def _build_result(
             time_diff_ms=time_diff_ms,
             is_valid=False,
             note=(
-                "Cannot compute B_BE: denominator <= 0 "
-                f"(time_diff_ms={time_diff_ms:.6f}). "
-                "This means the alternative format has no extra processing cost — "
-                "the format is strictly better in all network conditions."
+                "Cannot compute B_BE: zero delta "
+                f"(size_diff_bytes={size_diff_bytes:.1f}, time_diff_ms={time_diff_ms:.6f})."
             ),
         )
 
-    if size_diff_bytes <= 0:
+    if (size_diff_bytes > 0) != (time_diff_ms > 0):
+        note = (
+            "Cannot compute B_BE: alternative is both smaller and faster — "
+            "strictly better in all network conditions."
+            if size_diff_bytes > 0 and time_diff_ms < 0
+            else "Cannot compute B_BE: alternative is both larger and slower — "
+            "JSON is strictly better in all network conditions."
+        )
         return BreakEvenResult(
             pair=pair,
             bandwidth_be_bps=None,
@@ -164,18 +199,24 @@ def _build_result(
             size_diff_bytes=size_diff_bytes,
             time_diff_ms=time_diff_ms,
             is_valid=False,
-            note=(
-                "Cannot compute B_BE: size_diff <= 0 "
-                f"(size_diff_bytes={size_diff_bytes:.1f}). "
-                "The alternative format does not reduce payload size — "
-                "JSON has equal or smaller payload."
-            ),
+            note=note,
         )
 
-    # B_BE [bytes/sec] = bytes_saved / (extra_processing_time_sec)
-    bps  = size_diff_bytes / (time_diff_ms / 1000.0)
-    mbps = _bps_to_mbps(bps)
+    mbps = compute_breakeven_mbps(size_diff_bytes, time_diff_ms)
+    if mbps is None:
+        return BreakEvenResult(
+            pair=pair,
+            bandwidth_be_bps=None,
+            bandwidth_be_mbps=None,
+            payload_be_bytes=payload_be_bytes,
+            formula_used=formula,
+            size_diff_bytes=size_diff_bytes,
+            time_diff_ms=time_diff_ms,
+            is_valid=False,
+            note="Cannot compute B_BE: non-finite or non-positive crossover bandwidth.",
+        )
 
+    bps = size_diff_bytes / (time_diff_ms / 1000.0)
     return BreakEvenResult(
         pair=pair,
         bandwidth_be_bps=bps,

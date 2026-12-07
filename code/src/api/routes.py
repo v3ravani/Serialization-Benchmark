@@ -1063,22 +1063,18 @@ async def calculate_decision(
         regime_label = "Balanced"
         regime_desc = "Network savings and processing costs are comparable in magnitude."
 
-    # Analytical break-even bandwidths (B_BE)
-    diff_mp_proc_sec = ((t_ser_mp + t_deser_mp) - (t_ser_j + t_deser_j)) / 1000.0
-    diff_mp_bytes = s_json - s_mp
-    bbe_mp_mbps = (
-        round((diff_mp_bytes * 8.0 / diff_mp_proc_sec) / 1e6, 2)
-        if diff_mp_proc_sec > 0 and diff_mp_bytes > 0
-        else None
-    )
+    # Analytical break-even bandwidths (B_BE) using shared helper
+    from src.analysis.breakeven import compute_breakeven_mbps
 
-    diff_gzip_proc_sec = (t_comp_g + t_decomp_g) / 1000.0
+    diff_mp_proc_ms = (t_ser_mp + t_deser_mp) - (t_ser_j + t_deser_j)
+    diff_mp_bytes = s_json - s_mp
+    raw_bbe_mp = compute_breakeven_mbps(diff_mp_bytes, diff_mp_proc_ms)
+    bbe_mp_mbps = round(raw_bbe_mp, 2) if raw_bbe_mp is not None else None
+
+    diff_gzip_proc_ms = t_comp_g + t_decomp_g
     diff_gzip_bytes = s_json - s_gzip
-    bbe_gzip_mbps = (
-        round((diff_gzip_bytes * 8.0 / diff_gzip_proc_sec) / 1e6, 2)
-        if diff_gzip_proc_sec > 0 and diff_gzip_bytes > 0
-        else None
-    )
+    raw_bbe_gzip = compute_breakeven_mbps(diff_gzip_bytes, diff_gzip_proc_ms)
+    bbe_gzip_mbps = round(raw_bbe_gzip, 2) if raw_bbe_gzip is not None else None
 
     return {
         "status": "ok",
