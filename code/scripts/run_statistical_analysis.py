@@ -135,14 +135,28 @@ def build_table_04(df_cells: pd.DataFrame, active_formats: list[str]) -> pd.Data
     return pd.DataFrame(t4_rows)
 
 
-def write_table_04(df_t4: pd.DataFrame, destinations: Optional[Iterable[Path]] = None) -> None:
-    """Write Table 4 CSV and Markdown identically to each destination directory."""
-    title = "Table 4: Summary of Benchmark Results Across 100 Datasets"
+def write_table_pair(
+    df: pd.DataFrame,
+    stem: str,
+    title: str,
+    destinations: Optional[Iterable[Path]] = None,
+) -> None:
+    """Write a table's CSV and Markdown identically to each destination directory."""
     targets = list(destinations) if destinations is not None else [OUT_TABLES, OUT_TABLES_MIRROR]
     for dest in targets:
         dest.mkdir(parents=True, exist_ok=True)
-        df_t4.to_csv(dest / "table_04_benchmark_summary_100_datasets.csv", index=False)
-        save_md_table(df_t4, dest / "table_04_benchmark_summary_100_datasets.md", title)
+        df.to_csv(dest / f"{stem}.csv", index=False)
+        save_md_table(df, dest / f"{stem}.md", title)
+
+
+def write_table_04(df_t4: pd.DataFrame, destinations: Optional[Iterable[Path]] = None) -> None:
+    """Write Table 4 CSV and Markdown identically to each destination directory."""
+    write_table_pair(
+        df_t4,
+        "table_04_benchmark_summary_100_datasets",
+        "Table 4: Summary of Benchmark Results Across 100 Datasets",
+        destinations=destinations,
+    )
 
 
 def run_table_04_only(destinations: Optional[Iterable[Path]] = None) -> pd.DataFrame:
@@ -398,8 +412,11 @@ def run_analysis():
         })
 
     df_tally = pd.DataFrame(winner_tally)
-    df_tally.to_csv(OUT_TABLES / "table_06_100_dataset_winner_tally.csv", index=False)
-    save_md_table(df_tally, OUT_TABLES / "table_06_100_dataset_winner_tally.md", "Table 6: Format Win Counts and 3-Zone Decisions Across 100 Datasets")
+    write_table_pair(
+        df_tally,
+        "table_06_100_dataset_winner_tally",
+        "Table 6: Format Win Counts and 3-Zone Decisions Across 100 Datasets",
+    )
 
     # 4b. Scaling Tier x Network Decision Matrix (Table 7) from Authoritative 50-Rep Medians + Paired Bootstrap
     rng_tie = np.random.default_rng(123)
@@ -506,8 +523,11 @@ def run_analysis():
         {"Category": "Runtime", "Variable": "Repetitions / Warmup", "Values": "Exp A: 5 (+1); Exp B T1-T7: 50 (+5, pinned); Sweep: 50 (+5, pinned); Exp C: 200/50/30 loops (+3)"},
     ]
     df_t2 = pd.DataFrame(t2_rows)
-    df_t2.to_csv(OUT_TABLES / "table_02_experimental_variables.csv", index=False)
-    save_md_table(df_t2, OUT_TABLES / "table_02_experimental_variables.md", "Table 2: Experimental Variables and Network Profiles")
+    write_table_pair(
+        df_t2,
+        "table_02_experimental_variables",
+        "Table 2: Experimental Variables and Network Profiles",
+    )
 
     n_fmts = len(active_formats)
     t3_rows = [
@@ -518,9 +538,12 @@ def run_analysis():
         {"Experiment": "Exp C: Resource Profiling", "Formats": n_fmts, "Datasets_or_Tiers": 3, "Networks": 1, "Repetitions": 1, "Physical_Runs": 1680, "Modelled_Evaluations": 0, "Total_Runs": 1680},
     ]
     df_t3 = pd.DataFrame(t3_rows)
-    df_t3.to_csv(OUT_TABLES / "table_03_experimental_matrix.csv", index=False)
+    write_table_pair(
+        df_t3,
+        "table_03_experimental_matrix",
+        "Table 3: Experimental Matrix Summary",
+    )
     df_t3.to_csv(OUT_STATS / "execution_counts_reconciliation.csv", index=False)
-    save_md_table(df_t3, OUT_TABLES / "table_03_experimental_matrix.md", "Table 3: Experimental Matrix Summary")
 
     print("[+] Statistical analysis complete!")
     print("\n--- Hypothesis Tests (Wilcoxon p-value & % change) ---")

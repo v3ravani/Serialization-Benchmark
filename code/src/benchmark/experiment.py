@@ -112,10 +112,16 @@ class MatrixCell:
     The runner iterates over a list of these, running `config.repetitions`
     measured iterations (plus warmup) for each cell.
 
+    Note:
+        The interactive runner/API defaults to 3 core formats (json, json_gzip,
+        messagepack); any registered serializer (including json_orjson,
+        json_zstd, and messagepack_gzip) can be configured, and the research
+        study scripts under code/scripts/ evaluate all 6 formats and 4 profiles.
+
     Attributes:
         workload:       Workload definition (structure, size, redundancy, seed).
-        format_name:    Serializer identifier ('json', 'json_gzip', 'messagepack').
-        profile_name:   Network profile identifier ('FAST', 'SLOW', etc.).
+        format_name:    Serializer identifier (e.g. 'json', 'json_gzip', 'messagepack').
+        profile_name:   Network profile identifier ('FAST', 'MODERATE', 'SLOW', 'VERY_SLOW').
         cell_index:     Zero-based index within the full matrix.
     """
     workload:    Workload

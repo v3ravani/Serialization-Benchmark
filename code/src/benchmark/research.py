@@ -40,7 +40,7 @@ def execute_research_batch(
     Execute a research benchmark run on a batch of exactly 5 records.
 
     :param records: List of exactly 5 dictionary records.
-    :param format_name: Serialization format ('json', 'json_gzip', 'messagepack').
+    :param format_name: Registered serialization format (e.g., 'json', 'json_gzip', 'json_orjson', 'json_zstd', 'messagepack', or 'messagepack_gzip').
     :param network_profile: Simulated network profile ('FAST', 'MODERATE', 'SLOW', 'VERY_SLOW').
     :param batch_id: Optional identifier for the batch (e.g. 'batch_001').
     :param dataset_name: Dataset name or relative file path for provenance.

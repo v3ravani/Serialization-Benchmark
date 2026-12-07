@@ -12,9 +12,11 @@ import statistics
 import sys
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = PROJECT_ROOT.parent
 BATCHES_DIR = PROJECT_ROOT / "dataset-research" / "batches"
-OUT_ANALYSIS = PROJECT_ROOT / "research_experiment_outputs" / "dataset_analysis"
-OUT_TABLES = PROJECT_ROOT / "research_experiment_outputs" / "tables"
+OUT_ANALYSIS = REPO_ROOT / "research-paper" / "research_experiment_outputs" / "dataset_analysis"
+OUT_TABLES = REPO_ROOT / "research-paper" / "research_paper" / "tables"
+OUT_TABLES_MIRROR = REPO_ROOT / "research-paper" / "research_experiment_outputs" / "tables"
 
 EXPECTED_FIELDS = [
     "id", "name", "phone_number", "email", "address",
@@ -85,6 +87,7 @@ def count_types(obj, counts=None) -> dict:
 def analyze_all_datasets():
     OUT_ANALYSIS.mkdir(parents=True, exist_ok=True)
     OUT_TABLES.mkdir(parents=True, exist_ok=True)
+    OUT_TABLES_MIRROR.mkdir(parents=True, exist_ok=True)
 
     batch_files = sorted(BATCHES_DIR.glob("batch_*.json"))
     print(f"[*] Found {len(batch_files)} dataset files in {BATCHES_DIR}")
@@ -235,20 +238,21 @@ def analyze_all_datasets():
             "Mean_Entropy_bpb": round(statistics.mean(r["shannon_entropy_bpb"] for r in subset), 4),
         })
 
-    t1_csv = OUT_TABLES / "table_01_dataset_characteristics.csv"
-    with open(t1_csv, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(tier_rows[0].keys()))
-        writer.writeheader()
-        writer.writerows(tier_rows)
+    for dest in (OUT_TABLES, OUT_TABLES_MIRROR):
+        t1_csv = dest / "table_01_dataset_characteristics.csv"
+        with open(t1_csv, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=list(tier_rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(tier_rows)
 
-    t1_md = OUT_TABLES / "table_01_dataset_characteristics.md"
-    with open(t1_md, "w", encoding="utf-8") as f:
-        f.write("# Table 1: Dataset Characteristics Across All 100 Datasets\n\n")
-        headers = list(tier_rows[0].keys())
-        f.write("| " + " | ".join(headers) + " |\n")
-        f.write("| " + " | ".join(["---"] * len(headers)) + " |\n")
-        for tr in tier_rows:
-            f.write("| " + " | ".join(str(tr[h]) for h in headers) + " |\n")
+        t1_md = dest / "table_01_dataset_characteristics.md"
+        with open(t1_md, "w", encoding="utf-8") as f:
+            f.write("# Table 1: Dataset Characteristics Across All 100 Datasets\n\n")
+            headers = list(tier_rows[0].keys())
+            f.write("| " + " | ".join(headers) + " |\n")
+            f.write("| " + " | ".join(["---"] * len(headers)) + " |\n")
+            for tr in tier_rows:
+                f.write("| " + " | ".join(str(tr[h]) for h in headers) + " |\n")
 
     print(f"[+] Dataset analysis complete. Quality pass: {summary['all_datasets_passed_quality']}")
     print(f"[+] Total records: {summary['total_records']} | Total size: {summary['raw_size_bytes_stats']['total_kb']} KB")
