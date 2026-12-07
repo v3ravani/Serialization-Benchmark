@@ -191,7 +191,7 @@ For each experimental cell across $N$ measured repetitions ($x_1, x_2, \dots, x_
 ## 8. Threats to Validity
 
 ### 8.1 Internal Validity
-- **OS Clock Resolution**: On Windows, default scheduler and timer tick granularity can be coarse (historically ~15.6 ms on unconfigured hosts, depending on OS version, multimedia timer resolution, and power settings). Serialization-Benchmark mitigates this for elapsed-time measurement by using `time.perf_counter_ns()`, which accesses the highest-resolution monotonic performance counter exposed by Python's timing implementation and the underlying platform (typically sub-microsecond precision, without assuming a specific hardware timer such as HPET).
+- **OS Clock Resolution**: On Windows, default scheduler and timer tick granularity can be coarse (historically ~15.6 ms on unconfigured hosts, depending on OS version, multimedia timer resolution, and power settings). Serialization-Benchmark mitigates this for elapsed-time measurement by using `time.perf_counter_ns()`, which provides integer nanosecond units from Python's monotonic high-resolution timing interface; actual clock resolution and measurement accuracy depend on the underlying platform rather than guaranteeing sub-microsecond accuracy on every system.
 - **CPython Global Interpreter Lock (GIL)**: Concurrent multi-threading shares the GIL. Serialization-Benchmark benchmarks each cell within thread workers while isolating CPU counters via `psutil`.
 
 ### 8.2 External Validity

@@ -8,7 +8,7 @@ This document provides specifications for every physical measurement, derived me
 
 ## 2. Latency & Timing Metrics
 
-All latency components are recorded in milliseconds (**ms**) with sub-microsecond precision using `time.perf_counter_ns`.
+All latency components are recorded in milliseconds (**ms**) using integer nanosecond elapsed-time deltas from `time.perf_counter_ns()` (actual underlying clock resolution is platform-dependent).
 
 | Metric Symbol / Key | Display Name | Unit | Measurement Method | Mathematical Definition / Calculation | Practical Interpretation |
 | :--- | :--- | :---: | :--- | :--- | :--- |

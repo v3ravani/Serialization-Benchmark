@@ -56,7 +56,7 @@ This document provides technical troubleshooting diagnostics, remediation proced
 - **Likely Cause**: On Windows, OS timer and sleep granularity depends on the Windows version, active multimedia timer requests, and power settings, so `time.sleep()` calls can overshoot short sub-millisecond or millisecond intervals.
 - **Diagnostic Steps**: Check if `controller.py` overhead tracking records sleep discrepancy.
 - **Solution**:
-  - Serialization-Benchmark's `PrecisionTimer` and `NetworkController` utilize `time.perf_counter_ns()`, which accesses the highest-resolution monotonic performance counter exposed by Python's timing implementation and the underlying OS/platform (typically sub-microsecond resolution).
+  - Serialization-Benchmark's `PrecisionTimer` and `NetworkController` utilize `time.perf_counter_ns()`, which provides integer nanosecond units from Python's monotonic high-resolution timing interface (actual clock resolution and accuracy depend on the underlying OS and platform).
   - `SimulationOverhead` tracks exact sleep overhead and subtracts it from pure computation timings.
 
 #### Issue: Benchmark Fails or Aborts with Large 100 MB Payloads
@@ -93,7 +93,7 @@ This document provides technical troubleshooting diagnostics, remediation proced
 OS-level network emulation tools like Linux `tc/netem` require root permissions and are platform-dependent (Linux only). Windows alternatives require unsigned kernel filtering drivers that conflict with modern secure boot.
 
 Serialization-Benchmark's in-process **Token-Bucket Controller** provides three practical advantages:
-1. **Cross-Platform User-Space Design**: Runs in unprivileged user space using pure Python standard-library primitives (verified in CI on Ubuntu Linux across Python 3.11–3.14 and locally on Windows 11; macOS is supported in principle via pure Python but not tested in CI).
+1. **Unprivileged User-Space Design**: Runs in unprivileged user space without OS kernel modules or root privileges (CI-tested on Ubuntu Linux across Python 3.11–3.14 and locally verified on Windows 11; macOS has not been tested in CI or locally).
 2. **Zero Privileges**: Runs in unprivileged user space without requiring administrator rights.
 3. **Exact Accounting**: Tracks exact injected sleep delays and paces bytes cleanly, allowing pure CPU computation to be isolated from simulated network latency.
 

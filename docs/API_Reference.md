@@ -381,7 +381,7 @@ Clears the entire history database.
 Accepts a JSON body with a batch of exactly 5 records, measures serialization, decompression (for `json_gzip`), deserialization, and simulated network latency, and optionally persists the structured result to `research-results/`.
 - **Request Body Fields**:
   - `records`: list of exactly 5 JSON object dictionaries (required).
-  - `format`: string (default: `"json"`). Resolved via `get_serializer()`, so all registered serializers (`json`, `json_gzip`, `json_orjson`, `json_zstd`, `messagepack`, `messagepack_gzip`) are accepted at runtime *(note: the `ResearchBatchRequest.format` field docstring in `routes.py` only mentions `'json', 'json_gzip', or 'messagepack'`)*.
+  - `format`: string (default: `"json"`). Resolved via `get_serializer()`, accepting registered serializer formats (`json`, `json_gzip`, `messagepack`, and `messagepack_gzip` are registered by default; optional `json_orjson` and `json_zstd` are registered when their backend dependencies are installed, as provided by the standard project dependency configuration).
   - `network_profile`: `"FAST"` | `"MODERATE"` | `"SLOW"` | `"VERY_SLOW"` (default: `"MODERATE"`).
   - `batch_id`, `dataset_name`, `result_id`: optional provenance strings.
   - `save_result`: boolean (default: `true`).

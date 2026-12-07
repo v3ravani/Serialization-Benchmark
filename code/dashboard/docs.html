@@ -1039,7 +1039,7 @@
         path: '/api/research/benchmark-batch',
         cat: 'Research',
         summary: 'Benchmark a 5-record batch for research',
-        description: 'Executes serialization, decompression/deserialization timing, and simulated transfer on a batch of exactly 5 records across any registered serializer (json, json_gzip, json_orjson, json_zstd, messagepack, messagepack_gzip) and optionally saves output to research-results/.',
+        description: 'Executes serialization, decompression/deserialization timing, and simulated transfer on a batch of exactly 5 records using any registered serializer (json, json_gzip, messagepack, and messagepack_gzip by default, plus json_orjson and json_zstd when their backends are installed) and optionally saves output to research-results/.',
         body: JSON.stringify({
           batch_id: "batch_001",
           format: "json",

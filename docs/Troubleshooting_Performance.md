@@ -25,7 +25,7 @@ time.perf_counter_ns()
 ```
 
 #### Why `time.perf_counter_ns` is Scientifically Superior:
-1. **Sub-Microsecond Resolution**: Uses the highest-resolution monotonic performance counter exposed by Python's timing implementation and the underlying platform (typically sub-microsecond resolution on modern systems, without assuming a specific hardware timer).
+1. **Monotonic High-Resolution Interface**: `time.perf_counter_ns()` returns integer nanosecond units for elapsed-time measurements; actual clock resolution and measurement accuracy depend on the underlying platform rather than guaranteeing sub-microsecond precision on every system.
 2. **Strict Monotonicity**: The clock is guaranteed to never step backward or jump during daylight savings or NTP adjustments.
 3. **No Integer Truncation**: Nanosecond integer representation (`_ns`) avoids floating-point precision loss inherent in 64-bit float representations of epoch timestamps.
 
