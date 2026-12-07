@@ -879,7 +879,6 @@ async def export_results_zip():
     import io
     import json
     import zipfile
-    from pathlib import Path
     from fastapi.responses import StreamingResponse
 
     zip_buffer = io.BytesIO()
@@ -925,7 +924,6 @@ async def export_results_zip():
 @router.get("/api/results/export/pdf", summary="Export complete benchmark report as PDF", tags=["Results & Export"])
 async def export_results_pdf():
     """Generate and stream a publication-grade PDF containing the complete benchmark report."""
-    from pathlib import Path
     from fastapi.responses import Response
     from src.analysis.pdf_report import get_pdf_report_bytes
 
@@ -1487,7 +1485,6 @@ async def get_latex_paper(download: bool = Query(default=False, description="Whe
     """
     Generate a complete, ready-to-compile IEEEtran LaTeX research paper manuscript.
     """
-    from pathlib import Path as FilePath
     from src.analysis.latex_report import generate_latex_source
 
     with _benchmark_lock:
@@ -1521,7 +1518,6 @@ async def get_latex_archive_zip():
     """
     Build and stream a complete publication ZIP package containing main.tex, references.bib, tables, and figures.
     """
-    from pathlib import Path as FilePath
     from src.analysis.latex_report import build_latex_archive_zip
 
     with _benchmark_lock:
@@ -1549,7 +1545,6 @@ async def get_pdf_report():
     """
     Stream publication-quality benchmark PDF report (alias to /api/results/export/pdf).
     """
-    from pathlib import Path as FilePath
     from src.analysis.pdf_report import get_pdf_report_bytes
 
     with _benchmark_lock:
@@ -1913,7 +1908,6 @@ async def get_research_result(
     """
     Retrieve the complete data for a specific saved research result.
     """
-    from pathlib import Path
     import json
 
     results_dir = _CODE_ROOT / "research-results"
