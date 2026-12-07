@@ -70,7 +70,7 @@ Serialization-Benchmark/
 Implements the core strategy pattern for serialization. All serializers implement `BaseSerializer`. Adding a new format (such as Protobuf or Avro) requires only implementing `BaseSerializer` and registering it with `SerializerRegistry`.
 
 ### 3.2 `src/network/`
-Provides cross-platform, unprivileged network simulation. Uses a token-bucket rate limiter to throttle bandwidth to the profile's bps cap and injects one-way propagation delay without touching kernel network drivers.
+Provides portable, unprivileged user-space network simulation. Uses a token-bucket rate limiter to throttle bandwidth to the profile's bps cap and injects one-way propagation delay without touching kernel network drivers.
 
 ### 3.3 `src/benchmark/`
 The execution engine. Manages matrix generation, monotonic timing, multi-threading, warm-up run isolation, and crash-safe streaming persistence to disk.

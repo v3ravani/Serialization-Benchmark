@@ -92,10 +92,9 @@ This document provides technical troubleshooting diagnostics, remediation proced
 **Answer**:
 OS-level network emulation tools like Linux `tc/netem` require root permissions and are platform-dependent (Linux only). Windows alternatives require unsigned kernel filtering drivers that conflict with modern secure boot.
 
-Serialization-Benchmark's in-process **Token-Bucket Controller** provides three practical advantages:
-1. **Unprivileged User-Space Design**: Runs in unprivileged user space without OS kernel modules or root privileges (CI-tested on Ubuntu Linux across Python 3.11–3.14 and locally verified on Windows 11; macOS has not been tested in CI or locally).
-2. **Zero Privileges**: Runs in unprivileged user space without requiring administrator rights.
-3. **Exact Accounting**: Tracks exact injected sleep delays and paces bytes cleanly, allowing pure CPU computation to be isolated from simulated network latency.
+Serialization-Benchmark's in-process **Token-Bucket Controller** provides two practical advantages:
+1. **Unprivileged Portable Design**: Runs in unprivileged user space without OS kernel modules or administrator/root rights (CI-tested on Ubuntu Linux across Python 3.11–3.14 and locally verified on Windows 11; macOS has not been tested in CI or locally).
+2. **Exact Accounting**: Tracks exact injected sleep delays and paces bytes cleanly, allowing pure CPU computation to be isolated from simulated network latency.
 
 ### Q2: Why is JSON + Gzip slower than uncompressed JSON on high-speed LAN networks?
 **Answer**:

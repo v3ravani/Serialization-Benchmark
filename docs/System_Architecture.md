@@ -10,7 +10,7 @@ Modern distributed architectures (cloud-native microservices, IoT telemetry mesh
 
 The interactive `BenchmarkPipeline` defaults to three canonical formats (`json`, `json_gzip`, `messagepack`), while `SerializerRegistry` and the research experiment suite (`code/scripts/run_full_experiments.py`) evaluate all six formats: `json`, `json_orjson`, `json_gzip`, `json_zstd`, `messagepack`, and `messagepack_gzip`.
 
-To evaluate these formats cross-platform without requiring root/administrator OS privileges (such as Linux `tc`/`netem` or Windows kernel packet-filter drivers), Serialization-Benchmark implements an **in-process, application-layer Token-Bucket Network Simulation Controller**, monotonic timing (`time.perf_counter_ns`), memory tracing (`tracemalloc`), process accounting (`psutil`), and a **3-Zone Decision Framework** backed by closed-form break-even mathematics and physical battery energy modeling.
+To support portable, user-space evaluation without requiring root/administrator OS privileges (such as Linux `tc`/`netem` or Windows kernel packet-filter drivers; CI-tested on `ubuntu-latest` across Python 3.11–3.14 and locally verified on Windows 11, while macOS remains unverified), Serialization-Benchmark implements an **in-process, application-layer Token-Bucket Network Simulation Controller**, monotonic timing (`time.perf_counter_ns`), memory tracing (`tracemalloc`), process accounting (`psutil`), and a **3-Zone Decision Framework** backed by closed-form break-even mathematics and physical battery energy modeling.
 
 ---
 
