@@ -416,10 +416,11 @@ class TestBreakEvenJsonVsGzip:
 class TestBreakEvenGzipVsMp:
     """
     JSON:  ser=0.5, deser=0.3
-    GZIP:  ser=2.0 (Tcomp), deser=1.5 (Tdecomp), payload=400
-    MP:    ser=0.8, deser=0.4, payload=700
+    GZIP:  ser=2.0 (Tcomp), deser=1.5 (Tdecomp), payload=400  → total CPU = 4.3ms
+    MP:    ser=0.8, deser=0.4, payload=700                    → total CPU = 1.2ms
 
-    size_diff = 400 - 700 = -300  → MP is LARGER than GZIP → is_valid=False
+    size_diff = 400 - 700 = -300B, time_diff = 1.2 - 4.3 = -3.1ms
+    → Larger but faster alternative yields a valid crossover at 0.7742 Mbps.
     """
 
     def _records(self):
@@ -433,11 +434,15 @@ class TestBreakEvenGzipVsMp:
         result = compute_breakeven_gzip_vs_mp(self._records())
         assert isinstance(result, BreakEvenResult)
 
-    def test_invalid_when_mp_larger_than_gzip(self):
-        """GZIP(400B) vs MP(700B): MP payload > GZIP payload → size_diff < 0 → invalid."""
+    def test_valid_crossover_when_mp_larger_but_faster(self):
+        """GZIP(400B, 4.3ms) vs MP(700B, 1.2ms): both deltas negative → positive crossover at 0.7742 Mbps."""
         result = compute_breakeven_gzip_vs_mp(self._records())
-        # In our fixture GZIP=400B, MP=700B so GZIP < MP → MP is NOT smaller
-        assert not result.is_valid  # size_diff = 400-700 = -300
+        assert result.is_valid
+        assert result.size_diff_bytes == pytest.approx(-300.0, abs=1e-6)
+        assert result.time_diff_ms == pytest.approx(-3.1, abs=1e-6)
+        # (-300 B) / (-0.0031 s) = 96,774.1935 Bps -> 0.7741935 Mbps
+        assert result.bandwidth_be_bps == pytest.approx(300.0 / 0.0031, rel=1e-6)
+        assert result.bandwidth_be_mbps == pytest.approx((300.0 / 0.0031) * 8.0 / 1_000_000.0, rel=1e-6)
 
     def test_valid_when_mp_smaller_than_gzip(self):
         """
@@ -687,3 +692,131 @@ class TestRunDecisionFramework:
         records   = _json_records(10)
         decisions = run_decision_framework(records, THRESHOLDS)
         assert decisions == []
+
+
+class TestBreakEvenEdgeCases:
+    @pytest.mark.parametrize(
+        "size_delta,time_delta_ms,expect_valid,expected_mbps",
+        [
+            (200.0, 1.0, True, 1.6),     # Case A: smaller & slower (200B / 0.001s * 8 / 1e6 = 1.6 Mbps)
+            (-200.0, -1.0, True, 1.6),   # Case B: larger & faster (-200B / -0.001s * 8 / 1e6 = 1.6 Mbps)
+            (0.0, 1.0, False, None),     # Same size, non-zero time delta
+            (0.0, -1.0, False, None),    # Same size, negative time delta
+            (200.0, 0.0, False, None),   # Non-zero size delta, same time
+            (-200.0, 0.0, False, None),  # Negative size delta, same time
+            (200.0, -1.0, False, None),  # Opposite signs: smaller & faster (strictly dominates)
+            (-200.0, 1.0, False, None),  # Opposite signs: larger & slower (strictly dominated)
+        ],
+    )
+    def test_eight_sign_and_zero_cases(self, size_delta, time_delta_ms, expect_valid, expected_mbps):
+        from src.analysis.breakeven import _build_result, compute_breakeven_mbps
+
+        res = _build_result("json_vs_messagepack", "test", size_delta, time_delta_ms)
+        mbps_direct = compute_breakeven_mbps(size_delta, time_delta_ms)
+        assert res.is_valid is expect_valid
+        if expect_valid:
+            assert res.bandwidth_be_mbps == pytest.approx(expected_mbps, rel=1e-9)
+            assert mbps_direct == pytest.approx(expected_mbps, rel=1e-9)
+        else:
+            assert res.bandwidth_be_bps is None
+            assert res.bandwidth_be_mbps is None
+            assert mbps_direct is None
+
+    def test_mandatory_larger_but_faster_1_6_mbps_example(self):
+        """
+        Baseline: 1,000 B, 2 ms; Alternative: 1,200 B, 1 ms.
+        size_delta = -200 B, time_delta = -0.001 s -> 200,000 B/s = 1.6 Mbps.
+        """
+        json_recs = [
+            _make_record("json", run_index=i, t_ser_ms=1.2, t_deser_ms=0.8, payload_size_bytes=1000, json_baseline_bytes=1000)
+            for i in range(5)
+        ]
+        mp_recs = [
+            _make_record("messagepack", run_index=i, t_ser_ms=0.6, t_deser_ms=0.4, payload_size_bytes=1200, json_baseline_bytes=1000)
+            for i in range(5)
+        ]
+        res = compute_breakeven_json_vs_mp(json_recs + mp_recs)
+        assert res.is_valid
+        assert res.size_diff_bytes == pytest.approx(-200.0, abs=1e-9)
+        assert res.time_diff_ms == pytest.approx(-1.0, abs=1e-9)
+        assert res.bandwidth_be_bps == pytest.approx(200_000.0, rel=1e-9)
+        assert res.bandwidth_be_mbps == pytest.approx(1.6, rel=1e-9)
+
+    def test_non_finite_deltas_return_invalid_not_nan_or_inf(self):
+        import json
+        from src.analysis.breakeven import _build_result, compute_breakeven_mbps
+
+        for bad_time, bad_size in [
+            (float("nan"), 100.0),
+            (1.0, float("nan")),
+            (float("inf"), 100.0),
+            (1.0, float("inf")),
+            (float("-inf"), -100.0),
+            (-1.0, float("-inf")),
+        ]:
+            res = _build_result("json_vs_messagepack", "test", bad_size, bad_time)
+            assert not res.is_valid
+            assert res.bandwidth_be_bps is None
+            assert res.bandwidth_be_mbps is None
+            assert compute_breakeven_mbps(bad_size, bad_time) is None
+
+            exported = res.to_dict()
+            assert exported["is_valid"] is False
+            assert exported["bandwidth_be_bps"] is None
+            assert exported["bandwidth_be_mbps"] is None
+            dumped = json.dumps(exported, allow_nan=False)
+            assert "NaN" not in dumped and "Infinity" not in dumped
+
+    def test_to_dict_sanitizes_all_non_finite_fields_strict_json(self):
+        import json
+        from typing import Any
+
+        for bad_val in (float("nan"), float("inf"), float("-inf")):
+            bad_payload: Any = bad_val
+            res = BreakEvenResult(
+                pair="json_vs_messagepack",
+                bandwidth_be_bps=bad_val,
+                bandwidth_be_mbps=bad_val,
+                payload_be_bytes=bad_payload,
+                formula_used="test",
+                size_diff_bytes=bad_val,
+                time_diff_ms=bad_val,
+                is_valid=False,
+            )
+            exported = res.to_dict()
+            assert exported["bandwidth_be_bps"] is None
+            assert exported["bandwidth_be_mbps"] is None
+            assert exported["payload_be_bytes"] is None
+            assert exported["size_diff_bytes"] is None
+            assert exported["time_diff_ms"] is None
+            assert exported["is_valid"] is False
+            dumped = json.dumps(exported, allow_nan=False)
+            assert "NaN" not in dumped and "Infinity" not in dumped
+
+        normal = BreakEvenResult(
+            pair="json_vs_messagepack",
+            bandwidth_be_bps=200_000.0,
+            bandwidth_be_mbps=1.6,
+            payload_be_bytes=4000,
+            formula_used="test",
+            size_diff_bytes=-200.0,
+            time_diff_ms=-1.0,
+            is_valid=True,
+        )
+        assert normal.to_dict()["payload_be_bytes"] == 4000
+        json.dumps(normal.to_dict(), allow_nan=False)
+
+    def test_payload_breakeven_matches_compressed_series_by_json_baseline(self):
+        from src.analysis.breakeven import _estimate_payload_breakeven
+
+        gzip_recs = [
+            _make_record("json_gzip", t_ser_ms=1.0, t_deser_ms=1.0, t_net_ms=10.0, payload_size_bytes=400, json_baseline_bytes=1000),
+            _make_record("json_gzip", t_ser_ms=2.0, t_deser_ms=2.0, t_net_ms=15.0, payload_size_bytes=1200, json_baseline_bytes=4000),
+        ]
+        mp_recs = [
+            _make_record("messagepack", t_ser_ms=0.5, t_deser_ms=0.5, t_net_ms=10.5, payload_size_bytes=700, json_baseline_bytes=1000),
+            _make_record("messagepack", t_ser_ms=1.0, t_deser_ms=1.0, t_net_ms=10.0, payload_size_bytes=2500, json_baseline_bytes=4000),
+        ]
+        # 1000B baseline: gzip t_e2e = 1.0+1.0+10.0 = 12.0ms, mp = 0.5+0.5+10.5 = 11.5ms -> gain = (12.0-11.5)/12.0 = 4.17% (<5%)
+        # 4000B baseline: gzip t_e2e = 2.0+2.0+15.0 = 19.0ms, mp = 1.0+1.0+10.0 = 12.0ms -> gain = (19.0-12.0)/19.0 = 36.84% (>=5%)
+        assert _estimate_payload_breakeven(gzip_recs, mp_recs, threshold_pct=5.0) == 4000

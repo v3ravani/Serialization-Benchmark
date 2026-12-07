@@ -72,15 +72,24 @@ class BreakEvenResult:
     note:               str = ""
 
     def to_dict(self) -> dict:
-        """Serialize to flat dictionary for CSV/JSON export."""
+        """Serialize to flat dictionary for CSV/JSON export (non-finite values become None)."""
+        def _safe_round(val: Optional[float], digits: int) -> Optional[float]:
+            if val is None or not math.isfinite(val):
+                return None
+            return round(val, digits)
+
+        payload_be = self.payload_be_bytes
+        if isinstance(payload_be, float) and not math.isfinite(payload_be):
+            payload_be = None
+
         return {
             "pair":              self.pair,
-            "bandwidth_be_bps":  round(self.bandwidth_be_bps, 2) if self.bandwidth_be_bps is not None else None,
-            "bandwidth_be_mbps": round(self.bandwidth_be_mbps, 4) if self.bandwidth_be_mbps is not None else None,
-            "payload_be_bytes":  self.payload_be_bytes,
+            "bandwidth_be_bps":  _safe_round(self.bandwidth_be_bps, 2),
+            "bandwidth_be_mbps": _safe_round(self.bandwidth_be_mbps, 4),
+            "payload_be_bytes":  payload_be,
             "formula_used":      self.formula_used,
-            "size_diff_bytes":   round(self.size_diff_bytes, 2),
-            "time_diff_ms":      round(self.time_diff_ms, 6),
+            "size_diff_bytes":   _safe_round(self.size_diff_bytes, 2),
+            "time_diff_ms":      _safe_round(self.time_diff_ms, 6),
             "is_valid":          self.is_valid,
             "note":              self.note,
         }
@@ -110,6 +119,32 @@ def _bps_to_mbps(bps: float) -> float:
     return bps * 8 / 1_000_000
 
 
+def compute_breakeven_mbps(
+    size_diff_bytes: float,
+    time_diff_ms: float,
+) -> Optional[float]:
+    """
+    Compute positive break-even bandwidth (Mbps) from size and processing-time deltas.
+
+    A finite positive crossover exists if and only if both deltas are finite,
+    non-zero, and share the same sign:
+      - Case A (smaller, slower): size_diff_bytes > 0 and time_diff_ms > 0
+      - Case B (larger, faster):  size_diff_bytes < 0 and time_diff_ms < 0
+    """
+    if not math.isfinite(size_diff_bytes) or not math.isfinite(time_diff_ms):
+        return None
+    if size_diff_bytes == 0 or time_diff_ms == 0:
+        return None
+    if (size_diff_bytes > 0) != (time_diff_ms > 0):
+        return None
+
+    bps = size_diff_bytes / (time_diff_ms / 1000.0)
+    mbps = _bps_to_mbps(bps)
+    if not math.isfinite(bps) or not math.isfinite(mbps) or mbps <= 0:
+        return None
+    return mbps
+
+
 def _build_result(
     pair: str,
     formula: str,
@@ -122,8 +157,25 @@ def _build_result(
 
     B_BE = size_diff_bytes / (time_diff_ms / 1000)  [bytes/sec]
          = size_diff_bytes * 1000 / time_diff_ms    [bytes/sec]
+
+    Supports both valid same-sign crossover regimes:
+      - Case A: size_diff_bytes > 0 and time_diff_ms > 0 (smaller, slower)
+      - Case B: size_diff_bytes < 0 and time_diff_ms < 0 (larger, faster)
     """
-    if time_diff_ms <= 0:
+    if not math.isfinite(time_diff_ms) or not math.isfinite(size_diff_bytes):
+        return BreakEvenResult(
+            pair=pair,
+            bandwidth_be_bps=None,
+            bandwidth_be_mbps=None,
+            payload_be_bytes=payload_be_bytes,
+            formula_used=formula,
+            size_diff_bytes=size_diff_bytes,
+            time_diff_ms=time_diff_ms,
+            is_valid=False,
+            note="Cannot compute B_BE: non-finite size or time difference.",
+        )
+
+    if time_diff_ms == 0 or size_diff_bytes == 0:
         return BreakEvenResult(
             pair=pair,
             bandwidth_be_bps=None,
@@ -134,14 +186,19 @@ def _build_result(
             time_diff_ms=time_diff_ms,
             is_valid=False,
             note=(
-                "Cannot compute B_BE: denominator <= 0 "
-                f"(time_diff_ms={time_diff_ms:.6f}). "
-                "This means the alternative format has no extra processing cost — "
-                "the format is strictly better in all network conditions."
+                "Cannot compute B_BE: zero delta "
+                f"(size_diff_bytes={size_diff_bytes:.1f}, time_diff_ms={time_diff_ms:.6f})."
             ),
         )
 
-    if size_diff_bytes <= 0:
+    if (size_diff_bytes > 0) != (time_diff_ms > 0):
+        note = (
+            "Cannot compute B_BE: alternative is both smaller and faster — "
+            "strictly better in all network conditions."
+            if size_diff_bytes > 0 and time_diff_ms < 0
+            else "Cannot compute B_BE: alternative is both larger and slower — "
+            "JSON is strictly better in all network conditions."
+        )
         return BreakEvenResult(
             pair=pair,
             bandwidth_be_bps=None,
@@ -151,18 +208,24 @@ def _build_result(
             size_diff_bytes=size_diff_bytes,
             time_diff_ms=time_diff_ms,
             is_valid=False,
-            note=(
-                "Cannot compute B_BE: size_diff <= 0 "
-                f"(size_diff_bytes={size_diff_bytes:.1f}). "
-                "The alternative format does not reduce payload size — "
-                "JSON has equal or smaller payload."
-            ),
+            note=note,
         )
 
-    # B_BE [bytes/sec] = bytes_saved / (extra_processing_time_sec)
-    bps  = size_diff_bytes / (time_diff_ms / 1000.0)
-    mbps = _bps_to_mbps(bps)
+    mbps = compute_breakeven_mbps(size_diff_bytes, time_diff_ms)
+    if mbps is None:
+        return BreakEvenResult(
+            pair=pair,
+            bandwidth_be_bps=None,
+            bandwidth_be_mbps=None,
+            payload_be_bytes=payload_be_bytes,
+            formula_used=formula,
+            size_diff_bytes=size_diff_bytes,
+            time_diff_ms=time_diff_ms,
+            is_valid=False,
+            note="Cannot compute B_BE: non-finite or non-positive crossover bandwidth.",
+        )
 
+    bps = size_diff_bytes / (time_diff_ms / 1000.0)
     return BreakEvenResult(
         pair=pair,
         bandwidth_be_bps=bps,
@@ -183,10 +246,11 @@ def _estimate_payload_breakeven(
     """
     Estimate the payload size at which relative gain first exceeds the threshold.
 
-    Uses mean t_e2e values across records grouped by payload_size_bytes.
+    Uses mean t_e2e values across records grouped by JSON baseline payload size
+    (``json_baseline_bytes``, falling back to ``payload_size_bytes`` when unset).
     Returns None if insufficient data for interpolation.
 
-    :param records_json:  Valid MetricRecord list for JSON baseline.
+    :param records_json:  Valid MetricRecord list for the first/reference format.
     :param records_other: Valid MetricRecord list for the compared format.
     :param threshold_pct: Relative-gain threshold (%) to find break-even at.
     :return: Payload size in bytes at break-even, or None.
@@ -194,10 +258,10 @@ def _estimate_payload_breakeven(
     if not records_json or not records_other:
         return None
 
-    # Group by rough payload size bucket (JSON payload as reference)
+    # Group by rough payload size bucket (JSON baseline size for fair cross-format pairing)
     json_by_size: Dict[int, List[float]] = {}
     for r in records_json:
-        sz = r.payload_size_bytes
+        sz = r.json_baseline_bytes if r.json_baseline_bytes > 0 else r.payload_size_bytes
         json_by_size.setdefault(sz, []).append(r.t_e2e_ms)
 
     other_by_size: Dict[int, List[float]] = {}

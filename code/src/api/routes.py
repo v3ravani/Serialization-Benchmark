@@ -942,7 +942,11 @@ async def calculate_decision(
     Calculate live decision framework recommendation and break-even points
     based on interactive payload size and bandwidth parameters.
     """
+    import math
     from src.analysis.empirical_probe import measure_empirical_profile
+
+    if not (math.isfinite(payload_kb) and math.isfinite(bandwidth_mbps) and math.isfinite(rtt_ms)):
+        raise HTTPException(status_code=422, detail="Numeric parameters must be finite.")
 
     payload_kb = max(10.0, min(10000.0, float(payload_kb)))
     bandwidth_mbps = max(1.0, min(1000.0, float(bandwidth_mbps)))
@@ -980,8 +984,8 @@ async def calculate_decision(
     t_e2e_mp = t_ser_mp + t_net_mp + t_deser_mp
 
     # Relative gains over baseline JSON (%)
-    gain_gzip = (t_e2e_json - t_e2e_gzip) / t_e2e_json * 100.0
-    gain_mp = (t_e2e_json - t_e2e_mp) / t_e2e_json * 100.0
+    gain_gzip = (t_e2e_json - t_e2e_gzip) / t_e2e_json * 100.0 if t_e2e_json > 0 else 0.0
+    gain_mp = (t_e2e_json - t_e2e_mp) / t_e2e_json * 100.0 if t_e2e_json > 0 else 0.0
 
     formats_eval = {
         "json": {
@@ -1059,14 +1063,18 @@ async def calculate_decision(
         regime_label = "Balanced"
         regime_desc = "Network savings and processing costs are comparable in magnitude."
 
-    # Analytical break-even bandwidths (B_BE)
-    diff_mp_proc_sec = ((t_ser_mp + t_deser_mp) - (t_ser_j + t_deser_j)) / 1000.0
-    diff_mp_bytes = s_json - s_mp
-    bbe_mp_mbps = round((diff_mp_bytes * 8.0 / diff_mp_proc_sec) / 1e6, 2) if diff_mp_proc_sec > 0 else None
+    # Analytical break-even bandwidths (B_BE) using shared helper
+    from src.analysis.breakeven import compute_breakeven_mbps
 
-    diff_gzip_proc_sec = (t_comp_g + t_decomp_g) / 1000.0
+    diff_mp_proc_ms = (t_ser_mp + t_deser_mp) - (t_ser_j + t_deser_j)
+    diff_mp_bytes = s_json - s_mp
+    raw_bbe_mp = compute_breakeven_mbps(diff_mp_bytes, diff_mp_proc_ms)
+    bbe_mp_mbps = round(raw_bbe_mp, 2) if raw_bbe_mp is not None else None
+
+    diff_gzip_proc_ms = t_comp_g + t_decomp_g
     diff_gzip_bytes = s_json - s_gzip
-    bbe_gzip_mbps = round((diff_gzip_bytes * 8.0 / diff_gzip_proc_sec) / 1e6, 2) if diff_gzip_proc_sec > 0 else None
+    raw_bbe_gzip = compute_breakeven_mbps(diff_gzip_bytes, diff_gzip_proc_ms)
+    bbe_gzip_mbps = round(raw_bbe_gzip, 2) if raw_bbe_gzip is not None else None
 
     return {
         "status": "ok",
