@@ -688,4 +688,52 @@ class TestAuditRegressions:
         assert "live-terminal-body" not in js_code
         assert js_code.count("btn-clear-logs") == 1
 
+    def test_receive_data_rejects_oversized_and_gzip_bomb(self, monkeypatch):
+        import gzip
+        import src.api.routes as routes_mod
+
+        monkeypatch.setattr(routes_mod, "MAX_UPLOAD_BYTES", 1024)
+        monkeypatch.setattr(routes_mod, "MAX_DECOMPRESSED_BYTES", 2048)
+
+        with TestClient(app) as client:
+            r_big = client.post(
+                "/data",
+                content=b"{" + b"a" * 1500 + b"}",
+                headers={"X-Serializer-Format": "json"},
+            )
+            assert r_big.status_code == 413
+
+            bomb = gzip.compress(b'{"k":"' + b"x" * 4000 + b'"}')
+            assert len(bomb) < 1024
+            r_bomb = client.post(
+                "/data",
+                content=bomb,
+                headers={"X-Serializer-Format": "json_gzip"},
+            )
+            assert r_bomb.status_code == 413
+
+    def test_upload_workload_rejects_oversized_body(self, monkeypatch):
+        import src.api.routes as routes_mod
+
+        monkeypatch.setattr(routes_mod, "MAX_UPLOAD_BYTES", 512)
+        with TestClient(app) as client:
+            resp = client.post(
+                "/api/workloads/upload",
+                json={"filename": "big.json", "data": {"s": "a" * 1000}},
+            )
+            assert resp.status_code == 413
+
+    def test_decision_calculate_cpu_speedup_does_not_claim_overhead(self):
+        with TestClient(app) as client:
+            resp = client.get(
+                "/api/decision/calculate?payload_kb=10&bandwidth_mbps=1000&rtt_ms=2&structure=flat"
+            )
+        assert resp.status_code == 200
+        data = resp.json()
+        if data["regime"] == "CPU_BOUND":
+            best_fmt = data["best_performance_format"]
+            cpu_cost = data["formats"][best_fmt]["cpu_proc_ms"] - data["formats"]["json"]["cpu_proc_ms"]
+            if cpu_cost <= 0:
+                assert "overhead dominates" not in data["regime_desc"]
+
 

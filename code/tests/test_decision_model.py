@@ -573,6 +573,16 @@ class TestClassifyRegime:
         comp = self._comparison(net_saved=1.0, cpu_overhead=2.1)
         assert classify_regime(comp) == Regime.CPU_BOUND
 
+    def test_cpu_speedup_in_evaluate_zone_recommends_switch_not_overhead(self):
+        from src.analysis.decision_model import _build_recommendation
+
+        # net=0.2ms, cpu_overhead=-2.5ms -> CPU_BOUND by magnitude, but negative overhead (speedup)
+        comp = self._comparison(net_saved=0.2, cpu_overhead=-2.5)
+        assert classify_regime(comp) == Regime.CPU_BOUND
+        rec, _ = _build_recommendation("json_orjson", Zone.EVALUATE, Regime.CPU_BOUND, 12.0, 0.2, -2.5, 0.0)
+        assert "Stay with JSON" not in rec
+        assert "Consider switching" in rec
+
 
 class TestMakeDecision:
     def _comparison(

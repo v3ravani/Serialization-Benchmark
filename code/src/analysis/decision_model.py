@@ -207,17 +207,28 @@ def _build_recommendation(
                 f"acceptable for your throughput targets."
             )
         elif regime == Regime.CPU_BOUND:
-            rec = (
-                f"Stay with JSON. Processing overhead of {fmt!r} negates network savings "
-                f"({gain_pct:+.2f}% gain, CPU-bound regime)."
-            )
-            reasoning = (
-                f"Although {fmt!r} saves {net_saved_ms:+.3f}ms in network time, the "
-                f"processing overhead ({cpu_overhead_ms:+.3f}ms) dominates, resulting in a "
-                f"marginal {gain_pct:.2f}% e2e gain. For CPU-bound workloads the extra "
-                f"serialization cost erodes bandwidth savings. JSON is preferred unless "
-                f"network bandwidth is severely constrained."
-            )
+            if cpu_overhead_ms <= 0.0:
+                rec = (
+                    f"Consider switching to {fmt!r}. "
+                    f"Faster CPU processing drives {gain_pct:+.2f}% gain (CPU-bound regime)."
+                )
+                reasoning = (
+                    f"{fmt!r} reduces processing time by {-cpu_overhead_ms:.3f}ms compared to JSON "
+                    f"while saving {net_saved_ms:+.3f}ms in network time, yielding a {gain_pct:.2f}% "
+                    f"e2e gain in the evaluate zone (5–20%)."
+                )
+            else:
+                rec = (
+                    f"Stay with JSON. Processing overhead of {fmt!r} negates network savings "
+                    f"({gain_pct:+.2f}% gain, CPU-bound regime)."
+                )
+                reasoning = (
+                    f"Although {fmt!r} saves {net_saved_ms:+.3f}ms in network time, the "
+                    f"processing overhead ({cpu_overhead_ms:+.3f}ms) dominates, resulting in a "
+                    f"marginal {gain_pct:.2f}% e2e gain. For CPU-bound workloads the extra "
+                    f"serialization cost erodes bandwidth savings. JSON is preferred unless "
+                    f"network bandwidth is severely constrained."
+                )
         else:  # BALANCED
             rec = (
                 f"Evaluate {fmt!r} for your environment: "
