@@ -372,12 +372,12 @@ class TestBreakEvenJsonVsMp:
 
 class TestBreakEvenJsonVsGzip:
     """
-    JSON:  ser=0.5, deser=0.3, payload=1000
-    GZIP:  ser=2.0 (=Tcomp), deser=1.5 (=Tdecomp), payload=400
+    JSON:  ser=0.5, deser=0.3, payload=1000  (total CPU = 0.8ms)
+    GZIP:  ser=2.0, deser=1.5, payload=400   (total CPU = 3.5ms, incl. JSON ser/deser)
 
     size_diff  = 1000 - 400 = 600 bytes
-    time_diff  = Tcomp + Tdecomp = 2.0 + 1.5 = 3.5 ms
-    B_BE [bps] = 600 / (0.0035 s) ≈ 171_428 bytes/sec ≈ 1.371 Mbps
+    time_diff  = 3.5 - 0.8 = 2.7 ms
+    B_BE [bps] = 600 / (0.0027 s) ≈ 222_222 bytes/sec ≈ 1.778 Mbps
     """
 
     def _records(self):
@@ -393,12 +393,12 @@ class TestBreakEvenJsonVsGzip:
 
     def test_bandwidth_bps_approx(self):
         result = compute_breakeven_json_vs_gzip(self._records())
-        expected = 600 / 0.0035
+        expected = 600 / 0.0027
         assert result.bandwidth_be_bps == pytest.approx(expected, rel=0.05)
 
     def test_bandwidth_mbps_approx(self):
         result = compute_breakeven_json_vs_gzip(self._records())
-        expected_mbps = (600 / 0.0035) * 8 / 1_000_000
+        expected_mbps = (600 / 0.0027) * 8 / 1_000_000
         assert result.bandwidth_be_mbps == pytest.approx(expected_mbps, rel=0.05)
 
     def test_size_diff_positive(self):
@@ -407,17 +407,17 @@ class TestBreakEvenJsonVsGzip:
 
     def test_formula_label(self):
         result = compute_breakeven_json_vs_gzip(self._records())
-        assert "Tcomp" in result.formula_used or "comp" in result.formula_used.lower()
+        assert "Tser_GZIP" in result.formula_used and "Tser_JSON" in result.formula_used
 
 
 class TestBreakEvenGzipVsMp:
     """
     JSON:  ser=0.5, deser=0.3
-    GZIP:  ser=2.0 (Tcomp), deser=1.5 (Tdecomp), payload=400  → total CPU = 4.3ms
-    MP:    ser=0.8, deser=0.4, payload=700                    → total CPU = 1.2ms
+    GZIP:  ser=2.0, deser=1.5, payload=400  → total CPU = 3.5ms (incl. JSON ser/deser)
+    MP:    ser=0.8, deser=0.4, payload=700  → total CPU = 1.2ms
 
-    size_diff = 400 - 700 = -300B, time_diff = 1.2 - 4.3 = -3.1ms
-    → Larger but faster alternative yields a valid crossover at 0.7742 Mbps.
+    size_diff = 400 - 700 = -300B, time_diff = 1.2 - 3.5 = -2.3ms
+    → Larger but faster alternative yields a valid crossover at 1.0435 Mbps.
     """
 
     def _records(self):
@@ -432,24 +432,24 @@ class TestBreakEvenGzipVsMp:
         assert isinstance(result, BreakEvenResult)
 
     def test_valid_crossover_when_mp_larger_but_faster(self):
-        """GZIP(400B, 4.3ms) vs MP(700B, 1.2ms): both deltas negative → positive crossover at 0.7742 Mbps."""
+        """GZIP(400B, 3.5ms) vs MP(700B, 1.2ms): both deltas negative → positive crossover."""
         result = compute_breakeven_gzip_vs_mp(self._records())
         assert result.is_valid
         assert result.size_diff_bytes == pytest.approx(-300.0, abs=1e-6)
-        assert result.time_diff_ms == pytest.approx(-3.1, abs=1e-6)
-        # (-300 B) / (-0.0031 s) = 96,774.1935 Bps -> 0.7741935 Mbps
-        assert result.bandwidth_be_bps == pytest.approx(300.0 / 0.0031, rel=1e-6)
-        assert result.bandwidth_be_mbps == pytest.approx((300.0 / 0.0031) * 8.0 / 1_000_000.0, rel=1e-6)
+        assert result.time_diff_ms == pytest.approx(-2.3, abs=1e-6)
+        # (-300 B) / (-0.0023 s) = 130,434.7826 Bps -> 1.043478 Mbps
+        assert result.bandwidth_be_bps == pytest.approx(300.0 / 0.0023, rel=1e-6)
+        assert result.bandwidth_be_mbps == pytest.approx((300.0 / 0.0023) * 8.0 / 1_000_000.0, rel=1e-6)
 
     def test_valid_when_mp_smaller_than_gzip(self):
         """
         For B_BE (GZIP vs MP) to be valid:
           - size_diff = S_GZIP - S_MP > 0
-          - time_diff = (Tser_MP + Tdeser_MP) - (Tser_JSON + Tcomp + Tdecomp + Tdeser_JSON) > 0
+          - time_diff = (Tser_MP + Tdeser_MP) - (Tser_GZIP + Tdeser_GZIP) > 0
 
         Fixture:
-          JSON:  ser=0.5, deser=0.3               → JSON baseline contribution = 0.8ms
-          GZIP:  ser=0.2 (Tcomp), deser=0.1 (Tdecomp) → GZIP pipeline = 0.8+0.2+0.1 = 1.1ms
+          JSON:  ser=0.5, deser=0.3               → JSON total = 0.8ms
+          GZIP:  ser=0.7, deser=0.4               → GZIP total = 1.1ms (incl. JSON ser/deser)
           MP:    ser=3.0, deser=2.0               → MP total = 5.0ms
           time_diff = 5.0 - 1.1 = 3.9ms > 0 ✓
           size:  GZIP=700B, MP=400B → size_diff = 300B > 0 ✓
@@ -461,7 +461,7 @@ class TestBreakEvenGzipVsMp:
         ) for i in range(5)]
         gzip_recs = [_make_record(
             format_name="json_gzip", run_index=i,
-            t_ser_ms=0.2, t_net_ms=3.0, t_deser_ms=0.1,
+            t_ser_ms=0.7, t_net_ms=3.0, t_deser_ms=0.4,
             payload_size_bytes=700, json_baseline_bytes=1000,
         ) for i in range(5)]
         mp_recs = [_make_record(
@@ -473,6 +473,7 @@ class TestBreakEvenGzipVsMp:
         result  = compute_breakeven_gzip_vs_mp(records)
         assert result.is_valid, f"Expected valid B_BE, got: {result.note}"
         assert result.size_diff_bytes == pytest.approx(300.0, abs=1.0)
+        assert result.time_diff_ms == pytest.approx(3.9, abs=1e-6)
         assert result.bandwidth_be_bps is not None and result.bandwidth_be_bps > 0
 
 
