@@ -20,6 +20,8 @@ This directory contains the recorded experimental data, statistical analyses, 30
   - `descriptive_statistics_100_datasets.csv`: Mean, median (P50), P95, SD, min, max, 95% CI, and IQR outlier counts per format and network profile.
   - `hypothesis_tests_paired_100_datasets.csv`: Paired Student's $t$-test, Wilcoxon signed-rank test, Shapiro-Wilk normality $p$-values, and Cohen's $d$ effect sizes across all 100 paired datasets.
   - `breakeven_bandwidth_analysis.csv`: Empirical break-even bandwidths ($B_{BE}$ in Mbps) across workload scaling tiers.
+  - `execution_counts_reconciliation.csv`: Planned vs. completed/failed/warmup reconciliation across all experimental stages.
+  - `overlap_sensitivity_analysis.csv`: 95% CI and paired-bootstrap overlap sensitivity checks across workload tiers and networks.
 - **`tables/`**
   - `table_01_dataset_characteristics.{csv,md}`: Dataset characteristics across size tertiles and overall catalog.
   - `table_02_experimental_variables.{csv,md}`: Experimental variables and network profile parameters.
@@ -69,3 +71,10 @@ python scripts/run_statistical_analysis.py
 # 4. Generate All 300 DPI Visuals
 python scripts/generate_research_visuals.py
 ```
+
+### Snapshot vs. Current Script Schema Note
+
+The committed `experimental_results/` snapshot (`2026-12-05`) is preserved unchanged to stay 1:1 with the published paper tables and text. Re-running `python scripts/run_full_experiments.py` preserves all existing columns and deterministic metrics while appending extra run-reconciliation fields added after that snapshot:
+
+- `experimental_results/exp_a_100_datasets_cell_means.csv`: appends 3 cell-level reconciliation columns (`planned_reps`, `successful_reps`, `cell_status`) after `mean_throughput_kb_s`.
+- `experimental_results/execution_summary.json`: emits detailed planned, completed, partial, failed, and modelled count keys (`exp_a_planned_physical_runs`, `exp_a_completed_physical_runs`, `exp_a_planned_cells`, `exp_a_completed_cells`, `reconciliation`, etc.) matching `statistical_reports/execution_counts_reconciliation.csv`.
