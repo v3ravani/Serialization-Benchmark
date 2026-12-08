@@ -23,6 +23,7 @@ within serializer.deserialize() and report T_decomp = 0.0) in the JSON response.
 import copy
 import logging
 import time
+import zlib
 from pathlib import Path as _SysPath
 from typing import Annotated, Any
 
@@ -43,6 +44,45 @@ from src.serialization import get_serializer
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
+MAX_UPLOAD_BYTES = 16 * 1024 * 1024        # 16 MiB raw request body cap
+MAX_DECOMPRESSED_BYTES = 64 * 1024 * 1024  # 64 MiB GZIP decompressed cap
+
+
+def _enforce_request_size_limit(request: Request, max_bytes: int | None = None) -> None:
+    """Reject requests whose Content-Length header exceeds `max_bytes` before buffering."""
+    limit = MAX_UPLOAD_BYTES if max_bytes is None else max_bytes
+    cl_header = request.headers.get("content-length")
+    if cl_header is not None:
+        try:
+            if int(cl_header) > limit:
+                raise HTTPException(
+                    status_code=413,
+                    detail=f"Payload too large (limit: {limit} bytes).",
+                )
+        except ValueError:
+            pass
+
+
+def _bounded_gzip_decompress(payload_bytes: bytes, max_bytes: int | None = None) -> bytes:
+    """Decompress GZIP bytes while enforcing a strict upper bound on output size."""
+    limit = MAX_DECOMPRESSED_BYTES if max_bytes is None else max_bytes
+    decomp = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    out = decomp.decompress(payload_bytes, limit + 1)
+    if len(out) > limit or decomp.unconsumed_tail:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Decompressed GZIP payload exceeds {limit} byte limit.",
+        )
+    if not decomp.eof:
+        raise EOFError("Compressed file ended before the end-of-stream marker was reached")
+    tail = decomp.flush()
+    if len(out) + len(tail) > limit:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Decompressed GZIP payload exceeds {limit} byte limit.",
+        )
+    return out + tail
 _CODE_ROOT = _SysPath(__file__).resolve().parent.parent.parent
 
 
@@ -138,9 +178,15 @@ async def receive_data(
         )
 
     # ── Read raw body with Swagger UI fallback ────────────────────────────────
+    _enforce_request_size_limit(request)
     payload_bytes: bytes = await request.body()
     if not payload_bytes:
         raise HTTPException(status_code=400, detail="Empty request body")
+    if len(payload_bytes) > MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Payload too large (limit: {MAX_UPLOAD_BYTES} bytes).",
+        )
 
     if payload_bytes == b"string":
         # Provide valid test data when executed directly from Swagger UI default placeholder
@@ -176,13 +222,12 @@ async def receive_data(
 
     if fmt == "json_gzip":
         # Time decompression separately from JSON parsing
-        import gzip
         import json as _json
 
         t0 = time.perf_counter_ns()
         try:
-            decompressed = gzip.decompress(payload_bytes)
-        except (OSError, EOFError, ValueError) as e:
+            decompressed = _bounded_gzip_decompress(payload_bytes)
+        except (OSError, EOFError, ValueError, zlib.error) as e:
             raise HTTPException(status_code=422, detail=f"GZIP decompression failed: {e}")
         t_decomp_ms = (time.perf_counter_ns() - t0) / 1_000_000.0
 
@@ -1102,7 +1147,10 @@ async def calculate_decision(
     elif abs_cpu > (abs_net * 2.0):
         regime = "CPU_BOUND"
         regime_label = "CPU-Bound"
-        regime_desc = "Serialization/compression processing overhead dominates. Baseline JSON is more efficient."
+        if cpu_cost <= 0.0:
+            regime_desc = "Serialization/deserialization speed dominates. Alternative format reduces CPU processing time."
+        else:
+            regime_desc = "Serialization/compression processing overhead dominates. Baseline JSON is more efficient."
     else:
         regime = "BALANCED"
         regime_label = "Balanced"
@@ -1645,6 +1693,7 @@ async def upload_custom_workload(request: Request) -> dict:
     content_type = request.headers.get("content-type", "")
     filename = "custom_payload.json"
 
+    _enforce_request_size_limit(request)
     try:
         if "multipart/form-data" in content_type:
             form = await request.form()
@@ -1652,11 +1701,22 @@ async def upload_custom_workload(request: Request) -> dict:
             if not file_item or isinstance(file_item, str):
                 raise HTTPException(status_code=400, detail="No file field provided in multipart form.")
             content = await file_item.read()
+            if len(content) > MAX_UPLOAD_BYTES:
+                raise HTTPException(
+                    status_code=413,
+                    detail=f"Uploaded file too large (limit: {MAX_UPLOAD_BYTES} bytes).",
+                )
             filename = getattr(file_item, "filename", filename) or filename
             raw_text = content.decode("utf-8")
             data = json.loads(raw_text)
         else:
-            data = await request.json()
+            raw_body = await request.body()
+            if len(raw_body) > MAX_UPLOAD_BYTES:
+                raise HTTPException(
+                    status_code=413,
+                    detail=f"Payload too large (limit: {MAX_UPLOAD_BYTES} bytes).",
+                )
+            data = json.loads(raw_body.decode("utf-8"))
             if isinstance(data, dict) and "data" in data and "filename" in data:
                 filename = data.get("filename", filename)
                 data = data["data"]
