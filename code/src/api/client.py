@@ -181,7 +181,8 @@ class BenchmarkClient:
         except Exception as e:  # noqa: BLE001
             result.error = f"HTTP request failed: {e}"
             return result
-        result.t_net_ms     = (time.perf_counter_ns() - t0) / 1_000_000.0
+        http_roundtrip_ms   = (time.perf_counter_ns() - t0) / 1_000_000.0
+        result.t_net_ms     = http_roundtrip_ms
         result.http_status  = response.status_code
 
         # ── Parse server response ─────────────────────────────────────────────
@@ -193,6 +194,10 @@ class BenchmarkClient:
             body = response.json()
             result.t_decomp_ms      = float(body.get("t_decomp_ms", 0.0))
             result.t_deser_ms       = float(body.get("t_deser_ms", 0.0))
+            # Subtract server processing from HTTP roundtrip so t_e2e_ms does not double-count it
+            result.t_net_ms         = max(
+                0.0, http_roundtrip_ms - result.t_decomp_ms - result.t_deser_ms
+            )
             result.server_data_keys = int(body.get("data_keys", 0))
             result.success          = body.get("status") == "ok"
         except Exception as e:  # noqa: BLE001

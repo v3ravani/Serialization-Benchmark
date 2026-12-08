@@ -665,6 +665,46 @@ class TestBenchmarkClientTransfer:
         r = TransferResult(format_name="json", success=True)
         assert "json" in repr(r)
 
+    async def test_send_payload_excludes_server_processing_from_t_net_ms(self, sample_data, json_ser, monkeypatch):
+        """t_net_ms must exclude server t_decomp_ms + t_deser_ms so t_e2e_ms does not double-count them."""
+        from src.api.client import BenchmarkClient
+
+        class _FakeResp:
+            status_code = 200
+            text = ""
+
+            @staticmethod
+            def json():
+                return {
+                    "status": "ok",
+                    "t_decomp_ms": 2.0,
+                    "t_deser_ms": 1.5,
+                    "data_keys": len(sample_data),
+                }
+
+        class _FakeAsyncClient:
+            async def post(self, *args, **kwargs):
+                return _FakeResp()
+
+        # Controlled perf_counter_ns: 0ms -> 0.5ms (ser), then 100ms -> 110ms (10ms HTTP roundtrip)
+        ticks = iter([0, 500_000, 100_000_000, 110_000_000])
+        monkeypatch.setattr("src.api.client.time.perf_counter_ns", lambda: next(ticks))
+
+        client = BenchmarkClient.__new__(BenchmarkClient)
+        client.base_url = "http://test"
+        client.timeout_sec = 10.0
+        client._client = _FakeAsyncClient()
+
+        result = await client.send_payload(sample_data, json_ser, run_index=0)
+        assert result.success is True
+        assert result.t_ser_ms == pytest.approx(0.5, abs=1e-6)
+        assert result.t_decomp_ms == pytest.approx(2.0, abs=1e-6)
+        assert result.t_deser_ms == pytest.approx(1.5, abs=1e-6)
+        # 10.0ms HTTP roundtrip - (2.0 + 1.5)ms server processing = 6.5ms pure network
+        assert result.t_net_ms == pytest.approx(6.5, abs=1e-6)
+        # Total E2E = 0.5 + 6.5 + 2.0 + 1.5 = 10.5ms (not 14.0ms)
+        assert result.t_e2e_ms == pytest.approx(10.5, abs=1e-6)
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # STAGE 7: ExperimentConfig & ExperimentMatrix
