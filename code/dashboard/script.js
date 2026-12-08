@@ -1131,7 +1131,9 @@ function renderAccurateCharts(metricsMap, rawRecords) {
       const n = recs.length;
       metrics[f] = {
         t_ser_ms: n ? recs.reduce((a, r) => a + (r.t_ser_ms || 0), 0) / n : 0,
+        t_comp_ms: n ? recs.reduce((a, r) => a + (r.t_comp_ms || 0), 0) / n : 0,
         t_net_ms: n ? recs.reduce((a, r) => a + (r.t_net_ms || 0), 0) / n : 0,
+        t_decomp_ms: n ? recs.reduce((a, r) => a + (r.t_decomp_ms || 0), 0) / n : 0,
         t_deser_ms: n ? recs.reduce((a, r) => a + (r.t_deser_ms || 0), 0) / n : 0,
         t_e2e_ms: n ? recs.reduce((a, r) => a + (r.t_e2e_ms || 0), 0) / n : 0,
         payload_size_bytes: n ? recs.reduce((a, r) => a + (r.payload_size_bytes || 0), 0) / n : 0,
@@ -1144,14 +1146,14 @@ function renderAccurateCharts(metricsMap, rawRecords) {
 
   const labels = formats.map(f => FORMAT_CONFIGS[f]?.label || f);
 
-  const serTimes = formats.map(f => Number((metrics[f]?.t_ser_ms || 0).toFixed(3)));
+  const serTimes = formats.map(f => Number(((metrics[f]?.t_ser_ms || 0) + (metrics[f]?.t_comp_ms || 0)).toFixed(3)));
   const netTimes = formats.map(f => Number((metrics[f]?.t_net_ms || 0).toFixed(3)));
-  const deserTimes = formats.map(f => Number((metrics[f]?.t_deser_ms || 0).toFixed(3)));
+  const deserTimes = formats.map(f => Number(((metrics[f]?.t_deser_ms || 0) + (metrics[f]?.t_decomp_ms || 0)).toFixed(3)));
 
   const wireBytes = formats.map(f => Math.round(metrics[f]?.payload_size_bytes || 0));
   const origBytes = formats.map(f => Math.round(metrics[f]?.original_size_bytes || 0));
 
-  const cpuTimes = formats.map(f => Number(((metrics[f]?.t_ser_ms || 0) + (metrics[f]?.t_deser_ms || 0)).toFixed(3)));
+  const cpuTimes = formats.map(f => Number(((metrics[f]?.t_ser_ms || 0) + (metrics[f]?.t_comp_ms || 0) + (metrics[f]?.t_decomp_ms || 0) + (metrics[f]?.t_deser_ms || 0)).toFixed(3)));
 
   const lightScales = {
     x: {
@@ -2786,7 +2788,12 @@ function renderBenchmarkSuiteDetailHTML(entry) {
   if (fmtKeys.length > 0) {
     fmtKeys.forEach(fKey => {
       const m = metrics[fKey];
-      const isWinner = fKey === (res.recommended_format || '').toLowerCase();
+      const recNorm = (res.recommended_format || '').toLowerCase();
+      const labelNorm = (FORMAT_CONFIGS[fKey]?.label || '').toLowerCase();
+      const isWinner =
+        fKey.toLowerCase() === recNorm ||
+        (labelNorm && labelNorm === recNorm) ||
+        (fKey === 'json' && recNorm.startsWith('json (baseline)'));
       tableRows += `
         <tr class="${isWinner ? 'winner-row' : ''}">
           <td><strong>${FORMAT_CONFIGS[fKey]?.label || fKey}</strong></td>
@@ -4014,14 +4021,14 @@ async function handleUploadFile(file) {
       badgeWrap.innerHTML = `
         <div class="custom-workload-badge">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          <span>Active: ${w.filename} (${w.size_label}, ${w.item_count} items)</span>
+          <span>Active: ${escapeHtml(w.filename)} (${escapeHtml(w.size_label)}, ${Number(w.item_count) || 0} items)</span>
         </div>
       `;
     }
 
     appendTerminalLog('[WORKLOAD]', `Custom workload '${w.name}' loaded (${w.size_label}). Ready to benchmark.`, 'log-system');
   } catch (err) {
-    if (badgeWrap) badgeWrap.innerHTML = `<span class="custom-workload-badge" style="color:#b91c1c; background:#fee2e2; border-color:#fca5a5;">Upload Error: ${err.message}</span>`;
+    if (badgeWrap) badgeWrap.innerHTML = `<span class="custom-workload-badge" style="color:#b91c1c; background:#fee2e2; border-color:#fca5a5;">Upload Error: ${escapeHtml(err.message)}</span>`;
   }
 }
 
@@ -4110,7 +4117,7 @@ function renderMemoryProfile(data) {
 
   const ratEl = document.getElementById('memory-rationale-box');
   if (ratEl && data.analysis) {
-    ratEl.innerHTML = `<strong>Memory Analysis:</strong> ${data.analysis.recommendation} Peak RSS remains stable around ${jsonFmt.process_rss_mb} MB across iterations.`;
+    ratEl.innerHTML = `<strong>Memory Analysis:</strong> ${escapeHtml(data.analysis.recommendation)} Peak RSS remains stable around ${escapeHtml(String(jsonFmt.process_rss_mb))} MB across iterations.`;
   }
 
   // Render Bar Chart
@@ -4261,7 +4268,7 @@ function renderEnergyModelResults(res) {
 
   const ratEl = document.getElementById('energy-rationale-box');
   if (ratEl && res.comparison) {
-    ratEl.innerHTML = `<strong>Battery Optimization Recommendation:</strong> ${res.comparison.recommendation}`;
+    ratEl.innerHTML = `<strong>Battery Optimization Recommendation:</strong> ${escapeHtml(res.comparison.recommendation)}`;
   }
 }
 

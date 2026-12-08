@@ -688,4 +688,18 @@ class TestAuditRegressions:
         assert "live-terminal-body" not in js_code
         assert js_code.count("btn-clear-logs") == 1
 
+    def test_dashboard_js_charts_winner_and_xss_escaping(self):
+        js_path = Path(__file__).resolve().parent.parent / "dashboard" / "script.js"
+        js_code = js_path.read_text(encoding="utf-8")
+        # M-09: compression/decompression times included in chart series
+        assert "(metrics[f]?.t_comp_ms || 0)" in js_code
+        assert "(metrics[f]?.t_decomp_ms || 0)" in js_code
+        # M-10: winner-row compares both format key and display label
+        assert "labelNorm === recNorm" in js_code
+        # M-11: dynamic filename/error/recommendation strings escaped in innerHTML
+        assert "escapeHtml(w.filename)" in js_code
+        assert "escapeHtml(err.message)" in js_code
+        assert "escapeHtml(data.analysis.recommendation)" in js_code
+        assert "escapeHtml(res.comparison.recommendation)" in js_code
+
 
