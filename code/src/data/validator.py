@@ -17,6 +17,7 @@ ValidationResult is returned instead of raising exceptions so callers can
 log results without crashing the entire benchmark run.
 """
 
+import math
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -181,7 +182,6 @@ def _validate_recursive(
     # ── Float ────────────────────────────────────────────────────────────────
     if isinstance(original, float):
         recon_float = float(reconstructed)
-        import math
         if math.isnan(original) and math.isnan(recon_float):
             return  # NaN == NaN for our purposes
         if math.isinf(original):
@@ -210,7 +210,12 @@ def _validate_recursive(
 
     # ── Int ──────────────────────────────────────────────────────────────────
     if isinstance(original, int):
-        if int(original) != int(reconstructed):
+        if isinstance(reconstructed, float):
+            if not math.isfinite(reconstructed) or float(original) != reconstructed:
+                result.add_error(
+                    f"[{_path_str(path)}] Int mismatch: expected {original!r}, got {reconstructed!r}"
+                )
+        elif int(original) != int(reconstructed):
             result.add_error(
                 f"[{_path_str(path)}] Int mismatch: expected {original!r}, got {reconstructed!r}"
             )

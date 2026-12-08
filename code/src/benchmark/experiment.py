@@ -220,14 +220,23 @@ def load_experiment_config(
         redundancies = workloads.get("redundancy_levels", [])
         if sizes and structures and redundancies:
             known_workloads = {w.name for w in WORKLOADS}
-            size_names = [str(k).removesuffix("_kb") for k in sizes]
-            candidates = [
-                f"{ds}_{sz}_{red}"
-                for ds in structures
-                for sz in size_names
-                for red in redundancies
-            ]
-            workload_names = [c for c in candidates if c in known_workloads]
+            by_spec = {
+                (w.structure, float(w.target_size_kb), w.redundancy): w.name
+                for w in WORKLOADS
+            }
+            resolved_names: list[str] = []
+            for ds in structures:
+                for sz_key, sz_kb in sizes.items():
+                    sz_name = str(sz_key).removesuffix("_kb")
+                    for red in redundancies:
+                        matched = by_spec.get((ds, float(sz_kb), red))
+                        if matched is None:
+                            candidate = f"{ds}_{sz_name}_{red}"
+                            if candidate in known_workloads:
+                                matched = candidate
+                        if matched is not None:
+                            resolved_names.append(matched)
+            workload_names = resolved_names
     if not workload_names:
         # Default: use all registered workloads
         workload_names = [w.name for w in WORKLOADS]

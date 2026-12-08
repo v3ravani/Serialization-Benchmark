@@ -681,4 +681,11 @@ class TestAuditRegressions:
         assert r_text.status_code == 200
         assert r_flat.json()["radar"]["datasets"] != r_text.json()["radar"]["datasets"]
 
+    def test_dashboard_js_clear_logs_has_no_stale_handler(self):
+        js_path = Path(__file__).resolve().parent.parent / "dashboard" / "script.js"
+        js_code = js_path.read_text(encoding="utf-8")
+        assert "getInitialPipelineSteps" not in js_code
+        assert "live-terminal-body" not in js_code
+        assert js_code.count("btn-clear-logs") == 1
+
 

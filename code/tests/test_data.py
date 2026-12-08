@@ -551,3 +551,9 @@ def test_full_roundtrip(structure, serializer):
         f"Roundtrip FAILED for {serializer.name} + {structure}:\n"
         + "\n".join(f"  • {e}" for e in result.errors[:10])
     )
+
+
+def test_validator_rejects_int_vs_unequal_float():
+    assert validate({"x": 1}, {"x": 1.0}).valid is True
+    assert validate({"x": 1}, {"x": 1.5}).valid is False
+    assert validate({"x": 1}, {"x": float("nan")}).valid is False
