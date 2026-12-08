@@ -2,31 +2,32 @@
 
 ## 1. Overview & Verification Summary
 
-Serialization-Benchmark features a multi-layered test suite comprising **550 automated tests** across **13 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, dashboard/calculator behavior, paper reproducibility checks, and end-to-end integration workflows.
+Serialization-Benchmark features a multi-layered test suite comprising **564 automated tests** across **14 test modules** inside `code/tests/`. The suite validates serialization correctness, synthetic payload generation, network simulation precision, timing accuracy, hardware resource accounting, analytical decision boundaries, automated reporting, REST API endpoints, dashboard/calculator behavior, paper reproducibility checks, visuals schema compatibility, and end-to-end integration workflows.
 
 ### 1.1 Verified Test Execution Status
-All 550 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
+All 564 tests have been executed and verified from `code/` (`Python 3.14.6` on Windows 64-bit):
 
 ```text
-550 passed
+564 passed
 ```
 
 | Test Module | Test Count | Category | Primary Focus | Status |
 | :--- | :---: | :--- | :--- | :---: |
 | `tests/test_serialization.py` | 45 | Unit | Serializer contracts, Zstd stdlib/fallback, binary packing, round-trip fidelity | **PASS** |
-| `tests/test_data.py` | 97 | Unit | Workload catalog, synthetic generator types, entropy scaling | **PASS** |
-| `tests/test_network.py` | 68 | Unit / Component | Token-bucket pacer, latency injection, overhead isolation | **PASS** |
-| `tests/test_pipeline.py` | 127 | Integration | Cartesian matrix execution, timers, result writing, crash safety | **PASS** |
-| `tests/test_decision_model.py` | 94 | Unit / Analytical | 3-Zone framework, regime boundaries, break-even math, strict JSON sanitization | **PASS** |
+| `tests/test_data.py` | 98 | Unit | Workload catalog, synthetic generator types, entropy scaling, strict int/float validation | **PASS** |
+| `tests/test_network.py` | 71 | Unit / Component | Token-bucket pacer, single-send pacing, latency injection, overhead isolation | **PASS** |
+| `tests/test_pipeline.py` | 129 | Integration | Cartesian matrix execution, YAML workload resolution, HTTP `t_net_ms` isolation, crash safety | **PASS** |
+| `tests/test_decision_model.py` | 95 | Unit / Analytical | 3-Zone framework, regime boundaries & speedup copy, break-even math, strict JSON sanitization | **PASS** |
 | `tests/test_tables.py` | 3 | Integration | Automated generation of Tables 1-7 in CSV and Markdown | **PASS** |
 | `tests/test_plots.py` | 4 | Integration | Automated generation of Charts 1-10 in PNG format | **PASS** |
 | `tests/test_history.py` | 2 | Unit | Thread-safe atomic history persistence and retrieval | **PASS** |
-| `tests/test_dashboard_api.py` | 29 | API / Integration | FastAPI endpoints, 6-format `/data` harness, behavioral JS calculator/error/stale-response tests, `/docs` route parity | **PASS** |
+| `tests/test_dashboard_api.py` | 34 | API / Integration | FastAPI endpoints, upload/GZIP caps, 6-format `/data` harness, JS chart/winner/XSS checks, `/docs` parity | **PASS** |
 | `tests/test_new_features.py` | 15 | Integration | Memory profiler, battery energy model, custom workload upload | **PASS** |
 | `tests/test_research_api.py` | 8 | API / Integration | Research 5-record batch API and saved results retrieval | **PASS** |
 | `tests/test_integration.py` | 29 | End-to-End | Live HTTP server/client roundtrips, `TransferResult` -> `MetricRecord`, `ResourceMonitor`, and `test_full_single_run_pipeline` | **PASS** |
 | `tests/test_paper_reproducibility.py` | 29 | Reproducibility | Validates sweep protocol, Exp A/B/C/Sweep accounting & reconciliation, B_BE math, and authoritative CSVs | **PASS** |
-| **Total** | **550** | | **550 passed, 0 skipped, 0 failed** | **PASS** |
+| `tests/test_visuals_schema.py` | 2 | Reproducibility / Smoke | Verifies `table_05`/`table_07` schemas and `generate_graphs` 11-figure PNG rendering | **PASS** |
+| **Total** | **564** | | **564 passed, 0 skipped, 0 failed** | **PASS** |
 
 ---
 
@@ -97,7 +98,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_zstd_stdlib_roundtrip` & `test_zstd_package_fallback_dispatch`: Verify Zstd compression via Python 3.14 stdlib `compression.zstd` and `<3.14` `zstandard` fallback.
   - `test_json_empty_payload_raises` & `test_gzip_empty_payload_raises`: Assert that empty payloads raise `ValueError`.
 
-### 4.2 Workload & Payload Generation (`tests/test_data.py`: 97 Tests)
+### 4.2 Workload & Payload Generation (`tests/test_data.py`: 98 Tests)
 - **Objective**: Verify that synthetic data generation is deterministic, conforms to target sizes, and scales entropy correctly.
 - **Key Checks**:
   - `TestGenerateFlatData::test_target_size_small` & `TestGenerateNestedData::test_nested_children_present`: Verify generated flat and nested structures and size scaling.
@@ -105,7 +106,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `TestGenerateFlatData::test_seed_reproducibility`: Asserts that two calls with the same seed produce identical objects.
   - `TestWorkloadCatalog::test_workloads_list_non_empty` & `test_list_workload_names_sorted`: Assert that all workloads in `WORKLOADS` are valid and sorted.
 
-### 4.3 Network Simulation (`tests/test_network.py`: 68 Tests)
+### 4.3 Network Simulation (`tests/test_network.py`: 71 Tests)
 - **Objective**: Verify that the application-layer `NetworkController` enforces bandwidth caps and latency injection accurately.
 - **Key Checks**:
   - `TestNetworkProfile::test_theoretical_transfer_time_formula`: Verifies one-way propagation latency plus wire transmission time.
@@ -113,7 +114,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `TestSimulationOverhead::test_total_overhead_is_sum`: Asserts that `SimulationOverhead.total_overhead_sec` sums injected latency and throttle sleep.
   - `TestContextManager::test_profile_active_inside_block` & `test_simulate_send_inside_context`: Assert that `with controller.active(profile):` activates and restores unthrottled conditions.
 
-### 4.4 Benchmark Pipeline & Concurrency (`tests/test_pipeline.py`: 127 Tests)
+### 4.4 Benchmark Pipeline & Concurrency (`tests/test_pipeline.py`: 129 Tests)
 - **Objective**: Verify matrix generation, warm-up runs, monotonic timing, multi-threading, and write-once result persistence.
 - **Key Checks**:
   - `TestExperimentMatrix::test_matrix_cell_count` & `test_total_runs_formula`: Assert Cartesian matrix cell counts and total run calculations.
@@ -124,7 +125,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_elapsed_ns_positive`: Asserts that `elapsed_ns` is positive (`elapsed_ns > 0`) after a 1 ms sleep.
   - `test_elapsed_ms_unit`: Asserts that `elapsed_ms` is at least `5.0` ms for a 10 ms sleep.
 
-### 4.5 Analytical Decision Framework (`tests/test_decision_model.py`: 94 Tests)
+### 4.5 Analytical Decision Framework (`tests/test_decision_model.py`: 95 Tests)
 - **Objective**: Verify the 3-Zone classification, regime bounds, and break-even mathematics.
 - **Key Checks**:
   - `TestClassifyZone::test_below_no_switch_threshold`, `test_in_evaluate_zone`, & `test_above_switch_threshold`: Assert 3-Zone thresholds ($<5\%$, $5\text{--}20\%$, $\ge 20\%$).
@@ -143,7 +144,7 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
   - `test_save_and_list_history_entries`: Asserts that saved suite entries appear in `list_history()` with expected metadata.
   - `test_history_api_endpoints`: Verifies `GET /api/history`, `POST /api/history`, and `DELETE /api/history/{entry_id}` round-trips (no separate concurrency-stress test currently exists in `test_history.py`).
 
-### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py`: 29 Tests)
+### 4.8 Dashboard & REST API (`tests/test_dashboard_api.py`: 34 Tests)
 - **Objective**: Verify that FastAPI HTTP endpoints handle requests, validate `/data` across all registered formats and error paths, serve accurate dashboard HTML/JS/API docs without placeholders or RTT/one-way mismatches, and run behavioral frontend JavaScript checks cleanly.
 - **Key Checks**:
   - `test_get_options` & `test_data_endpoint_supports_all_registered_formats_and_errors`: Asserts `/api/options`, `/health`, and `POST /data` across all registered serializers plus 400/422 error paths.
@@ -174,6 +175,9 @@ The test suite relies on standard Pytest fixtures defined in `tests/conftest.py`
 - **Objective**: Verify the compression-level sweep protocol, Experiment A/B/C execution accounting, break-even bandwidth math, and invariants in the authoritative `research-paper/` CSVs.
 - **Key Checks**:
   - `TestPaperReproducibility::test_exp_a_payload_and_winners`, `test_exp_b_50rep_breakeven_recomputed_matches_table5`, `test_t6_and_t7_payload_invariants`, `test_compression_sweep_50rep_counts_and_t6`, `test_exp_c_loops_and_tier500_orjson`, & `test_decision_matrix_and_overlap_sensitivity`: Recompute and assert paper invariants directly against `exp_a_100_datasets_cell_means.csv`, `exp_b_all_tiers_50reps.csv`, `exp_b_compression_level_sweep.csv`, `exp_c_resource_profiling.csv`, and `table_05`/`table_07`.
+
+### 4.13 Visuals Schema & Plotting Smoke Tests (`tests/test_visuals_schema.py`: 2 Tests)
+- **Objective**: Verify `generate_research_visuals.py` remains schema-compatible with `table_05_breakeven_analysis.csv` (`pair_id`) and `table_07_decision_matrix_scaling.csv` (`Preferred_Format_or_Tie_Set`) and renders all 11 charts (`fig_05`–`fig_15`) without error.
 
 ---
 
