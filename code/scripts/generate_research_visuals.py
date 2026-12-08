@@ -293,6 +293,16 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
     tiers_ord = ["T1_5rec", "T2_25rec", "T3_50rec", "T4_125rec", "T5_250rec", "T6_500rec", "T7_2000rec"]
     tier_labels = ["5 rec (4.3 KiB)", "25 rec (22.9 KiB)", "50 rec (45.6 KiB)", "125 rec (113.0 KiB)", "250 rec (228.1 KiB)", "500 rec (458.6 KiB)", "2000 rec (1,834 KiB)"]
     df_dm = pd.read_csv(PROJECT_ROOT.parent / "research-paper" / "research_paper" / "tables" / "table_07_decision_matrix_scaling.csv")
+    pref_col = "Preferred_Format_or_Tie_Set" if "Preferred_Format_or_Tie_Set" in df_dm.columns else "Best_Format"
+    display_to_key = {
+        "JSON": "json",
+        "orjson": "json_orjson",
+        "MessagePack": "messagepack",
+        "GZIP-JSON": "json_gzip",
+        "MessagePack+GZIP": "messagepack_gzip",
+        "MP+GZIP": "messagepack_gzip",
+        "Zstd-JSON": "json_zstd",
+    }
     tie_idx = len(active_fmts)
     fmt_code_map = {f: idx for idx, f in enumerate(active_fmts)}
 
@@ -305,14 +315,21 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
             sub = df_scaling[(df_scaling["tier"] == t) & (df_scaling["network_profile"] == n)]
             best = sub.loc[sub["mean_t_e2e_ms"].idxmin()]
             gain = float(row_dm["Gain_vs_JSON_Pct"])
-            if bool(row_dm["Is_Tie"]):
+            pref_raw = str(row_dm[pref_col]).strip()
+            is_tie = str(row_dm["Is_Tie"]).strip().lower() == "true"
+            if is_tie:
                 mat_code[i, j] = tie_idx
-                tied_raw = str(row_dm["Best_Format"]).replace("Tie (", "").rstrip(")").split("/")
-                short_tied = "/".join(LABELS.get(x, x) for x in tied_raw[:2])
+                inner = pref_raw[5:-1] if pref_raw.startswith("Tie (") and pref_raw.endswith(")") else pref_raw
+                sep = "," if "," in inner else "/"
+                tied_raw = [part.strip() for part in inner.split(sep) if part.strip()]
+                short_tied = "/".join(LABELS.get(display_to_key.get(x, x), x) for x in tied_raw[:2])
                 annot_text[i][j] = f"TIE: {short_tied}\n(-{gain:.1f}% vs JSON)"
             else:
-                mat_code[i, j] = fmt_code_map[best["format"]]
-                annot_text[i][j] = f"{LABELS[best['format']]}\n(-{gain:.1f}% vs JSON)"
+                fmt_key = display_to_key.get(pref_raw, best["format"])
+                if fmt_key not in fmt_code_map:
+                    fmt_key = best["format"]
+                mat_code[i, j] = fmt_code_map[fmt_key]
+                annot_text[i][j] = f"{LABELS[fmt_key]}\n(-{gain:.1f}% vs JSON)"
 
     fig, ax = plt.subplots(figsize=(10.5, 6.4), dpi=DPI)
     cmap = matplotlib.colors.ListedColormap([COLORS[f] for f in active_fmts] + ["#64748B"])
@@ -350,13 +367,18 @@ def generate_graphs(df_ds, df_cells, df_scaling, df_res):
             tot_ms = cpu_ms + tx_ms
             ax.plot(bw_grid, tot_ms, linewidth=2.1, color=COLORS[fmt], label=LABELS[fmt])
 
-        be_mp_gz = df_be[(df_be["tier"] == tier_id) & (df_be["pair"] == "messagepack_vs_json_gzip")]["breakeven_bandwidth_mbps"].values[0]
-        be_j_gz = df_be[(df_be["tier"] == tier_id) & (df_be["pair"] == "json_vs_json_gzip")]["breakeven_bandwidth_mbps"].values[0]
-        ax.axvline(be_mp_gz, color="#D97706", linestyle="--", linewidth=1.4, alpha=0.8)
-        ax.axvline(be_j_gz, color="#2563EB", linestyle=":", linewidth=1.4, alpha=0.8)
+        pair_col = "pair_id" if "pair_id" in df_be.columns else "pair"
+        mp_gz_vals = df_be[(df_be["tier"] == tier_id) & (df_be[pair_col] == "messagepack_vs_json_gzip")]["breakeven_bandwidth_mbps"].values
+        j_gz_vals = df_be[(df_be["tier"] == tier_id) & (df_be[pair_col] == "json_vs_json_gzip")]["breakeven_bandwidth_mbps"].values
+        be_mp_gz = mp_gz_vals[0] if len(mp_gz_vals) > 0 else np.nan
+        be_j_gz = j_gz_vals[0] if len(j_gz_vals) > 0 else np.nan
         y_top = ax.get_ylim()[1]
-        ax.text(be_mp_gz * 0.92, y_top * 0.45, f"MP=GZIP\n{be_mp_gz:.1f} Mbps", rotation=90, va="center", ha="right", fontsize=8.5, fontweight="bold", color="#92400E")
-        ax.text(be_j_gz * 1.08, y_top * 0.45, f"JSON=GZIP\n{be_j_gz:.1f} Mbps", rotation=90, va="center", ha="left", fontsize=8.5, fontweight="bold", color="#1E40AF")
+        if pd.notna(be_mp_gz) and be_mp_gz > 0:
+            ax.axvline(be_mp_gz, color="#D97706", linestyle="--", linewidth=1.4, alpha=0.8)
+            ax.text(be_mp_gz * 0.92, y_top * 0.45, f"MP=GZIP\n{be_mp_gz:.1f} Mbps", rotation=90, va="center", ha="right", fontsize=8.5, fontweight="bold", color="#92400E")
+        if pd.notna(be_j_gz) and be_j_gz > 0:
+            ax.axvline(be_j_gz, color="#2563EB", linestyle=":", linewidth=1.4, alpha=0.8)
+            ax.text(be_j_gz * 1.08, y_top * 0.45, f"JSON=GZIP\n{be_j_gz:.1f} Mbps", rotation=90, va="center", ha="left", fontsize=8.5, fontweight="bold", color="#1E40AF")
 
         ax.set_xscale("log")
         ax.set_yscale("log")
