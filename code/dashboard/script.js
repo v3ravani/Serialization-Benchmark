@@ -64,6 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
   try { setupEnergyModelUI(); } catch (err) { console.error('setupEnergyModelUI error:', err); }
   try { setupRadarAnd3DSurfaceUI(); } catch (err) { console.error('setupRadarAnd3DSurfaceUI error:', err); }
   try { setupLatexPublicationUI(); } catch (err) { console.error('setupLatexPublicationUI error:', err); }
+  try { setupPaperTabUI(); } catch (err) { console.error('setupPaperTabUI error:', err); }
   try { setupGitConsoleUI(); } catch (err) { console.error('setupGitConsoleUI error:', err); }
 });
 
@@ -4628,6 +4629,48 @@ function setupLatexPublicationUI() {
           const original = copyBtn.textContent;
           copyBtn.textContent = 'Copied!';
           setTimeout(() => { copyBtn.textContent = original; }, 2000);
+        });
+      }
+    });
+  }
+}
+
+function setupPaperTabUI() {
+  const toggleBtn = document.getElementById('btn-download-paper-toggle');
+  const menu = document.getElementById('paper-download-menu');
+  const dropdown = document.getElementById('paper-download-dropdown');
+
+  if (toggleBtn && menu && dropdown) {
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isHidden = menu.classList.toggle('hidden');
+      toggleBtn.setAttribute('aria-expanded', String(!isHidden));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!dropdown.contains(e.target)) {
+        menu.classList.add('hidden');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+        menu.classList.add('hidden');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  const copyBibBtn = document.getElementById('btn-copy-bibtex');
+  const bibCodeEl = document.getElementById('paper-bibtex-code');
+  if (copyBibBtn && bibCodeEl) {
+    copyBibBtn.addEventListener('click', () => {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(bibCodeEl.textContent).then(() => {
+          const original = copyBibBtn.textContent;
+          copyBibBtn.textContent = 'Copied!';
+          setTimeout(() => { copyBibBtn.textContent = original; }, 2000);
         });
       }
     });
