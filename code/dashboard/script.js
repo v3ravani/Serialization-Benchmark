@@ -271,27 +271,6 @@ function setupEventListeners() {
 
   document.getElementById('btn-generate-reports')?.addEventListener('click', handleGenerateReports);
 
-  document.getElementById('btn-clear-logs')?.addEventListener('click', () => {
-    const term = document.getElementById('live-terminal-body');
-    if (term) term.innerHTML = '';
-    lastRenderedLogCount = 0;
-    try {
-      localStorage.setItem('benchmark_terminal_cleared', 'true');
-    } catch (e) {}
-
-    const titleEl = document.getElementById('git-run-title');
-    if (titleEl) titleEl.textContent = 'Refresh sessions in the auth middleware';
-    const hashEl = document.getElementById('git-run-hash');
-    if (hashEl) hashEl.textContent = '#128';
-    const pill = document.getElementById('git-status-pill');
-    if (pill) {
-      pill.className = 'git-status-pill pill-ready';
-      const textEl = document.getElementById('git-status-text');
-      if (textEl) textEl.textContent = 'Open';
-    }
-    renderGitPipelineTree(getInitialPipelineSteps());
-  });
-
   const tabBtns = document.querySelectorAll('.table-tabs-nav .tab-btn');
   tabBtns.forEach(btn => {
     btn.addEventListener('click', () => {

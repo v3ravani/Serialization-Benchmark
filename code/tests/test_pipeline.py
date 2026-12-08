@@ -749,6 +749,12 @@ class TestExperimentConfig:
         config = load_experiment_config(cfg_file)
         assert config.workload_names == ["flat_small_low"]
 
+    def test_load_default_yaml_includes_text_heavy_workloads(self):
+        config = load_experiment_config("config/experiment.yaml")
+        assert "text_small_medium" in config.workload_names
+        assert "text_medium_high" in config.workload_names
+        assert "text_large_high" in config.workload_names
+
     def test_run_experiment_quick_preserves_zero_warmup(self, monkeypatch):
         import experiments.run_experiment as run_exp
 
