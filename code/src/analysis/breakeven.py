@@ -369,10 +369,11 @@ def compute_breakeven_json_vs_gzip(
     Compute break-even bandwidth for JSON vs GZIP+JSON.
 
     Formula:
-        B_BE = (S_JSON - S_GZIP) / (T_comp,GZIP + T_decomp,GZIP)
+        B_BE = (S_JSON - S_GZIP) / [(T_ser,GZIP + T_deser,GZIP) - (T_ser,JSON + T_deser,JSON)]
 
-    Note: since t_comp and t_decomp are folded into t_ser/t_deser for the
-    GZIP serializer, we use t_ser,GZIP as T_comp and t_deser,GZIP as T_decomp.
+    Note: for GZIP+JSON, t_ser_ms and t_deser_ms include both JSON encode/decode
+    and GZIP compression/decompression, so the plain JSON baseline CPU time
+    is subtracted to obtain the incremental compression/decompression cost.
 
     :param records:       List of MetricRecord objects.
     :param json_name:     Name used for JSON serializer.
@@ -389,7 +390,7 @@ def compute_breakeven_json_vs_gzip(
             bandwidth_be_bps=None,
             bandwidth_be_mbps=None,
             payload_be_bytes=None,
-            formula_used="B_BE = (S_JSON - S_GZIP) / (Tcomp_GZIP + Tdecomp_GZIP)",
+            formula_used="B_BE = (S_JSON - S_GZIP) / [(Tser_GZIP + Tdeser_GZIP) - (Tser_JSON + Tdeser_JSON)]",
             size_diff_bytes=0.0,
             time_diff_ms=0.0,
             is_valid=False,
@@ -400,17 +401,17 @@ def compute_breakeven_json_vs_gzip(
     s_gzip  = _safe_mean([r.payload_size_bytes for r in gzip_recs])
     size_diff = s_json - s_gzip
 
-    # T_comp,GZIP = t_ser,GZIP  (compression folded into serialization)
-    # T_decomp,GZIP = t_deser,GZIP (decompression folded into deserialization)
-    t_comp_gzip   = _safe_mean([r.t_ser_ms   for r in gzip_recs])
-    t_decomp_gzip = _safe_mean([r.t_deser_ms for r in gzip_recs])
-    time_diff = t_comp_gzip + t_decomp_gzip
+    t_ser_json   = _safe_mean([r.t_ser_ms   for r in json_recs])
+    t_deser_json = _safe_mean([r.t_deser_ms for r in json_recs])
+    t_ser_gzip   = _safe_mean([r.t_ser_ms   for r in gzip_recs])
+    t_deser_gzip = _safe_mean([r.t_deser_ms for r in gzip_recs])
+    time_diff = (t_ser_gzip + t_deser_gzip) - (t_ser_json + t_deser_json)
 
     payload_be = _estimate_payload_breakeven(json_recs, gzip_recs, threshold_pct)
 
     return _build_result(
         pair="json_vs_gzip",
-        formula="B_BE = (S_JSON - S_GZIP) / (Tcomp_GZIP + Tdecomp_GZIP)",
+        formula="B_BE = (S_JSON - S_GZIP) / [(Tser_GZIP + Tdeser_GZIP) - (Tser_JSON + Tdeser_JSON)]",
         size_diff_bytes=size_diff,
         time_diff_ms=time_diff,
         payload_be_bytes=payload_be,
@@ -427,12 +428,13 @@ def compute_breakeven_gzip_vs_mp(
     """
     Compute break-even bandwidth for GZIP vs MessagePack.
 
-    Formula (from PRD):
-        B_BE = (S_GZIP - S_MP) / [(T_ser,MP + T_deser,MP) - (T_ser,JSON + T_comp + T_decomp + T_deser,JSON)]
+    Formula:
+        B_BE = (S_GZIP - S_MP) / [(T_ser,MP + T_deser,MP) - (T_ser,GZIP + T_deser,GZIP)]
 
-    where T_comp + T_decomp are the GZIP compression/decompression times
-    (= t_ser,GZIP + t_deser,GZIP), and T_ser,JSON / T_deser,JSON are from
-    the plain JSON baseline.
+    Note: GZIP serializer t_ser_ms and t_deser_ms already include JSON
+    serialization/deserialization plus GZIP compression/decompression, so
+    plain JSON CPU time must not be added a second time. `json_name` is
+    retained in the signature for backwards compatibility.
 
     :param records:       List of MetricRecord objects.
     :param json_name:     Name used for JSON serializer.
@@ -441,17 +443,16 @@ def compute_breakeven_gzip_vs_mp(
     :param threshold_pct: Gain threshold for payload break-even (default 5%).
     :return: BreakEvenResult for the GZIP vs MessagePack pair.
     """
-    json_recs = [r for r in records if r.format_name == json_name  and r.valid]
     gzip_recs = [r for r in records if r.format_name == gzip_name  and r.valid]
     mp_recs   = [r for r in records if r.format_name == mp_name    and r.valid]
 
-    if not json_recs or not gzip_recs or not mp_recs:
+    if not gzip_recs or not mp_recs:
         return BreakEvenResult(
             pair="gzip_vs_messagepack",
             bandwidth_be_bps=None,
             bandwidth_be_mbps=None,
             payload_be_bytes=None,
-            formula_used="B_BE = (S_GZIP - S_MP) / [(Tser_MP + Tdeser_MP) - (Tser_JSON + Tcomp + Tdecomp + Tdeser_JSON)]",
+            formula_used="B_BE = (S_GZIP - S_MP) / [(Tser_MP + Tdeser_MP) - (Tser_GZIP + Tdeser_GZIP)]",
             size_diff_bytes=0.0,
             time_diff_ms=0.0,
             is_valid=False,
@@ -462,15 +463,12 @@ def compute_breakeven_gzip_vs_mp(
     s_mp   = _safe_mean([r.payload_size_bytes for r in mp_recs])
     size_diff = s_gzip - s_mp
 
-    t_ser_json   = _safe_mean([r.t_ser_ms   for r in json_recs])
-    t_deser_json = _safe_mean([r.t_deser_ms for r in json_recs])
-    t_comp_gzip  = _safe_mean([r.t_ser_ms   for r in gzip_recs])   # compression
-    t_decomp_gzip= _safe_mean([r.t_deser_ms for r in gzip_recs])   # decompression
+    t_ser_gzip   = _safe_mean([r.t_ser_ms   for r in gzip_recs])
+    t_deser_gzip = _safe_mean([r.t_deser_ms for r in gzip_recs])
     t_ser_mp     = _safe_mean([r.t_ser_ms   for r in mp_recs])
     t_deser_mp   = _safe_mean([r.t_deser_ms for r in mp_recs])
 
-    # Denominator: (Tser_MP + Tdeser_MP) - (Tser_JSON + Tcomp + Tdecomp + Tdeser_JSON)
-    gzip_total_cpu = t_ser_json + t_comp_gzip + t_decomp_gzip + t_deser_json
+    gzip_total_cpu = t_ser_gzip + t_deser_gzip
     mp_total_cpu   = t_ser_mp + t_deser_mp
     time_diff = mp_total_cpu - gzip_total_cpu
 
@@ -478,7 +476,7 @@ def compute_breakeven_gzip_vs_mp(
 
     return _build_result(
         pair="gzip_vs_messagepack",
-        formula="B_BE = (S_GZIP - S_MP) / [(Tser_MP + Tdeser_MP) - (Tser_JSON + Tcomp + Tdecomp + Tdeser_JSON)]",
+        formula="B_BE = (S_GZIP - S_MP) / [(Tser_MP + Tdeser_MP) - (Tser_GZIP + Tdeser_GZIP)]",
         size_diff_bytes=size_diff,
         time_diff_ms=time_diff,
         payload_be_bytes=payload_be,

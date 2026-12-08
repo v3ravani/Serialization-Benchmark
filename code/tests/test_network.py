@@ -535,3 +535,30 @@ class TestDefaultController:
         c1 = get_controller()
         c2 = get_controller()
         assert c1 is c2
+
+
+class TestTokenBucketPacing:
+    def test_single_send_paces_without_initial_burst(self):
+        """Fresh bucket starts empty so a single send sleeps for its byte duration."""
+        from src.network.controller import _TokenBucket
+
+        bucket = _TokenBucket(rate_bytes_per_sec=100_000.0)  # 100 KB/s -> 5 KB takes ~50ms
+        slept = bucket.consume(5_000)
+        assert slept >= 0.04
+
+    def test_sequential_consume_does_not_credit_sleep_duration(self):
+        """Sleeping to clear a deficit must not generate free tokens for the next send."""
+        from src.network.controller import _TokenBucket
+
+        bucket = _TokenBucket(rate_bytes_per_sec=100_000.0)
+        slept1 = bucket.consume(5_000)
+        slept2 = bucket.consume(5_000)
+        assert slept1 >= 0.04
+        assert slept2 >= 0.04
+
+    def test_verify_profile_rejects_unthrottled_under_min_ratio(self, ctrl, monkeypatch):
+        ctrl.apply_profile(SLOW)
+        # Simulate instant send (zero sleep) -> ratio << min_ratio
+        monkeypatch.setattr(ctrl, "simulate_send", lambda payload: payload)
+        result = ctrl.verify_profile(payload_bytes=512, min_ratio=0.5)
+        assert result["within_tolerance"] is False

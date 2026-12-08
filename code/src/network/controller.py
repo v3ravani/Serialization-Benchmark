@@ -90,8 +90,8 @@ class _TokenBucket:
 
     def __init__(self, rate_bytes_per_sec: float):
         self._rate = rate_bytes_per_sec          # bytes/sec refill rate
-        self._tokens = rate_bytes_per_sec        # start full (1 second bucket)
-        self._max_tokens = rate_bytes_per_sec    # cap bucket at 1-second worth
+        self._tokens = 0.0                       # start empty so single sends are paced
+        self._max_tokens = rate_bytes_per_sec    # cap burst accumulation at 1s worth
         self._last_refill = time.perf_counter()
         self._lock = threading.Lock()
 
@@ -110,16 +110,17 @@ class _TokenBucket:
                 self._max_tokens,
                 self._tokens + elapsed * self._rate,
             )
-            self._last_refill = now
-
             sleep_time = 0.0
             if self._tokens < n_bytes:
                 deficit = n_bytes - self._tokens
                 sleep_time = deficit / self._rate
                 time.sleep(sleep_time)
                 self._tokens = 0.0
+                # Advance refill baseline past the sleep so deficit payoff is not double-credited
+                self._last_refill = time.perf_counter()
             else:
                 self._tokens -= n_bytes
+                self._last_refill = now
 
             return sleep_time
 
@@ -313,6 +314,7 @@ class NetworkController:
         self,
         payload_bytes: int = 1024,
         tolerance_factor: float = 2.5,
+        min_ratio: float = 0.5,
     ) -> dict:
         """
         Verify that the active profile produces realistic simulated timings.
@@ -323,6 +325,7 @@ class NetworkController:
 
         :param payload_bytes:     Size of test payload in bytes.
         :param tolerance_factor:  Allowed multiple above theoretical time.
+        :param min_ratio:         Minimum allowed ratio vs theoretical time.
         :return: Verification result dictionary.
         """
         if not self.is_active or self._active_profile is None:
@@ -338,7 +341,7 @@ class NetworkController:
 
         theoretical = profile.theoretical_transfer_time_sec(payload_bytes)
         ratio = elapsed / theoretical if theoretical > 0 else float("inf")
-        within_tolerance = ratio <= tolerance_factor
+        within_tolerance = min_ratio <= ratio <= tolerance_factor
 
         return {
             "profile":            profile.name,
