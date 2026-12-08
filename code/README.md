@@ -12,7 +12,7 @@ See the [repository README](../README.md) for the research overview, reproductio
 - `dashboard/`: Static frontend served by the FastAPI server (`http://127.0.0.1:8765/dashboard/`).
 - `config/`: YAML experiment and network profile configurations.
 - `dataset-research/`: 100 synthetic 5-record JSON datasets used in the research study.
-- `tests/`: Automated pytest suite (550 tests across 13 modules).
+- `tests/`: Automated pytest suite (564 tests across 14 modules).
 
 ## Local Installation
 
